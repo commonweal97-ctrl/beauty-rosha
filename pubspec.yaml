@@ -1,7 +1,7 @@
 name: beauty_rosha
 description: "A new Flutter project."
 publish_to: 'none'
-version: 1.1.67+4152
+version: 1.1.67+6200
 
 environment:
   sdk: ^3.12.1

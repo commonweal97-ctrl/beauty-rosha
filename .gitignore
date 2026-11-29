@@ -114,3 +114,4 @@ linux/
 # backend e2e (Playwright) — не Flutter
 playwright.config.js
 tests/e2e/
+*.bak*

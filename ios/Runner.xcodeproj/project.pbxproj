@@ -79,6 +79,7 @@
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3DBFA90B0FDC9293B7DD9BFC /* Profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Profile.xcconfig; path = OrderLiveActivityWidget/Profile.xcconfig; sourceTree = "<group>"; };
 		516C716676B28A60763895CB /* libluau_compiler.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = libluau_compiler.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/libluau_compiler.a"; sourceTree = "<group>"; };
 		55A104C3F8609E43D3B03110 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		58A38C49107E73E6F514F920 /* librive_decoders.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = librive_decoders.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/librive_decoders.a"; sourceTree = "<group>"; };
@@ -90,6 +91,7 @@
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7BC5B7FE533E1C44E56A6947 /* libzlib.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = libzlib.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/libzlib.a"; sourceTree = "<group>"; };
+		842A53304267CA9870A64445 /* Debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = OrderLiveActivityWidget/Debug.xcconfig; sourceTree = "<group>"; };
 		8781AF421B5BA7374830B03E /* libbrotli.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = libbrotli.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/libbrotli.a"; sourceTree = "<group>"; };
 		8C76207D2FFF9F9D0064A5BA /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		8C7620862FFFD2580064A5BA /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -113,6 +115,7 @@
 		9D7264686959103D88D67D91 /* libluau_vm.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = libluau_vm.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/libluau_vm.a"; sourceTree = "<group>"; };
 		A0AA4509A8CCFE847A1145E9 /* librive_sheenbidi.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = librive_sheenbidi.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/librive_sheenbidi.a"; sourceTree = "<group>"; };
 		AA22F46CB8D4172EF23889B1 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD23F6FB5C7D93EEDABBCA1F /* Release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = OrderLiveActivityWidget/Release.xcconfig; sourceTree = "<group>"; };
 		BCC9E899270D00AE20DFC7C4 /* libspirv_cross.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = libspirv_cross.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/libspirv_cross.a"; sourceTree = "<group>"; };
 		CA555349898F93B784C84BB9 /* librive_native.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = librive_native.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/librive_native.a"; sourceTree = "<group>"; };
 		CEBEFDD4112A54FF260B731D /* librive_scripting_workspace.a */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = archive.ar; name = librive_scripting_workspace.a; path = "../../../.pub-cache/hosted/pub.dev/rive_native-0.1.11/native/build/iphoneos/bin/release/librive_scripting_workspace.a"; sourceTree = "<group>"; };
@@ -227,6 +230,9 @@
 				516C716676B28A60763895CB /* libluau_compiler.a */,
 				CEBEFDD4112A54FF260B731D /* librive_scripting_workspace.a */,
 				6FFCB47E58AE347308584D8B /* libminiaudio.a */,
+				842A53304267CA9870A64445 /* Debug.xcconfig */,
+				AD23F6FB5C7D93EEDABBCA1F /* Release.xcconfig */,
+				3DBFA90B0FDC9293B7DD9BFC /* Profile.xcconfig */,
 			);
 			sourceTree = "<group>";
 		};
@@ -718,6 +724,7 @@
 		};
 		8C79615F30B81E55005B3176 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 842A53304267CA9870A64445 /* Debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
@@ -729,11 +736,11 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = OrderLiveActivityWidget/OrderLiveActivityWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 6WDMYX4LRW;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OrderLiveActivityWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OrderLiveActivityWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -744,7 +751,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.beautyrosha.beautyRosha.OrderLiveActivityWidget;
@@ -763,6 +770,7 @@
 		};
 		8C79616030B81E55005B3176 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AD23F6FB5C7D93EEDABBCA1F /* Release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
@@ -774,11 +782,11 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = OrderLiveActivityWidget/OrderLiveActivityWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 6WDMYX4LRW;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OrderLiveActivityWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OrderLiveActivityWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -789,7 +797,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.beautyrosha.beautyRosha.OrderLiveActivityWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -805,6 +813,7 @@
 		};
 		8C79616130B81E55005B3176 /* Profile */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3DBFA90B0FDC9293B7DD9BFC /* Profile.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
@@ -816,11 +825,11 @@
 				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
 				CODE_SIGN_ENTITLEMENTS = OrderLiveActivityWidget/OrderLiveActivityWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
 				DEVELOPMENT_TEAM = 6WDMYX4LRW;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OrderLiveActivityWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = OrderLiveActivityWidget;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -831,7 +840,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = com.beautyrosha.beautyRosha.OrderLiveActivityWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
