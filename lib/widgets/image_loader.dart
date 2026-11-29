@@ -6,6 +6,10 @@ import '../services/cdn_service.dart';
 import '../services/smart_image_loader.dart';
 import '../core/app_colors.dart';
 
+// Единый источник скеллетонов (SkeletonBox)
+import 'common/skeleton_box.dart';
+export 'common/skeleton_box.dart';  // транзитивный экспорт для mobile_menu/order_preview и др.
+
 /// Универсальный загрузчик изображений со скелетоном и фолбэком.
 
 
@@ -136,7 +140,7 @@ class _ImageLoaderState extends State<ImageLoader> {
   Widget _buildPlaceholder() {
     if (widget.showSkeleton) {
       return widget.customSkeleton ??
-          ShimmerBox(
+          SkeletonBox(
             height: widget.height ?? double.infinity,
             width: widget.width,
             borderRadius: widget.borderRadius,
@@ -173,66 +177,3 @@ class _ImageLoaderState extends State<ImageLoader> {
   }
 }
 
-/// Скелетон с анимацией shimmer.
-class ShimmerBox extends StatefulWidget {
-  final double height;
-  final double? width;
-  final double borderRadius;
-
-  const ShimmerBox({
-    super.key,
-    required this.height,
-    this.width,
-    this.borderRadius = 8,
-  });
-
-  @override
-  State<ShimmerBox> createState() => _ShimmerBoxState();
-}
-
-class _ShimmerBoxState extends State<ShimmerBox>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 1200),
-      vsync: this,
-    )..repeat(reverse: true);
-    _animation = Tween<double>(begin: -1.0, end: 1.0).animate(_controller);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Container(
-          height: widget.height,
-          width: widget.width,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            gradient: LinearGradient(
-              begin: Alignment(_animation.value - 1, 0),
-              end: Alignment(_animation.value + 1, 0),
-              colors: [
-                context.colors.surfaceAlt,
-                context.colors.border,
-                context.colors.surfaceAlt,
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
