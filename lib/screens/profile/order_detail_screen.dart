@@ -247,6 +247,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       case 'card':
         return 'Картой онлайн';
       case 'cod':
+      case 'offline':
         return 'При получении';
       case 'podeli':
         return 'Подели';
@@ -918,6 +919,69 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
+  Widget _buildStatusPill(BuildContext context, String text, bool isPaid) {
+    final bg = isPaid
+        ? const Color(0xFFE8F5E9)
+        : const Color(0xFFFFF8E1);
+    final fg = isPaid
+        ? const Color(0xFF2E7D32)
+        : const Color(0xFFF57F17);
+    final icon = isPaid ? Icons.check_circle_rounded : Icons.schedule_rounded;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: fg),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: fg,
+              letterSpacing: 0.1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPaymentMethodChip(BuildContext context, String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: context.colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            size: 14,
+            color: context.colors.textSecondary,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: context.colors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGradientButton({
     String? text,
     Widget? child,
@@ -1178,7 +1242,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: context.colors.textMuted,
+                                    color: context.colors.textPrimary,
                                     letterSpacing: 0.5,
                                   ),
                                 ),
@@ -1588,7 +1652,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     '$itemCount ${_pluralItems(itemCount)}',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: context.colors.textMuted,
+                                      color: context.colors.textPrimary,
                                     ),
                                   ),
                                   _priceText(subtotal, fontSize: 14),
@@ -1714,7 +1778,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       'Доставка',
                                       style: TextStyle(
                                         fontSize: 14,
-                                        color: context.colors.textMuted,
+                                        color: context.colors.textPrimary,
                                       ),
                                     ),
                                     _priceText(
@@ -1743,55 +1807,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     total,
                                     fontSize: 22,
                                     fontWeight: FontWeight.w700,
-                                    color: context.colors.textPrimary,
+                                    color: context.colors.brand,
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 4,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isPaid
-                                          ? const Color(0xFFD4EDDA)
-                                          : const Color(0xFFFFF3CD),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      isPaid ? 'Оплачен' : 'Не оплачен',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                        color: isPaid
-                                            ? Color(0xFF155724)
-                                            : Color(0xFF856404),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.payment_outlined,
-                                        size: 14,
-                                        color: context.colors.textMuted,
-                                      ),
-                                      SizedBox(width: 4),
-                                      Text(
-                                        _getPaymentMethodText(paymentMethod),
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                                Row(
+                                  children: [
+                                    _buildStatusPill(context, isPaid ? 'Оплачен' : 'Не оплачен', isPaid),
+                                    const SizedBox(width: 10),
+                                    _buildPaymentMethodChip(context, _getPaymentMethodText(paymentMethod)),
+                                  ],
+                                ),
                             ],
                           ),
                         ),
@@ -2005,7 +2032,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   child: Center(
                     child: SupportIconWithBadge(
                       size: 22,
-                      color: context.colors.textSecondary,
+                      color: context.colors.textPrimary,
                       padding: 0,
                     ),
                   ),
@@ -2031,7 +2058,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: context.colors.textMuted,
+              color: context.colors.textPrimary,
               letterSpacing: 0.5,
             ),
           ),
@@ -2069,7 +2096,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         'Телефон',
                         style: TextStyle(
                           fontSize: 14,
-                          color: context.colors.textMuted,
+                          color: context.colors.textPrimary,
                         ),
                       ),
                       Row(
@@ -2122,7 +2149,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: context.colors.textMuted,
+              color: context.colors.textPrimary,
               letterSpacing: 0.5,
             ),
           ),
@@ -2242,7 +2269,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: context.colors.textMuted,
+              color: context.colors.textPrimary,
               letterSpacing: 0.5,
             ),
           ),
@@ -2282,7 +2309,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: context.colors.textSecondary,
+                            color: context.colors.textPrimary,
                           ),
                         ),
                       ),
@@ -2452,7 +2479,7 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 14, color: context.colors.textMuted),
+          style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
         ),
         const SizedBox(width: 12),
         Flexible(

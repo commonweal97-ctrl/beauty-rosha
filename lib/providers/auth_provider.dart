@@ -164,17 +164,21 @@ class AuthProvider extends ChangeNotifier {
     await prefs.remove('userPhone');
     await prefs.setBool('isLoggedIn', false);
 
-    // Fire-and-forget: НЕ await (сервер может быть недоступен, не блокируем UI)
-    unawaited(
-      ApiService.post('/api/auth/logout', {}).then((r) {
-        if (r.isFailure) {
-          AppLogger.warning(
-            _logTag,
-            'logout API failed: ${r.errorOrNull?.message}',
-          );
-        }
-      }).catchError((_) {}),
-    );
+    // ВАЖНО: сначала дожидаемся ответа сервера (он удаляет remember_token
+    // и убивает сессию). Иначе clearSession() закроет client до отправки,
+    // и hot reload восстановит старую сессию.
+    try {
+      final r = await ApiService.post('/api/auth/logout', {})
+          .timeout(const Duration(seconds: 5));
+      if (r.isFailure) {
+        AppLogger.warning(
+          _logTag,
+          'logout API failed: ${r.errorOrNull?.message}',
+        );
+      }
+    } catch (_) {
+      // Сервер недоступен — всё равно чистим локально
+    }
 
     await ApiService.clearSession();
 

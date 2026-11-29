@@ -437,7 +437,6 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
               decoration: BoxDecoration(
                 color: context.colors.surface,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: context.colors.border),
               ),
               child: Row(
                 children: [

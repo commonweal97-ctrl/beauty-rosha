@@ -1021,15 +1021,42 @@ class _ProfileScreenState extends State<ProfileScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                // Моргающая голова кота (как в хедере авторизованного ЛК)
                 Container(
-                  width: 80,
-                  height: 80,
+                  width: 150,
+                  height: 150,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: context.colors.brand.withValues(alpha: 0.06),
+                    color: context.colors.surfaceAlt,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 24,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
-                  child: Icon(Icons.person_outline_rounded,
-                      size: 36, color: context.colors.brand),
+                  child: ClipOval(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/images/cat_avatar.png',
+                            fit: BoxFit.contain,
+                          ),
+                          Opacity(
+                            opacity: _isBlinking ? 1.0 : 0.0,
+                            child: Image.asset(
+                              'assets/images/cat_avatar_blink.png',
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 SizedBox(height: 24),
                 Text(
@@ -1059,9 +1086,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: context.colors.brand.withValues(alpha: 0.35),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+                        color: context.colors.brand.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
@@ -1093,7 +1120,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                   ),
                 ),
-                SizedBox(height: 16),
+                SizedBox(height: 24),
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -1260,8 +1287,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                         Text('Данные и настройки',
                             style: TextStyle(
                                 fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                                color: context.colors.textMuted)),
+                                fontWeight: FontWeight.w600,
+                                color: context.colors.brand)),
                       ]),
                 ),
                 GestureDetector(
@@ -1272,10 +1299,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                     decoration: BoxDecoration(
                         color: context.colors.surfaceAlt,
                         borderRadius: BorderRadius.circular(12)),
-                    child: const Center(
+                    child: Center(
                       child: SupportIconWithBadge(
                         size: 20,
                         padding: 0,
+                        color: context.colors.textPrimary,
                       ),
                     ),
                   ),

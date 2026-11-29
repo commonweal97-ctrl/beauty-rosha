@@ -225,6 +225,10 @@ void main() async {
   final authProvider = AuthProvider();
   final cartProvider = CartProvider();
   cartProvider.listenToAuth(authProvider);
+  // 🔥 Гидратация UserProvider из кэша ДО runApp —
+  // телефон в ЛК/Настройках не мигает (запрос /api/user/info идёт в фоне).
+  final userProvider = UserProvider();
+  await userProvider.hydrateFromCache();
 
   runApp(
     MultiProvider(
@@ -349,7 +353,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => SupportBadgeProvider()..load()),
         ChangeNotifierProvider(create: (_) => ProfileRefreshProvider()),
         ChangeNotifierProvider(create: (_) => CheckoutProvider()),
-        ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider.value(value: userProvider),
         ChangeNotifierProvider(create: (_) => OrderRefreshProvider()),
         ChangeNotifierProvider(create: (_) => RateableProvider()),
       ],

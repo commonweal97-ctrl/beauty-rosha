@@ -336,34 +336,36 @@ class _LoginScreenState extends State<LoginScreen> {
                             children: [
                               Expanded(
                                 child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
                                   onTap: () => setState(() {
                                     _isPhone = true;
                                     _error = null;
                                   }),
                                   child: AnimatedContainer(
-                                    duration: Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                    padding: EdgeInsets.symmetric(
+                                    duration: const Duration(milliseconds: 250),
+                                    curve: Curves.easeOutCubic,
+                                    padding: const EdgeInsets.symmetric(
                                         vertical: 13),
                                     decoration: BoxDecoration(
                                       color: _isPhone
                                           ? context.colors.surface
-                                          : Colors.transparent,
+                                          : context.colors.surfaceAlt,
                                       borderRadius: BorderRadius.circular(11),
                                       boxShadow: _isPhone
                                           ? [
                                               BoxShadow(
-                                                color: context.colors.brand
-                                                    .withValues(alpha: 0.1),
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.06),
                                                 blurRadius: 8,
-                                                offset: Offset(0, 2),
+                                                offset: const Offset(0, 2),
                                               ),
                                             ]
                                           : null,
                                     ),
                                     child: Center(
-                                      child: Text(
-                                        'Телефон',
+                                      child: AnimatedDefaultTextStyle(
+                                        duration: const Duration(milliseconds: 250),
+                                        curve: Curves.easeOutCubic,
                                         style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w600,
@@ -371,6 +373,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               ? context.colors.brand
                                               : context.colors.textMuted,
                                         ),
+                                        child: const Text('Телефон'),
                                       ),
                                     ),
                                   ),
@@ -378,34 +381,36 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               Expanded(
                                 child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
                                   onTap: () => setState(() {
                                     _isPhone = false;
                                     _error = null;
                                   }),
                                   child: AnimatedContainer(
-                                    duration: Duration(milliseconds: 300),
-                                    curve: Curves.easeInOut,
-                                    padding: EdgeInsets.symmetric(
+                                    duration: const Duration(milliseconds: 250),
+                                    curve: Curves.easeOutCubic,
+                                    padding: const EdgeInsets.symmetric(
                                         vertical: 13),
                                     decoration: BoxDecoration(
                                       color: !_isPhone
                                           ? context.colors.surface
-                                          : Colors.transparent,
+                                          : context.colors.surfaceAlt,
                                       borderRadius: BorderRadius.circular(11),
                                       boxShadow: !_isPhone
                                           ? [
                                               BoxShadow(
-                                                color: context.colors.brand
-                                                    .withValues(alpha: 0.1),
+                                                color: Colors.black
+                                                    .withValues(alpha: 0.06),
                                                 blurRadius: 8,
-                                                offset: Offset(0, 2),
+                                                offset: const Offset(0, 2),
                                               ),
                                             ]
                                           : null,
                                     ),
                                     child: Center(
-                                      child: Text(
-                                        'Почта',
+                                      child: AnimatedDefaultTextStyle(
+                                        duration: const Duration(milliseconds: 250),
+                                        curve: Curves.easeOutCubic,
                                         style: TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w600,
@@ -413,6 +418,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                               ? context.colors.brand
                                               : context.colors.textMuted,
                                         ),
+                                        child: const Text('Почта'),
                                       ),
                                     ),
                                   ),
@@ -460,7 +466,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                   fontWeight: FontWeight.w400,
                                   color: context.colors.textDisabled,
                                 ),
+                                filled: false,
                                 border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 17),
                               ),

@@ -662,6 +662,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         ],
       ),
       backgroundColor: context.colors.brand,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
       elevation: 0,
     );
   }
@@ -1068,20 +1069,13 @@ class _MessageBubble extends StatelessWidget {
       imageWidget = CachedNetworkImage(
         imageUrl: url,
         fit: BoxFit.cover,
-        memCacheWidth: imageCacheSize(context, size: 250),
-        memCacheHeight: imageCacheSize(context, size: 250),
+        memCacheWidth: imageCacheSize(context, size: 500),
+        memCacheHeight: imageCacheSize(context, size: 334),
         maxWidthDiskCache: 500,
         maxHeightDiskCache: 500,
+        fadeInDuration: const Duration(milliseconds: 150),
         placeholder: (_, _) => Container(
-          width: 200,
-          height: 200,
           color: isMine ? const Color(0xFFC9153E) : context.colors.border,
-          child: Center(
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: context.colors.brand,
-            ),
-          ),
         ),
         errorWidget: (_, _, _) => _buildImageError(context, isMine),
       );
@@ -1092,8 +1086,11 @@ class _MessageBubble extends StatelessWidget {
       child: ClipRRect(
         borderRadius: const BorderRadius.all(Radius.circular(18)),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 250, maxHeight: 250),
-          child: imageWidget,
+          constraints: const BoxConstraints(maxWidth: 250),
+          child: AspectRatio(
+            aspectRatio: 3 / 2,
+            child: imageWidget,
+          ),
         ),
       ),
     );

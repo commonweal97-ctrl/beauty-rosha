@@ -306,7 +306,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 '$checkedCount ${_pluralItems(checkedCount)}, ',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: context.colors.textMuted,
+                                  color: context.colors.textPrimary,
                                   fontFamily: currency.fontFamily,
                                 ),
                               ),

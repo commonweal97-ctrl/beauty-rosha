@@ -194,7 +194,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: context.colors.textSecondary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
                 SizedBox(height: 6),
@@ -234,7 +234,7 @@ class _SupportScreenState extends State<SupportScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: context.colors.textSecondary,
+                    color: context.colors.textPrimary,
                   ),
                 ),
                 SizedBox(height: 6),
@@ -697,9 +697,7 @@ class _TicketCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w600,
-                              color: ticket.isClosed
-                                  ? context.colors.textMuted
-                                  : context.colors.textPrimary,
+                              color: context.colors.textPrimary,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,

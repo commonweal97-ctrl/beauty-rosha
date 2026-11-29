@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_logger.dart';
 import '../../services/api_service.dart';
 import '../../widgets/image_loader.dart';
+import '../../widgets/common/support_icon_with_badge.dart';
+import 'support_screen.dart';
 import '../main_shell.dart';
 import '../product/product_detail_screen.dart';
 import '../../core/app_colors.dart';
@@ -247,7 +249,7 @@ class _OfflinePurchaseDetailScreenState
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 color:
-                                                    context.colors.textMuted,
+                                                    context.colors.textPrimary,
                                               ),
                                             ),
                                             Row(
@@ -300,7 +302,7 @@ class _OfflinePurchaseDetailScreenState
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: context.colors.textMuted,
+                                    color: context.colors.textPrimary,
                                     letterSpacing: 0.5,
                                   ),
                                 ),
@@ -414,7 +416,7 @@ class _OfflinePurchaseDetailScreenState
                                     '$itemCount ${_pluralItems(itemCount)}',
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: context.colors.textMuted,
+                                      color: context.colors.textPrimary,
                                     ),
                                   ),
                                   context.formatPrice(
@@ -442,7 +444,7 @@ class _OfflinePurchaseDetailScreenState
                                     total,
                                     fontSize: 22,
                                     fontWeight: FontWeight.w700,
-                                    color: context.colors.textPrimary,
+                                    color: context.colors.brand,
                                   ),
                                 ],
                               ),
@@ -548,7 +550,7 @@ class _OfflinePurchaseDetailScreenState
             Padding(
               padding: EdgeInsets.only(right: 8),
               child: GestureDetector(
-                onTap: () => _callPhone('+79208447732'),
+                onTap: () => MainShell.push(context, SupportScreen()),
                 child: Container(
                   width: 44,
                   height: 44,
@@ -556,10 +558,12 @@ class _OfflinePurchaseDetailScreenState
                     color: context.colors.surfaceAlt,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    Icons.support_agent,
-                    color: context.colors.textSecondary,
-                    size: 22,
+                  child: Center(
+                    child: SupportIconWithBadge(
+                      size: 22,
+                      color: context.colors.textPrimary,
+                      padding: 0,
+                    ),
                   ),
                 ),
               ),
@@ -595,7 +599,7 @@ class _InfoRow extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 14,
-            color: context.colors.textMuted,
+            color: context.colors.textPrimary,
           ),
         ),
         SizedBox(width: 12),
