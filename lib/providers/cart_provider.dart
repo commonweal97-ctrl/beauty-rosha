@@ -205,15 +205,7 @@ class CartProvider extends ChangeNotifier {
     await ApiService.loadCookies();
     await _loadLocalCart();
 
-    final List<int> localProductIds = _items.keys.toList();
-    final Map<String, dynamic> body = {
-      'product_ids': localProductIds,
-      'quantities': Map<String, int>.fromEntries(
-        _items.entries.map((e) => MapEntry(e.key.toString(), e.value)),
-      ),
-    };
-
-    final cartResult = await ApiService.post('/api/cart/items', body);
+    final cartResult = await CartService.getItems();
 
     if (cartResult.isFailure) {
       AppLogger.warning(
@@ -301,15 +293,7 @@ class CartProvider extends ChangeNotifier {
   Future<void> loadFullCart() async {
     await _loadLocalCart();
 
-    final List<int> localProductIds = _items.keys.toList();
-    final Map<String, dynamic> body = {
-      'product_ids': localProductIds,
-      'quantities': Map<String, int>.fromEntries(
-        _items.entries.map((e) => MapEntry(e.key.toString(), e.value)),
-      ),
-    };
-
-    final cartResult = await ApiService.post('/api/cart/items', body);
+    final cartResult = await CartService.getItems();
 
     if (cartResult.isFailure) {
       AppLogger.warning(
@@ -429,12 +413,7 @@ class CartProvider extends ChangeNotifier {
   Future<void> syncFromServer() async {
     if (_items.isEmpty) return;
 
-    final result = await ApiService.post('/api/cart/items', {
-      'product_ids': _items.keys.toList(),
-      'quantities': Map<String, int>.fromEntries(
-        _items.entries.map((e) => MapEntry(e.key.toString(), e.value)),
-      ),
-    });
+    final result = await CartService.getItems();
 
     if (result.isFailure) {
       AppLogger.warning(
