@@ -417,7 +417,7 @@ class _MobileMenuState extends State<MobileMenu> {
 
   Widget _buildMediumBanner({required String imageUrl, required String linkUrl, required String title}) {
     if (widget.isIconsPreloading) {
-      return ShimmerBox(height: double.infinity, width: double.infinity, borderRadius: 16);
+      return SkeletonBox(height: double.infinity, width: double.infinity, borderRadius: 16);
     }
     return GestureDetector(
       onTap: () => _openBannerLink(linkUrl),

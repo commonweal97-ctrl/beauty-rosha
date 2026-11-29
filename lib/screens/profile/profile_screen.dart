@@ -924,7 +924,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   //  UI BUILDERS
   // ============================================================
 
-  Widget _buildShimmerBox({double height = 100, double margin = 0}) {
+  Widget _buildSkeletonBox({double height = 100, double margin = 0}) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: margin),
       child: Container(
@@ -935,7 +935,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
-          child: const ProfileShimmerWidget(),
+          child: const SkeletonBox(borderRadius: 16),
         ),
       ),
     );
@@ -953,14 +953,14 @@ class _ProfileScreenState extends State<ProfileScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
-                Expanded(child: _buildShimmerBox(height: 160)),
+                Expanded(child: _buildSkeletonBox(height: 160)),
                 const SizedBox(width: 10),
-                Expanded(child: _buildShimmerBox(height: 160)),
+                Expanded(child: _buildSkeletonBox(height: 160)),
               ],
             ),
           ),
           const SizedBox(height: 12),
-          _buildShimmerBox(height: 140, margin: 12),
+          _buildSkeletonBox(height: 140, margin: 12),
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -970,15 +970,15 @@ class _ProfileScreenState extends State<ProfileScreen>
                   (_) => Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: _buildShimmerBox(height: 90),
+                          child: _buildSkeletonBox(height: 90),
                         ),
                       )),
             ),
           ),
           SizedBox(height: 16),
-          _buildShimmerBox(height: 160, margin: 12),
+          _buildSkeletonBox(height: 160, margin: 12),
           SizedBox(height: 16),
-          _buildShimmerBox(height: 300, margin: 12),
+          _buildSkeletonBox(height: 300, margin: 12),
           SizedBox(height: 20),
           Padding(
             padding: EdgeInsets.only(left: 12),

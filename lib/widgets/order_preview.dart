@@ -557,13 +557,13 @@ class OrderPreviewState extends State<OrderPreview> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
-                      ShimmerBox(height: 24, width: 180, borderRadius: 6),
+                      SkeletonBox(height: 24, width: 180, borderRadius: 6),
                       SizedBox(height: 12),
-                      ShimmerBox(height: 18, width: 140, borderRadius: 6),
+                      SkeletonBox(height: 18, width: 140, borderRadius: 6),
                       SizedBox(height: 8),
-                      ShimmerBox(height: 16, borderRadius: 6),
+                      SkeletonBox(height: 16, borderRadius: 6),
                       SizedBox(height: 8),
-                      ShimmerBox(height: 14, width: 100, borderRadius: 6),
+                      SkeletonBox(height: 14, width: 100, borderRadius: 6),
                     ],
                   ),
                 ),
@@ -579,7 +579,7 @@ class OrderPreviewState extends State<OrderPreview> {
                         top: 14,
                         child: Transform.rotate(
                           angle: -0.08,
-                          child: const ShimmerBox(
+                          child: const SkeletonBox(
                             height: 82,
                             width: 60,
                             borderRadius: 10,
@@ -591,7 +591,7 @@ class OrderPreviewState extends State<OrderPreview> {
                         top: 0,
                         child: Transform.rotate(
                           angle: 0.10,
-                          child: const ShimmerBox(
+                          child: const SkeletonBox(
                             height: 82,
                             width: 60,
                             borderRadius: 10,
@@ -604,7 +604,7 @@ class OrderPreviewState extends State<OrderPreview> {
               ],
             ),
             const SizedBox(height: 12),
-            const ShimmerBox(height: 16, width: 120, borderRadius: 6),
+            const SkeletonBox(height: 16, width: 120, borderRadius: 6),
           ],
         ),
       ),

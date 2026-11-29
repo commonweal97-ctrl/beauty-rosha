@@ -20,11 +20,6 @@ class SkeletonBox extends StatefulWidget {
   State<SkeletonBox> createState() => _SkeletonBoxState();
 }
 
-/// Обратная совместимость: старые вызовы `ShimmerBox(...)` продолжают работать.
-@Deprecated('Use SkeletonBox instead')
-class ShimmerBox extends SkeletonBox {
-  const ShimmerBox({super.key, super.height, super.width, super.borderRadius = 8});
-}
 
 class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
   late AnimationController _controller;

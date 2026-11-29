@@ -1,5 +1,6 @@
 // lib/screens/profile/reviews_screen.dart
 import 'dart:math';
+import '../../widgets/common/skeleton_box.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -1433,23 +1434,23 @@ class _ReviewCardSkeleton extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ShimmerBox(height: 128, width: 96, borderRadius: 12),
+          const SkeletonBox(height: 128, width: 96, borderRadius: 12),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
-                ShimmerBox(height: 24, width: 100, borderRadius: 4),
+                SkeletonBox(height: 24, width: 100, borderRadius: 4),
                 SizedBox(height: 8),
-                ShimmerBox(height: 28, width: 200, borderRadius: 6),
+                SkeletonBox(height: 28, width: 200, borderRadius: 6),
                 SizedBox(height: 8),
-                ShimmerBox(height: 22, width: 120, borderRadius: 4),
+                SkeletonBox(height: 22, width: 120, borderRadius: 4),
                 SizedBox(height: 12),
                 Row(
                   children: [
-                    ShimmerBox(height: 36, width: 36, borderRadius: 18),
+                    SkeletonBox(height: 36, width: 36, borderRadius: 18),
                     SizedBox(width: 8),
-                    ShimmerBox(height: 36, width: 36, borderRadius: 18),
+                    SkeletonBox(height: 36, width: 36, borderRadius: 18),
                   ],
                 ),
               ],

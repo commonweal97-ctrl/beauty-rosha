@@ -1,5 +1,6 @@
 // lib/screens/profile/orders_screen.dart
 import 'dart:convert';
+import '../../widgets/common/skeleton_box.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -538,18 +539,18 @@ class _OrderCardSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: const [
-                ShimmerBox(height: 20, width: 140, borderRadius: 6),
+                SkeletonBox(height: 20, width: 140, borderRadius: 6),
                 SizedBox(height: 8),
-                ShimmerBox(height: 14, width: 180, borderRadius: 4),
+                SkeletonBox(height: 14, width: 180, borderRadius: 4),
                 SizedBox(height: 6),
-                ShimmerBox(height: 12, width: 200, borderRadius: 4),
+                SkeletonBox(height: 12, width: 200, borderRadius: 4),
                 SizedBox(height: 6),
-                ShimmerBox(height: 12, width: 120, borderRadius: 4),
+                SkeletonBox(height: 12, width: 120, borderRadius: 4),
               ],
             ),
           ),
           const SizedBox(width: 10),
-          const ShimmerBox(height: 64, width: 48, borderRadius: 8),
+          const SkeletonBox(height: 64, width: 48, borderRadius: 8),
         ],
       ),
     );
