@@ -64,6 +64,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   // 🔥 Оригинальный товар и его crossSells — галерея НЕ меняется при навигации
   ProductDetail? _originalProduct;
   List<ProductCrossSell> _originalCrossSells = const [];
+  // 🔥 Якорь для блока кросс-селлов внизу (фиксация по группе; обновляется при смене группы)
+  ProductDetail? _anchorProduct;
+  List<ProductCrossSell> _anchorCrossSells = const [];
   double _headerOpacity = 0.0;
   bool _showAlsoTab = true;
   bool _disposed = false;
@@ -195,6 +198,21 @@ super.dispose();
       if (_originalProduct == null && product != null) {
         _originalProduct = product;
         _originalCrossSells = product.crossSells;
+      }
+      // 🔥 Якорь для блока кросс-селлов: фиксируем при первой загрузке или при переходе
+      //    на товар, которого нет в текущей фиксации (смена группы объёма) — новая фиксация.
+      if (product != null) {
+        if (_anchorProduct == null) {
+          _anchorProduct = product;
+          _anchorCrossSells = product.crossSells;
+        } else {
+          final inAnchor = _anchorCrossSells.any((cs) => cs.slug == _currentSlug) ||
+              _anchorProduct!.slug == _currentSlug;
+          if (!inAnchor) {
+            _anchorProduct = product;
+            _anchorCrossSells = product.crossSells;
+          }
+        }
       }
     });
 
@@ -561,6 +579,30 @@ super.dispose();
     return items;
   }
 
+  /// 🔥 Блок кросс-селлов внизу: фиксирован по группе (anchor), рамка едет.
+  /// Внутри группы — список стабилен. При смене группы — новая фиксация (в _loadProduct).
+  List<ProductCrossSell> get _displayCrossSells {
+    final anchor = _anchorProduct;
+    if (anchor == null) return _anchorCrossSells;
+
+    final items = <ProductCrossSell>[];
+    items.add(ProductCrossSell(
+      id: anchor.id,
+      name: anchor.name,
+      slug: anchor.slug,
+      price: anchor.price,
+      salePrice: anchor.salePrice,
+      cardPrice: anchor.cardPrice,
+      mainImage: anchor.mainImage,
+      gallery: anchor.gallery,
+      stock: anchor.stock,
+    ));
+    for (final cs in _anchorCrossSells) {
+      if (cs.id != anchor.id) items.add(cs);
+    }
+    return items;
+  }
+
   Widget _buildBody() {
     if (_loading) {
       return Center(
@@ -689,10 +731,10 @@ super.dispose();
                     ),
                   ),
                 ),
-              if (_originalCrossSells.isNotEmpty || _originalProduct != null)
+              if (_displayCrossSells.isNotEmpty)
                 SliverToBoxAdapter(
                   child: ProductCrossSells(
-                    crossSells: _galleryItems,
+                    crossSells: _displayCrossSells,
                     currentSlug: _currentSlug,
                     onTap: (slug) => _navigateToProduct(slug),
                   ),
