@@ -62,8 +62,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final Map<String, double> _savedOffsets = {};
 
   // 🔥 Оригинальный товар и его crossSells — галерея НЕ меняется при навигации
-  ProductDetail? _originalProduct;
-  List<ProductCrossSell> _originalCrossSells = const [];
   // 🔥 Якорь для блока кросс-селлов внизу (фиксация по группе; обновляется при смене группы)
   ProductDetail? _anchorProduct;
   List<ProductCrossSell> _anchorCrossSells = const [];
@@ -194,11 +192,6 @@ super.dispose();
     _safeSetState(() {
       _product = product;
       _loading = false;
-      // 🔥 Запоминаем ОРИГИНАЛЬНЫЙ товар и его crossSells — только при первой загрузке
-      if (_originalProduct == null && product != null) {
-        _originalProduct = product;
-        _originalCrossSells = product.crossSells;
-      }
       // 🔥 Якорь для блока кросс-селлов: фиксируем при первой загрузке или при переходе
       //    на товар, которого нет в текущей фиксации (смена группы объёма) — новая фиксация.
       if (product != null) {
@@ -552,33 +545,6 @@ super.dispose();
       ),
     );
   }
-
-  /// 🔥 Галерея: оригинальный товар + его crossSells (не меняется при навигации).
-  List<ProductCrossSell> get _galleryItems {
-    // Стабильный список: оригинал + его кроссы. НЕ меняется при переключении
-    // объёма — поэтому порядок и количество (6) сохраняются, а выделение
-    // просто «переезжает» на текущий товар (currentSlug).
-    final orig = _originalProduct;
-    if (orig == null) return _originalCrossSells;
-
-    final items = <ProductCrossSell>[];
-    items.add(ProductCrossSell(
-      id: orig.id,
-      name: orig.name,
-      slug: orig.slug,
-      price: orig.price,
-      salePrice: orig.salePrice,
-      cardPrice: orig.cardPrice,
-      mainImage: orig.mainImage,
-      gallery: orig.gallery,
-      stock: orig.stock,
-    ));
-    for (final cs in _originalCrossSells) {
-      if (cs.id != orig.id) items.add(cs);
-    }
-    return items;
-  }
-
   /// 🔥 Блок кросс-селлов внизу: фиксирован по группе (anchor), рамка едет.
   /// Внутри группы — список стабилен. При смене группы — новая фиксация (в _loadProduct).
   List<ProductCrossSell> get _displayCrossSells {
