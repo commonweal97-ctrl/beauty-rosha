@@ -10,6 +10,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/app_colors.dart';
 import '../../services/haptic_service.dart';
@@ -151,7 +152,15 @@ class _PhotoViewScreenState extends State<PhotoViewScreen>
   Widget build(BuildContext context) {
     final brandColor = context.colors.brand;
 
-    return Scaffold(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,   // Android: белые иконки
+        statusBarBrightness: Brightness.dark,         // iOS: белые иконки
+        systemNavigationBarColor: Colors.black,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
       backgroundColor: Colors.transparent,
       body: GestureDetector(
         onVerticalDragStart: _onVerticalDragStart,
@@ -272,6 +281,7 @@ class _PhotoViewScreenState extends State<PhotoViewScreen>
               ),
           ],
         ),
+      ),
       ),
     );
   }
