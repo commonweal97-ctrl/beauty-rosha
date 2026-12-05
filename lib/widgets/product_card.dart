@@ -297,10 +297,24 @@ class _ProductCardState extends State<ProductCard> {
                       ),
                     ),
 
+                    // Бейдж «Новинка» (activated_at <=30д)
+                    if (product.isNew)
+                      Positioned(
+                        top: 0, left: 0,
+                        child: Container(
+                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: Color(0xFF2E9E5B),
+                            borderRadius: BorderRadius.only(topLeft: Radius.circular(20), bottomRight: Radius.circular(8)),
+                          ),
+                          child: Text('Новинка', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+
                     // Шильдик акции
                     if (product.badge != null && product.badge!.isNotEmpty)
                       Positioned(
-                        top: 0, left: 0,
+                        top: product.isNew ? 26 : 0, left: 0,
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(

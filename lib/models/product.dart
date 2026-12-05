@@ -16,6 +16,7 @@ class Product {
   final String? mainImageDetail;
   final String? mainImageThumb;
   final String? mainImageOriginal;
+  final bool isNew;
   final List<String> gallery;
   final String? brand;
   final double averageRating;
@@ -40,6 +41,7 @@ class Product {
     this.mainImageDetail,
     this.mainImageThumb,
     this.mainImageOriginal,
+    this.isNew = false,
     this.gallery = const [],
     this.brand,
     this.averageRating = 0,
@@ -95,6 +97,7 @@ class Product {
       mainImageDetail: json['main_image_detail'],
       mainImageThumb: json['main_image_thumb'],
       mainImageOriginal: json['main_image_original'],
+      isNew: json['is_new'] == true,
       gallery: gallery,
       brand: json['brand'],
       averageRating: (json['average_rating'] ?? 0).toDouble(),
@@ -126,6 +129,7 @@ class Product {
       'main_image_detail': mainImageDetail,
       'main_image_thumb': mainImageThumb,
       'main_image_original': mainImageOriginal,
+      'is_new': isNew,
       'gallery': gallery,
       'brand': brand,
       'average_rating': averageRating,
