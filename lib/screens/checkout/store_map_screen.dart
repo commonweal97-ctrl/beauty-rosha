@@ -220,13 +220,6 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
           options: MapOptions(
             initialCenter: LatLng(store.lat, store.lon),
             initialZoom: 15.0,
-            onMapReady: () {
-              // ДИАГНОСТИКА (временно): что реально в камере после init
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted) return;
-                final c = _mapController.camera.center;
-              });
-            },
             onTap: (_, _) => setState(() => _selectedStore = null),
           ),
           children: [
