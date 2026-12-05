@@ -291,7 +291,7 @@ class DeliveryMethodSelector extends StatelessWidget {
     return GestureDetector(
       onTap: () async {
         final store = await Navigator.of(context, rootNavigator: true).push<Store>(
-          MaterialPageRoute(builder: (_) => StoreMapScreen()),
+          MaterialPageRoute(builder: (_) => StoreMapScreen(selectedStore: checkout.selectedStore)),
         );
         if (store != null) checkout.setSelectedStore(store);
       },

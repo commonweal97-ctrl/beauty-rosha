@@ -8,7 +8,8 @@ import '../../core/app_colors.dart';
 import '../../widgets/common/map_tile_layer.dart';
 
 class StoreMapScreen extends StatefulWidget {
-  const StoreMapScreen({super.key});
+  const StoreMapScreen({super.key, this.selectedStore});
+  final Store? selectedStore;
 
   @override
   State<StoreMapScreen> createState() => _StoreMapScreenState();
@@ -209,15 +210,23 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
         ),
       );
     }
-    final store = _stores.first;
+    final store = _selectedStore ?? widget.selectedStore ?? _stores.first;
 
     return Stack(
       children: [
         FlutterMap(
+          key: ValueKey('store_${store.id}_${store.lat}_${store.lon}'),
           mapController: _mapController,
           options: MapOptions(
             initialCenter: LatLng(store.lat, store.lon),
             initialZoom: 15.0,
+            onMapReady: () {
+              // ДИАГНОСТИКА (временно): что реально в камере после init
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted) return;
+                final c = _mapController.camera.center;
+              });
+            },
             onTap: (_, _) => setState(() => _selectedStore = null),
           ),
           children: [
