@@ -6,6 +6,7 @@ import '../models/banner.dart';
 import 'image_loader.dart';
 import '../screens/catalog/catalog_screen.dart';
 import '../screens/profile/profile_screen.dart';
+import '../screens/catalog/search_screen.dart';
 import 'package:provider/provider.dart';
 import '../../providers/catalog_provider.dart';
 
@@ -124,6 +125,15 @@ class _BannerCarouselState extends State<BannerCarousel> {
       return;
     }
 
+    // /search?q=... — открываем SearchScreen с initialQuery (единый источник: backend link_url)
+    if (path == '/search') {
+      final q = uri.queryParameters['q'] ?? uri.queryParameters['search'] ?? '';
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => SearchScreen(initialQuery: q)),
+      );
+      return;
+    }
+
     final params = uri.queryParameters;
     
     int? categoryId;
@@ -141,6 +151,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
     
     if (params['search'] != null) {
       search = params['search'];
+    }
+    if (search == null && params['q'] != null) {
+      search = params['q'];  // /catalog?q=... — единый ключ (как /search?q=...)
     }
     
     if (params['brand'] != null) {
