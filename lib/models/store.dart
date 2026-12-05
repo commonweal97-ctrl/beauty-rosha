@@ -21,12 +21,11 @@ class Store {
     required this.pickupDate,
   });
 
-  /// Логика: до 18:00 — «сегодня», после 18:00 — «завтра».
-  /// Если в БД есть pickup_date (строка) — используем её.
+  /// Дата самовывоза приходит с сервера (pickup_date).
+  /// Фронт — приёмник: никакой собственной логики cutoff.
   String get pickupDateLabel {
     if (pickupDate.isNotEmpty) return pickupDate;
-    final now = DateTime.now();
-    return now.hour < 18 ? 'сегодня' : 'завтра';
+    return '';
   }
 
   factory Store.fromJson(Map<String, dynamic> json) {

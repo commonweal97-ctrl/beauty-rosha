@@ -20,97 +20,53 @@ class DeliverySlots extends StatefulWidget {
 }
 
 class _DeliverySlotsState extends State<DeliverySlots> {
+  // Готовое расписание с сервера: [{value, display, chip_label, full_label, is_today, slots:[...]}]
   List<Map<String, dynamic>> _dates = [];
-  final List<String> _allTimes = ['09:00-12:00', '12:00-15:00', '15:00-18:00', '18:00-21:00'];
   List<String> _availableTimes = [];
   String? _selectedDate;
   String? _selectedTime;
   bool _loadingDates = true;
 
-  final _months = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-  final _weekdays = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
-
   @override
   void initState() {
     super.initState();
-    _generateDates();
+    _loadSchedule();
   }
 
-  void _generateDates() async {
-    final now = DateTime.now();
-    final startDate = now.hour < 18 ? now : now.add(const Duration(days: 1));
-    
-    final dates = <Map<String, dynamic>>[];
-    for (int i = 0; i < 7; i++) {
-      final date = startDate.add(Duration(days: i));
-      final value = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-      final day = '${date.day}';
-      final month = _months[date.month - 1];
-      final weekday = _weekdays[date.weekday % 7];
-      final diffDays = date.difference(now).inDays;
-      final label = diffDays == 0 ? 'сегодня' : (diffDays == 1 ? 'завтра' : weekday);
-      dates.add({
-        'value': value,
-        'display': '$day $month',
-        'chip_label': '$day $month, $label',
-        'full_label': label,
-        'blocked_slots': <String>[],
-      });
-    }
-    
-    for (final d in dates) {
-      try {
-        final exceptions = await DeliveryService.checkExceptions(d['value'] as String);
-        if (exceptions['full_day_blocked'] == true) {
-          d['full_day_blocked'] = true;
-        } else {
-          d['blocked_slots'] = List<String>.from(exceptions['blocked_slots'] ?? []);
-        }
-      } catch (_) {}
-    }
-    
-    dates.removeWhere((d) => d['full_day_blocked'] == true);
-    
-    if (mounted) {
+  Future<void> _loadSchedule() async {
+    final dates = await DeliveryService.courierSlots();
+
+    if (!mounted) return;
+
+    if (dates.isEmpty) {
       setState(() {
-        _dates = dates;
+        _dates = [];
+        _availableTimes = [];
         _loadingDates = false;
-        if (_dates.isNotEmpty) {
-          _selectedDate = _dates[0]['value'] as String;
-          _updateTimesForDate(_selectedDate!);
-        }
       });
+      return;
     }
+
+    _dates = dates;
+    _loadingDates = false;
+    _selectedDate = _dates[0]['value'] as String;
+    _applyTimesForDate(_selectedDate!, notify: false);
+    setState(() {});
   }
 
-  void _updateTimesForDate(String dateValue) {
+  void _applyTimesForDate(String dateValue, {bool notify = true}) {
     final date = _dates.firstWhere(
       (d) => d['value'] == dateValue,
-      orElse: () => {'blocked_slots': <String>[]},
+      orElse: () => {'slots': <String>[]},
     );
-    final blockedSlots = List<String>.from(date['blocked_slots'] ?? []);
-    
-    final now = DateTime.now();
-    final todayStr = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-    
-    List<String> times = List.from(_allTimes);
-    times.removeWhere((t) => blockedSlots.contains(t));
-    
-    if (dateValue == todayStr) {
-      final currentMinutes = now.hour * 60 + now.minute;
-      times.removeWhere((t) {
-        final startHour = int.parse(t.split(':')[0]);
-        return currentMinutes >= startHour * 60;
-      });
+    final slots = List<String>.from(date['slots'] ?? []);
+    _availableTimes = slots;
+    _selectedTime = slots.isNotEmpty ? slots.first : null;
+
+    if (notify) setState(() {});
+    if (_selectedTime != null) {
+      widget.onSlotSelected(_selectedDate!, _selectedTime!);
     }
-    
-    setState(() {
-      _availableTimes = times;
-      _selectedTime = times.isNotEmpty ? times[0] : null;
-      if (_selectedTime != null) {
-        widget.onSlotSelected(_selectedDate!, _selectedTime!);
-      }
-    });
   }
 
   @override
@@ -118,15 +74,19 @@ class _DeliverySlotsState extends State<DeliverySlots> {
     if (_loadingDates) {
       return Center(child: CircularProgressIndicator(color: context.colors.brand));
     }
-    
+
     if (_dates.isEmpty) {
       return Container(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.colors.error.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text('Доставка недоступна в ближайшие 7 дней', textAlign: TextAlign.center, style: TextStyle(color: context.colors.brand)),
+        child: Text(
+          'Доставка недоступна в ближайшие 7 дней',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: context.colors.brand),
+        ),
       );
     }
 
@@ -135,7 +95,7 @@ class _DeliverySlotsState extends State<DeliverySlots> {
       children: [
         // Заголовок с датой и временем
         Container(
-          padding: EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Text.rich(
             TextSpan(
               children: [
@@ -154,24 +114,24 @@ class _DeliverySlotsState extends State<DeliverySlots> {
           ),
         ),
 
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
 
         // Даты
         Text('Дата', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         SizedBox(
           height: 40,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: _dates.map((d) => Padding(
-              padding: EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.only(right: 6),
               child: GestureDetector(
                 onTap: () {
                   setState(() => _selectedDate = d['value'] as String);
-                  _updateTimesForDate(_selectedDate!);
+                  _applyTimesForDate(_selectedDate!);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: _selectedDate == d['value'] ? context.colors.brandLight : context.colors.surface,
                     borderRadius: BorderRadius.circular(10),
@@ -194,19 +154,23 @@ class _DeliverySlotsState extends State<DeliverySlots> {
           ),
         ),
 
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
 
         // Время
         Text('Время', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
-        SizedBox(height: 6),
+        const SizedBox(height: 6),
         if (_availableTimes.isEmpty)
           Container(
-            padding: EdgeInsets.all(12),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: context.colors.error.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Text('На выбранную дату нет доступных интервалов', textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: context.colors.brand)),
+            child: Text(
+              'На выбранную дату нет доступных интервалов',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: context.colors.brand),
+            ),
           )
         else
           SizedBox(
@@ -214,14 +178,14 @@ class _DeliverySlotsState extends State<DeliverySlots> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: _availableTimes.map((t) => Padding(
-                padding: EdgeInsets.only(right: 6),
+                padding: const EdgeInsets.only(right: 6),
                 child: GestureDetector(
                   onTap: () {
                     setState(() => _selectedTime = t);
                     widget.onSlotSelected(_selectedDate!, _selectedTime!);
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       color: _selectedTime == t ? context.colors.brandLight : context.colors.surface,
                       borderRadius: BorderRadius.circular(10),
@@ -253,6 +217,6 @@ class _DeliverySlotsState extends State<DeliverySlots> {
       (d) => d['value'] == _selectedDate,
       orElse: () => {'full_label': ''},
     );
-    return date['full_label'] as String;
+    return (date['full_label'] ?? '') as String;
   }
 }

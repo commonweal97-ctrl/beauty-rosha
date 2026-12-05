@@ -36,34 +36,13 @@ class _ServiceScreenState extends State<ServiceScreen>
   bool _showSlots = false;
   List<Map<String, dynamic>> _suggestions = [];
   bool _showSuggestions = false;
-  List<Map<String, String>> _dates = [];
+  List<Map<String, dynamic>> _dates = [];
   bool _loadingDates = false;
   bool _ignoreTextChanges = false;
 
   final _allowedCities = ['брянск', 'путевка', 'супонево'];
 
-  final _allTimes = [
-    '09:00-12:00',
-    '12:00-15:00',
-    '15:00-18:00',
-    '18:00-21:00',
-  ];
 
-  final _months = [
-    'января',
-    'февраля',
-    'марта',
-    'апреля',
-    'мая',
-    'июня',
-    'июля',
-    'августа',
-    'сентября',
-    'октября',
-    'ноября',
-    'декабря',
-  ];
-  final _weekdays = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 
   AnimationController? _carouselAnimController;
   late PageController _pageController;
@@ -71,21 +50,11 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   List<String> get _availableTimes {
     if (_selectedDate == null) return [];
-    final now = DateTime.now();
-    final todayStr =
-        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
-
-    List<String> times = List.from(_allTimes);
-
-    if (_selectedDate == todayStr) {
-      final currentMinutes = now.hour * 60 + now.minute;
-      times = times.where((t) {
-        final startHour = int.parse(t.split(':')[0]);
-        return currentMinutes < startHour * 60;
-      }).toList();
-    }
-
-    return times;
+    final row = _dates.firstWhere(
+      (d) => d['value'] == _selectedDate,
+      orElse: () => {'slots': <String>[]},
+    );
+    return List<String>.from(row['slots'] ?? []);
   }
 
   // 🔥 Единый источник цен — /api/service/prices
@@ -156,7 +125,7 @@ class _ServiceScreenState extends State<ServiceScreen>
   void initState() {
     super.initState();
     _loadPrices();
-    _generateDates();
+    _loadSchedule();
     _addressController.addListener(_onAddressChanged);
 
     _carouselAnimController = AnimationController(
@@ -202,61 +171,37 @@ class _ServiceScreenState extends State<ServiceScreen>
     });
   }
 
-  void _generateDates() {
-    final now = DateTime.now();
-    final currentHour = now.hour;
-    final startDate = currentHour < 18 ? now : now.add(const Duration(days: 1));
-
-    final dates = <Map<String, String>>[];
-    for (int i = 0; i < 7; i++) {
-      final date = startDate.add(Duration(days: i));
-      final value =
-          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-      final day = '${date.day}';
-      final month = _months[date.month - 1];
-      final weekday = _weekdays[date.weekday % 7];
-      final label = i == 0 ? 'сегодня' : (i == 1 ? 'завтра' : weekday);
-      dates.add({
-        'value': value,
-        'label': '$day $month',
-        'chip_label': '$day $month, $label',
-      });
-    }
-    _dates = dates;
-    _selectBestDate();
-  }
-
-  Future<void> _selectBestDate() async {
-    if (!mounted) return;
+  Future<void> _loadSchedule() async {
     setState(() => _loadingDates = true);
+    final dates = await DeliveryService.courierSlots();
 
-    for (final date in _dates) {
-      try {
-        final exceptions = await DeliveryService.checkExceptions(
-          date['value']!,
-        );
-        final fullDayBlocked = exceptions['full_day_blocked'] == true;
+    if (!mounted) return;
 
-        if (!fullDayBlocked) {
-          _selectedDate = date['value'];
-          final times = _availableTimes;
-          final blockedSlots = List<String>.from(
-            exceptions['blocked_slots'] ?? [],
-          );
-          final available = times
-              .where((t) => !blockedSlots.contains(t))
-              .toList();
-          _selectedTime = available.isNotEmpty ? available[0] : null;
-          if (_selectedTime != null) break;
-        }
-      } catch (_) {
-        _selectedDate = date['value'];
-        _selectedTime = _availableTimes.isNotEmpty ? _availableTimes[0] : null;
-        if (_selectedTime != null) break;
+    _dates = dates
+        .map((d) => {
+              'value': d['value'] as String,
+              'label': d['display'] as String,
+              'chip_label': d['chip_label'] as String,
+              'slots': List<String>.from(d['slots'] ?? []),
+            })
+        .toList();
+
+    // Выбираем первую дату, где есть слоты
+    _selectedDate = null;
+    _selectedTime = null;
+    for (final d in _dates) {
+      final slots = List<String>.from(d['slots'] ?? []);
+      if (slots.isNotEmpty) {
+        _selectedDate = d['value'] as String;
+        _selectedTime = slots.first;
+        break;
       }
     }
 
-    if (!mounted) return;
+    if (_selectedDate == null && _dates.isNotEmpty) {
+      _selectedDate = _dates.first['value'] as String;
+    }
+
     setState(() => _loadingDates = false);
   }
 
