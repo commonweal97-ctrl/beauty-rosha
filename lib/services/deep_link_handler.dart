@@ -156,6 +156,14 @@ class DeepLinkHandler {
       return;
     }
 
+    // Ozon-style: /profile#reviews (fragment) — как /profile/reviews
+    // Web-семантика: /profile#reviews → секция reviews (единый deep link для web/app)
+    if ((path == '/profile' || path == '/profile/') && uri.fragment == 'reviews') {
+      _goToTab(navState, 3);
+      _push(navState, const ReviewsScreen(initialTab: 1), delayMs: 300);
+      return;
+    }
+
     if (path.startsWith('/profile/reviews')) {
       _goToTab(navState, 3);
       _push(navState, const ReviewsScreen(initialTab: 1), delayMs: 300);
