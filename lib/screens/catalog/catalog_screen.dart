@@ -146,7 +146,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final catalog = context.read<CatalogProvider>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (widget.initialCategoryId != null) {
+      if (widget.searchQuery != null && widget.searchQuery!.isNotEmpty) {
+        // Deep link /search?q=... — открываем с поиском
+        catalog.loadWithParams(
+          context,
+          q: widget.searchQuery,
+          brand: widget.initialBrand,
+        );
+      } else if (widget.initialCategoryId != null) {
         catalog.loadWithParams(
           context,
           categoryId: widget.initialCategoryId,

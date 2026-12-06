@@ -103,7 +103,8 @@ class Product {
       averageRating: (json['average_rating'] ?? 0).toDouble(),
       reviewCount: json['review_count'] ?? 0,
       attributes: attributes,
-      badge: json['badge'],
+      // Ozon-fix: badge — строка (text), fallback из badges.text (для /api/search).
+      badge: json['badge'] ?? (json['badges'] is Map ? json['badges']['text'] : null),
       videoUrl: videoUrl,
       saleDateFrom: json['sale_date_from'] != null 
           ? DateTime.tryParse(json['sale_date_from'].toString()) 

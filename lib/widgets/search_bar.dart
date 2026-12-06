@@ -85,7 +85,7 @@ class _SearchBarState extends State<AppSearchBar> {
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
-            height: 51, // Ozon-fix: +5px (выше)
+            constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -108,14 +108,15 @@ class _SearchBarState extends State<AppSearchBar> {
               },
               style: TextStyle(
                 color: context.colors.textPrimary,
-                fontSize: 18,
+                fontSize: 20,
               ),
               textAlignVertical: TextAlignVertical.center,
               decoration: InputDecoration(
                 hintText: 'Поиск по товарам...',
                 hintStyle: TextStyle(
                   color: context.colors.textDisabled,
-                  fontSize: 16,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
                 ),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
@@ -124,8 +125,8 @@ class _SearchBarState extends State<AppSearchBar> {
                 ),
                 prefixIcon: Icon(
                   Icons.search,
-                  color: context.colors.textMuted,
-                  size: 22,
+                  color: context.colors.brand,
+                  size: 26,
                 ),
                 suffixIcon: _controller.text.isNotEmpty
                     ? GestureDetector(
