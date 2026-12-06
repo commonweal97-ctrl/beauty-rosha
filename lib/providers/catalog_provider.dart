@@ -1,5 +1,6 @@
 // lib/providers/catalog_provider.dart
 import 'package:flutter/material.dart';
+import '../services/search_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:provider/provider.dart';
 
@@ -24,6 +25,7 @@ class CatalogProvider extends ChangeNotifier {
 
   int? _categoryId;
   String? _brand;
+  String? _searchQuery;
   String? _color;
   String _sort = 'popular';
   double? _priceFrom;
@@ -80,10 +82,12 @@ class CatalogProvider extends ChangeNotifier {
     BuildContext context, {
     int? categoryId,
     String? brand,
+    String? q,
   }) async {
     _isLoading = false;
     _categoryId = categoryId;
     _brand = brand;
+    _searchQuery = q; // 🔥 СОХРАНЯЕМ ПОИСКОВЫЙ ЗАПРОС
     _currentPage = 1;
     _hasMore = true;
     _products = [];
@@ -147,30 +151,68 @@ class CatalogProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
-    try {      final result = await CatalogService.getProducts(
-        page: _currentPage,
-        categoryId: _categoryId,
-        brand: _brand,
-      color: _color,
-        sort: _sort,
-        priceFrom: _priceFrom,
-        priceTo: _priceTo,
-        stock: _stock,
-      );
+    try {
+      // 🔥 Выбор: поиск или каталог
+      if (_searchQuery != null && _searchQuery!.isNotEmpty) {
+        // Используем SearchService (возвращает Map, приводим к CatalogResult)
+        final searchResult = await SearchService.search(
+          _searchQuery!,
+          page: _currentPage,
+          brand: _brand,
+          color: _color,
+          priceFrom: _priceFrom,
+          priceTo: _priceTo,
+          stock: _stock,
+          categoryId: _categoryId,
+        );
 
-      if (refresh) {
-        _products = result.products;
-        _minPrice = result.minPrice;
-        _maxPrice = result.maxPrice;
-        _badges = result.badges;
+        // Приводим Map к CatalogResult (если SearchService возвращает Map)
+        // Но SearchService.search возвращает Map<String, dynamic> — нужно преобразовать
+        // Проще: SearchService.search должен возвращать CatalogResult (или мы приводим вручную)
+        // Пока временно: если есть products — используем
+        if (searchResult.containsKey('products')) {
+          final products = (searchResult['products'] as List?)
+              ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
+              .toList() ?? <Product>[];
+          _products = products;
+          _minPrice = (searchResult['minPrice'] as num?)?.toDouble() ?? 0;
+          _maxPrice = (searchResult['maxPrice'] as num?)?.toDouble() ?? 0;
+          _badges = (searchResult['badges'] as List?)
+              ?.map((e) => Map<String, dynamic>.from(e as Map))
+              .toList() ?? <Map<String, dynamic>>[];
+          _total = (searchResult['total'] as num?)?.toInt() ?? _products.length;
+          _hasMore = _products.length >= 24 && _products.length < _total;
+        }
       } else {
-        final existingIds = _products.map((p) => p.id).toSet();
-        final newProducts = result.products
-            .where((p) => !existingIds.contains(p.id))
-            .toList();
+        // Обычный каталог
+        final result = await CatalogService.getProducts(
+          page: _currentPage,
+          categoryId: _categoryId,
+          brand: _brand,
+          color: _color,
+          sort: _sort,
+          priceFrom: _priceFrom,
+          priceTo: _priceTo,
+          stock: _stock,
+        );
 
-        _products.addAll(newProducts);
-        _badges.addAll(result.badges);
+        if (refresh) {
+          _products = result.products;
+          _minPrice = result.minPrice;
+          _maxPrice = result.maxPrice;
+          _badges = result.badges;
+        } else {
+          final existingIds = _products.map((p) => p.id).toSet();
+          final newProducts = result.products
+              .where((p) => !existingIds.contains(p.id))
+              .toList();
+
+          _products.addAll(newProducts);
+          _badges.addAll(result.badges);
+        }
+
+        _total = result.total;
+        _hasMore = result.products.length >= 24 && _products.length < _total;
       }
 
       _applyBadges();
@@ -180,9 +222,7 @@ class CatalogProvider extends ChangeNotifier {
         _precacheFirstImages(context);
       }
 
-      _total = result.total;
-      _hasMore = result.products.length >= 24 && _products.length < _total;
-
+      // _total и _hasMore устанавливаются внутри веток (каталог/поиск)
       if (_hasMore) _currentPage++;
 
       if (context.mounted) {
