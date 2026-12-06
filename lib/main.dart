@@ -16,6 +16,7 @@ import 'core/route_observer.dart';
 import 'providers/auth_provider.dart';
 import 'providers/cart_provider.dart';
 import 'providers/catalog_provider.dart';
+import 'providers/search_provider.dart';
 import 'providers/currency_provider.dart';
 import 'providers/recommendation_provider.dart';
 import 'providers/city_provider.dart';
@@ -237,6 +238,7 @@ void main() async {
         ChangeNotifierProvider.value(value: authProvider),
         ChangeNotifierProvider.value(value: cartProvider),
         ChangeNotifierProvider(create: (_) => CatalogProvider()),
+        ChangeNotifierProvider(create: (_) => SearchProvider()),
         ChangeNotifierProvider.value(value: currencyProvider),
         ChangeNotifierProvider.value(value: homeRecommendationProvider),
         ChangeNotifierProvider(create: (_) => ProfileRecommendationProvider()),

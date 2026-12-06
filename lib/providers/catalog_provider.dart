@@ -14,6 +14,8 @@ class CatalogProvider extends ChangeNotifier {
   static const _logTag = 'CatalogProvider';
 
   List<Product> _products = [];
+  double _minPrice = 0;
+  double _maxPrice = 0;
   bool _isLoading = false;
   bool _hasMore = true;
   int _currentPage = 1;
@@ -22,6 +24,7 @@ class CatalogProvider extends ChangeNotifier {
 
   int? _categoryId;
   String? _brand;
+  String? _color;
   String _sort = 'popular';
   double? _priceFrom;
   double? _priceTo;
@@ -36,12 +39,15 @@ class CatalogProvider extends ChangeNotifier {
   String _categoryName = 'Каталог';
 
   List<Product> get products => _products;
+  double get minPrice => _minPrice;
+  double get maxPrice => _maxPrice;
   bool get isLoading => _isLoading;
   bool get hasMore => _hasMore;
   int get total => _total;
   String? get error => _error;
   int? get categoryId => _categoryId;
   String? get brand => _brand;
+  String? get color => _color;
   String get sort => _sort;
   double? get priceFrom => _priceFrom;
   double? get priceTo => _priceTo;
@@ -94,7 +100,7 @@ class CatalogProvider extends ChangeNotifier {
       final cat = _categories.where((c) => c.id == categoryId).toList();
       _categoryName = cat.isNotEmpty ? cat.first.name : 'Каталог';
     } else if (brand != null) {
-      _categoryName = brand;
+      if (_categoryId == null) { _categoryName = brand; }
     } else {
       _categoryName = 'Каталог';
     }
@@ -141,11 +147,11 @@ class CatalogProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
-    try {
-      final result = await CatalogService.getProducts(
+    try {      final result = await CatalogService.getProducts(
         page: _currentPage,
         categoryId: _categoryId,
         brand: _brand,
+      color: _color,
         sort: _sort,
         priceFrom: _priceFrom,
         priceTo: _priceTo,
@@ -154,6 +160,8 @@ class CatalogProvider extends ChangeNotifier {
 
       if (refresh) {
         _products = result.products;
+        _minPrice = result.minPrice;
+        _maxPrice = result.maxPrice;
         _badges = result.badges;
       } else {
         final existingIds = _products.map((p) => p.id).toSet();
@@ -206,8 +214,7 @@ class CatalogProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
-    try {
-      final result = await CatalogService.getProducts(
+    try {      final result = await CatalogService.getProducts(
         page: _currentPage,
         categoryId: _categoryId,
         brand: _brand,
@@ -260,10 +267,14 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setColor(String? c) {
+    _color = c;
+    notifyListeners();
+  }
+
   void setBrand(String? brand) {
     if (_brand == brand) return;
-    _brand = brand;
-    loadCategories();
+    _brand = brand;    loadCategories();
     notifyListeners();
   }
 

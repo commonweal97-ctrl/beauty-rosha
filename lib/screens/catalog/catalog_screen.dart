@@ -10,7 +10,14 @@ import '../../core/app_logger.dart';
 import '../../models/brand.dart';
 import '../../models/category.dart';
 import '../../models/product.dart';
+import '../../models/filter_result.dart';
 import '../../providers/catalog_provider.dart';
+import '../../providers/search_provider.dart';
+import '../../widgets/search_bar.dart';
+import '../../widgets/search_suggestions.dart';
+import '../../widgets/search_results.dart';
+import '../../services/filters_service.dart';
+import '../../providers/currency_provider.dart';
 import '../../providers/favorite_brands_provider.dart';
 import '../../providers/recommendation_provider.dart';
 import '../../services/analytics_service.dart';
@@ -18,12 +25,15 @@ import '../../services/api_service.dart';
 import '../../widgets/image_loader.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/scroll_to_top_button.dart';
-import 'search_screen.dart';
 import '../../core/adaptive_grid.dart';
+import '../main_shell.dart';
+import 'filter_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
   final int? initialCategoryId;
   final String? initialBrand;
+  /// Ozon-fix: открыть сразу в режиме поиска (фокус на SearchBar).
+  final bool initialSearch;
   final String? initialSort;
   final String? searchQuery;
   final bool fromMenu;
@@ -32,6 +42,7 @@ class CatalogScreen extends StatefulWidget {
     super.key,
     this.initialCategoryId,
     this.initialBrand,
+    this.initialSearch = false,
     this.initialSort,
     this.searchQuery,
     this.fromMenu = false,
@@ -42,6 +53,8 @@ class CatalogScreen extends StatefulWidget {
 }
 
 class _CatalogScreenState extends State<CatalogScreen> {
+  bool _isSearchActive = false;
+  bool _hadResultsBeforeFocus = false; // Ozon-fix: были ли результаты до фокуса
   static const _logTag = 'CatalogScreen';
 
   final ScrollController _scrollController = ScrollController();
@@ -121,6 +134,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
   void initState() {
     super.initState();
     AnalyticsService.logScreen('catalog');
+    // Ozon-fix: белые системные иконки (батарея, Wi-Fi) на красном фоне.
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: Brightness.light, // Android
+      statusBarBrightness: Brightness.dark, // iOS
+    ));
+    if (widget.initialSearch) {
+      _isSearchActive = true;
+    }
     final catalog = context.read<CatalogProvider>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -348,10 +370,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 catalog.sort == s['key'],
                 () {
                   Navigator.pop(ctx);
-                  catalog.setSort(s['key']!);
-                  _resetAlsoProducts();
-                  _scrollToTop();
-                  catalog.loadProducts(context, refresh: true);
+                  final search = context.read<SearchProvider>();
+                  if (search.isSearching) {
+                    search.setSort(s['key']!);
+                  } else {
+                    catalog.setSort(s['key']!);
+                    _resetAlsoProducts();
+                    _scrollToTop();
+                    catalog.loadProducts(context, refresh: true);
+                  }
                 },
               ),
             ),
@@ -412,8 +439,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   void _showPriceSheet() {
     final catalog = context.read<CatalogProvider>();
-    _priceFromController.text = catalog.priceFrom?.toString() ?? '';
-    _priceToController.text = catalog.priceTo?.toString() ?? '';
+    // Ozon-fix: цены в БД/каталоге — RUB. Пользователь видит BYN (RUB / rate).
+    final currency = context.read<CurrencyProvider>();
+    _priceFromController.text = catalog.priceFrom != null
+        ? currency.convert(catalog.priceFrom!).toStringAsFixed(0)
+        : '';
+    _priceToController.text = catalog.priceTo != null
+        ? currency.convert(catalog.priceTo!).toStringAsFixed(0)
+        : '';
 
     showModalBottomSheet(
       context: context,
@@ -441,11 +474,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
             SizedBox(height: 20),
             Text(
-              'Цена, ₽',
+              'Цена, ${currency.symbol}',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: context.colors.textPrimary,
+                fontFamily: currency.fontFamily,
               ),
             ),
             SizedBox(height: 20),
@@ -477,10 +511,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     child: OutlinedButton(
                       onPressed: () {
                         Navigator.pop(ctx);
-                        catalog.setPriceRange(null, null);
-                        _resetAlsoProducts();
-                        _scrollToTop();
-                        catalog.loadProducts(context, refresh: true);
+                        _applyFilter(priceFrom: null, priceTo: null);
                       },
                       style: OutlinedButton.styleFrom(
                         padding:
@@ -511,10 +542,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       final to =
                           double.tryParse(_priceToController.text);
                       Navigator.pop(ctx);
-                      catalog.setPriceRange(from, to);
-                      _resetAlsoProducts();
-                      _scrollToTop();
-                      catalog.loadProducts(context, refresh: true);
+                      _applyFilter(
+                        priceFrom: from?.toString(),
+                        priceTo: to?.toString(),
+                      );
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.brand,
@@ -543,10 +574,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  void _showBrandSheet() {
+  void _showColorSheet() {
     final catalog = context.read<CatalogProvider>();
-    final brands = catalog.brandsList;
     final searchController = TextEditingController();
+
+    // Ozon-fix: future/query/allColors — ВНЕ StatefulBuilder,
+    // иначе setSheetState пересоздаёт builder и сбрасывает query.
+    final Future<List<Map<String, dynamic>>> future = _loadColorsForSheet(catalog);
+    List<Map<String, dynamic>> allColors = [];
+    String query = '';
 
     showModalBottomSheet(
       context: context,
@@ -555,7 +591,320 @@ class _CatalogScreenState extends State<CatalogScreen> {
       useRootNavigator: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
-          List<Brand> filteredBrands = List.from(brands);
+          // Ozon-fix: цвета — с сервера (FiltersService.colors).
+
+          return FutureBuilder<List<Map<String, dynamic>>>(
+            future: future,
+            builder: (ctx, snap) {
+              if (snap.connectionState == ConnectionState.waiting) {
+                return _buildColorSheetLoading(ctx);
+              }
+              allColors = snap.data ?? [];
+              final filtered = query.isEmpty
+                  ? allColors
+                  : allColors
+                      .where((c) =>
+                          (c['name'] ?? '')
+                              .toString()
+                              .toLowerCase()
+                              .contains(query.toLowerCase()))
+                      .toList();
+
+              return GestureDetector(
+                onTap: () => Navigator.pop(ctx),
+                child: Container(
+                  color: Colors.transparent,
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: DraggableScrollableSheet(
+                      initialChildSize: 0.7,
+                      minChildSize: 0.4,
+                      maxChildSize: 0.95,
+                      builder: (ctx, scrollController) => Container(
+                        padding: EdgeInsets.only(
+                          bottom: MediaQuery.of(ctx).viewInsets.bottom,
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.colors.surface,
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(24)),
+                        ),
+                        child: Column(
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+                              child: Column(
+                                children: [
+                                  Center(
+                                    child: Container(
+                                      width: 40,
+                                      height: 4,
+                                      decoration: BoxDecoration(
+                                        color: context.colors.border,
+                                        borderRadius: BorderRadius.circular(2),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 16),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      'Цвет',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w700,
+                                        color: context.colors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 12),
+                                  Container(
+                                    height: 44,
+                                    decoration: BoxDecoration(
+                                      color: context.colors.surfaceAlt,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: TextField(
+                                      controller: searchController,
+                                      onChanged: (val) => setSheetState(() {
+                                        query = val;
+                                      }),
+                                      decoration: InputDecoration(
+                                        hintText: 'Поиск цвета...',
+                                        hintStyle: TextStyle(
+                                          color: context.colors.textDisabled,
+                                          fontSize: 14,
+                                        ),
+                                        prefixIcon: Icon(
+                                          Icons.search,
+                                          color: context.colors.textDisabled,
+                                          size: 20,
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding:
+                                            EdgeInsets.symmetric(vertical: 12),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                ],
+                              ),
+                            ),
+                            Expanded(
+                              child: filtered.isEmpty
+                                  ? Center(
+                                      child: Text(
+                                        'Цвета не найдены',
+                                        style: TextStyle(
+                                          color: context.colors.textMuted,
+                                        ),
+                                      ),
+                                    )
+                                  : ListView.builder(
+                                      controller: scrollController,
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 20),
+                                      itemCount: filtered.length + 1,
+                                      itemBuilder: (ctx, i) {
+                                        if (i == 0) {
+                                          // «Все цвета» (сброс)
+                                          return _colorRow(
+                                            ctx,
+                                            null,
+                                            'Все цвета',
+                                            catalog.color == null,
+                                            () {
+                                              Navigator.pop(ctx);
+                                              _applyFilter(color: null);
+                                            },
+                                          );
+                                        }
+                                        final c = filtered[i - 1];
+                                        final name =
+                                            (c['name'] ?? '').toString();
+                                        final hex =
+                                            (c['hex'] ?? '#ccc').toString();
+                                        final isSelected = catalog.color == name;
+                                        return _colorRow(
+                                          ctx,
+                                          hex,
+                                          name,
+                                          isSelected,
+                                          () {
+                                            Navigator.pop(ctx);
+                                            _applyFilter(color: name);
+                                          },
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    ),
+                  ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Future<List<Map<String, dynamic>>> _loadColorsForSheet(
+      CatalogProvider catalog) async {
+    final search = context.read<SearchProvider>();
+    if (search.isSearching) {
+      return await FiltersService.colors(
+        q: search.query,
+        brand: search.brand,
+        priceFrom: search.priceFrom != null && search.priceFrom!.isNotEmpty
+            ? double.tryParse(search.priceFrom!)
+            : null,
+        priceTo: search.priceTo != null && search.priceTo!.isNotEmpty
+            ? double.tryParse(search.priceTo!)
+            : null,
+        stock: search.stock,
+      );
+    }
+    return await FiltersService.colors(
+      brand: catalog.brand,
+      categoryId: catalog.categoryId,
+      priceFrom: catalog.priceFrom,
+      priceTo: catalog.priceTo,
+      stock: catalog.stock,
+    );
+  }
+
+  Widget _buildColorSheetLoading(BuildContext ctx) {
+    return Container(
+      height: 200,
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Center(child: CircularProgressIndicator()),
+    );
+  }
+
+  Widget _colorRow(
+    BuildContext ctx,
+    String? hex,
+    String name,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
+    Color color = Colors.transparent;
+    if (hex != null) {
+      try {
+        var h = hex.replaceAll('#', '');
+        if (h.length == 3) h = h.split('').map((c) => '$c$c').join();
+        color = Color(int.parse('FF$h', radix: 16));
+      } catch (_) {}
+    }
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        margin: EdgeInsets.only(bottom: 8),
+        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? context.colors.brandLight
+              : context.colors.surfaceAlt,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? context.colors.brand : Colors.transparent,
+          ),
+        ),
+        child: Row(
+          children: [
+            if (hex != null) ...[
+              Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: color,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: context.colors.border),
+                ),
+              ),
+              SizedBox(width: 12),
+            ],
+            Expanded(
+              child: Text(
+                name,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: isSelected
+                      ? context.colors.brand
+                      : context.colors.textSecondary,
+                ),
+              ),
+            ),
+            if (isSelected)
+              Icon(Icons.check, size: 18, color: context.colors.brand),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showBrandSheet() async {
+    final catalog = context.read<CatalogProvider>();
+    final search = context.read<SearchProvider>();
+    final searchController = TextEditingController();
+
+    // Ozon-fix: в режиме поиска — бренды из выборки (FiltersService.brands с q).
+    List<Brand> brands;
+    if (search.isSearching) {
+      final list = await FiltersService.brands(
+        q: search.query,
+        brand: search.brand,
+        priceFrom: search.priceFrom != null && search.priceFrom!.isNotEmpty
+            ? double.tryParse(search.priceFrom!)
+            : null,
+        priceTo: search.priceTo != null && search.priceTo!.isNotEmpty
+            ? double.tryParse(search.priceTo!)
+            : null,
+        stock: search.stock,
+      );
+      brands = list.map((m) {
+        final name = (m['name'] ?? '').toString();
+        return Brand(
+          id: (m['id'] ?? 0) as int?,
+          name: name,
+          logoUrl: (m['logo_url'] ?? '').toString(),
+          initials: (m['initials'] ?? '').toString().isNotEmpty
+              ? (m['initials'] ?? '').toString()
+              : (name.isNotEmpty
+                  ? name.substring(0, name.length < 2 ? name.length : 2).toUpperCase()
+                  : '?'),
+        );
+      }).toList();
+    } else {
+      brands = catalog.brandsList;
+    }
+    if (!mounted) return;
+    // Ozon-fix: query — ВНЕ StatefulBuilder, иначе setSheetState сбрасывает поиск.
+    String query = '';
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      useRootNavigator: true,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final filteredBrands = query.isEmpty
+              ? List<Brand>.from(brands)
+              : brands
+                  .where((b) =>
+                      b.name.toLowerCase().contains(query.toLowerCase()))
+                  .toList();
 
           return GestureDetector(
             onTap: () => Navigator.pop(ctx),
@@ -615,15 +964,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 child: TextField(
                                   controller: searchController,
                                   onChanged: (val) => setSheetState(() {
-                                    filteredBrands = val.isEmpty
-                                        ? List.from(brands)
-                                        : brands
-                                            .where((b) => b.name
-                                                .toLowerCase()
-                                                .contains(
-                                                  val.toLowerCase(),
-                                                ))
-                                            .toList();
+                                    query = val;
                                   }),
                                   decoration: InputDecoration(
                                     hintText: 'Поиск бренда...',
@@ -821,8 +1162,31 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
+  void _applyFilter({String? color, String? stock, String? brand, String? priceFrom, String? priceTo}) {
+    final search = context.read<SearchProvider>();
+    if (search.isSearching) {
+      search.applyFilters(color: color, stock: stock, brand: brand, priceFrom: priceFrom, priceTo: priceTo);
+    } else {
+      final catalog = context.read<CatalogProvider>();
+      if (color != null) catalog.setColor(color);
+      if (stock != null) catalog.setStock(stock);
+      if (brand != null) catalog.setBrand(brand);
+      if (priceFrom != null || priceTo != null) {
+        catalog.setPriceRange(
+          priceFrom != null && priceFrom.isNotEmpty ? double.tryParse(priceFrom) : null,
+          priceTo != null && priceTo.isNotEmpty ? double.tryParse(priceTo) : null,
+        );
+      }
+      _resetAlsoProducts();
+      _scrollToTop();
+      catalog.loadProducts(context, refresh: true);
+    }
+  }
+
   void _showStockSheet() {
     final catalog = context.read<CatalogProvider>();
+    final search = context.read<SearchProvider>();
+    final currentStock = search.isSearching ? search.stock : catalog.stock;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -856,30 +1220,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            _buildStockOption('Все товары', 'all', catalog.stock, () {
+            _buildStockOption('Все товары', 'all', currentStock, () {
               Navigator.pop(ctx);
-              catalog.setStock('all');
-              _resetAlsoProducts();
-              _scrollToTop();
-              catalog.loadProducts(context, refresh: true);
+              _applyFilter(stock: 'all');
             }),
-            _buildStockOption('В наличии', 'in_stock', catalog.stock, () {
+            _buildStockOption('В наличии', 'in_stock', currentStock, () {
               Navigator.pop(ctx);
-              catalog.setStock('in_stock');
-              _resetAlsoProducts();
-              _scrollToTop();
-              catalog.loadProducts(context, refresh: true);
+              _applyFilter(stock: 'in_stock');
             }),
             _buildStockOption(
               'Нет в наличии',
               'out_of_stock',
-              catalog.stock,
+              currentStock,
               () {
                 Navigator.pop(ctx);
-                catalog.setStock('out_of_stock');
-                _resetAlsoProducts();
-                _scrollToTop();
-                catalog.loadProducts(context, refresh: true);
+                _applyFilter(stock: 'out_of_stock');
               },
             ),
             const SizedBox(height: 12),
@@ -990,515 +1345,89 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
     );
   }
-
-  void _showFiltersSheet() {
+  Future<void> _showFiltersSheet() async {
     final catalog = context.read<CatalogProvider>();
-    final brands = catalog.brandsList;
-    List<Category> categories = catalog.categories;
-    _priceFromController.text = catalog.priceFrom?.toString() ?? '';
-    _priceToController.text = catalog.priceTo?.toString() ?? '';
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          return DraggableScrollableSheet(
-            initialChildSize: 0.9,
-            minChildSize: 0.5,
-            maxChildSize: 0.95,
-            builder: (ctx, scrollController) => Container(
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
-              ),
-              child: ListView(
-                controller: scrollController,
-                padding: EdgeInsets.all(20),
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: context.colors.border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Все фильтры',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => Navigator.pop(ctx),
-                        child: Container(
-                          width: 32,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: context.colors.surfaceAlt,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(
-                            Icons.close,
-                            size: 18,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 24),
-                  if (categories.isNotEmpty) ...[
-                    Text(
-                      'Категория',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: context.colors.textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _showCategorySheet();
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                catalog.categoryId != null
-                                    ? categories
-                                        .firstWhere(
-                                          (c) =>
-                                              c.id == catalog.categoryId,
-                                          orElse: () => categories.first,
-                                        )
-                                        .name
-                                    : 'Все категории',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: catalog.categoryId != null
-                                      ? context.colors.textPrimary
-                                      : context.colors.textMuted,
-                                ),
-                              ),
-                            ),
-                            Icon(
-                              Icons.keyboard_arrow_down,
-                              color: context.colors.textMuted,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 24),
-                  ],
-                  Text(
-                    'Наличие',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      _buildFilterOption(
-                        'Все',
-                        'all',
-                        catalog.stock,
-                        () {
-                          setSheetState(() {
-                            catalog.setStock('all');
-                          });
-                        },
-                      ),
-                      _buildFilterOption(
-                        'В наличии',
-                        'in_stock',
-                        catalog.stock,
-                        () {
-                          setSheetState(() {
-                            catalog.setStock('in_stock');
-                          });
-                        },
-                      ),
-                      _buildFilterOption(
-                        'Нет в наличии',
-                        'out_of_stock',
-                        catalog.stock,
-                        () {
-                          setSheetState(() {
-                            catalog.setStock('out_of_stock');
-                          });
-                        },
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 24),
-                  Text(
-                    'Цена, ₽',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                  SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _buildPriceInput(
-                          'От',
-                          _priceFromController,
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          '—',
-                          style: TextStyle(color: context.colors.textMuted),
-                        ),
-                      ),
-                      Expanded(
-                        child:
-                            _buildPriceInput('До', _priceToController),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        final from =
-                            double.tryParse(_priceFromController.text);
-                        final to =
-                            double.tryParse(_priceToController.text);
-                        catalog.setPriceRange(from, to);
-                        setSheetState(() {});
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: context.colors.brand,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'Применить цену',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  if (brands.isNotEmpty) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Бренд',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: () {
-                            setSheetState(() {
-                              catalog.setBrand(null);
-                            });
-                          },
-                          child: Text(
-                            'Сбросить',
-                            style: TextStyle(
-                              color: context.colors.brand,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 12),
-                    Container(
-                      height: 44,
-                      margin: EdgeInsets.only(bottom: 12),
-                      decoration: BoxDecoration(
-                        color: context.colors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: TextField(
-                        decoration: InputDecoration(
-                          hintText: 'Поиск бренда...',
-                          hintStyle: TextStyle(
-                            color: context.colors.textDisabled,
-                            fontSize: 14,
-                          ),
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: context.colors.textDisabled,
-                            size: 20,
-                          ),
-                          border: InputBorder.none,
-                          contentPadding:
-                              const EdgeInsets.symmetric(vertical: 12),
-                        ),
-                        onChanged: (val) {
-                          setSheetState(() {});
-                        },
-                      ),
-                    ),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _buildBrandChip(
-                          'Все бренды',
-                          null,
-                          catalog.brand,
-                          () {
-                            setSheetState(() {
-                              catalog.setBrand(null);
-                            });
-                          },
-                        ),
-                        ...brands.map(
-                          (brand) => _buildBrandChip(
-                            brand.name,
-                            brand.logoUrl,
-                            catalog.brand,
-                            () {
-                              setSheetState(() {
-                                catalog.setBrand(brand.name);
-                              });
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(height: 24),
-                  ],
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () {
-                            catalog.resetFilters();
-                            catalog.setStock('in_stock');
-                            setSheetState(() {});
-                          },
-                          style: OutlinedButton.styleFrom(
-                            padding:
-                                EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            side: BorderSide(color: context.colors.border),
-                          ),
-                          child: Text(
-                            'Сбросить',
-                            style: TextStyle(
-                              color: context.colors.textSecondary,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(ctx);
-                            final from =
-                                double.tryParse(_priceFromController.text);
-                            final to =
-                                double.tryParse(_priceToController.text);
-                            catalog.setPriceRange(from, to);
-                            _resetAlsoProducts();
-                            _scrollToTop();
-                            catalog.loadProducts(context, refresh: true);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: context.colors.brand,
-                            foregroundColor: Colors.white,
-                            padding:
-                                const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          child: const Text(
-                            'Применить',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            ),
-          );
-        },
+    // Ozon-fix: FilterScreen возвращает FilterResult (свой локальный state),
+    // CatalogScreen применяет к СВОЕМУ (shell) catalog → loadProducts (API с фильтрами).
+    final result = await MainShell.push<FilterResult?>(
+      context,
+      FilterScreen(
+        categoryId: catalog.categoryId,
+        brand: catalog.brand,
+        priceFrom: catalog.priceFrom,
+        priceTo: catalog.priceTo,
+        stock: catalog.stock,
+        minPrice: catalog.minPrice,
+        maxPrice: catalog.maxPrice,
       ),
+      fullscreen: true,
     );
+
+    if (result == null) return; // закрыли без «Применить»
+    if (!mounted) return; // async gap: виджет мог быть размонтирован
+
+    // Применяем результат к shell catalog.
+    // Ozon-fix: categoryId — контекст экрана, НЕ фильтр. Не трогаем.
+    if (result.brand != catalog.brand) {
+      catalog.setBrand(result.brand);
+    }
+    if (result.color != catalog.color) {
+      catalog.setColor(result.color);
+    }
+    if (result.stock != null && result.stock != catalog.stock) {
+      catalog.setStock(result.stock!);
+    }
+    // Ozon-fix: цена в фильтре — в валюте пользователя (BYN).
+    // Бэкенд фильтрует в RUB → конвертируем BYN → RUB.
+    final currency = context.read<CurrencyProvider>();
+    double? priceFromRub = result.priceFrom;
+    double? priceToRub = result.priceTo;
+    if (currency.currency != 'RUB') {
+      if (priceFromRub != null) priceFromRub = priceFromRub * currency.rate;
+      if (priceToRub != null) priceToRub = priceToRub * currency.rate;
+    }
+    if (priceFromRub != catalog.priceFrom || priceToRub != catalog.priceTo) {
+      catalog.setPriceRange(priceFromRub, priceToRub);
+    }
+
+    // Загружаем товары с новыми фильтрами (API /api/products?brand=...&category_id=...).
+    catalog.loadProducts(context, refresh: true);
+
+    // UI: сброс «показать ещё» и скролл вверх.
+    _resetAlsoProducts();
+    _scrollToTop();
   }
 
-  Widget _buildFilterOption(
-    String label,
-    String value,
-    String current,
-    VoidCallback onTap,
-  ) {
-    final isSelected = current == value;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.colors.brand
-              : context.colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: isSelected
-                ? Colors.white
-                : context.colors.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBrandChip(
-    String name,
-    String? logoUrl,
-    String? selectedBrand,
-    VoidCallback onTap,
-  ) {
-    final isSelected = selectedBrand == name ||
-        (name == 'Все бренды' && selectedBrand == null);
-    final initials = name == 'Все бренды'
-        ? '⊕'
-        : name.isNotEmpty
-            ? name.substring(0, 2).toUpperCase()
-            : '?';
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.colors.brandLight
-              : context.colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? context.colors.brand
-                : Colors.transparent,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Center(
-                child: logoUrl != null && logoUrl.isNotEmpty
-                    ? ImageLoader(
-                        imageUrl: logoUrl,
-                        width: 24,
-                        height: 24,
-                        borderRadius: 6,
-                        errorIcon: Icons.business,
-                        errorIconSize: 12,
-                      )
-                    : Text(
-                        initials,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? context.colors.brand
-                              : context.colors.textMuted,
-                        ),
-                      ),
-              ),
-            ),
-            SizedBox(width: 8),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: isSelected
-                    ? context.colors.brand
-                    : context.colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildPriceInput(
     String label,
     TextEditingController controller,
   ) {
+    final currency = context.watch<CurrencyProvider>();
+    final rate = currency.rate > 0 ? currency.rate : 1.0;
+    final minPrice = context.read<CatalogProvider>().minPrice;
+    final maxPrice = context.read<CatalogProvider>().maxPrice;
+    final hint = label == 'От'
+        ? (minPrice > 0 ? (minPrice / rate).toStringAsFixed(0) : label)
+        : (maxPrice > 0 ? (maxPrice / rate).toStringAsFixed(0) : label);
     return TextField(
       controller: controller,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
-        hintText: label,
+        hintText: hint,
         hintStyle: TextStyle(color: context.colors.textMuted),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 14, right: 6),
+          child: Text(
+            currency.symbol,
+            style: TextStyle(
+              fontSize: currency.fontFamily == 'NBRB' ? 22 : 16,
+              fontFamily: currency.fontFamily,
+              color: context.colors.textMuted,
+            ),
+          ),
+        ),
+        prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
         filled: true,
         fillColor: context.colors.surfaceAlt,
         border: OutlineInputBorder(
@@ -1514,9 +1443,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  String _getTitle(CatalogProvider catalog) {
-    return catalog.categoryName;
-  }
 
   String _pluralItems(int n) {
     final m10 = n % 10, m100 = n % 100;
@@ -1527,11 +1453,43 @@ class _CatalogScreenState extends State<CatalogScreen> {
     return 'товаров';
   }
 
+  Widget _buildSearchBody() {
+    final search = context.watch<SearchProvider>();
+    if (search.isSearching) {
+      return SearchResults(
+        scrollController: _scrollController,
+        onPriceTap: _showPriceSheet,
+        onBrandTap: _showBrandSheet,
+        onStockTap: _showStockSheet,
+        onColorTap: _showColorSheet,
+        onResetTap: () {
+          search.clearSearch();
+          setState(() {});
+        },
+        hasPrice: _priceFromController.text.isNotEmpty || _priceToController.text.isNotEmpty,
+        hasBrand: search.query.isNotEmpty,
+        hasStock: true,
+        hasColor: false,
+        hasAnyFilter: search.query.isNotEmpty,
+      );
+    }
+    return SearchSuggestions(
+      onOpenPage: (url) {
+        Navigator.pushNamed(context, url);
+      },
+      onApplySearch: () {},
+    );
+  }
+
+
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final hasBrand = catalog.brand != null && catalog.brand!.isNotEmpty;
+    // Ozon-fix: если есть categoryId (Гель) — заголовок = категория, НЕ бренд.
+    // SearchBar/скрытый заголовок — только для «чистого» бренда (без категории).
+    final hasCategory = catalog.categoryId != null;
+    final hasBrand = !hasCategory && catalog.brand != null && catalog.brand!.isNotEmpty;
 
     String? brandLogo;
     int? brandId;
@@ -1552,93 +1510,149 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     return Scaffold(
       backgroundColor: context.colors.surface,
-      appBar: AppBar(
-         systemOverlayStyle: const SystemUiOverlayStyle(
-           statusBarColor: Colors.transparent,
-           statusBarIconBrightness: Brightness.light,
-           statusBarBrightness: Brightness.dark,
-         ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: hasBrand
-            ? SizedBox.shrink()
-            : Text(
-                _getTitle(catalog),
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-        centerTitle: true,
+      // WB-style: розовая шапка (стрелка, название, сортировка, фильтры).
+      // В поиске — свой header (без дубля).
+      appBar: _isSearchActive ? null : AppBar(
         backgroundColor: context.colors.brand,
         elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          onPressed: () {
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            } else {
+              setState(() => _isSearchActive = true);
+            }
+          },
+        ),
+        title: Consumer<CatalogProvider>(
+          builder: (context, catalog, _) => Text(
+            catalog.categoryName,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         actions: [
           IconButton(
-            icon: Icon(Icons.swap_vert, color: Colors.white),
+            icon: const Icon(Icons.swap_vert, color: Colors.white),
             onPressed: _showSortSheet,
           ),
           IconButton(
-            icon: Icon(Icons.tune, color: Colors.white),
+            icon: const Icon(Icons.tune, color: Colors.white),
             onPressed: () => _showFiltersSheet(),
           ),
         ],
-        bottom: hasBrand
-            ? PreferredSize(
-                preferredSize: Size.fromHeight(52),
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  child: Container(
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: context.colors.surface,
-                      borderRadius: BorderRadius.circular(12),
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+      ),
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
+        child: _isSearchActive
+          ? LayoutBuilder(
+              builder: (context, constraints) {
+                final search = context.watch<SearchProvider>();
+                final isResults = search.isSearching;
+                // Ozon-fix: header высота 66 (фокус) ↔ 110 (результаты, со стрелкой/иконками).
+                final headerHeight = isResults ? 120.0 : 66.0; // +10 (стрелка+иконки+SearchBar)
+                final topPadding = MediaQuery.of(context).padding.top;
+                return Stack(
+                  children: [
+                    // Контент — с отступом сверху (header + статус-бар).
+                    Padding(
+                      padding: EdgeInsets.only(top: topPadding + headerHeight),
+                      child: _buildSearchBody(),
                     ),
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => SearchScreen(
-                              initialQuery: catalog.brand,
-                              initialBrand: catalog.brand,
+                    // Кастомный header (красный, анимированный).
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOutCubic,
+                      height: topPadding + headerHeight,
+                      decoration: BoxDecoration(
+                        color: context.colors.brand,
+                      ),
+                      child: SafeArea(
+                        bottom: false,
+                        child: Column(
+                          children: [
+                            // Верхняя панель (стрелка + иконки) — при результатах.
+                            AnimatedSize(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeOutCubic,
+                              child: isResults
+                                  ? Row(
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.arrow_back, color: Colors.white),
+                                          onPressed: () {
+                                            // Ozon-fix: из результатов — вернуться к подсказкам.
+                                            final search = context.read<SearchProvider>();
+                                            _hadResultsBeforeFocus = false;
+                                            search.resetResults();
+                                          },
+                                        ),
+                                        const Spacer(),
+                                        IconButton(
+                                          icon: const Icon(Icons.swap_vert, color: Colors.white),
+                                          onPressed: _showSortSheet,
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.tune, color: Colors.white),
+                                          onPressed: () => _showFiltersSheet(),
+                                        ),
+                                      ],
+                                    )
+                                  : const SizedBox.shrink(),
                             ),
-                          ),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          SizedBox(width: 12),
-                          Icon(
-                            Icons.search,
-                            color: context.colors.textMuted,
-                            size: 20,
-                          ),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              catalog.brand!,
-                              style: TextStyle(
-                                color: context.colors.textPrimary,
-                                fontSize: 14,
+                            // SearchBar (всегда).
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: AppSearchBar(
+                                showCancel: !isResults,
+                                onFocus: () {
+                                  final search = context.read<SearchProvider>();
+                                  if (search.isSearching) {
+                                    _hadResultsBeforeFocus = true;
+                                  }
+                                },
+                                onCancel: () {
+                                  final search = context.read<SearchProvider>();
+                                  if (_hadResultsBeforeFocus) {
+                                    // Были результаты до фокуса — вернуться к результатам.
+                                    _hadResultsBeforeFocus = false;
+                                    search.performSearch(search.query);
+                                  } else {
+                                    // Фокус без результатов — назад.
+                                    setState(() => _isSearchActive = false);
+                                    search.clearSearch();
+                                    if (Navigator.canPop(context)) {
+                                      Navigator.pop(context);
+                                    }
+                                  }
+                                },
                               ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              )
-            : null,
-      ),
-      body: Stack(
+                  ],
+                );
+              },
+            )
+          : Stack(
         children: [
           Column(
             children: [
@@ -1842,6 +1856,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                     const SizedBox(width: 8),
                                   ],
                                   _buildFilterChip(
+                                    'Цвет',
+                                    catalog.color != null,
+                                    _showColorSheet,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  _buildFilterChip(
                                     'Категория',
                                     catalog.categoryId != null,
                                     _showCategorySheet,
@@ -1978,6 +1998,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           ),
         ],
       ),
+        ),
     );
   }
 

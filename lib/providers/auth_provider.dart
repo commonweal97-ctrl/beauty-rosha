@@ -32,6 +32,12 @@ class AuthProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Ozon-fix: обновить имя (после /api/user/update-name).
+  void updateName(String name) {
+    _user = _user.copyWith(name: name);
+    _safeNotify();
+  }
+
   // ========================================================================
   // ПРОВЕРКА АВТОРИЗАЦИИ ПРИ ЗАПУСКЕ
   // ========================================================================

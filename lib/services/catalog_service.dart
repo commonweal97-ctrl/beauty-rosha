@@ -8,6 +8,8 @@ import 'api_service.dart';
 class CatalogResult {
   final List<Product> products;
   final int total;
+  final double minPrice;
+  final double maxPrice;
   final int page;
   final int pages;
   final List<Map<String, dynamic>> badges;
@@ -15,6 +17,8 @@ class CatalogResult {
   CatalogResult({
     required this.products,
     required this.total,
+    this.minPrice = 0,
+    this.maxPrice = 0,
     required this.page,
     required this.pages,
     this.badges = const [],
@@ -33,6 +37,7 @@ class CatalogService {
     double? priceFrom,
     double? priceTo,
     String stock = 'all',
+    String? color,
   }) async {
     final params = <String, String>{
       'page': page.toString(),
@@ -45,6 +50,7 @@ class CatalogService {
     if (priceTo != null) params['price_to'] = priceTo.toString();
     if (brand != null && brand.isNotEmpty) params['brand'] = brand;
     if (stock != 'all') params['stock'] = stock;
+    if (color != null && color.isNotEmpty) params['color'] = color;
 
     final queryString = params.entries
         .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
@@ -60,7 +66,7 @@ class CatalogService {
         _logTag,
         'getProducts failed: ${result.errorOrNull?.message}',
       );
-      return CatalogResult(products: [], total: 0, page: 1, pages: 1);
+      return CatalogResult(products: [], total: 0, page: 1, pages: 1, minPrice: 0, maxPrice: 0);
     }
 
     final response = result.valueOrNull;
@@ -68,7 +74,7 @@ class CatalogService {
 
     if (data is! Map) {
       AppLogger.warning(_logTag, 'getProducts: no data');
-      return CatalogResult(products: [], total: 0, page: 1, pages: 1);
+      return CatalogResult(products: [], total: 0, page: 1, pages: 1, minPrice: 0, maxPrice: 0);
     }
 
     final productsJson = (data['products'] as List?) ?? const [];
@@ -107,6 +113,8 @@ class CatalogService {
     return CatalogResult(
       products: products,
       total: data['total'] ?? 0,
+      minPrice: (data['meta']?['min_price'] ?? 0).toDouble(),
+      maxPrice: (data['meta']?['max_price'] ?? 0).toDouble(),
       page: data['page'] ?? 1,
       pages: data['pages'] ?? 1,
       badges: badges,

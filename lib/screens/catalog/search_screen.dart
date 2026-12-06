@@ -23,15 +23,19 @@ import 'catalog_screen.dart';
 import '../service/service_screen.dart';
 import '../../core/app_colors.dart';
 import '../../core/adaptive_grid.dart';
+import '../main_shell.dart';
+import 'filter_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   final String? initialQuery;
   final String? initialBrand;
+  final String? lastQuery;
 
   const SearchScreen({
     super.key,
     this.initialQuery,
     this.initialBrand,
+    this.lastQuery,
   });
 
   @override
@@ -63,6 +67,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   String _sort = 'popular';
   String? _brand;
+  String? _color;
   double? _priceFrom;
   double? _priceTo;
   String _stock = 'in_stock';
@@ -81,6 +86,9 @@ class _SearchScreenState extends State<SearchScreen> {
     if (widget.initialQuery != null && widget.initialQuery!.isNotEmpty) {
       _searchController.text = widget.initialQuery!;
       _performSearch(widget.initialQuery!);
+    } else if (widget.lastQuery != null && widget.lastQuery!.isNotEmpty) {
+      _searchController.text = widget.lastQuery!;
+      _onSearchChanged(widget.lastQuery!); // подсказки, не результаты
     }
     _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -153,6 +161,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (!mounted) return;
       if (_searchController.text != value) return;
       setState(() {
+        _isSearching = false; // Ozon-fix: при вводе — подсказки, не результаты
         _suggestions = data['suggestions'] ?? [];
         _history = List<String>.from(data['history'] ?? []);
         _popular = data['popular'] ?? [];
@@ -206,6 +215,7 @@ class _SearchScreenState extends State<SearchScreen> {
         page: _page,
         sort: _sort,
         brand: _brand,
+        color: _color,
         priceFrom: _priceFrom,
         priceTo: _priceTo,
         stock: _stock,
@@ -986,71 +996,6 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildBrandChip(
-    String name,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
-    final initials = name == 'Все бренды'
-        ? '+'
-        : name.isNotEmpty
-            ? name.substring(0, 2).toUpperCase()
-            : '?';
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.colors.brandLight
-              : context.colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected
-                ? context.colors.brand
-                : Colors.transparent,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Center(
-                child: Text(
-                  initials,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: isSelected
-                        ? context.colors.brand
-                        : context.colors.textMuted,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(width: 8),
-            Text(
-              name,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: isSelected
-                    ? context.colors.brand
-                    : context.colors.textSecondary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildPriceInput(
     String label,
     TextEditingController controller,
@@ -1090,40 +1035,9 @@ class _SearchScreenState extends State<SearchScreen> {
 
     return Scaffold(
       backgroundColor: context.colors.surface,
-      appBar: AppBar(
-         systemOverlayStyle: const SystemUiOverlayStyle(
-           statusBarColor: Colors.transparent,
-           statusBarIconBrightness: Brightness.light,
-           statusBarBrightness: Brightness.dark,
-         ),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Поиск',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: context.colors.brand,
-        elevation: 0,
-        actions: [
-          if (_isSearching)
-            IconButton(
-              icon: const Icon(Icons.swap_vert, color: Colors.white),
-              onPressed: _showSortSheet,
-            ),
-          if (_isSearching)
-            IconButton(
-              icon: const Icon(Icons.tune, color: Colors.white),
-              onPressed: _showFiltersSheet,
-            ),
-        ],
-      ),
+      // Ozon-fix: без AppBar (как WB) — только строка поиска сверху.
+      // Стрелка «назад» и «Поиск» убраны, actions (сортировка/фильтры)
+      // перенесены в строку поиска (справа).
       body: Stack(
         children: [
           Column(
@@ -1134,13 +1048,16 @@ class _SearchScreenState extends State<SearchScreen> {
                   bottom: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: Container(
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: TextField(
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 50,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: TextField(
                         controller: _searchController,
                         focusNode: _searchFocus,
                         autofocus: true,
@@ -1148,7 +1065,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         onSubmitted: _performSearch,
                         style: TextStyle(
                           color: context.colors.textPrimary,
-                          fontSize: 15,
+                          fontSize: 18,
                         ),
                         textAlignVertical: TextAlignVertical.center,
                         decoration: InputDecoration(
@@ -1181,7 +1098,26 @@ class _SearchScreenState extends State<SearchScreen> {
                                 )
                               : null,
                         ),
-                      ),
+                            ),
+                          ),
+                        ),
+                        // Ozon-fix: кнопка «Отменить» (справа, как WB)
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                          ),
+                          child: const Text(
+                            'Отменить',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -1205,327 +1141,25 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  void _showFiltersSheet() {
-    _priceFromController.text = _priceFrom?.toString() ?? '';
-    _priceToController.text = _priceTo?.toString() ?? '';
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => DraggableScrollableSheet(
-          initialChildSize: 0.9,
-          minChildSize: 0.5,
-          maxChildSize: 0.95,
-          builder: (ctx, scrollController) => Container(
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(24)),
-            ),
-            child: ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.all(20),
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: context.colors.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Все фильтры',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => Navigator.pop(ctx),
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Icon(
-                          Icons.close,
-                          size: 18,
-                          color: context.colors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Наличие',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    _buildFilterOption(
-                      'Все',
-                      'all',
-                      _stock,
-                      () => setSheetState(() => _stock = 'all'),
-                    ),
-                    _buildFilterOption(
-                      'В наличии',
-                      'in_stock',
-                      _stock,
-                      () => setSheetState(() => _stock = 'in_stock'),
-                    ),
-                    _buildFilterOption(
-                      'Нет в наличии',
-                      'out_of_stock',
-                      _stock,
-                      () => setSheetState(() => _stock = 'out_of_stock'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                const Text(
-                  'Цена, Р',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child:
-                          _buildPriceInput('От', _priceFromController),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: Text(
-                        '—',
-                        style: TextStyle(color: context.colors.textMuted),
-                      ),
-                    ),
-                    Expanded(
-                      child: _buildPriceInput('До', _priceToController),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      final from =
-                          double.tryParse(_priceFromController.text);
-                      final to = double.tryParse(_priceToController.text);
-                      setSheetState(() {
-                        _priceFrom = from;
-                        _priceTo = to;
-                      });
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.colors.brand,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'Применить цену',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                if (_brandsList.isNotEmpty) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Бренд',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () =>
-                            setSheetState(() => _brand = null),
-                        child: Text(
-                          'Сбросить',
-                          style: TextStyle(
-                            color: context.colors.brand,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 12),
-                  Container(
-                    height: 44,
-                    margin: EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: context.colors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Поиск бренда...',
-                        hintStyle: TextStyle(
-                          color: context.colors.textDisabled,
-                          fontSize: 14,
-                        ),
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: context.colors.textDisabled,
-                          size: 20,
-                        ),
-                        border: InputBorder.none,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 12),
-                      ),
-                      onChanged: (val) {
-                        setSheetState(() {});
-                      },
-                    ),
-                  ),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _buildBrandChip('Все бренды', _brand == null, () {
-                        setSheetState(() => _brand = null);
-                      }),
-                      ..._brandsList.map(
-                        (b) => _buildBrandChip(
-                          b.name,
-                          _brand == b.name,
-                          () {
-                            setSheetState(() => _brand = b.name);
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () {
-                          setSheetState(() {
-                            _brand = null;
-                            _priceFrom = null;
-                            _priceTo = null;
-                            _stock = 'in_stock';
-                            _sort = 'popular';
-                          });
-                        },
-                        style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          side: BorderSide.none,
-                        ),
-                        child: Text(
-                          'Сбросить',
-                          style: TextStyle(
-                            color: context.colors.textSecondary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(ctx);
-                          setState(() {
-                            _page = 1;
-                            _hasMore = true;
-                            _products = [];
-                            _alsoProducts = [];
-                          });
-                          _search();
-                          _scrollToTop();
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: context.colors.brand,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: const Text(
-                          'Применить',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-              ],
-            ),
-          ),
-        ),
+  Future<void> _showFiltersSheet() async {
+    await MainShell.push(
+      context,
+      FilterScreen(
+        onApplied: () {
+          setState(() {
+            _page = 1;
+            _hasMore = true;
+            _products = [];
+            _alsoProducts = [];
+          });
+          _search();
+          _scrollToTop();
+        },
       ),
+      fullscreen: true,
     );
   }
 
-  Widget _buildFilterOption(
-    String label,
-    String value,
-    String current,
-    VoidCallback onTap,
-  ) {
-    final isSelected = current == value;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.colors.brand
-              : context.colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-            color: isSelected ? Colors.white : context.colors.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
 
   Widget _buildChip(
     String label, {

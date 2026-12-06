@@ -11,7 +11,9 @@ import '../providers/bonus_provider.dart';
 import '../providers/city_provider.dart';
 import '../providers/notification_provider.dart';
 import '../screens/auth/login_screen.dart';
-import '../screens/catalog/search_screen.dart';
+import '../screens/catalog/catalog_screen.dart';
+import '../providers/search_provider.dart';
+import '../providers/catalog_provider.dart';
 import '../screens/main_shell.dart';
 import '../screens/notifications/notifications_screen.dart';
 import '../services/api_service.dart';
@@ -153,7 +155,32 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
   }
 
   void _openSearch() {
-    MainShell.push(context, const SearchScreen());
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(create: (_) => CatalogProvider()),
+            ChangeNotifierProvider(create: (_) => SearchProvider()),
+          ],
+          child: const CatalogScreen(initialSearch: true),
+        ),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          // Ozon-fix: плавное появление (снизу вверх + fade, как WB).
+          const begin = Offset(0.0, 0.05);
+          const end = Offset.zero;
+          const curve = Curves.easeOutCubic;
+          final tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          final offsetAnimation = animation.drive(tween);
+          final fadeAnimation = animation.drive(Tween(begin: 0.0, end: 1.0));
+          return SlideTransition(
+            position: offsetAnimation,
+            child: FadeTransition(opacity: fadeAnimation, child: child),
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 300),
+      ),
+    );
   }
 
   Future<void> _openNotifications() async {

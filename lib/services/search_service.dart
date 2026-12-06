@@ -11,6 +11,7 @@ class SearchService {
     int limit = 24,
     String sort = 'popular',
     String? brand,
+    String? color,
     double? priceFrom,
     double? priceTo,
     String stock = 'all',
@@ -24,6 +25,7 @@ class SearchService {
 
     if (sort != 'popular') params['sort'] = sort;
     if (brand != null) params['brand'] = brand;
+    if (color != null && color.isNotEmpty) params['color'] = color;
     if (priceFrom != null) params['price_from'] = priceFrom.toString();
     if (priceTo != null) params['price_to'] = priceTo.toString();
     if (stock != 'all') params['stock'] = stock;

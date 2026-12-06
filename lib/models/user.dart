@@ -29,5 +29,25 @@ class User {
     );
   }
 
+  User copyWith({
+    int? id,
+    String? name,
+    String? phone,
+    String? email,
+    String? role,
+    String? avatar,
+    String? fcmToken,
+  }) {
+    return User(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      role: role ?? this.role,
+      avatar: avatar ?? this.avatar,
+      fcmToken: fcmToken ?? this.fcmToken,
+    );
+  }
+
   bool get isLoggedIn => id > 0;
 }
