@@ -3,7 +3,6 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_logger.dart';
@@ -23,8 +22,6 @@ import 'catalog_screen.dart';
 import '../service/service_screen.dart';
 import '../../core/app_colors.dart';
 import '../../core/adaptive_grid.dart';
-import '../main_shell.dart';
-import 'filter_screen.dart';
 
 class SearchScreen extends StatefulWidget {
   final String? initialQuery;
@@ -65,7 +62,7 @@ class _SearchScreenState extends State<SearchScreen> {
   List<String> _history = [];
   List<dynamic> _popular = [];
 
-  String _sort = 'popular';
+  final String _sort = 'popular';
   String? _brand;
   String? _color;
   double? _priceFrom;
@@ -400,115 +397,7 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
-  void _showSortSheet() {
-    final sorts = [
-      {'key': 'popular', 'label': 'Популярные'},
-      {'key': 'price_asc', 'label': 'Дешевле'},
-      {'key': 'price_desc', 'label': 'Дороже'},
-      {'key': 'newest', 'label': 'Новинки'},
-    ];
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Какие товары показывать сначала',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            ...sorts.map(
-              (s) => _buildSortOption(
-                s['label']!,
-                _sort == s['key'],
-                () {
-                  Navigator.pop(ctx);
-                  setState(() {
-                    _sort = s['key']!;
-                    _page = 1;
-                    _hasMore = true;
-                    _products = [];
-                    _alsoProducts = [];
-                  });
-                  _search();
-                  _scrollToTop();
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
-  Widget _buildSortOption(
-    String label,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: EdgeInsets.only(bottom: 4),
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? context.colors.brandLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: isSelected
-                      ? FontWeight.w600
-                      : FontWeight.w400,
-                  color: isSelected
-                      ? context.colors.brand
-                      : context.colors.textPrimary,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: context.colors.brand,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 14,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 
   void _showPriceSheet() {
     _priceFromController.text = _priceFrom?.toString() ?? '';
@@ -1141,24 +1030,6 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Future<void> _showFiltersSheet() async {
-    await MainShell.push(
-      context,
-      FilterScreen(
-        onApplied: () {
-          setState(() {
-            _page = 1;
-            _hasMore = true;
-            _products = [];
-            _alsoProducts = [];
-          });
-          _search();
-          _scrollToTop();
-        },
-      ),
-      fullscreen: true,
-    );
-  }
 
 
   Widget _buildChip(
