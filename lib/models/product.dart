@@ -23,6 +23,7 @@ class Product {
   final int reviewCount;
   final Map<String, dynamic>? attributes;
   String? badge;
+  String? badgeColor;
   final String? videoUrl;
   final DateTime? saleDateFrom;
   final DateTime? saleDateTo;
@@ -48,6 +49,7 @@ class Product {
     this.reviewCount = 0,
     this.attributes,
     this.badge,
+    this.badgeColor,
     this.videoUrl,
     this.saleDateFrom,
     this.saleDateTo,
@@ -105,6 +107,7 @@ class Product {
       attributes: attributes,
       // Ozon-fix: badge — строка (text), fallback из badges.text (для /api/search).
       badge: json['badge'] ?? (json['badges'] is Map ? json['badges']['text'] : null),
+      badgeColor: json['badges'] is Map ? json['badges']['color']?.toString() : null,
       videoUrl: videoUrl,
       saleDateFrom: json['sale_date_from'] != null 
           ? DateTime.tryParse(json['sale_date_from'].toString()) 

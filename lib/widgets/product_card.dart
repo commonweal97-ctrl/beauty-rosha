@@ -297,28 +297,14 @@ class _ProductCardState extends State<ProductCard> {
                       ),
                     ),
 
-                    // Бейдж «Новинка» (activated_at <=30д)
-                    if (product.isNew)
+                    // Шильдик акции
+                    if (product.badge != null && product.badge!.isNotEmpty)
                       Positioned(
                         top: 0, left: 0,
                         child: Container(
                           padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Color(0xFF2E9E5B),
-                            borderRadius: BorderRadius.only(topLeft: Radius.circular(20), bottomRight: Radius.circular(8)),
-                          ),
-                          child: Text('Новинка', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
-                        ),
-                      ),
-
-                    // Шильдик акции
-                    if (product.badge != null && product.badge!.isNotEmpty)
-                      Positioned(
-                        top: product.isNew ? 26 : 0, left: 0,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: context.colors.brand,
+                            color: _parseColor(product.badgeColor, context),
                             borderRadius: BorderRadius.only(topLeft: Radius.circular(20), bottomRight: Radius.circular(8)),
                           ),
                           child: Text(product.badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
@@ -644,6 +630,17 @@ class _ProductCardState extends State<ProductCard> {
         ),
       ],
     );
+  }
+
+  Color _parseColor(String? hex, BuildContext context) {
+    if (hex == null || hex.isEmpty) return context.colors.brand;
+    try {
+      String c = hex.replaceFirst('#', '');
+      if (c.length == 6) c = 'FF$c';
+      return Color(int.parse(c, radix: 16));
+    } catch (_) {
+      return context.colors.brand;
+    }
   }
 }
 
