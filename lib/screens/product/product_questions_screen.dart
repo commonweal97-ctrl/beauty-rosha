@@ -149,7 +149,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
       builder: (ctx) {
         /// 🔥 Берём viewInsets из внешнего MediaQuery, чтобы клавиатура
         /// корректно поднимала шторку и не перекрывала поле ввода.
-        final viewInsets = MediaQuery.viewInsetsOf(context);
+        final viewInsets = MediaQuery.viewInsetsOf(ctx);
 
         return AnimatedPadding(
           duration: Duration(milliseconds: 150),
