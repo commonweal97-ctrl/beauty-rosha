@@ -5,11 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/app_logger.dart';
 import '../models/product_detail.dart';
 import '../services/api_service.dart';
+import '../config/api_config.dart';
 
 class CityProvider extends ChangeNotifier {
   static const _logTag = 'CityProvider';
 
-  String _city = 'Брянск';
+  String _city = ApiConfig.defaultCity;
   String _country = 'Россия';
   bool _loaded = false;
   bool _disposed = false;
@@ -117,7 +118,7 @@ class CityProvider extends ChangeNotifier {
             await prefs.setString('city', _city);
             await prefs.setString('country', _country);
           } else if (serverCity != savedCity) {
-            if (serverCity != 'Брянск' || savedCity == 'Брянск') {
+            if (serverCity != ApiConfig.defaultCity || savedCity == ApiConfig.defaultCity) {
               _city = serverCity;
               _country = serverCountry ?? 'Россия';
               await prefs.setString('city', _city);

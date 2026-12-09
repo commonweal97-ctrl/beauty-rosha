@@ -1,4 +1,6 @@
 // lib/models/mobile_menu_data.dart
+import '../config/api_config.dart';
+
 class MobileMenuData {
   final List<MenuCategory> categories;
   final List<MenuBanner> banners;
@@ -21,7 +23,7 @@ class MobileMenuData {
           .map((b) => MenuBanner.fromJson(b))
           .toList(),
       unreadNotifications: json['unread_notifications'] ?? 0,
-      city: json['city'] ?? 'Брянск',
+      city: json['city'] ?? ApiConfig.defaultCity,
     );
   }
 }

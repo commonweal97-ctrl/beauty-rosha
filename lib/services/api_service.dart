@@ -12,6 +12,7 @@ import '../core/app_logger.dart';
 import 'app_init_cache.dart';
 import '../core/result.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import '../config/api_config.dart';
 
 class _LoggingHttpClient extends http.BaseClient {
   final http.Client _inner = http.Client();
@@ -60,7 +61,7 @@ class _LoggingHttpClient extends http.BaseClient {
 class ApiService {
   ApiService._();
 
-  static const String baseUrl = 'https://xn--80abvyjk6cts.xn--p1ai';
+  static const String baseUrl = ApiConfig.baseUrl;
   static const String baseUrlIp = 'https://185.19.206.67';
 
   static const Duration _requestTimeout = Duration(seconds: 20);

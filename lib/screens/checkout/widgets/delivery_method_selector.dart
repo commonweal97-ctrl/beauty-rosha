@@ -9,11 +9,12 @@ import '../pickup_map_screen.dart';
 import 'courier_delivery_form.dart';
 import '../../../core/app_colors.dart';
 import '../../../core/price_formatter.dart';
+import '../../../config/api_config.dart';
 
 class DeliveryMethodSelector extends StatelessWidget {
   final String city;
 
-  const DeliveryMethodSelector({super.key, this.city = 'Брянск'});
+  const DeliveryMethodSelector({super.key, this.city = ApiConfig.defaultCity});
 
   bool _isBryanskCity(String city) {
     final lower = city.toLowerCase();

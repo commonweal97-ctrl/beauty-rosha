@@ -2,6 +2,7 @@
 import '../core/app_logger.dart';
 import '../models/mobile_menu_data.dart';
 import 'api_service.dart';
+import '../config/api_config.dart';
 
 class MobileMenuService {
   static const _logTag = 'MobileMenuService';
@@ -57,7 +58,7 @@ class MobileMenuService {
       categories: [],
       banners: [],
       unreadNotifications: 0,
-      city: 'Брянск',
+      city: ApiConfig.defaultCity,
     );
   }
 }

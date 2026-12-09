@@ -44,6 +44,7 @@ import 'services/push_service.dart';
 import 'services/smart_image_loader.dart';
 import 'screens/main_shell.dart';
 import 'core/app_theme.dart';
+import 'config/api_config.dart';
 
 const _logTag = 'main';
 
@@ -252,7 +253,7 @@ void main() async {
                 initPayload['data'] is Map) {
               final data = initPayload['data'] as Map<String, dynamic>;
               provider.setFromInit(
-                data['city'] ?? 'Брянск',
+                data['city'] ?? ApiConfig.defaultCity,
                 data['country'] ?? 'Россия',
               );
             }

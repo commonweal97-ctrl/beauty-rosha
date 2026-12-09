@@ -9,6 +9,7 @@ import '../core/app_colors.dart';
 import '../providers/city_provider.dart';
 import '../services/city_service.dart';
 import '../services/dadata_service.dart';
+import '../config/api_config.dart';
 
 class CityPicker extends StatefulWidget {
   final Function(String city, String country) onSelect;
@@ -31,7 +32,7 @@ class _CityPickerState extends State<CityPicker> {
 
   final _popularCities = List.from([
     {'city': 'Москва', 'country': 'Россия'},
-    {'city': 'Брянск', 'country': 'Россия'},
+    {'city': ApiConfig.defaultCity, 'country': 'Россия'},
     {'city': 'Санкт-Петербург', 'country': 'Россия'},
     {'city': 'Казань', 'country': 'Россия'},
     {'city': 'Воронеж', 'country': 'Россия'},

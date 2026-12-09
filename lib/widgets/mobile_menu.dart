@@ -14,6 +14,7 @@ import 'image_loader.dart';
 import 'package:provider/provider.dart';
 import '../../providers/catalog_provider.dart';
 import '../core/app_colors.dart';
+import '../config/api_config.dart';
 
 class MobileMenu extends StatefulWidget {
   final VoidCallback? onClose;
@@ -36,7 +37,7 @@ class MobileMenu extends StatefulWidget {
 }
 
 class _MobileMenuState extends State<MobileMenu> {
-  String _city = 'Брянск';
+  String _city = ApiConfig.defaultCity;
   
   final List<MenuNavItem> _navStack = [];
   List<MenuCategory> _currentCategories = [];

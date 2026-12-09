@@ -6,6 +6,7 @@ import '../services/mobile_menu_service.dart';
 import '../services/image_memory_cache.dart';
 import '../services/cdn_service.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import '../config/api_config.dart';
 
 class MenuProvider extends ChangeNotifier {
   bool _isOpen = false;
@@ -44,7 +45,7 @@ class MenuProvider extends ChangeNotifier {
       categories: menuData.map((c) => MenuCategory.fromJson(c)).toList(),
       banners: _data?.banners ?? [],
       unreadNotifications: _data?.unreadNotifications ?? 0,
-      city: _data?.city ?? 'Брянск',
+      city: _data?.city ?? ApiConfig.defaultCity,
     );
     notifyListeners();
   }
@@ -88,7 +89,7 @@ class MenuProvider extends ChangeNotifier {
           categories: _data?.categories ?? newData.categories,
           banners: newData.banners,
           unreadNotifications: _data?.unreadNotifications ?? 0,
-          city: _data?.city ?? 'Брянск',
+          city: _data?.city ?? ApiConfig.defaultCity,
         );
         notifyListeners();
         
