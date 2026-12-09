@@ -13,6 +13,7 @@ import 'app_init_cache.dart';
 import '../core/result.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import '../config/api_config.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 class _LoggingHttpClient extends http.BaseClient {
   final http.Client _inner = http.Client();
@@ -34,7 +35,30 @@ class _LoggingHttpClient extends http.BaseClient {
       }
     }
 
-    final streamed = await _inner.send(request);
+    http.StreamedResponse streamed;
+    try {
+      streamed = await _inner.send(request);
+    } catch (e, st) {
+      // Сеть/таймаут/DNS — Sentry (HTTP-ошибка до ответа)
+      unawaited(Sentry.captureException(
+        e,
+        stackTrace: st,
+        withScope: (scope) {
+          scope.setTag('http.method', method);
+          scope.setTag('http.url', url);
+          scope.setTag('http.error', 'network');
+        },
+      ));
+      rethrow;
+    }
+
+    // 5xx (сервер) → Sentry. 4xx (клиент) — не шлём (401/403 — норма).
+    if (streamed.statusCode >= 500) {
+      unawaited(Sentry.captureMessage(
+        'HTTP ${streamed.statusCode} $method $url',
+        level: SentryLevel.error,
+      ));
+    }
 
     if (logEnabled) {
       final bytes = await streamed.stream.toBytes();
