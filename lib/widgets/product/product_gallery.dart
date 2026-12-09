@@ -6,6 +6,7 @@ import '../../screens/product/photo_view_screen.dart';
 import '../../services/cdn_service.dart';
 import '../image_loader.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class ProductGallery extends StatefulWidget {
   final List<String> images;
@@ -79,8 +80,8 @@ class _ProductGalleryState extends State<ProductGallery> {
 
   void _initVideo() {
     final videoUrl = widget.videoUrl?.replaceFirst(
-      'https://xn--80aaf6ac.xn--80abvyjk6cts.xn--p1ai',
-      'https://xn--80abvyjk6cts.xn--p1ai',
+      ApiConfig.cdnUrl,
+      ApiConfig.baseUrl,
     );
 
     if (videoUrl == null) return;

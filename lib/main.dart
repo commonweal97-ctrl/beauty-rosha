@@ -468,7 +468,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
       final token = name.substring('/?token='.length);
       if (token.isNotEmpty) {
         Future.microtask(() => DeepLinkHandler.handleUri(
-          Uri.parse('https://xn--80abvyjk6cts.xn--p1ai/auth?token=$token'),
+          Uri.parse('${ApiConfig.baseUrl}/auth?token=$token'),
         ));
       }
       return MaterialPageRoute(
@@ -484,8 +484,8 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
         name.startsWith('/auth');
 
     final normalized = isKnownPrefix
-        ? 'https://xn--80abvyjk6cts.xn--p1ai$name'
-        : 'https://xn--80abvyjk6cts.xn--p1ai/product$name';
+        ? '${ApiConfig.baseUrl}$name'
+        : '${ApiConfig.baseUrl}/product$name';
 
     final uri = Uri.parse(normalized);
 

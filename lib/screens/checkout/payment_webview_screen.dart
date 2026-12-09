@@ -9,6 +9,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../../widgets/network_error_banner.dart';
 import '../../core/app_colors.dart';
 import '../../widgets/common/cancel_payment_dialog.dart';
+import '../../config/api_config.dart';
 
 class PaymentWebViewScreen extends StatefulWidget {
   final String paymentUrl;
@@ -21,7 +22,7 @@ class PaymentWebViewScreen extends StatefulWidget {
     required this.paymentUrl,
     required this.orderId,
     this.authToken,
-    this.baseUrl = 'https://xn--80abvyjk6cts.xn--p1ai',
+    this.baseUrl = ApiConfig.baseUrl,
   });
 
   @override

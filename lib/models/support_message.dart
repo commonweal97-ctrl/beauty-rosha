@@ -1,3 +1,5 @@
+import '../config/api_config.dart';
+
 // lib/models/support_message.dart
 class SupportMessage {
   final int id;
@@ -129,6 +131,6 @@ class SupportMessage {
       fileParam = fileParam.substring('uploads/support/'.length);
     }
     
-    return 'https://xn--80abvyjk6cts.xn--p1ai/api/support/file?file=${Uri.encodeComponent(fileParam)}';
+    return '${ApiConfig.baseUrl}/api/support/file?file=${Uri.encodeComponent(fileParam)}';
   }
 }

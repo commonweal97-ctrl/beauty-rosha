@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/app_colors.dart';
 import '../../models/product_detail.dart';
 import 'cross_sells_sheet.dart';
+import '../../config/api_config.dart';
 
 class ProductCrossSells extends StatelessWidget {
   final List<ProductCrossSell> crossSells;
@@ -19,7 +20,7 @@ class ProductCrossSells extends StatelessWidget {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   @override

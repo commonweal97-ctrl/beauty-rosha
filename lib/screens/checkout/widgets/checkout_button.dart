@@ -19,6 +19,7 @@ import '../payment_webview_screen.dart';
 import '../thank_you_screen.dart';
 import '../../../widgets/common/gradient_button.dart';
 import '../../../widgets/common/apple_snackbar.dart';
+import '../../../config/api_config.dart';
 
 class CheckoutButton extends StatefulWidget {
   const CheckoutButton({super.key});
@@ -414,7 +415,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       return;
     }
 
-    const baseUrl = 'https://xn--80abvyjk6cts.xn--p1ai';
+    const baseUrl = ApiConfig.baseUrl;
     final prefs = await SharedPreferences.getInstance();
     String token = prefs.getString('remember_token') ?? '';
 

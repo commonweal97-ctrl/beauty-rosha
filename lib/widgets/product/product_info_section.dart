@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/product_detail.dart';
 import 'product_delivery_estimate.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class ProductInfoSection extends StatefulWidget {
   final ProductDetail product;
@@ -33,7 +34,7 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   String _reviewPreviewText(ProductReview review) {

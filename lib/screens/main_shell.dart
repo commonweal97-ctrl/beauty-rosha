@@ -41,6 +41,7 @@ import 'notifications/notifications_screen.dart';
 import 'profile/profile_screen.dart';
 import 'update/update_required_screen.dart';
 import '../../core/app_colors.dart';
+import '../config/api_config.dart';
 
 /// Маркер для экранов, которые должны открываться НАД BottomNav
 /// (полноэкранно, как ProductDetail, Checkout и т.п.).
@@ -317,13 +318,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted || link.isEmpty) return;
 
     if (link.startsWith('/')) {
-      link = 'https://xn--80abvyjk6cts.xn--p1ai$link';
+      link = '${ApiConfig.baseUrl}$link';
     }
 
     if (link.startsWith('beautyrosha://')) {
       link = link.replaceFirst(
         'beautyrosha://',
-        'https://xn--80abvyjk6cts.xn--p1ai/',
+        '${ApiConfig.baseUrl}/',
       );
     }
 

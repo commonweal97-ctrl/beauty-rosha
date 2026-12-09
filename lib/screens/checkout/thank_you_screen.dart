@@ -15,6 +15,7 @@ import '../main_shell.dart';
 import '../profile/orders_screen.dart';
 import '../../core/app_colors.dart';
 import '../../core/adaptive_grid.dart';
+import '../../config/api_config.dart';
 
 class ThankYouScreen extends StatefulWidget {
   final int orderId;
@@ -171,7 +172,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
           if (img.isEmpty) return null;
           return img.startsWith('http')
               ? img
-              : 'https://xn--80abvyjk6cts.xn--p1ai/$img';
+              : '${ApiConfig.baseUrl}/$img';
         })
         .whereType<String>()
         .toSet()

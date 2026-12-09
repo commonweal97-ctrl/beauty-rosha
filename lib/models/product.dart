@@ -1,6 +1,7 @@
 // lib/models/product.dart
 import 'dart:convert';
 import '../services/cdn_service.dart';
+import '../config/api_config.dart';
 
 class Product {
   final int id;
@@ -82,7 +83,7 @@ class Product {
     String? videoUrl;
     if (json['video_url'] != null && json['video_url'].toString().isNotEmpty) {
       final raw = json['video_url'].toString();
-      videoUrl = raw.startsWith('http') ? raw : 'https://xn--80abvyjk6cts.xn--p1ai/$raw';
+      videoUrl = raw.startsWith('http') ? raw : '${ApiConfig.baseUrl}/$raw';
     }
 
     return Product(
@@ -158,8 +159,8 @@ class Product {
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
     return videoUrl!.replaceFirst(
-      'https://xn--80aaf6ac.xn--80abvyjk6cts.xn--p1ai',
-      'https://xn--80abvyjk6cts.xn--p1ai',
+      ApiConfig.cdnUrl,
+      ApiConfig.baseUrl,
     );
   }
 

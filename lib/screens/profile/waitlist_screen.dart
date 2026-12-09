@@ -12,6 +12,7 @@ import '../../widgets/scroll_to_top_button.dart';
 import '../../widgets/waitlist/waitlist_item.dart';
 import '../main_shell.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class WaitlistScreen extends StatefulWidget {
   const WaitlistScreen({super.key});
@@ -289,7 +290,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
     final text = selected.map((i) {
       final name = i['name'] ?? '';
       final slug = i['slug'] ?? '';
-      return '$name — https://xn--80abvyjk6cts.xn--p1ai/product/$slug';
+      return '$name — ${ApiConfig.baseUrl}/product/$slug';
     }).join('\n');
     SharePlus.instance.share(ShareParams(text: text));
   }
@@ -309,7 +310,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
   void _shareItem(Map<String, dynamic> item) {
     final name = item['name'] ?? '';
     final slug = item['slug'] ?? '';
-    final url = 'https://xn--80abvyjk6cts.xn--p1ai/product/$slug';
+    final url = '${ApiConfig.baseUrl}/product/$slug';
     SharePlus.instance.share(ShareParams(text: '$name — $url'));
   }
 

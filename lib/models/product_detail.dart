@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import '../core/app_logger.dart';
 import '../services/cdn_service.dart';
+import '../config/api_config.dart';
 
 class ProductDetail {
   static const _logTag = 'ProductDetail';
@@ -185,7 +186,7 @@ class ProductDetail {
       final raw = product['video_url'].toString();
       videoUrl = raw.startsWith('http')
           ? raw
-          : 'https://xn--80abvyjk6cts.xn--p1ai/$raw';
+          : '${ApiConfig.baseUrl}/$raw';
     }
 
     return ProductDetail(
@@ -245,8 +246,8 @@ class ProductDetail {
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
     return videoUrl!.replaceFirst(
-      'https://xn--80aaf6ac.xn--80abvyjk6cts.xn--p1ai',
-      'https://xn--80abvyjk6cts.xn--p1ai',
+      ApiConfig.cdnUrl,
+      ApiConfig.baseUrl,
     );
   }
 
@@ -427,7 +428,7 @@ class ProductCrossSell {
       final raw = json['video_url'].toString();
       videoUrl = raw.startsWith('http')
           ? raw
-          : 'https://xn--80abvyjk6cts.xn--p1ai/$raw';
+          : '${ApiConfig.baseUrl}/$raw';
     }
 
     return ProductCrossSell(
@@ -453,8 +454,8 @@ class ProductCrossSell {
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
     return videoUrl!.replaceFirst(
-      'https://xn--80aaf6ac.xn--80abvyjk6cts.xn--p1ai',
-      'https://xn--80abvyjk6cts.xn--p1ai',
+      ApiConfig.cdnUrl,
+      ApiConfig.baseUrl,
     );
   }
 

@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import '../core/app_logger.dart';
 import '../screens/qr/qr_offline_screen.dart';
+import '../config/api_config.dart';
 
 class ConnectivityService {
   static const _logTag = 'ConnectivityService';
@@ -143,7 +144,7 @@ class ConnectivityService {
     client.connectionTimeout = timeout;
     try {
       final request = await client.getUrl(
-        Uri.parse('https://xn--80abvyjk6cts.xn--p1ai'),
+        Uri.parse(ApiConfig.baseUrl),
       );
       // Завершаем запрос — сам ответ нам не нужен,
       // важно только, что соединение удалось.

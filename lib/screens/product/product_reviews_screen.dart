@@ -6,6 +6,7 @@ import '../../core/app_logger.dart';
 import '../../services/api_service.dart';
 import '../../widgets/product/fullscreen_media_viewer.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class ProductReviewsScreen extends StatefulWidget {
   final int productId;
@@ -174,7 +175,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   void _showSortSheet() {

@@ -26,6 +26,7 @@ import '../../widgets/checkout/cancel_order_dialog.dart';
 import '../../services/orders_api.dart';
 import '../../services/store_service.dart';
 import '../../widgets/common/apple_snackbar.dart';
+import '../../config/api_config.dart';
 
 class OrderDetailScreen extends StatefulWidget {
   final int orderId;
@@ -569,19 +570,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final String url;
     if (method == 'podeli') {
       url =
-          'https://xn--80abvyjk6cts.xn--p1ai/api/payment/podeli-pay'
+          '${ApiConfig.baseUrl}/api/payment/podeli-pay'
           '?order_id=$orderId'
           '&amount=${total.toInt()}'
           '&token=$token';
     } else if (method == 'yandex_split') {
       url =
-          'https://xn--80abvyjk6cts.xn--p1ai/api/payment/yandex-pay'
+          '${ApiConfig.baseUrl}/api/payment/yandex-pay'
           '?order_id=$orderId'
           '&amount=${total.toInt()}'
           '&token=$token';
     } else {
       url =
-          'https://xn--80abvyjk6cts.xn--p1ai/api/payment/pay'
+          '${ApiConfig.baseUrl}/api/payment/pay'
           '?order_id=$orderId'
           '&amount=${total.toInt()}'
           '&token=$token';
@@ -595,7 +596,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           paymentUrl: url,
           orderId: orderId,
           authToken: token,
-          baseUrl: 'https://xn--80abvyjk6cts.xn--p1ai',
+          baseUrl: ApiConfig.baseUrl,
         ),
       ),
     );

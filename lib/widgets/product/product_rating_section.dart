@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../models/product_detail.dart';
 import '../../services/haptic_service.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class ProductRatingSection extends StatefulWidget {
   final ProductDetail product;
@@ -41,7 +42,7 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   @override

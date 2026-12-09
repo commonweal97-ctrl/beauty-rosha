@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_logger.dart';
 import 'api_service.dart';
+import '../config/api_config.dart';
 
 class OrdersService {
   static const _logTag = 'OrdersService';
@@ -165,7 +166,7 @@ class OrdersService {
         if (img.isNotEmpty) {
           order['_first_image'] = img.startsWith('http')
               ? img
-              : 'https://xn--80abvyjk6cts.xn--p1ai/$img';
+              : '${ApiConfig.baseUrl}/$img';
           break;
         }
       }

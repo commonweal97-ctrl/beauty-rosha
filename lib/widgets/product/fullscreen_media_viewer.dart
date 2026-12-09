@@ -4,6 +4,7 @@ import 'package:video_player/video_player.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../core/app_colors.dart';
 import '../../core/price_formatter.dart';
+import '../../config/api_config.dart';
 
 class FullscreenMediaItem {
   final String mediaUrl;
@@ -68,7 +69,7 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   @override
@@ -359,7 +360,7 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
     _controller = VideoPlayerController.networkUrl(
       Uri.parse(widget.item.mediaUrl.startsWith('http')
           ? widget.item.mediaUrl
-          : 'https://xn--80abvyjk6cts.xn--p1ai/${widget.item.mediaUrl}'),
+          : '${ApiConfig.baseUrl}/${widget.item.mediaUrl}'),
     );
 
     await _controller!.initialize();
@@ -395,7 +396,7 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
             Image.network(
               widget.item.videoPreview!.startsWith('http')
                   ? widget.item.videoPreview!
-                  : 'https://xn--80abvyjk6cts.xn--p1ai/${widget.item.videoPreview}',
+                  : '${ApiConfig.baseUrl}/${widget.item.videoPreview}',
               fit: BoxFit.contain,
               width: double.infinity,
               height: double.infinity,

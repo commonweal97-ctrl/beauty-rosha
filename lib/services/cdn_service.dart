@@ -15,9 +15,8 @@ class CdnService {
   // КОНСТАНТЫ
   // ========================================================================
 
-  static const String mainBaseUrl = 'https://xn--80abvyjk6cts.xn--p1ai';
-  static const String cdnBaseUrl =
-      'https://xn--80aaf6ac.xn--80abvyjk6cts.xn--p1ai';
+  static const String mainBaseUrl = ApiConfig.baseUrl;
+  static const String cdnBaseUrl = ApiConfig.cdnUrl;
 
   /// Тестовый файл для замера скорости.
   static const String _testFilePath = '/assets/img/products/4880/main.webp';

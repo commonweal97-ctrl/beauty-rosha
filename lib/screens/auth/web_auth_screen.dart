@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/app_colors.dart';
 import '../../services/api_service.dart';
 import '../../core/app_logger.dart';
+import '../../config/api_config.dart';
 
 /// Экран входа через сайт (web-auth).
 ///
@@ -25,7 +26,7 @@ class WebAuthScreen extends StatefulWidget {
 
 class _WebAuthScreenState extends State<WebAuthScreen> {
   static const _logTag = 'WebAuthScreen';
-  static const _baseUrl = 'https://xn--80abvyjk6cts.xn--p1ai';
+  static const _baseUrl = ApiConfig.baseUrl;
   static const _pollInterval = Duration(seconds: 3);
   static const _maxPollTime = Duration(minutes: 10);
 

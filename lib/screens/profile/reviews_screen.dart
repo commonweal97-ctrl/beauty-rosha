@@ -14,6 +14,7 @@ import '../../widgets/scroll_to_top_button.dart';
 import '../main_shell.dart';
 import '../product/product_detail_screen.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class ReviewsScreen extends StatefulWidget {
   final int initialTab;
@@ -111,7 +112,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
   String _imageUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   ScrollController _getCurrentScrollController() {
@@ -850,7 +851,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
   String _imageUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   void _showQuestionDetail(Map<String, dynamic> q) {

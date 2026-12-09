@@ -30,6 +30,7 @@ import '../product/product_detail_screen.dart';
 import '../../widgets/common/gradient_button.dart';
 import '../../core/price_formatter.dart';
 import '../../widgets/common/apple_snackbar.dart';
+import '../../config/api_config.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -143,7 +144,7 @@ class _CartScreenState extends State<CartScreen> {
                   '${_formatPricePlain((i['card_price'] ?? i['price']).toDouble())} '
                   '${currency.symbol}').join('\n')}'
         : 'Моя корзина в Б•Роща — '
-              'https://xn--80abvyjk6cts.xn--p1ai/cart';
+              '${ApiConfig.baseUrl}/cart';
     SharePlus.instance.share(
       ShareParams(text: text, sharePositionOrigin: rect),
     );

@@ -17,6 +17,7 @@ import '../screens/profile/order_detail_screen.dart';
 import '../screens/profile/reviews_screen.dart';
 import '../screens/profile/support_chat_screen.dart';
 import '../screens/profile/support_screen.dart';
+import '../config/api_config.dart';
 
 class DeepLinkHandler {
   static const _logTag = 'DeepLinkHandler';
@@ -100,7 +101,7 @@ class DeepLinkHandler {
           uri.host.isEmpty ? uri.path : '/${uri.host}${uri.path}';
       final rebuilt = Uri(
         scheme: 'https',
-        host: 'xn--80abvyjk6cts.xn--p1ai',
+        host: ApiConfig.baseUrl.replaceFirst('https://', ''),
         path: newPath,
         queryParameters: queryParams.isEmpty ? null : queryParams,
       );

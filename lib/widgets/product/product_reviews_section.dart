@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../../models/product_detail.dart';
 import '../../core/app_colors.dart';
+import '../../config/api_config.dart';
 
 class ProductReviewsSection extends StatelessWidget {
   final List<ProductReview> reviews;
@@ -13,7 +14,7 @@ class ProductReviewsSection extends StatelessWidget {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   @override

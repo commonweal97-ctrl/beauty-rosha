@@ -15,6 +15,7 @@ import '../../services/api_service.dart';
 import '../../core/app_colors.dart';
 import '../../core/price_formatter.dart';
 import '../../widgets/common/apple_snackbar.dart';
+import '../../config/api_config.dart';
 
 class CrossSellsSheet extends StatefulWidget {
   final List<ProductCrossSell> crossSells;
@@ -45,7 +46,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
-    return 'https://xn--80abvyjk6cts.xn--p1ai/$url';
+    return '${ApiConfig.baseUrl}/$url';
   }
 
   void _close() {

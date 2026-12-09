@@ -39,6 +39,7 @@ import 'product_questions_screen.dart';
 import 'product_reviews_screen.dart';
 import '../../core/adaptive_grid.dart';
 import '../../core/price_formatter.dart';
+import '../../config/api_config.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final String slug;
@@ -1171,7 +1172,7 @@ super.dispose();
                       onPressed: () {
                         if (_product == null) return;
                         final url =
-                            'https://xn--80abvyjk6cts.xn--p1ai/product/${_product!.slug}';
+                            '${ApiConfig.baseUrl}/product/${_product!.slug}';
                         final text = '${_product!.name}\n$url';
                         final box =
                             context.findRenderObject() as RenderBox?;
