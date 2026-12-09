@@ -239,7 +239,8 @@ void main() async {
     (options) {
       options.dsn = const String.fromEnvironment(
         'SENTRY_DSN',
-        defaultValue: '', // TODO: вставить DSN Sentry-проекта Flutter
+        defaultValue:
+            'https://53ce141ce907cb995cc23d7918d3568a@o4511863262019584.ingest.de.sentry.io/4511863279583312',
       );
       options.tracesSampleRate = 0.1;
       options.environment = kDebugMode ? 'debug' : 'production';
