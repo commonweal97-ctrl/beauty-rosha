@@ -1,4 +1,6 @@
 // lib/services/cart_service.dart
+import 'dart:async';
+
 import '../core/result.dart';
 import 'api_service.dart';
 
@@ -7,18 +9,26 @@ class CartService {
     int productId, {
     int quantity = 1,
   }) async {
-    return await ApiService.post('/api/cart/add', {
+    final res = await ApiService.post('/api/cart/add', {
       'product_id': productId,
       'quantity': quantity,
     });
+    if (res.isSuccess) {
+      unawaited(_logAction('add_to_cart', productId, {'qty': quantity}));
+    }
+    return res;
   }
 
   static Future<Result<Map<String, dynamic>>> removeFromCart(
     int productId,
   ) async {
-    return await ApiService.post('/api/cart/remove', {
+    final res = await ApiService.post('/api/cart/remove', {
       'product_id': productId,
     });
+    if (res.isSuccess) {
+      unawaited(_logAction('remove_from_cart', productId, null));
+    }
+    return res;
   }
 
   static Future<Result<Map<String, dynamic>>> updateQuantity(
@@ -50,4 +60,22 @@ class CartService {
       'items': items,
     });
   }
+  /// Fire-and-forget: лог действия пользователя → /api/log/action (шаг 5c).
+  static Future<void> _logAction(
+    String action,
+    int? entityId,
+    Map<String, dynamic>? payload,
+  ) async {
+    try {
+      await ApiService.post('/api/log/action', {
+        'action': action,
+        'entity_type': 'product',
+        'entity_id': ?entityId,
+        'payload': ?payload,
+      });
+    } catch (_) {
+      // silent: лог не должен ломать UX
+    }
+  }
+
 }

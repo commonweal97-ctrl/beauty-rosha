@@ -9,6 +9,7 @@ import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 import 'core/app_logger.dart';
 import 'core/navigation.dart';
@@ -74,10 +75,12 @@ void main() async {
   if (!kDebugMode) {
     FlutterError.onError = (errorDetails) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
+      Sentry.captureException(errorDetails.exception, stackTrace: errorDetails.stack);
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      Sentry.captureException(error, stackTrace: stack);
       return true;
     };
   }
@@ -232,8 +235,19 @@ void main() async {
   final userProvider = UserProvider();
   await userProvider.hydrateFromCache();
 
-  runApp(
-    MultiProvider(
+  await SentryFlutter.init(
+    (options) {
+      options.dsn = const String.fromEnvironment(
+        'SENTRY_DSN',
+        defaultValue: '', // TODO: вставить DSN Sentry-проекта Flutter
+      );
+      options.tracesSampleRate = 0.1;
+      options.environment = kDebugMode ? 'debug' : 'production';
+      options.release = 'beauty_rosha@1.1.76+6210';
+    },
+    appRunner: () {
+      runApp(
+        MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
         ChangeNotifierProvider.value(value: authProvider),
@@ -361,7 +375,9 @@ void main() async {
         ChangeNotifierProvider(create: (_) => RateableProvider()),
       ],
       child: const BeautyRoshaApp(),
-    ),
+        ),
+      );
+    },
   );
 
   // FirebaseAnalytics.logAppOpen вызывается в deferred-блоке после Firebase.init

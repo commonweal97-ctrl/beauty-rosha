@@ -1,4 +1,6 @@
 // lib/services/wishlist_service.dart
+import 'dart:async';
+
 import '../core/result.dart';
 import 'api_service.dart';
 
@@ -25,15 +27,23 @@ class WishlistService {
   }
 
   static Future<Result<Map<String, dynamic>>> add(int productId) async {
-    return await ApiService.post('/api/wishlist/add', {
+    final res = await ApiService.post('/api/wishlist/add', {
       'product_id': productId,
     });
+    if (res.isSuccess) {
+      unawaited(_logAction('wishlist_add', productId));
+    }
+    return res;
   }
 
   static Future<Result<Map<String, dynamic>>> remove(int productId) async {
-    return await ApiService.post('/api/wishlist/remove', {
+    final res = await ApiService.post('/api/wishlist/remove', {
       'product_id': productId,
     });
+    if (res.isSuccess) {
+      unawaited(_logAction('wishlist_remove', productId));
+    }
+    return res;
   }
 
   /// Пакетная проверка статусов: возвращает `Map<int, bool>`.
@@ -105,4 +115,15 @@ class WishlistService {
     if (result.isFailure) return 0;
     return result.valueOrNull?['data']?['count'] ?? 0;
   }
+  /// Fire-and-forget: лог действия → /api/log/action (шаг 5c).
+  static Future<void> _logAction(String action, int productId) async {
+    try {
+      await ApiService.post('/api/log/action', {
+        'action': action,
+        'entity_type': 'product',
+        'entity_id': productId,
+      });
+    } catch (_) {}
+  }
+
 }
