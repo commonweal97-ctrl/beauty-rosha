@@ -20,6 +20,7 @@ import '../thank_you_screen.dart';
 import '../../../widgets/common/gradient_button.dart';
 import '../../../widgets/common/apple_snackbar.dart';
 import '../../../config/api_config.dart';
+import 'dart:async';
 
 class CheckoutButton extends StatefulWidget {
   const CheckoutButton({super.key});
@@ -238,6 +239,26 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       'bonus_amount': checkout.bonusAmount,
       'delivery_data': deliveryData,
     });
+
+    // Шаг 5c-4: лог создания заказа (fire-and-forget, до UI-проверки)
+    if (result.isSuccess) {
+      final orderId = result.valueOrNull?['order_id'];
+      final total = result.valueOrNull?['total'];
+      unawaited(() async {
+        try {
+          await ApiService.post('/api/log/action', {
+            'action': 'order_created',
+            'entity_type': 'order',
+            'entity_id': ?(orderId is int ? orderId : null),
+            'payload': {
+              'total': ?(total is num ? total : null),
+              'payment': checkout.paymentMethod,
+              'delivery': checkout.deliveryMethod,
+            },
+          });
+        } catch (_) {}
+      }());
+    }
 
     if (!mounted) return;
 

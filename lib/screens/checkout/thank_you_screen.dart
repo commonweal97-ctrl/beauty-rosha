@@ -103,7 +103,17 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
             _logTag,
             'checkStatus: order ${widget.orderId} → paid (Modulbank)',
           );
-          // Заказ уже обновлён на бэке, читаем свежие данные
+          // Шаг 5c-4: лог оплаты (fire-and-forget)
+          unawaited(() async {
+            try {
+              await ApiService.post('/api/log/action', {
+                'action': 'order_paid',
+                'entity_type': 'order',
+                'entity_id': widget.orderId,
+                'payload': {'source': 'polling'},
+              });
+            } catch (_) {}
+          }());
         }
       }
     } catch (e) {
@@ -135,6 +145,19 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     final newStatus = Map<String, dynamic>.from(first);
 
     if (newStatus['payment_status'] != _order?['payment_status']) {
+      // Шаг 5c-4: лог оплаты (если новый статус = paid), fire-and-forget
+      if (newStatus['payment_status'] == 'paid') {
+        unawaited(() async {
+          try {
+            await ApiService.post('/api/log/action', {
+              'action': 'order_paid',
+              'entity_type': 'order',
+              'entity_id': widget.orderId,
+              'payload': {'source': 'detail-fallback'},
+            });
+          } catch (_) {}
+        }());
+      }
       await CrashlyticsService.log(
         'Order ${widget.orderId} payment status changed: '
         '${_order?['payment_status']} -> ${newStatus['payment_status']}',
