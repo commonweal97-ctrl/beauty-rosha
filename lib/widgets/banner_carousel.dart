@@ -6,7 +6,7 @@ import '../models/banner.dart';
 import 'image_loader.dart';
 import '../screens/catalog/catalog_screen.dart';
 import '../screens/profile/profile_screen.dart';
-import '../screens/catalog/search_screen.dart';
+
 import 'package:provider/provider.dart';
 import '../../providers/catalog_provider.dart';
 
@@ -129,7 +129,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (path == '/search') {
       final q = uri.queryParameters['q'] ?? uri.queryParameters['search'] ?? '';
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => SearchScreen(initialQuery: q)),
+        MaterialPageRoute(builder: (_) => CatalogScreen(searchQuery: q)),
       );
       return;
     }

@@ -1,5 +1,7 @@
 // lib/services/deep_link_handler.dart
 import 'package:flutter/material.dart';
+
+
 import 'package:provider/provider.dart';
 
 import '../core/app_logger.dart';
@@ -137,7 +139,7 @@ class DeepLinkHandler {
           : null;
       final brand = queryParams['brand'];
       final sort = queryParams['sort'];
-      final search = queryParams['search'];
+      final search = queryParams['q'];
 
       _goToTab(navState, 0);
       _push(
