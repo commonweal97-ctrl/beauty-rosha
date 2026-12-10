@@ -36,6 +36,7 @@ import 'providers/rateable_provider.dart';
 import 'providers/bonus_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/api_service.dart';
+import 'services/flutter_error_service.dart';
 import 'services/image_memory_cache.dart';
 import 'services/cdn_service.dart';
 import 'services/deep_link_handler.dart';
@@ -75,12 +76,21 @@ void main() async {
   if (!kDebugMode) {
     FlutterError.onError = (errorDetails) {
       FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-      Sentry.captureException(errorDetails.exception, stackTrace: errorDetails.stack);
+      Sentry.captureException(
+        errorDetails.exception,
+        stackTrace: errorDetails.stack,
+      );
+      FlutterErrorService.report(
+        errorDetails.exception,
+        errorDetails.stack,
+        reason: errorDetails.context?.toString(),
+      );
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       Sentry.captureException(error, stackTrace: stack);
+      FlutterErrorService.report(error, stack, reason: 'uncaught');
       return true;
     };
   }
@@ -135,8 +145,9 @@ void main() async {
   // Данные дозагрузятся параллельно (banners, recommendations).
   Map<String, dynamic>? initPayload;
   try {
-    initPayload =
-        await initCompleter.future.timeout(const Duration(seconds: 1));
+    initPayload = await initCompleter.future.timeout(
+      const Duration(seconds: 1),
+    );
   } catch (_) {
     AppLogger.warning(_logTag, 'appInit timeout (1s), стартуем с дефолтами');
     initPayload = null;
@@ -191,9 +202,9 @@ void main() async {
 
     // 2. FCM token (10 сек — Firebase на 1-й загрузке медленный)
     try {
-      final fcmToken = await FirebaseMessaging.instance
-          .getToken()
-          .timeout(const Duration(seconds: 10));
+      final fcmToken = await FirebaseMessaging.instance.getToken().timeout(
+        const Duration(seconds: 10),
+      );
       if (fcmToken != null) {
         AppLogger.info(_logTag, 'FCM token: $fcmToken');
       } else {
@@ -249,133 +260,138 @@ void main() async {
     appRunner: () {
       runApp(
         MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider.value(value: authProvider),
-        ChangeNotifierProvider.value(value: cartProvider),
-        ChangeNotifierProvider(create: (_) => CatalogProvider()),
-        ChangeNotifierProvider(create: (_) => SearchProvider()),
-        ChangeNotifierProvider.value(value: currencyProvider),
-        ChangeNotifierProvider.value(value: homeRecommendationProvider),
-        ChangeNotifierProvider(create: (_) => ProfileRecommendationProvider()),
-        ChangeNotifierProvider(create: (_) => CartRecommendationProvider()),
-        ChangeNotifierProvider(create: (_) => BonusProvider()),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = CityProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              provider.setFromInit(
-                data['city'] ?? ApiConfig.defaultCity,
-                data['country'] ?? 'Россия',
-              );
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = WishlistProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              if (data['wishlist_count'] != null) {
-                provider.setInitialCount(data['wishlist_count'] as int);
-              }
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = WaitlistProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              if (data['waitlist_count'] != null) {
-                provider.setInitialCount(data['waitlist_count'] as int);
-              }
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = FavoriteBrandsProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              if (data['favorite_brands_count'] != null) {
-                provider.setInitialCount(
-                  data['favorite_brands_count'] as int,
-                );
-              }
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = BannerProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              if (data['banners'] is List &&
-                  (data['banners'] as List).isNotEmpty) {
-                provider.setFromInit(
-                  List<Map<String, dynamic>>.from(data['banners']),
-                );
-              }
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = MenuProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              if (data['menu'] is List && (data['menu'] as List).isNotEmpty) {
-                provider.setFromInit(
-                  List<Map<String, dynamic>>.from(data['menu']),
-                );
-              }
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(
-          create: (_) {
-            final provider = NotificationProvider();
-            if (initPayload != null &&
-                initPayload['success'] == true &&
-                initPayload['data'] is Map) {
-              final data = initPayload['data'] as Map<String, dynamic>;
-              if (data['unread_notifications'] != null) {
-                provider.setUnreadCount(
-                  data['unread_notifications'] as int,
-                );
-              }
-            }
-            return provider;
-          },
-        ),
-        ChangeNotifierProvider(create: (_) => SupportBadgeProvider()..load()),
-        ChangeNotifierProvider(create: (_) => ProfileRefreshProvider()),
-        ChangeNotifierProvider(create: (_) => CheckoutProvider()),
-        ChangeNotifierProvider.value(value: userProvider),
-        ChangeNotifierProvider(create: (_) => OrderRefreshProvider()),
-        ChangeNotifierProvider(create: (_) => RateableProvider()),
-      ],
-      child: const BeautyRoshaApp(),
+          providers: [
+            ChangeNotifierProvider(create: (_) => ThemeProvider()),
+            ChangeNotifierProvider.value(value: authProvider),
+            ChangeNotifierProvider.value(value: cartProvider),
+            ChangeNotifierProvider(create: (_) => CatalogProvider()),
+            ChangeNotifierProvider(create: (_) => SearchProvider()),
+            ChangeNotifierProvider.value(value: currencyProvider),
+            ChangeNotifierProvider.value(value: homeRecommendationProvider),
+            ChangeNotifierProvider(
+              create: (_) => ProfileRecommendationProvider(),
+            ),
+            ChangeNotifierProvider(create: (_) => CartRecommendationProvider()),
+            ChangeNotifierProvider(create: (_) => BonusProvider()),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = CityProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  provider.setFromInit(
+                    data['city'] ?? ApiConfig.defaultCity,
+                    data['country'] ?? 'Россия',
+                  );
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = WishlistProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  if (data['wishlist_count'] != null) {
+                    provider.setInitialCount(data['wishlist_count'] as int);
+                  }
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = WaitlistProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  if (data['waitlist_count'] != null) {
+                    provider.setInitialCount(data['waitlist_count'] as int);
+                  }
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = FavoriteBrandsProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  if (data['favorite_brands_count'] != null) {
+                    provider.setInitialCount(
+                      data['favorite_brands_count'] as int,
+                    );
+                  }
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = BannerProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  if (data['banners'] is List &&
+                      (data['banners'] as List).isNotEmpty) {
+                    provider.setFromInit(
+                      List<Map<String, dynamic>>.from(data['banners']),
+                    );
+                  }
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = MenuProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  if (data['menu'] is List &&
+                      (data['menu'] as List).isNotEmpty) {
+                    provider.setFromInit(
+                      List<Map<String, dynamic>>.from(data['menu']),
+                    );
+                  }
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) {
+                final provider = NotificationProvider();
+                if (initPayload != null &&
+                    initPayload['success'] == true &&
+                    initPayload['data'] is Map) {
+                  final data = initPayload['data'] as Map<String, dynamic>;
+                  if (data['unread_notifications'] != null) {
+                    provider.setUnreadCount(
+                      data['unread_notifications'] as int,
+                    );
+                  }
+                }
+                return provider;
+              },
+            ),
+            ChangeNotifierProvider(
+              create: (_) => SupportBadgeProvider()..load(),
+            ),
+            ChangeNotifierProvider(create: (_) => ProfileRefreshProvider()),
+            ChangeNotifierProvider(create: (_) => CheckoutProvider()),
+            ChangeNotifierProvider.value(value: userProvider),
+            ChangeNotifierProvider(create: (_) => OrderRefreshProvider()),
+            ChangeNotifierProvider(create: (_) => RateableProvider()),
+          ],
+          child: const BeautyRoshaApp(),
         ),
       );
     },
@@ -411,8 +427,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
       final authProvider = context.read<AuthProvider>();
       if (!authProvider.isLoggedIn) return;
 
-      final result =
-          await ApiService.post('/api/user/mark-app-installed', {});
+      final result = await ApiService.post('/api/user/mark-app-installed', {});
 
       if (result.isFailure) {
         AppLogger.warning(
@@ -435,7 +450,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
       debugShowCheckedModeBanner: false,
       navigatorKey: appNavigatorKey,
       navigatorObservers: [routeObserver],
-      
+
       // Глобальный system overlay — статус-бар и нижняя навигация
       // меняют цвет в зависимости от темы
       builder: (context, child) {
@@ -443,13 +458,14 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
-            statusBarIconBrightness:
-                isDark ? Brightness.light : Brightness.dark,
-            statusBarBrightness:
-                isDark ? Brightness.dark : Brightness.light,
+            statusBarIconBrightness: isDark
+                ? Brightness.light
+                : Brightness.dark,
+            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
             systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarIconBrightness:
-                isDark ? Brightness.light : Brightness.dark,
+            systemNavigationBarIconBrightness: isDark
+                ? Brightness.light
+                : Brightness.dark,
           ),
           child: child!,
         );
@@ -484,16 +500,17 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
     if (name.startsWith('/?token=') || name.startsWith('/?token')) {
       final token = name.substring('/?token='.length);
       if (token.isNotEmpty) {
-        Future.microtask(() => DeepLinkHandler.handleUri(
-          Uri.parse('${ApiConfig.baseUrl}/auth?token=$token'),
-        ));
+        Future.microtask(
+          () => DeepLinkHandler.handleUri(
+            Uri.parse('${ApiConfig.baseUrl}/auth?token=$token'),
+          ),
+        );
       }
-      return MaterialPageRoute(
-        builder: (_) => const SizedBox.shrink(),
-      );
+      return MaterialPageRoute(builder: (_) => const SizedBox.shrink());
     }
 
-    final isKnownPrefix = name.startsWith('/product/') ||
+    final isKnownPrefix =
+        name.startsWith('/product/') ||
         name.startsWith('/catalog') ||
         name.startsWith('/cart') ||
         name.startsWith('/profile') ||
@@ -508,8 +525,6 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
 
     Future.microtask(() => DeepLinkHandler.handleUri(uri));
 
-    return MaterialPageRoute(
-      builder: (_) => const SizedBox.shrink(),
-    );
+    return MaterialPageRoute(builder: (_) => const SizedBox.shrink());
   }
 }
