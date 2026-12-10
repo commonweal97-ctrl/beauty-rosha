@@ -40,24 +40,28 @@ class _LoggingHttpClient extends http.BaseClient {
       streamed = await _inner.send(request);
     } catch (e, st) {
       // Сеть/таймаут/DNS — Sentry (HTTP-ошибка до ответа)
-      unawaited(Sentry.captureException(
-        e,
-        stackTrace: st,
-        withScope: (scope) {
-          scope.setTag('http.method', method);
-          scope.setTag('http.url', url);
-          scope.setTag('http.error', 'network');
-        },
-      ));
+      unawaited(
+        Sentry.captureException(
+          e,
+          stackTrace: st,
+          withScope: (scope) {
+            scope.setTag('http.method', method);
+            scope.setTag('http.url', url);
+            scope.setTag('http.error', 'network');
+          },
+        ),
+      );
       rethrow;
     }
 
     // 5xx (сервер) → Sentry. 4xx (клиент) — не шлём (401/403 — норма).
     if (streamed.statusCode >= 500) {
-      unawaited(Sentry.captureMessage(
-        'HTTP ${streamed.statusCode} $method $url',
-        level: SentryLevel.error,
-      ));
+      unawaited(
+        Sentry.captureMessage(
+          'HTTP ${streamed.statusCode} $method $url',
+          level: SentryLevel.error,
+        ),
+      );
     }
 
     if (logEnabled) {
@@ -404,7 +408,9 @@ class ApiService {
           message.contains('host is down') ||
           message.contains('no route to host') ||
           message.contains('dns') ||
-          message.contains('name or service not known');
+          message.contains('name or service not known') ||
+          message.contains('address') ||
+          message.contains('socket');
     }
     if (error is TimeoutException) return true;
     if (error is http.ClientException) {
@@ -412,7 +418,9 @@ class ApiService {
       return message.contains('connection') ||
           message.contains('network') ||
           message.contains('dns') ||
-          message.contains('timeout');
+          message.contains('timeout') ||
+          message.contains('address') ||
+          message.contains('socket');
     }
     return false;
   }

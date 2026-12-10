@@ -23,6 +23,7 @@ import '../providers/notification_provider.dart';
 import '../providers/rateable_provider.dart';
 import '../providers/recommendation_provider.dart';
 import '../services/api_service.dart';
+import '../services/app_popup_service.dart';
 import '../services/connectivity_service.dart';
 import '../services/deep_link_handler.dart';
 import '../services/deep_link_service.dart';
@@ -51,8 +52,7 @@ import '../config/api_config.dart';
 /// MainShell.push(context, MyScreen(), fullscreen: true);
 /// ```
 class FullscreenRoute extends MaterialPageRoute {
-  FullscreenRoute({required super.builder})
-      : super(fullscreenDialog: true);
+  FullscreenRoute({required super.builder}) : super(fullscreenDialog: true);
 }
 
 class MainShell extends StatefulWidget {
@@ -76,9 +76,7 @@ class MainShell extends StatefulWidget {
     if (fullscreen) {
       final rootNav = appNavigatorKey.currentState;
       if (rootNav != null) {
-        return rootNav.push<T>(
-          MaterialPageRoute(builder: (_) => page),
-        );
+        return rootNav.push<T>(MaterialPageRoute(builder: (_) => page));
       }
     }
 
@@ -148,7 +146,6 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
-
   static const _logTag = 'MainShell';
 
   /// 🔥 Ссылка на текущий инстанс MainShell — используется в статических
@@ -157,7 +154,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   int _currentIndex = 0;
   bool _isInitialAuth = true;
-
 
   final List<GlobalKey<NavigatorState>> _navigatorKeys = [
     GlobalKey<NavigatorState>(),
@@ -197,7 +193,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
     _instance = this;
 
-
     WidgetsBinding.instance.addObserver(this);
 
     ApiService.addAvailabilityListener(_onAvailabilityChanged);
@@ -213,8 +208,8 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       // Устанавливаем слушателя deep links — доставит всё,
       // что накопилось в очереди (cold start).
       DeepLinkService.instance.setListener((uri) {
-  _handleIncomingLink(uri.toString());
-});
+        _handleIncomingLink(uri.toString());
+      });
 
       // Проигрываем отложенные ссылки из DeepLinkHandler.
       DeepLinkHandler.flushDeferred();
@@ -225,6 +220,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
       // Проверка оценки приложения (через 3–7 дней после заказа).
       _maybeRequestReview();
+
+      // Pop-up баннер приложения (один за запуск, не повторять).
+      // Показывается после первого кадра, поверх Home.
+      AppPopupService.showIfNeeded(context);
     });
   }
 
@@ -255,7 +254,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         // Диалог показался — больше не показываем
         await AppReviewService.markAsCompleted();
       } else {
-        // Диалог НЕ показался (Apple заблокировал) — 
+        // Диалог НЕ показался (Apple заблокировал) —
         // ставим только lastShown, попробуем через 90 дней
         await AppReviewService.markAsAskedOnly();
       }
@@ -279,7 +278,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     Future.delayed(const Duration(milliseconds: 700), () {
       if (!mounted) return;
       final rect = AppHeader.cityRect;
-      if (rect == null || rect == Rect.zero || rect.width == 0 || rect.height == 0) {
+      if (rect == null ||
+          rect == Rect.zero ||
+          rect.width == 0 ||
+          rect.height == 0) {
         _maybeShowCityHint(attempt: attempt + 1);
         return;
       }
@@ -322,10 +324,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
 
     if (link.startsWith('beautyrosha://')) {
-      link = link.replaceFirst(
-        'beautyrosha://',
-        '${ApiConfig.baseUrl}/',
-      );
+      link = link.replaceFirst('beautyrosha://', '${ApiConfig.baseUrl}/');
     }
 
     final uri = Uri.tryParse(link);
@@ -401,10 +400,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       // Параллельная инициализация — все операции одновременно
       await Future.wait([
         _safeRun(() => ApiService.loadCookies(), tag: 'loadCookies'),
-        _safeRun(() => context.read<AuthProvider>().checkAuth(),
-            tag: 'checkAuth'),
-        _safeRun(() => context.read<CartProvider>().loadCartCount(),
-            tag: 'loadCartCount'),
+        _safeRun(
+          () => context.read<AuthProvider>().checkAuth(),
+          tag: 'checkAuth',
+        ),
+        _safeRun(
+          () => context.read<CartProvider>().loadCartCount(),
+          tag: 'loadCartCount',
+        ),
       ]);
 
       if (!mounted) return;
@@ -471,14 +474,22 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     ApiService.clearCache();
 
     await Future.wait([
-      _safeRun(() => context.read<AuthProvider>().checkAuth(),
-          tag: 'reload:checkAuth'),
-      _safeRun(() => context.read<CartProvider>().loadFullCart(),
-          tag: 'reload:loadFullCart'),
-      _safeRun(() => context.read<MenuProvider>().loadMenu(),
-          tag: 'reload:loadMenu'),
-      _safeRun(() => context.read<HomeRecommendationProvider>().refresh(),
-          tag: 'reload:refreshRecommendations'),
+      _safeRun(
+        () => context.read<AuthProvider>().checkAuth(),
+        tag: 'reload:checkAuth',
+      ),
+      _safeRun(
+        () => context.read<CartProvider>().loadFullCart(),
+        tag: 'reload:loadFullCart',
+      ),
+      _safeRun(
+        () => context.read<MenuProvider>().loadMenu(),
+        tag: 'reload:loadMenu',
+      ),
+      _safeRun(
+        () => context.read<HomeRecommendationProvider>().refresh(),
+        tag: 'reload:refreshRecommendations',
+      ),
     ]);
 
     if (!mounted) return;
@@ -486,8 +497,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   Future<void> _checkAppVersion() async {
-    final result =
-        await ApiService.get('/api/app/version', forceRefresh: true);
+    final result = await ApiService.get('/api/app/version', forceRefresh: true);
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -545,8 +555,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Future<bool> _isRuStoreInstall() async {
     try {
       const channel = MethodChannel('beautyrosha/installer');
-      final installer =
-          await channel.invokeMethod<String>('getInstallerPackage');
+      final installer = await channel.invokeMethod<String>(
+        'getInstallerPackage',
+      );
       if (installer == null || installer.isEmpty) return false;
       return installer.toLowerCase().contains('rustore') ||
           installer.toLowerCase().contains('ru.store');
@@ -632,8 +643,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   Future<void> _reloadProfileData() async {
     await Future.wait([
-      _safeRun(() => context.read<RateableProvider>().loadRateable(),
-          tag: 'reloadProfile:rateable'),
+      _safeRun(
+        () => context.read<RateableProvider>().loadRateable(),
+        tag: 'reloadProfile:rateable',
+      ),
     ]);
   }
 
@@ -651,7 +664,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         context.read<ProfileRefreshProvider>().requestRefresh();
       }
     }
-
 
     if (index != _currentIndex) {
       setState(() => _currentIndex = index);
@@ -709,20 +721,25 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       builder: (context, menu, _) {
         if (menu.isLoading || !menu.isMenuReady) {
           return Container(
-              color: context.colors.surface,
-              child: Center(
-                  child: CircularProgressIndicator(
-                      color: context.colors.brand)));
+            color: context.colors.surface,
+            child: Center(
+              child: CircularProgressIndicator(color: context.colors.brand),
+            ),
+          );
         }
         if (menu.data == null) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             menu.loadMenu();
           });
           return Container(
-              color: context.colors.surface,
-              child: Center(
-                  child: Text('Меню недоступно',
-                      style: TextStyle(color: context.colors.textMuted))));
+            color: context.colors.surface,
+            child: Center(
+              child: Text(
+                'Меню недоступно',
+                style: TextStyle(color: context.colors.textMuted),
+              ),
+            ),
+          );
         }
         if (menu.data!.banners.isEmpty) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -784,7 +801,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           }());
         }
         await Future.wait(bannerFutures);
-        
+
         // 🔥 Обновляем баннеры в MenuProvider (чтобы loadBanners не вызывался)
         menu.setBanners(banners);
 
@@ -823,9 +840,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       bottomNavigationBar: Padding(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: BottomNav(
-            currentIndex: _currentIndex,
-            onTap: _onTabChanged,
-            cartCount: cart.totalCount),
+          currentIndex: _currentIndex,
+          onTap: _onTabChanged,
+          cartCount: cart.totalCount,
+        ),
       ),
     );
   }
@@ -834,7 +852,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     return _buildTabPage(index);
   }
 }
-
 
 class _ReviewPromptSheet extends StatelessWidget {
   @override
