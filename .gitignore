@@ -115,3 +115,8 @@ linux/
 playwright.config.js
 tests/e2e/
 *.bak*
+
+# Локальные скриншоты / служебные Xcode
+flutter_01.png
+flutter_*.png
+macos/**/swiftpm/
