@@ -263,3 +263,27 @@ Widget pumpOrderItems(Widget child, {FakeCart? cart}) {
     child: pumpApp(child),
   );
 }
+
+/// DeliveryMethodSelector: checkout/city фейки.
+Widget pumpDelivery(
+  Widget child, {
+  FakeCheckout? checkout,
+  FakeCity? city,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CheckoutProvider>.value(
+        value: checkout ?? FakeCheckout(),
+      ),
+      ChangeNotifierProvider<CityProvider>.value(
+        value: city ?? FakeCity(),
+      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
