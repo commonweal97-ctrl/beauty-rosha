@@ -101,3 +101,31 @@ Widget pumpProfile(Widget child, {AuthProvider? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// ProductCard: auth/wishlist/cart/currency/bonus/rateable фейки.
+Widget pumpProductCard(
+  Widget child, {
+  FakeAuth? auth,
+  FakeWishlist? wishlist,
+  FakeCart? cart,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(isLoggedIn: true),
+      ),
+      ChangeNotifierProvider<WishlistProvider>.value(
+        value: wishlist ?? FakeWishlist(),
+      ),
+      ChangeNotifierProvider<CartProvider>.value(
+        value: cart ?? FakeCart(0),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}

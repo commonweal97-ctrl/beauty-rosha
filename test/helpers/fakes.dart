@@ -98,8 +98,13 @@ class FakeSupportBadge extends SupportBadgeProvider {
 class FakeWishlist extends WishlistProvider {
   FakeWishlist({this.inWishlist = const {}});
   final Set<int> inWishlist;
+  final List<int> wishlistToggles = [];
   @override
   bool isInWishlist(int productId) => inWishlist.contains(productId);
+  @override
+  Future<void> toggle(int productId) async {
+    wishlistToggles.add(productId);
+  }
 }
 
 class FakeNotification extends NotificationProvider {

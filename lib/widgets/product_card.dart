@@ -360,6 +360,7 @@ class _ProductCardState extends State<ProductCard> {
                         builder: (context, auth, wishlist, _) {
                           final inWishlist = wishlist.isInWishlist(product.id);
                           return GestureDetector(
+                            key: ValueKey('pc_wishlist_${product.id}'),
                             onTap: () {
                               if (!auth.isLoggedIn) {
                                 MainShell.push(context, const LoginScreen());
@@ -421,6 +422,7 @@ class _ProductCardState extends State<ProductCard> {
                       child: AbsorbPointer(
                         absorbing: !canAddMore,
                         child: GestureDetector(
+                          key: ValueKey('pc_cart_${product.id}'),
                           onTap: () {
                             _addToCart();
                           },
