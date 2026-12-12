@@ -1,0 +1,50 @@
+// lib/providers/cart/cart_local_storage.dart
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// A-6: локальное хранилище корзины (prefs). Чистые функции:
+/// принимают items/details, возвращают Map/List. Без state/notifyListeners.
+class CartLocalStorage {
+  static Future<void> save(
+    String key,
+    Map<int, int> items,
+    Map<int, Map<String, dynamic>> details,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    final cartData = <Map<String, dynamic>>[];
+    for (final entry in items.entries) {
+      final detail = details[entry.key];
+      cartData.add({
+        'product_id': entry.key,
+        'quantity': entry.value,
+        'name': detail?['name'] ?? '',
+        'price': detail?['price'] ?? 0,
+        'card_price': detail?['card_price'],
+        'sale_price': detail?['sale_price'],
+        'main_image': detail?['main_image'] ?? '',
+        'main_image_card':
+            detail?['main_image_card'] ??
+            (detail?['main_image'] ?? '').toString().replaceAll(
+              'main.webp',
+              'main_card.webp',
+            ),
+        'stock': detail?['stock'] ?? 0,
+        'brand': detail?['brand'] ?? '',
+        'slug': detail?['slug'] ?? '',
+      });
+    }
+    await prefs.setString(key, jsonEncode(cartData));
+  }
+
+  static Future<List<Map<String, dynamic>>?> load(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    final saved = prefs.getString(key);
+    if (saved == null || saved.isEmpty) return null;
+    final raw = jsonDecode(saved);
+    if (raw is! List) return null;
+    return raw
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
+  }
+}

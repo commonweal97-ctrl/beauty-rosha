@@ -8,6 +8,7 @@ import '../core/app_logger.dart';
 import '../core/result.dart';
 import '../services/api_service.dart';
 import '../services/cart_service.dart';
+import 'cart/cart_local_storage.dart';
 import '../services/crashlytics_service.dart';
 import '../services/promotion_service.dart';
 import 'auth_provider.dart';
@@ -480,49 +481,18 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> _saveLocalCart() async {
-    final prefs = await SharedPreferences.getInstance();
-    final cartData = <Map<String, dynamic>>[];
-
-    for (final entry in _items.entries) {
-      final detail = _details[entry.key];
-      cartData.add({
-        'product_id': entry.key,
-        'quantity': entry.value,
-        'name': detail?['name'] ?? '',
-        'price': detail?['price'] ?? 0,
-        'card_price': detail?['card_price'],
-        'sale_price': detail?['sale_price'],
-        'main_image': detail?['main_image'] ?? '',
-        'main_image_card':
-            detail?['main_image_card'] ??
-            (detail?['main_image'] ?? '').toString().replaceAll(
-              'main.webp',
-              'main_card.webp',
-            ),
-        'stock': detail?['stock'] ?? 0,
-        'brand': detail?['brand'] ?? '',
-        'slug': detail?['slug'] ?? '',
-      });
-    }
-
-    await prefs.setString(_localCartKey, jsonEncode(cartData));
+    await CartLocalStorage.save(_localCartKey, _items, _details);
   }
 
   Future<void> _loadLocalCart() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_localCartKey);
-
-    if (saved != null && saved.isNotEmpty) {
-      try {
-        final List<dynamic> cartData = jsonDecode(saved);
-        for (final item in cartData) {
-          final pid = item['product_id'] as int;
-          _items[pid] = item['quantity'] as int;
-          _details[pid] = Map<String, dynamic>.from(item);
-        }
-      } catch (e) {
-        AppLogger.warning(_logTag, 'loadLocalCart parse failed', e);
-      }
+    final data = await CartLocalStorage.load(_localCartKey);
+    if (data == null) return;
+    for (final item in data) {
+      final pid = item['product_id'] as int?;
+      final qty = item['quantity'] as int?;
+      if (pid == null || qty == null) continue;
+      _items[pid] = qty;
+      _details[pid] = item;
     }
   }
 
