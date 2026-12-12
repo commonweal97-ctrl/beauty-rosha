@@ -16,7 +16,8 @@ class PaymentTotal {
     required double currencyRate,
   }) {
     final base = cartFinalTotal + deliveryCost;
-    final isCredit = paymentMethod == 'yandex_split' || paymentMethod == 'podeli';
+    final isCredit =
+        paymentMethod == 'yandex_split' || paymentMethod == 'podeli';
     if (isCredit) {
       return base < 0 ? 0.0 : base;
     }
