@@ -200,7 +200,23 @@ class ApiService {
   }
 
   static Future<void> loadCookies() {
-    return _cookiesLoadingFuture ??= _doLoadCookies();
+    // Не блокировать запросы вечно: prefs может зависнуть (platform channel).
+    return _cookiesLoadingFuture ??= _doLoadCookies().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () {
+        _cookiesLoadingFuture = null;
+        AppLogger.warning(
+          _logTag,
+          'loadCookies timeout (2s), cookies not loaded',
+        );
+      },
+    );
+  }
+
+  /// Сброс кэша загрузки cookies (тесты; @visibleForTesting).
+  static void resetCookiesLoading() {
+    _cookiesLoadingFuture = null;
+    _cookies = null;
   }
 
   static Future<void> _doLoadCookies() async {
@@ -473,10 +489,8 @@ class ApiService {
     Duration? timeout,
     bool retry = true,
   }) async {
-    if (_cookies == null) {
-      await loadCookies();
-    }
-
+    // cookies не должны блокировать запрос (F-2, правило 67):
+    // loadCookies вызывается в AppInit/main один раз; здесь — только используем.
     if (queryParams != null && queryParams.isNotEmpty) {
       final filtered = queryParams.entries
           .where((e) => e.value != null)

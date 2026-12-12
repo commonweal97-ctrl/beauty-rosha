@@ -10,8 +10,6 @@ import 'package:beauty_rosha/screens/checkout/widgets/payment_methods_block.dart
 import '../../helpers/pump_app.dart';
 import '../../helpers/fakes.dart';
 
-
-
 Widget _wrap({
   required CheckoutProvider checkout,
   required CartProvider cart,
@@ -43,73 +41,94 @@ CheckoutProvider _checkout({
 
 void main() {
   testWidgets('RUB: card всегда, cod при free delivery', (tester) async {
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(deliveryCost: 0),
-      cart: FakeCart(1000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(deliveryCost: 0),
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Картой'), findsOneWidget);
-    expect(find.text('При получении'), findsOneWidget); // free delivery + pickup-store
+    expect(
+      find.text('При получении'),
+      findsOneWidget,
+    ); // free delivery + pickup-store
   });
 
   testWidgets('RUB: cod НЕТ при платной доставке', (tester) async {
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(deliveryCost: 300),
-      cart: FakeCart(1000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(deliveryCost: 300),
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Картой'), findsOneWidget);
     expect(find.text('При получении'), findsNothing);
   });
 
-  testWidgets('RUB: Подели есть при total <= 30000, нет при > 30000', (tester) async {
+  testWidgets('RUB: Подели есть при total <= 30000, нет при > 30000', (
+    tester,
+  ) async {
     // 30000 — на границе, есть
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(deliveryCost: 0),
-      cart: FakeCart(30000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(deliveryCost: 0),
+        cart: FakeCart(30000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Подели'), findsOneWidget);
 
     // 30001 — нет
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(deliveryCost: 0),
-      cart: FakeCart(30001),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(deliveryCost: 0),
+        cart: FakeCart(30001),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Подели'), findsNothing);
   });
 
-  testWidgets('RUB: Сплит есть при total <= 50000, нет при > 50000', (tester) async {
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(deliveryCost: 0),
-      cart: FakeCart(50000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+  testWidgets('RUB: Сплит есть при total <= 50000, нет при > 50000', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(deliveryCost: 0),
+        cart: FakeCart(50000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Сплит'), findsOneWidget);
 
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(deliveryCost: 0),
-      cart: FakeCart(50001),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(deliveryCost: 0),
+        cart: FakeCart(50001),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Сплит'), findsNothing);
   });
 
   testWidgets('BYN: только invoice, нет RUB-методов', (tester) async {
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(),
-      cart: FakeCart(1000),
-      currency: FakeCurrency('BYN', 3.2),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(),
+        cart: FakeCart(1000),
+        currency: FakeCurrency('BYN', 3.2),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Оплата в BYN'), findsOneWidget);
@@ -120,24 +139,30 @@ void main() {
   });
 
   testWidgets('KZT: только invoice', (tester) async {
-    await tester.pumpWidget(_wrap(
-      checkout: _checkout(),
-      cart: FakeCart(1000),
-      currency: FakeCurrency('KZT', 5.5),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: _checkout(),
+        cart: FakeCart(1000),
+        currency: FakeCurrency('KZT', 5.5),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Оплата в KZT'), findsOneWidget);
     expect(find.text('Картой'), findsNothing);
   });
 
-  testWidgets('Тап на Подели -> выбран, installments-блок (4 платежа)', (tester) async {
+  testWidgets('Тап на Подели -> выбран, installments-блок (4 платежа)', (
+    tester,
+  ) async {
     final checkout = _checkout(deliveryCost: 0);
-    await tester.pumpWidget(_wrap(
-      checkout: checkout,
-      cart: FakeCart(10000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(10000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Подели'));
@@ -150,13 +175,17 @@ void main() {
     expect(find.text('2500 ₽', findRichText: true), findsNWidgets(4));
   });
 
-  testWidgets('Тап на Сплит -> installments (от 2 до 6 платежей)', (tester) async {
+  testWidgets('Тап на Сплит -> installments (от 2 до 6 платежей)', (
+    tester,
+  ) async {
     final checkout = _checkout(deliveryCost: 0);
-    await tester.pumpWidget(_wrap(
-      checkout: checkout,
-      cart: FakeCart(10000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(10000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Сплит'));
@@ -166,16 +195,20 @@ void main() {
     expect(find.text('от 2 до 6 платежей'), findsOneWidget);
   });
 
-  testWidgets('Автовыбор: недоступный метод (podeli при 40000) -> card', (tester) async {
+  testWidgets('Автовыбор: недоступный метод (podeli при 40000) -> card', (
+    tester,
+  ) async {
     final checkout = _checkout(
       deliveryCost: 0,
       paymentMethod: 'podeli', // недоступен: total 40000 > 30000
     );
-    await tester.pumpWidget(_wrap(
-      checkout: checkout,
-      cart: FakeCart(40000),
-      currency: FakeCurrency('RUB', 1.0),
-    ));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(40000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
     await tester.pumpAndSettle();
 
     // post-frame callback должен выбрать первый доступный (cod при free delivery)

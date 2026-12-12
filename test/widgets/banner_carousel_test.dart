@@ -150,18 +150,14 @@ void main() {
     SmartImageLoader().reset();
   });
   testWidgets('empty banners -> no PageView', (tester) async {
-    await tester.pumpWidget(
-      pumpApp(const BannerCarousel(banners: [])),
-    );
+    await tester.pumpWidget(pumpApp(const BannerCarousel(banners: [])));
     expect(find.byType(PageView), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('1 banner -> ImageLoader (no PageView)', (tester) async {
-    await tester.pumpWidget(
-      pumpApp(BannerCarousel(banners: [_item(1)])),
-    );
+    await tester.pumpWidget(pumpApp(BannerCarousel(banners: [_item(1)])));
     await tester.pump();
     expect(find.byType(ImageLoader), findsOneWidget);
     expect(find.byType(PageView), findsNothing);

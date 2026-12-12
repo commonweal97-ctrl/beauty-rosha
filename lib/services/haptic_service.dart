@@ -14,22 +14,38 @@ class HapticService {
 
   static Future<void> light() async {
     if (!_loaded) await init();
-    if (_enabled) HapticFeedback.lightImpact();
+    if (_enabled) {
+      try {
+        HapticFeedback.lightImpact();
+      } catch (_) {}
+    }
   }
 
   static Future<void> medium() async {
     if (!_loaded) await init();
-    if (_enabled) HapticFeedback.mediumImpact();
+    if (_enabled) {
+      try {
+        HapticFeedback.mediumImpact();
+      } catch (_) {}
+    }
   }
 
   static Future<void> heavy() async {
     if (!_loaded) await init();
-    if (_enabled) HapticFeedback.heavyImpact();
+    if (_enabled) {
+      try {
+        HapticFeedback.heavyImpact();
+      } catch (_) {}
+    }
   }
 
   static Future<void> selection() async {
     if (!_loaded) await init();
-    if (_enabled) HapticFeedback.selectionClick();
+    if (_enabled) {
+      try {
+        HapticFeedback.selectionClick();
+      } catch (_) {}
+    }
   }
 
   /// Обновить настройку (вызвать при изменении тумблера)

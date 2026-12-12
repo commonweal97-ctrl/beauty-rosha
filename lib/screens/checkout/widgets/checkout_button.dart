@@ -150,6 +150,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
   }
 
   Future<void> _submitOrder() async {
+    if (_isLoading) return; // guard: двойной tap = двойной заказ (деньги)
     HapticService.heavy();
     final checkout = context.read<CheckoutProvider>();
     final cart = context.read<CartProvider>();
@@ -196,7 +197,6 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     }
 
     final checkedIds = cart.checkedIds.toList();
-
     final initiateResult = await ApiService.post('/api/orders/initiate', {
       'product_ids': checkedIds,
     });
@@ -242,6 +242,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       'deliveryData=$deliveryData',
     );
 
+    // create (деньги) — retry:false: повтор при 500 = риск двойного заказа.
     final result = await ApiService.post('/api/orders/create', {
       'order_id': actualOrderId,
       'delivery_method': checkout.deliveryMethod,
@@ -249,7 +250,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       'payment_method': checkout.paymentMethod,
       'bonus_amount': checkout.bonusAmount,
       'delivery_data': deliveryData,
-    });
+    }, retry: false);
 
     // Шаг 5c-4: лог создания заказа (fire-and-forget, до UI-проверки)
     if (result.isSuccess) {
