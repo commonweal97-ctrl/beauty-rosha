@@ -251,3 +251,15 @@ Widget pumpSummary(
     child: pumpApp(child),
   );
 }
+
+/// OrderItemsBlock: cart фейк.
+Widget pumpOrderItems(Widget child, {FakeCart? cart}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CartProvider>.value(
+        value: cart ?? FakeCart(0),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
