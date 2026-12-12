@@ -5,13 +5,23 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 
 /// Фейк CartProvider для widget-тестов (деньги: детерминированный finalTotal).
 class FakeCart extends CartProvider {
-  FakeCart(this._total, {this.checked});
+  FakeCart(
+    this._total, {
+    this.checked,
+    this.hasCard = false,
+    this.qtys = const {},
+  });
   final double _total;
   final List<int>? checked;
+  @override
+  final bool hasCard;
+  final Map<int, int> qtys;
   @override
   double get finalTotal => _total;
   @override
   Set<int> get checkedIds => (checked ?? const [1]).toSet();
+  @override
+  int getQuantity(int productId) => qtys[productId] ?? 0;
 }
 
 /// Фейк CurrencyProvider (без prefs/сети): currency/rate/convert.
