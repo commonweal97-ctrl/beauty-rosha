@@ -25,28 +25,30 @@ void main() {
     ApiService.clearCache();
 
     // F-2c: изоляция от сети — вместо реального API отвечаем заглушкой.
-    ApiService.setClient(MockClient((req) async {
-      final path = req.url.path;
-      if (path == '/api/promotions/cart-by-ids') {
+    ApiService.setClient(
+      MockClient((req) async {
+        final path = req.url.path;
+        if (path == '/api/promotions/cart-by-ids') {
+          return http.Response(
+            '{"data":{"prices":{},"is_guest":true,"total_price":0,"total_old_price":0,"promo_discount":0,"first_order_discount":0,"final_total":0,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (path == '/api/loyalty/status') {
+          return http.Response(
+            '{"data":{"status":"none"}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
         return http.Response(
-          '{"data":{"prices":{},"is_guest":true,"total_price":0,"total_old_price":0,"promo_discount":0,"first_order_discount":0,"final_total":0,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+          '{"success":true,"data":{}}',
           200,
           headers: {'content-type': 'application/json'},
         );
-      }
-      if (path == '/api/loyalty/status') {
-        return http.Response(
-          '{"data":{"status":"none"}}',
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }
-      return http.Response(
-        '{"success":true,"data":{}}',
-        200,
-        headers: {'content-type': 'application/json'},
-      );
-    }));
+      }),
+    );
   });
 
   tearDown(() async {
@@ -70,11 +72,11 @@ void main() {
   }
 
   Map<String, dynamic> product(int id, {int stock = 10, num price = 100}) => {
-        'product_id': id,
-        'stock': stock,
-        'price': price,
-        'name': 'Product ',
-      };
+    'product_id': id,
+    'stock': stock,
+    'price': price,
+    'name': 'Product ',
+  };
 
   test('1. recalculateLocal({}) → все суммы 0', () async {
     final p = makeProvider();
@@ -152,21 +154,20 @@ void main() {
 
   // ===== F-3b: loadCartCount / loadFullCart =====
 
-  http.Response jsonResp(String body) => http.Response(
-        body,
-        200,
-        headers: {'content-type': 'application/json'},
-      );
+  http.Response jsonResp(String body) =>
+      http.Response(body, 200, headers: {'content-type': 'application/json'});
 
   test('9. loadCartCount: auth, сервер вернул 2 items -> totalCount=3', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/cart/items') {
-        return jsonResp(
-          '{"data":{"is_authenticated":true,"items":[{"product_id":1,"quantity":2,"stock":10,"price":100},{"product_id":2,"quantity":1,"stock":5,"price":50}]}}',
-        );
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/cart/items') {
+          return jsonResp(
+            '{"data":{"is_authenticated":true,"items":[{"product_id":1,"quantity":2,"stock":10,"price":100},{"product_id":2,"quantity":1,"stock":5,"price":50}]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     await p.loadCartCount();
     expect(p.getQuantity(1), 2);
@@ -176,25 +177,32 @@ void main() {
     expect(p.isFullyLoaded, isFalse);
   });
 
-  test('10. loadCartCount: failure getItems -> loaded=true, fallback', () async {
-    ApiService.setClient(MockClient((req) async {
-      return http.Response('boom', 500);
-    }));
-    final p = makeProvider();
-    await p.loadCartCount();
-    expect(p.loaded, isTrue);
-    expect(p.totalCount, 0);
-  });
+  test(
+    '10. loadCartCount: failure getItems -> loaded=true, fallback',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          return http.Response('boom', 500);
+        }),
+      );
+      final p = makeProvider();
+      await p.loadCartCount();
+      expect(p.loaded, isTrue);
+      expect(p.totalCount, 0);
+    },
+  );
 
   test('11. loadFullCart: auth, 2 items -> fullyLoaded=true', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/cart/items') {
-        return jsonResp(
-          '{"data":{"is_authenticated":true,"items":[{"product_id":1,"quantity":2,"stock":10,"price":100},{"product_id":2,"quantity":1,"stock":5,"price":50}]}}',
-        );
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/cart/items') {
+          return jsonResp(
+            '{"data":{"is_authenticated":true,"items":[{"product_id":1,"quantity":2,"stock":10,"price":100},{"product_id":2,"quantity":1,"stock":5,"price":50}]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     await p.loadFullCart();
     expect(p.getQuantity(1), 2);
@@ -203,45 +211,61 @@ void main() {
     expect(p.isFullyLoaded, isTrue);
   });
 
-  test('12. loadFullCart: failure getItems -> loaded+fullyLoaded=true', () async {
-    ApiService.setClient(MockClient((req) async {
-      return http.Response('boom', 500);
-    }));
-    final p = makeProvider();
-    await p.loadFullCart();
-    expect(p.loaded, isTrue);
-    expect(p.isFullyLoaded, isTrue);
-    expect(p.totalCount, 0);
-  });
+  test(
+    '12. loadFullCart: failure getItems -> loaded+fullyLoaded=true',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          return http.Response('boom', 500);
+        }),
+      );
+      final p = makeProvider();
+      await p.loadFullCart();
+      expect(p.loaded, isTrue);
+      expect(p.isFullyLoaded, isTrue);
+      expect(p.totalCount, 0);
+    },
+  );
 
-  test('13. loadFullCart: auth, сервер пуст + локально есть -> sync вызван', () async {
-    var syncCalled = false;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/cart/items') {
-        return jsonResp('{"data":{"is_authenticated":true,"items":[]}}');
-      }
-      if (req.url.path == '/api/cart/sync') {
-        syncCalled = true;
-        return jsonResp('{"success":true}');
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
-    final p = makeProvider();
-    p.addItemFull(product(1), 1);
-    // addItemFull -> _saveToCache() fire-and-forget; даём ему завершиться,
-    // иначе loadFullCart -> _loadLocalCart() перезапишет _items пустым.
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    await p.loadFullCart();
-    expect(syncCalled, isTrue, reason: 'при пустом сервере + локальных — sync');
-  });
+  test(
+    '13. loadFullCart: auth, сервер пуст + локально есть -> sync вызван',
+    () async {
+      var syncCalled = false;
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/cart/items') {
+            return jsonResp('{"data":{"is_authenticated":true,"items":[]}}');
+          }
+          if (req.url.path == '/api/cart/sync') {
+            syncCalled = true;
+            return jsonResp('{"success":true}');
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      p.addItemFull(product(1), 1);
+      // addItemFull -> _saveToCache() fire-and-forget; даём ему завершиться,
+      // иначе loadFullCart -> _loadLocalCart() перезапишет _items пустым.
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await p.loadFullCart();
+      expect(
+        syncCalled,
+        isTrue,
+        reason: 'при пустом сервере + локальных — sync',
+      );
+    },
+  );
 
   test('14. loadCartCount: isFullyLoaded=false, loaded=true', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/cart/items') {
-        return jsonResp('{"data":{"is_authenticated":false,"items":[]}}');
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/cart/items') {
+          return jsonResp('{"data":{"is_authenticated":false,"items":[]}}');
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     await p.loadCartCount();
     expect(p.loaded, isTrue);
@@ -249,14 +273,16 @@ void main() {
   });
 
   test('15. loadCartCount: гость, сервер items -> merged (local qty)', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/cart/items') {
-        return jsonResp(
-          '{"data":{"is_authenticated":false,"items":[{"product_id":1,"quantity":5,"stock":10}]}}',
-        );
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/cart/items') {
+          return jsonResp(
+            '{"data":{"is_authenticated":false,"items":[{"product_id":1,"quantity":5,"stock":10}]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     p.addItemFull(product(1), 2);
     await p.loadCartCount();

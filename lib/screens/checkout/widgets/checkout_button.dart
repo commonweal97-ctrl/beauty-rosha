@@ -338,7 +338,6 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
     final total = extractTotal(rawMap) ?? 0.0;
 
-
     await prefs.remove('cached_orders_data');
     await prefs.remove('cached_orders_timestamp');
 

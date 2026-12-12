@@ -12,20 +12,17 @@ import '../services/crashlytics_service.dart';
 import '../services/promotion_service.dart';
 import 'auth_provider.dart';
 
-typedef CartFnAdd = Future<Result<Map<String, dynamic>>> Function(
-  int productId, {
-  int quantity,
-});
-typedef CartFnUpdate = Future<Result<Map<String, dynamic>>> Function(
-  int productId,
-  int quantity,
-);
-typedef CartFnRemove = Future<Result<Map<String, dynamic>>> Function(
-  int productId,
-);
-typedef CartFnRemoveMulti = Future<Result<Map<String, dynamic>>> Function(
-  List<int> ids,
-);
+typedef CartFnAdd =
+    Future<Result<Map<String, dynamic>>> Function(
+      int productId, {
+      int quantity,
+    });
+typedef CartFnUpdate =
+    Future<Result<Map<String, dynamic>>> Function(int productId, int quantity);
+typedef CartFnRemove =
+    Future<Result<Map<String, dynamic>>> Function(int productId);
+typedef CartFnRemoveMulti =
+    Future<Result<Map<String, dynamic>>> Function(List<int> ids);
 
 class CartProvider extends ChangeNotifier {
   static const _logTag = 'CartProvider';
@@ -101,10 +98,10 @@ class CartProvider extends ChangeNotifier {
     CartFnUpdate? updateQuantityFn,
     CartFnRemove? removeFromCartFn,
     CartFnRemoveMulti? removeMultipleFn,
-  })  : _addToCartFn = addToCartFn ?? CartService.addToCart,
-        _updateQuantityFn = updateQuantityFn ?? CartService.updateQuantity,
-        _removeFromCartFn = removeFromCartFn ?? CartService.removeFromCart,
-        _removeMultipleFn = removeMultipleFn ?? CartService.removeMultiple {
+  }) : _addToCartFn = addToCartFn ?? CartService.addToCart,
+       _updateQuantityFn = updateQuantityFn ?? CartService.updateQuantity,
+       _removeFromCartFn = removeFromCartFn ?? CartService.removeFromCart,
+       _removeMultipleFn = removeMultipleFn ?? CartService.removeMultiple {
     _loadLocalCartSync();
   }
 

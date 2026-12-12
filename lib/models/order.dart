@@ -46,8 +46,8 @@ class Order {
 
     // created_at: ISO | null
     final createdAtRaw = json['created_at'];
-    final DateTime? createdAt = (createdAtRaw != null &&
-            createdAtRaw.toString().isNotEmpty)
+    final DateTime? createdAt =
+        (createdAtRaw != null && createdAtRaw.toString().isNotEmpty)
         ? DateTime.tryParse(createdAtRaw.toString())
         : null;
 
