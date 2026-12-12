@@ -609,7 +609,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    SizedBox(height: MediaQuery.of(context).padding.top - 8),
+                    SizedBox(
+                      height: (MediaQuery.of(context).padding.top - 8).clamp(
+                        0.0,
+                        double.infinity,
+                      ),
+                    ),
                     Container(
                       decoration: BoxDecoration(
                         color: context.colors.surface,

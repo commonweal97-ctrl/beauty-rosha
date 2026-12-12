@@ -1,6 +1,7 @@
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
@@ -36,6 +37,14 @@ class FakeCart extends CartProvider {
   @override
   bool get isFullyLoaded => true;
 
+  final List<({Map<String, dynamic> product, int qty})> addedFull = [];
+  @override
+  void addItemFull(Map<String, dynamic> productData, int quantity) {
+    addedFull.add((product: productData, qty: quantity));
+    _items[productData['id'] as int? ?? 0] = quantity;
+    notifyListeners();
+  }
+
   @override
   Future<void> removeItem(int productId) async {
     removed.add(productId);
@@ -59,6 +68,13 @@ class FakeBonus extends BonusProvider {
   bool get isLoaded => true;
   @override
   Future<void> loadBalance({bool forceRefresh = false}) async {}
+}
+
+class FakeWishlist extends WishlistProvider {
+  FakeWishlist({this.inWishlist = const {}});
+  final Set<int> inWishlist;
+  @override
+  bool isInWishlist(int productId) => inWishlist.contains(productId);
 }
 
 class FakeNotification extends NotificationProvider {
