@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -43,12 +42,14 @@ http.Client _mock({
   });
 }
 
-Future<void> _pump(WidgetTester tester, {FakeAuth? auth, FakeCheckout? co}) async {
-  await tester.pumpWidget(pumpBonus(
-    const BonusBlock(),
-    auth: auth,
-    checkout: co,
-  ));
+Future<void> _pump(
+  WidgetTester tester, {
+  FakeAuth? auth,
+  FakeCheckout? co,
+}) async {
+  await tester.pumpWidget(
+    pumpBonus(const BonusBlock(), auth: auth, checkout: co),
+  );
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }

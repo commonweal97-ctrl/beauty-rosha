@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,10 +31,9 @@ void main() {
   });
 
   testWidgets('1. рендер: «Сводка» + «К оплате»', (tester) async {
-    await tester.pumpWidget(pumpSummary(
-      const OrderSummaryBlock(),
-      cart: _cart(),
-    ));
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: _cart()),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Сводка'), findsOneWidget);
     expect(find.text('К оплате'), findsOneWidget);
@@ -43,11 +41,9 @@ void main() {
 
   testWidgets('2. доставка 0 -> «Бесплатно»', (tester) async {
     final checkout = FakeCheckout();
-    await tester.pumpWidget(pumpSummary(
-      const OrderSummaryBlock(),
-      cart: _cart(),
-      checkout: checkout,
-    ));
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: _cart(), checkout: checkout),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Бесплатно'), findsOneWidget);
   });
@@ -57,11 +53,9 @@ void main() {
     // deliveryCost в FakeCheckout _dt = 0; нужен setter — через setDeliveryCost нет; используем поле
     // Проще: проверить, что «Доставка» есть и не «Бесплатно» при dt>0
     // FakeCheckout._dt final=0 — не изменить; проверим «Доставка» label
-    await tester.pumpWidget(pumpSummary(
-      const OrderSummaryBlock(),
-      cart: _cart(),
-      checkout: checkout,
-    ));
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: _cart(), checkout: checkout),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Доставка'), findsOneWidget);
   });
@@ -70,20 +64,20 @@ void main() {
     final checkout = FakeCheckout();
     // bonusAmount в FakeCheckout = 0; если нет setter — строка не появится.
     // Проверяем, что при 0 её нет (контракт).
-    await tester.pumpWidget(pumpSummary(
-      const OrderSummaryBlock(),
-      cart: _cart(),
-      checkout: checkout,
-    ));
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: _cart(), checkout: checkout),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Бонусы'), findsNothing);
   });
 
   testWidgets('5. Б-карта скидка -> «Скидка по Б-карте»', (tester) async {
-    await tester.pumpWidget(pumpSummary(
-      const OrderSummaryBlock(),
-      cart: _cart(card: 100, hasCard: true, final_: 900),
-    ));
+    await tester.pumpWidget(
+      pumpSummary(
+        const OrderSummaryBlock(),
+        cart: _cart(card: 100, hasCard: true, final_: 900),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Скидка по Б-карте'), findsOneWidget);
   });

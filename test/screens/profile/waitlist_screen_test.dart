@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +28,10 @@ Map<String, dynamic> _item(int id, String name) => {
   'main_image': '',
 };
 
-http.Client _mock({List<Map<String, dynamic>> items = const [], int status = 200}) {
+http.Client _mock({
+  List<Map<String, dynamic>> items = const [],
+  int status = 200,
+}) {
   return MockClient((req) async {
     final p = req.url.path;
     if (p.contains('/api/waitlist/items') || p.contains('/api/waitlist')) {
@@ -91,16 +93,18 @@ void main() {
 
   testWidgets('5. вызов сервиса (calls>=1)', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/waitlist')) {
-        calls++;
-        return _json({
-          'success': true,
-          'data': {'items': <dynamic>[], 'has_more': false},
-        });
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/waitlist')) {
+          calls++;
+          return _json({
+            'success': true,
+            'data': {'items': <dynamic>[], 'has_more': false},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

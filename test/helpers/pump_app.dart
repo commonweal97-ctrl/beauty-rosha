@@ -231,16 +231,10 @@ Widget pumpRegister(Widget child, {FakeAuth? auth}) {
 }
 
 /// OrderSummaryBlock: cart/currency/checkout фейки.
-Widget pumpSummary(
-  Widget child, {
-  FakeCart? cart,
-  FakeCheckout? checkout,
-}) {
+Widget pumpSummary(Widget child, {FakeCart? cart, FakeCheckout? checkout}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
       ChangeNotifierProvider<CurrencyProvider>.value(
         value: FakeCurrency('RUB', 1),
       ),
@@ -256,28 +250,20 @@ Widget pumpSummary(
 Widget pumpOrderItems(Widget child, {FakeCart? cart}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
     ],
     child: pumpApp(child),
   );
 }
 
 /// DeliveryMethodSelector: checkout/city фейки.
-Widget pumpDelivery(
-  Widget child, {
-  FakeCheckout? checkout,
-  FakeCity? city,
-}) {
+Widget pumpDelivery(Widget child, {FakeCheckout? checkout, FakeCity? city}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<CheckoutProvider>.value(
         value: checkout ?? FakeCheckout(),
       ),
-      ChangeNotifierProvider<CityProvider>.value(
-        value: city ?? FakeCity(),
-      ),
+      ChangeNotifierProvider<CityProvider>.value(value: city ?? FakeCity()),
       ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
       ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
       ChangeNotifierProvider<CurrencyProvider>.value(
@@ -300,9 +286,7 @@ Widget pumpBonus(
       ChangeNotifierProvider<AuthProvider>.value(
         value: auth ?? FakeAuth(isLoggedIn: true),
       ),
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
       ChangeNotifierProvider<CheckoutProvider>.value(
         value: checkout ?? FakeCheckout(),
       ),
@@ -315,19 +299,13 @@ Widget pumpBonus(
 }
 
 /// CourierDeliveryForm: checkout/cart/city фейки.
-Widget pumpCourier(
-  Widget child, {
-  FakeCheckout? checkout,
-  FakeCart? cart,
-}) {
+Widget pumpCourier(Widget child, {FakeCheckout? checkout, FakeCart? cart}) {
   return MultiProvider(
     providers: [
       ChangeNotifierProvider<CheckoutProvider>.value(
         value: checkout ?? FakeCheckout(),
       ),
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
       ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
       ChangeNotifierProvider<CurrencyProvider>.value(
         value: FakeCurrency('RUB', 1),

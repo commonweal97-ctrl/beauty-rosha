@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -55,13 +54,13 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/local_auth'),
-      (call) async {
-        if (call.method == 'canCheckBiometrics') return false;
-        if (call.method == 'getAvailableBiometrics') return <String>[];
-        return false;
-      },
-    );
+          const MethodChannel('plugins.flutter.io/local_auth'),
+          (call) async {
+            if (call.method == 'canCheckBiometrics') return false;
+            if (call.method == 'getAvailableBiometrics') return <String>[];
+            return false;
+          },
+        );
     ApiService.clearCache();
   });
 

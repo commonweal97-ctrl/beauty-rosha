@@ -56,7 +56,7 @@ Future<void> _pump(WidgetTester tester, {AuthProvider? auth}) async {
 }
 
 void main() {
-  setUp(() {
+  setUp(() async {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
@@ -88,6 +88,8 @@ void main() {
     await tester.pump(const Duration(seconds: 30));
     await tester.pump(const Duration(seconds: 30));
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
   });
 
   testWidgets('4. тап «Выйти» -> logout вызван', (tester) async {

@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -36,12 +35,14 @@ http.Client _mock({int costStatus = 200, double cost = 0}) {
   });
 }
 
-Future<void> _pump(WidgetTester tester, {FakeCheckout? co, FakeCart? cart}) async {
-  await tester.pumpWidget(pumpCourier(
-    const CourierDeliveryForm(),
-    checkout: co,
-    cart: cart,
-  ));
+Future<void> _pump(
+  WidgetTester tester, {
+  FakeCheckout? co,
+  FakeCart? cart,
+}) async {
+  await tester.pumpWidget(
+    pumpCourier(const CourierDeliveryForm(), checkout: co, cart: cart),
+  );
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }

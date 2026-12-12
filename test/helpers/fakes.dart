@@ -149,6 +149,7 @@ class FakeWishlist extends WishlistProvider {
   Future<void> toggle(int productId) async {
     wishlistToggles.add(productId);
   }
+
   int loadCountCalls = 0;
   @override
   Future<void> loadCount() async {
@@ -305,24 +306,29 @@ class FakeCheckout extends CheckoutProvider {
   void setCourierData(Map<String, String> data) {
     courierDataValue = data;
   }
+
   @override
   void setCourierAddress(String address) {
     courierAddressValue = address;
   }
+
   @override
   void setCourierReady(bool ready) {
     courierReadyValue = ready;
   }
+
   @override
   void setDeliveryCost(double cost) {
     deliveryCosts.add(cost);
     super.setDeliveryCost(cost);
   }
+
   @override
   void setBonusAmount(double amount) {
     bonusAmounts.add(amount);
     super.setBonusAmount(amount);
   }
+
   @override
   void updateCartTotal(double cartTotal) {
     cartTotals.add(cartTotal);

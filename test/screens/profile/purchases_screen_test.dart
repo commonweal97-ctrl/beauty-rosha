@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +30,10 @@ Map<String, dynamic> _item(int id, String name) => {
   'purchase_info': {'purchase_date': '2026-12-01'},
 };
 
-http.Client _mock({List<Map<String, dynamic>> items = const [], int status = 200}) {
+http.Client _mock({
+  List<Map<String, dynamic>> items = const [],
+  int status = 200,
+}) {
   return MockClient((req) async {
     if (req.url.path.contains('/api/purchases/items')) {
       if (status != 200) return _json({}, status);
@@ -98,20 +100,22 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/purchases/items')) {
-        calls++;
-        return _json({
-          'success': true,
-          'data': {
-            'items': <dynamic>[],
-            'has_more': false,
-            'stats': <String, dynamic>{},
-          },
-        });
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/purchases/items')) {
+          calls++;
+          return _json({
+            'success': true,
+            'data': {
+              'items': <dynamic>[],
+              'has_more': false,
+              'stats': <String, dynamic>{},
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

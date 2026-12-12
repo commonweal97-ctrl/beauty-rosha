@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +29,10 @@ Map<String, dynamic> _review(int id, String name) => {
   'price': 100,
 };
 
-http.Client _mock({List<Map<String, dynamic>> reviews = const [], int status = 200}) {
+http.Client _mock({
+  List<Map<String, dynamic>> reviews = const [],
+  int status = 200,
+}) {
   return MockClient((req) async {
     final p = req.url.path;
     if (p.contains('/api/reviews/my')) {
@@ -92,7 +94,9 @@ void main() {
   });
 
   testWidgets('4. два отзыва', (tester) async {
-    ApiService.setClient(_mock(reviews: [_review(1, 'Первый'), _review(2, 'Второй')]));
+    ApiService.setClient(
+      _mock(reviews: [_review(1, 'Первый'), _review(2, 'Второй')]),
+    );
     await _pump(tester);
     expect(find.textContaining('Первый'), findsWidgets);
     expect(find.textContaining('Второй'), findsWidgets);
@@ -100,16 +104,18 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/reviews/my')) {
-        calls++;
-        return _json({
-          'success': true,
-          'data': {'reviews': <dynamic>[], 'has_more': false},
-        });
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/reviews/my')) {
+          calls++;
+          return _json({
+            'success': true,
+            'data': {'reviews': <dynamic>[], 'has_more': false},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });
