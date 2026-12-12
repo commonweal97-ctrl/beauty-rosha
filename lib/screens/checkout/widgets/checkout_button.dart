@@ -46,15 +46,17 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final deliveryCost = checkout.deliveryCost;
     final method = checkout.deliveryMethod;
     final paymentMethod = checkout.paymentMethod;
-    // Деньги: кредитные продукты (Сплит/Подели) НЕ принимают бонусы.
-    // Единая точка — PaymentTotal.forMethod (как payment_methods_block:143).
-    final finalTotal = PaymentTotal.forMethod(
-      paymentMethod: paymentMethod,
-      cartFinalTotal: cart.finalTotal,
-      deliveryCost: deliveryCost,
-      bonusAmount: checkout.bonusAmount,
-      currencyRate: currency.rate,
-    );
+    // Деньги: приоритет — серверный total (P1 server-totals). Fallback — PaymentTotal.
+    final serverTotal = checkout.serverTotal;
+    final finalTotal =
+        serverTotal ??
+        PaymentTotal.forMethod(
+          paymentMethod: paymentMethod,
+          cartFinalTotal: cart.finalTotal,
+          deliveryCost: deliveryCost,
+          bonusAmount: checkout.bonusAmount,
+          currencyRate: currency.rate,
+        );
 
     bool isReady = false;
     String buttonLabel = '';
@@ -222,6 +224,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       return;
     }
 
+    checkout.setFromInitiate(initiateData);
     final actualOrderId = initiateData['order_id'];
     if (actualOrderId is! int) {
       setState(() => _isLoading = false);

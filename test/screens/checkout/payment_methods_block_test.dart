@@ -214,4 +214,28 @@ void main() {
     // post-frame callback должен выбрать первый доступный (cod при free delivery)
     expect(checkout.paymentMethod, isNot('podeli'));
   });
+
+  testWidgets('server methods_available: только card+podeli (без Сплит)', (
+    tester,
+  ) async {
+    final checkout = _checkout(deliveryCost: 0);
+    checkout.setFromInitiate({
+      'order_id': 1,
+      'total': 40000,
+      'methods_available': ['card', 'podeli'],
+    });
+
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(40000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Картой'), findsOneWidget);
+    expect(find.text('Подели'), findsOneWidget);
+    expect(find.text('Сплит'), findsNothing);
+  });
 }

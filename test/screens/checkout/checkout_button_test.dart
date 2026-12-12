@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -42,17 +43,23 @@ http.Client _mock({
   required int orderId,
   int createTotal = 1000,
   int createStatus = 200,
+  int? initiateTotal,
+  List<String>? methodsAvailable,
   void Function(Map<String, dynamic> body)? onCreate,
   void Function()? onInitiate,
 }) {
   return MockClient((req) async {
     if (req.url.path.endsWith('/api/orders/initiate')) {
       onInitiate?.call();
+      final data = <String, dynamic>{'order_id': orderId};
+      if (initiateTotal != null) {
+        data['total'] = initiateTotal;
+      }
+      if (methodsAvailable != null) {
+        data['methods_available'] = methodsAvailable;
+      }
       return http.Response(
-        jsonEncode({
-          'success': true,
-          'data': {'order_id': orderId},
-        }),
+        jsonEncode({'success': true, 'data': data}),
         200,
         headers: {'content-type': 'application/json'},
       );
@@ -324,5 +331,76 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(createCount, 1);
+  });
+
+  testWidgets('server-total: initiate.data.total -> приоритет над PaymentTotal', (
+    tester,
+  ) async {
+    final checkout = CheckoutProvider();
+    checkout.setDeliveryMethod('pickup-store');
+    checkout.setPaymentMethod('card');
+    checkout.setBonusAmount(500); // PaymentTotal = 1000-500=500
+    checkout.setSelectedStore(
+      const Store(
+        id: 1,
+        name: 'S',
+        address: '',
+        phone: '',
+        workHours: '',
+        lat: 0,
+        lon: 0,
+        storageDays: 3,
+        pickupDate: '',
+      ),
+    );
+
+    // create -> Completer (никогда): проверяем только serverTotal после initiate.
+    final createNever = Completer<http.Response>();
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/initiate')) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'order_id': 42,
+                'total': 777,
+                'methods_available': ['card', 'podeli'],
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        if (req.url.path.endsWith('/api/orders/create')) {
+          return createNever.future;
+        }
+        return http.Response('{}', 200);
+      }),
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1.0),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('500 ₽', findRichText: true), findsOneWidget);
+
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(checkout.serverTotal, 777.0);
+    expect(checkout.methodsAvailable, ['card', 'podeli']);
+
+    // dispose (create висит на createNever), затем отпустить
+    await tester.pumpWidget(const SizedBox());
+    createNever.complete(http.Response('{}', 500));
+    await tester.pump();
   });
 }

@@ -19,6 +19,11 @@ class CheckoutProvider extends ChangeNotifier {
   Store? _selectedStore;
   PickupPoint? _selectedPickupPoint;
   double _bonusAmount = 0;
+  // Серверные данные (P1 server-totals): если есть — приоритет над локальным расчётом.
+  double? _serverTotal;
+  int? _bonusAvailable;
+  List<String>? _methodsAvailable;
+  Map<String, dynamic>? _limits;
   Map<String, dynamic>? _orderData;
   bool _courierReady = false;
   String _courierAddress = '';
@@ -31,6 +36,10 @@ class CheckoutProvider extends ChangeNotifier {
   Store? get selectedStore => _selectedStore;
   PickupPoint? get selectedPickupPoint => _selectedPickupPoint;
   double get bonusAmount => _bonusAmount;
+  double? get serverTotal => _serverTotal;
+  int? get bonusAvailable => _bonusAvailable;
+  List<String>? get methodsAvailable => _methodsAvailable;
+  Map<String, dynamic>? get limits => _limits;
   Map<String, dynamic>? get orderData => _orderData;
   bool get courierReady => _courierReady;
   String get courierAddress => _courierAddress;
@@ -260,6 +269,22 @@ class CheckoutProvider extends ChangeNotifier {
       'Courier data set: address length ${_courierAddress.length}',
     );
 
+    notifyListeners();
+  }
+
+  /// P1 server-totals: читает серверные данные из initiate (data).
+  /// Если поля нет (старый бэкенд) — остаётся null, UI использует fallback.
+  void setFromInitiate(Map<dynamic, dynamic> data) {
+    final t = data['total'];
+    _serverTotal = t is num ? t.toDouble() : null;
+    final ba = data['bonus_available'];
+    _bonusAvailable = ba is num ? ba.toInt() : null;
+    final ma = data['methods_available'];
+    _methodsAvailable = ma is List
+        ? ma.map((e) => e.toString()).toList()
+        : null;
+    final lim = data['limits'];
+    _limits = lim is Map ? Map<String, dynamic>.from(lim) : null;
     notifyListeners();
   }
 }

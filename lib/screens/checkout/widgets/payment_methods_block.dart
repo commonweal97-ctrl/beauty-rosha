@@ -19,6 +19,49 @@ class PaymentMethodsBlock extends StatefulWidget {
 class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
   bool _showInstallments = false;
 
+  /// P1: превращает серверный список id в карточки методов (fallback — _getAvailableMethods).
+  List<Map<String, dynamic>> _methodsFromIds(List<String> ids) {
+    const meta = <String, Map<String, String>>{
+      'cod': {
+        'name': 'При получении',
+        'icon': 'assets/payment/hand-money-cash-hold-coins.svg',
+        'desc': 'Оплата при получении заказа',
+      },
+      'card': {
+        'name': 'Картой',
+        'icon': 'assets/payment/card-credit-finance.svg',
+        'desc': 'Банковской картой онлайн',
+      },
+      'podeli': {
+        'name': 'Подели',
+        'icon': 'assets/payment/logo_podeli.png',
+        'desc': 'Оплата частями без переплат',
+      },
+      'yandex_split': {
+        'name': 'Сплит',
+        'icon': 'assets/payment/ya_split.png',
+        'desc': 'Оплата частями от Яндекса',
+      },
+      'invoice': {
+        'name': 'Оплата в валюте',
+        'icon': 'assets/payment/t-bank.png',
+        'desc': 'Перевод через сервис «Оплати»',
+      },
+    };
+    final out = <Map<String, dynamic>>[];
+    for (final id in ids) {
+      final m = meta[id];
+      if (m == null) continue;
+      out.add({
+        'id': id,
+        'name': m['name'],
+        'icon': m['icon'],
+        'description': m['desc'],
+      });
+    }
+    return out;
+  }
+
   List<Map<String, dynamic>> _getAvailableMethods(
     String deliveryMethod,
     double deliveryCost,
@@ -123,12 +166,16 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     final currency = context.watch<CurrencyProvider>();
     final cart = context.watch<CartProvider>();
 
-    final methods = _getAvailableMethods(
-      checkout.deliveryMethod,
-      checkout.deliveryCost,
-      cart.finalTotal,
-      currency.currency,
-    );
+    // P1 server-totals: методы из сервера (приоритет), fallback — локальный фильтр.
+    final serverMethods = checkout.methodsAvailable;
+    final methods = (serverMethods != null && serverMethods.isNotEmpty)
+        ? _methodsFromIds(serverMethods)
+        : _getAvailableMethods(
+            checkout.deliveryMethod,
+            checkout.deliveryCost,
+            cart.finalTotal,
+            currency.currency,
+          );
 
     // Автовыбор первого метода, если текущий недоступен
     if (methods.isNotEmpty &&
