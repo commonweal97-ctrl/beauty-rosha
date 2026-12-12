@@ -9,6 +9,7 @@ import '../core/result.dart';
 import '../services/api_service.dart';
 import '../services/cart_service.dart';
 import 'cart/cart_local_storage.dart';
+import 'cart/cart_card_status.dart';
 import '../services/crashlytics_service.dart';
 import '../services/promotion_service.dart';
 import 'auth_provider.dart';
@@ -414,20 +415,9 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> _loadCardStatus() async {
-    final result = await ApiService.get('/api/loyalty/status');
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadCardStatus failed: ${result.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) return;
-
-    _cardStatus = data['status'] as String?;
+    final status = await CartCardStatus.load();
+    if (status == null) return;
+    _cardStatus = status;
     if (!_disposed) notifyListeners();
   }
 
