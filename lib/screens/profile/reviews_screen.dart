@@ -4,7 +4,6 @@ import '../../widgets/common/skeleton_box.dart';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/app_logger.dart';
 import '../../widgets/product_card.dart';
@@ -426,15 +425,10 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  SvgPicture.asset(
-                                    'assets/icons/bonus-logo.svg',
+                                  Image.asset(
+                                    'assets/icons/bonus-logo.png',
                                     width: 14,
                                     height: 14,
-                                    placeholderBuilder: (context) =>
-                                        Text(
-                                      '🎁',
-                                      style: TextStyle(fontSize: 12),
-                                    ),
                                   ),
                                   SizedBox(width: 4),
                                   Text(
@@ -707,15 +701,10 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SvgPicture.asset(
-                                'assets/icons/bonus-logo.svg',
+                              Image.asset(
+                                'assets/icons/bonus-logo.png',
                                 width: 16,
                                 height: 16,
-                                placeholderBuilder: (context) =>
-                                    Text(
-                                  '🎁',
-                                  style: TextStyle(fontSize: 14),
-                                ),
                               ),
                               SizedBox(width: 6),
                               Text(

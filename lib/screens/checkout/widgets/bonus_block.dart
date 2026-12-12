@@ -1,6 +1,5 @@
 // lib/screens/checkout/widgets/bonus_block.dart
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/app_logger.dart';
@@ -481,8 +480,8 @@ class _BonusBlockState extends State<BonusBlock> {
                 children: [
                   Transform.rotate(
                     angle: -0.15,
-                    child: SvgPicture.asset(
-                      'assets/icons/bonus-logo.svg',
+                    child: Image.asset(
+                      'assets/icons/bonus-logo.png',
                       width: 20,
                       height: 20,
                     ),

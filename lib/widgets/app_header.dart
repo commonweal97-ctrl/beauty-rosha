@@ -377,8 +377,8 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                                 children: [
                                                   Transform.rotate(
                                                     angle: -0.15,
-                                                    child: SvgPicture.asset(
-                                                      'assets/icons/bonus-logo.svg',
+                                                    child: Image.asset(
+                                                      'assets/icons/bonus-logo.png',
                                                       width: 16,
                                                       height: 16,
                                                     ),

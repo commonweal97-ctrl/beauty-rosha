@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../core/image_cache.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/app_logger.dart';
@@ -610,12 +609,10 @@ class _RateProductSheetState extends State<RateProductSheet> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(
-            'assets/icons/bonus-logo.svg',
+          Image.asset(
+            'assets/icons/bonus-logo.png',
             width: 14,
             height: 14,
-            placeholderBuilder: (context) =>
-                Text('🎁', style: TextStyle(fontSize: 12)),
           ),
           SizedBox(width: 4),
           Text(

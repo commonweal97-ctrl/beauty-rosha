@@ -1404,8 +1404,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 borderRadius: BorderRadius.circular(10)),
                             child: Padding(
                                 padding: const EdgeInsets.all(7),
-                                child: SvgPicture.asset(
-                                    'assets/icons/bonus-logo.svg',
+                                child: Image.asset(
+                                    'assets/icons/bonus-logo.png',
                                     width: 18,
                                     height: 18))),
                         const Spacer(),
