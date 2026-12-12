@@ -25,7 +25,8 @@ class AppReviewService {
 
   static const int _minDaysAfterOrder = 3;
   static const int _minDaysBetweenRequests = 90;
-  static const String _ruStoreUrl = 'https://www.rustore.ru/catalog/app/com.beautyrosha.beauty_rosha';
+  static const String _ruStoreUrl =
+      'https://www.rustore.ru/catalog/app/com.beautyrosha.beauty_rosha';
 
   /// Записать дату заказа (при оформлении).
   static Future<void> recordOrderPlaced() async {
@@ -67,7 +68,8 @@ class AppReviewService {
     if (lastShownStr != null) {
       final lastShown = DateTime.tryParse(lastShownStr);
       if (lastShown != null &&
-          DateTime.now().difference(lastShown).inDays < _minDaysBetweenRequests) {
+          DateTime.now().difference(lastShown).inDays <
+              _minDaysBetweenRequests) {
         return false;
       }
     }
@@ -135,7 +137,9 @@ class AppReviewService {
   /// Открыть форму обратной связи (если «Не нравится»).
   static Future<void> openFeedback() async {
     // TODO: заменить на реальный URL формы / почты
-    final url = Uri.parse('mailto:support@бьютироща.рф?subject=Отзыв%20о%20приложении');
+    final url = Uri.parse(
+      'mailto:support@бьютироща.рф?subject=Отзыв%20о%20приложении',
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
     }
@@ -144,7 +148,9 @@ class AppReviewService {
   static Future<bool> _isRuStoreInstall() async {
     try {
       const channel = MethodChannel('beautyrosha/installer');
-      final installer = await channel.invokeMethod<String>('getInstallerPackage');
+      final installer = await channel.invokeMethod<String>(
+        'getInstallerPackage',
+      );
       if (installer == null || installer.isEmpty) return false;
       return installer.toLowerCase().contains('rustore') ||
           installer.toLowerCase().contains('ru.store');

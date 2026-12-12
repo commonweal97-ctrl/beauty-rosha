@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Единые отступы и радиусы приложения.
-/// 
+///
 /// Использование:
 ///   EdgeInsets.all(AppSpacing.md)
 ///   BorderRadius.circular(AppRadii.card)
@@ -49,7 +49,10 @@ class AppSpacing {
   static const button = EdgeInsets.symmetric(horizontal: xl, vertical: 14);
 
   /// Кнопка компактная: 16 / 10
-  static const buttonCompact = EdgeInsets.symmetric(horizontal: lg, vertical: 10);
+  static const buttonCompact = EdgeInsets.symmetric(
+    horizontal: lg,
+    vertical: 10,
+  );
 
   /// Поле ввода: 16 / 14
   static const input = EdgeInsets.symmetric(horizontal: lg, vertical: 14);
@@ -58,7 +61,10 @@ class AppSpacing {
   static const screen = EdgeInsets.symmetric(horizontal: lg);
 
   /// Экран с вертикалью: 16 / 24
-  static const screenVertical = EdgeInsets.symmetric(horizontal: lg, vertical: xxl);
+  static const screenVertical = EdgeInsets.symmetric(
+    horizontal: lg,
+    vertical: xxl,
+  );
 }
 
 /// Единые радиусы скругления.

@@ -56,10 +56,7 @@ class AppListTile extends StatelessWidget {
                 // Leading (иконка)
                 if (leading != null) ...[
                   IconTheme(
-                    data: IconThemeData(
-                      color: colors.textPrimary,
-                      size: 22,
-                    ),
+                    data: IconThemeData(color: colors.textPrimary, size: 22),
                     child: leading!,
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -108,7 +105,9 @@ class AppListTile extends StatelessWidget {
           Divider(
             height: 1,
             thickness: 1,
-            indent: leading != null ? AppSpacing.lg + 22 + AppSpacing.md : AppSpacing.lg,
+            indent: leading != null
+                ? AppSpacing.lg + 22 + AppSpacing.md
+                : AppSpacing.lg,
             color: colors.border,
           ),
       ],

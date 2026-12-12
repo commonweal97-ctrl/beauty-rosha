@@ -10,7 +10,10 @@ class CatCityHint {
   static OverlayEntry? _overlayEntry;
   static bool _isShowing = false;
 
-  static Future<void> maybeShow(BuildContext context, {required Rect cityRect}) async {
+  static Future<void> maybeShow(
+    BuildContext context, {
+    required Rect cityRect,
+  }) async {
     if (!context.mounted) return;
     if (_isShowing) return;
 
@@ -23,10 +26,8 @@ class CatCityHint {
     try {
       _overlayEntry?.remove();
       _overlayEntry = OverlayEntry(
-        builder: (ctx) => _CatCityHintOverlay(
-          cityRect: cityRect,
-          onClose: () {},
-        ),
+        builder: (ctx) =>
+            _CatCityHintOverlay(cityRect: cityRect, onClose: () {}),
       );
       Overlay.of(context, rootOverlay: true).insert(_overlayEntry!);
       await prefs.setBool(prefsKey, true);
@@ -208,12 +209,19 @@ class _CatCityHintOverlayState extends State<_CatCityHintOverlay>
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFFDC1847),
                                   foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 12,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
                                 ),
                                 child: const Text(
                                   'Установить город',
-                                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                 ),
                               ),
                             ),
@@ -289,5 +297,3 @@ class _BubbleWithTailPainter extends CustomPainter {
       old.tailRight != tailRight ||
       old.tailSize != tailSize;
 }
-
-

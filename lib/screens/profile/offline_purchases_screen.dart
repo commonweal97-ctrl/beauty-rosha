@@ -14,8 +14,7 @@ class OfflinePurchasesScreen extends StatefulWidget {
   const OfflinePurchasesScreen({super.key});
 
   @override
-  State<OfflinePurchasesScreen> createState() =>
-      _OfflinePurchasesScreenState();
+  State<OfflinePurchasesScreen> createState() => _OfflinePurchasesScreenState();
 }
 
 class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
@@ -51,8 +50,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
   }
 
   void _onScrollForTopButton() {
-    final show =
-        _scrollController.hasClients && _scrollController.offset > 300;
+    final show = _scrollController.hasClients && _scrollController.offset > 300;
     if (show != _showScrollToTop) {
       setState(() => _showScrollToTop = show);
     }
@@ -90,7 +88,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
       AppLogger.warning(
         _logTag,
         'loadPurchases(page=$_page) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       setState(() => _isLoading = false);
       return;
@@ -105,9 +103,9 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     final purchasesRaw = data['purchases'];
     final purchases = purchasesRaw is List
         ? purchasesRaw
-            .whereType<Map>()
-            .map((p) => Map<String, dynamic>.from(p))
-            .toList()
+              .whereType<Map>()
+              .map((p) => Map<String, dynamic>.from(p))
+              .toList()
         : <Map<String, dynamic>>[];
 
     final pages = data['pages'] ?? 1;
@@ -147,9 +145,9 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     final purchasesRaw = data['purchases'];
     final purchases = purchasesRaw is List
         ? purchasesRaw
-            .whereType<Map>()
-            .map((p) => Map<String, dynamic>.from(p))
-            .toList()
+              .whereType<Map>()
+              .map((p) => Map<String, dynamic>.from(p))
+              .toList()
         : <Map<String, dynamic>>[];
 
     final pages = data['pages'] ?? 1;
@@ -200,12 +198,20 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     return 'товаров';
   }
 
-  List<_GroupedPurchases> _groupByMonth(
-    List<Map<String, dynamic>> purchases,
-  ) {
+  List<_GroupedPurchases> _groupByMonth(List<Map<String, dynamic>> purchases) {
     const months = [
-      'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-      'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
+      'Январь',
+      'Февраль',
+      'Март',
+      'Апрель',
+      'Май',
+      'Июнь',
+      'Июль',
+      'Август',
+      'Сентябрь',
+      'Октябрь',
+      'Ноябрь',
+      'Декабрь',
     ];
     final Map<String, List<Map<String, dynamic>>> grouped = {};
 
@@ -222,10 +228,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
 
     return grouped.entries
         .map(
-          (entry) => _GroupedPurchases(
-            header: entry.key,
-            purchases: entry.value,
-          ),
+          (entry) =>
+              _GroupedPurchases(header: entry.key, purchases: entry.value),
         )
         .toList();
   }
@@ -254,56 +258,47 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                             ),
                           )
                         : _purchases.isEmpty
-                            ? Center(
-                                child: ListView(
-                                  physics:
-                                      AlwaysScrollableScrollPhysics(),
-                                  children: [
-                                    SizedBox(height: 200),
-                                    Text(
-                                      '🛒',
-                                      style: TextStyle(fontSize: 48),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: 8),
-                                    Text(
-                                      'У вас пока нет офлайн покупок',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.textMuted,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    SizedBox(height: 4),
-                                    Text(
-                                      'Покупки в магазине появятся здесь',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: context.colors.textDisabled,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
+                        ? Center(
+                            child: ListView(
+                              physics: AlwaysScrollableScrollPhysics(),
+                              children: [
+                                SizedBox(height: 200),
+                                Text(
+                                  '🛒',
+                                  style: TextStyle(fontSize: 48),
+                                  textAlign: TextAlign.center,
                                 ),
-                              )
-                            : ListView.builder(
-                                controller: _scrollController,
-                                physics:
-                                    const AlwaysScrollableScrollPhysics(),
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  12,
-                                  16,
-                                  100,
+                                SizedBox(height: 8),
+                                Text(
+                                  'У вас пока нет офлайн покупок',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: context.colors.textMuted,
+                                  ),
+                                  textAlign: TextAlign.center,
                                 ),
-                                itemCount:
-                                    _groupByMonth(_purchases).length,
-                                itemBuilder: (context, index) {
-                                  final group =
-                                      _groupByMonth(_purchases)[index];
-                                  return _buildMonthGroup(group);
-                                },
-                              ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Покупки в магазине появятся здесь',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.colors.textDisabled,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          )
+                        : ListView.builder(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+                            itemCount: _groupByMonth(_purchases).length,
+                            itemBuilder: (context, index) {
+                              final group = _groupByMonth(_purchases)[index];
+                              return _buildMonthGroup(group);
+                            },
+                          ),
                   ),
                 ),
               ],
@@ -314,8 +309,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius:
-                  BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
@@ -330,10 +324,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
+                      constraints: BoxConstraints(minWidth: 40, minHeight: 40),
                     ),
                     Expanded(
                       child: Text(
@@ -359,8 +350,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
               opacity: _showScrollToTop ? 1.0 : 0.0,
               duration: Duration(milliseconds: 200),
               child: AnimatedSlide(
-                offset:
-                    _showScrollToTop ? Offset.zero : Offset(0, 0.5),
+                offset: _showScrollToTop ? Offset.zero : Offset(0, 0.5),
                 duration: Duration(milliseconds: 200),
                 curve: Curves.easeOut,
                 child: GestureDetector(
@@ -369,13 +359,11 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: context.colors.brand
-                          .withValues(alpha: 0.9),
+                      color: context.colors.brand.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: context.colors.brand
-                              .withValues(alpha: 0.3),
+                          color: context.colors.brand.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -425,9 +413,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => OfflinePurchaseDetailScreen(
-                    purchaseId: purchase['id'],
-                  ),
+                  builder: (_) =>
+                      OfflinePurchaseDetailScreen(purchaseId: purchase['id']),
                 ),
               );
             },
@@ -492,9 +479,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                             right: isSingle ? 5.0 : (i == 1 ? 0.0 : null),
                             top: isSingle ? 5.0 : (i == 0 ? 5.0 : 0.0),
                             child: Transform.rotate(
-                              angle: isSingle
-                                  ? 0
-                                  : (i == 0 ? -0.09 : 0.10),
+                              angle: isSingle ? 0 : (i == 0 ? -0.09 : 0.10),
                               child: Container(
                                 width: 50,
                                 height: 68,
@@ -559,9 +544,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     final images = <String>[];
     for (final item in items) {
       final img = item['main_image_card'] ?? item['main_image'];
-      if (img != null &&
-          img.toString().isNotEmpty &&
-          images.length < 2) {
+      if (img != null && img.toString().isNotEmpty && images.length < 2) {
         images.add(img.toString().replaceAll('main.webp', 'main_card.webp'));
       }
     }
@@ -584,8 +567,5 @@ class _GroupedPurchases {
   final String header;
   final List<Map<String, dynamic>> purchases;
 
-  const _GroupedPurchases({
-    required this.header,
-    required this.purchases,
-  });
+  const _GroupedPurchases({required this.header, required this.purchases});
 }

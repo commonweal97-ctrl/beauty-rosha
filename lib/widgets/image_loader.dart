@@ -8,10 +8,9 @@ import '../core/app_colors.dart';
 
 // Единый источник скеллетонов (SkeletonBox)
 import 'common/skeleton_box.dart';
-export 'common/skeleton_box.dart';  // транзитивный экспорт для mobile_menu/order_preview и др.
+export 'common/skeleton_box.dart'; // транзитивный экспорт для mobile_menu/order_preview и др.
 
 /// Универсальный загрузчик изображений со скелетоном и фолбэком.
-
 
 class ImageLoader extends StatefulWidget {
   /// URL изображения (может быть null или пустым).
@@ -103,8 +102,6 @@ class _ImageLoaderState extends State<ImageLoader> {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
@@ -176,4 +173,3 @@ class _ImageLoaderState extends State<ImageLoader> {
     );
   }
 }
-

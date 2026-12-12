@@ -58,7 +58,7 @@ class CityProvider extends ChangeNotifier {
       AppLogger.warning(
         _logTag,
         'loadDeliveryInfo("$_city") failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       return;
     }
@@ -76,7 +76,8 @@ class CityProvider extends ChangeNotifier {
       title: data['title'] ?? '',
       subtitle: data['subtitle'] ?? '',
       city: _city,
-      providers: (data['providers'] as List<dynamic>?)
+      providers:
+          (data['providers'] as List<dynamic>?)
               ?.map((p) => p.toString())
               .toList() ??
           [],
@@ -118,7 +119,8 @@ class CityProvider extends ChangeNotifier {
             await prefs.setString('city', _city);
             await prefs.setString('country', _country);
           } else if (serverCity != savedCity) {
-            if (serverCity != ApiConfig.defaultCity || savedCity == ApiConfig.defaultCity) {
+            if (serverCity != ApiConfig.defaultCity ||
+                savedCity == ApiConfig.defaultCity) {
               _city = serverCity;
               _country = serverCountry ?? 'Россия';
               await prefs.setString('city', _city);
@@ -160,10 +162,9 @@ class CityProvider extends ChangeNotifier {
     }
 
     // Сбрасываем ПВЗ при смене города
-    final deselectResult = await ApiService.post(
-      '/api/pickup/deselect',
-      {'keep_method': true},
-    );
+    final deselectResult = await ApiService.post('/api/pickup/deselect', {
+      'keep_method': true,
+    });
 
     if (deselectResult.isFailure) {
       AppLogger.warning(

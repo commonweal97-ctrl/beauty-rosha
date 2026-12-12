@@ -116,8 +116,8 @@ class _SearchScreenState extends State<SearchScreen> {
       setState(() {
         _brandsList = brandsFromResults.isNotEmpty
             ? allBrands
-                .where((b) => brandsFromResults.contains(b.name))
-                .toList()
+                  .where((b) => brandsFromResults.contains(b.name))
+                  .toList()
             : allBrands;
       });
     } catch (e) {
@@ -151,10 +151,8 @@ class _SearchScreenState extends State<SearchScreen> {
       });
       return;
     }
-    _debounceTimer =
-        Timer(const Duration(milliseconds: 300), () async {
-      final data =
-          await SearchService.getSuggestions(value, brand: _brand);
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
+      final data = await SearchService.getSuggestions(value, brand: _brand);
       if (!mounted) return;
       if (_searchController.text != value) return;
       setState(() {
@@ -221,9 +219,9 @@ class _SearchScreenState extends State<SearchScreen> {
       final productsRaw = data['products'];
       final products = productsRaw is List
           ? productsRaw
-              .whereType<Map>()
-              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
-              .toList()
+                .whereType<Map>()
+                .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+                .toList()
           : <Product>[];
 
       final badgesRaw = data['badges'];
@@ -232,15 +230,17 @@ class _SearchScreenState extends State<SearchScreen> {
         badgesList = badgesRaw;
       } else if (badgesRaw is Map) {
         badgesList = badgesRaw.entries
-            .map((e) => {
-                  'product_id': int.tryParse(e.key.toString()),
-                  'text': e.value is Map
-                      ? ((e.value as Map)['text'] ??
+            .map(
+              (e) => {
+                'product_id': int.tryParse(e.key.toString()),
+                'text': e.value is Map
+                    ? ((e.value as Map)['text'] ??
                               (e.value as Map)['title'] ??
                               '')
                           .toString()
-                      : e.value.toString(),
-                })
+                    : e.value.toString(),
+              },
+            )
             .toList();
       } else {
         badgesList = [];
@@ -254,8 +254,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ? pidRaw
               : int.tryParse(pidRaw?.toString() ?? '');
           if (pid != null) {
-            badgesMap[pid] =
-                (b['text'] ?? b['title'] ?? '').toString();
+            badgesMap[pid] = (b['text'] ?? b['title'] ?? '').toString();
           }
         }
       }
@@ -328,9 +327,9 @@ class _SearchScreenState extends State<SearchScreen> {
     final productsRaw = data['products'];
     final products = productsRaw is List
         ? productsRaw
-            .whereType<Map>()
-            .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
-            .toList()
+              .whereType<Map>()
+              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .toList()
         : <Product>[];
 
     products.shuffle();
@@ -341,15 +340,17 @@ class _SearchScreenState extends State<SearchScreen> {
       alsoBadgesList = alsoBadgesRaw;
     } else if (alsoBadgesRaw is Map) {
       alsoBadgesList = alsoBadgesRaw.entries
-          .map((e) => {
-                'product_id': int.tryParse(e.key.toString()),
-                'text': e.value is Map
-                    ? ((e.value as Map)['text'] ??
+          .map(
+            (e) => {
+              'product_id': int.tryParse(e.key.toString()),
+              'text': e.value is Map
+                  ? ((e.value as Map)['text'] ??
                             (e.value as Map)['title'] ??
                             '')
                         .toString()
-                    : e.value.toString(),
-              })
+                  : e.value.toString(),
+            },
+          )
           .toList();
     } else {
       alsoBadgesList = [];
@@ -363,8 +364,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ? pidRaw
             : int.tryParse(pidRaw?.toString() ?? '');
         if (pid != null) {
-          alsoBadgesMap[pid] =
-              (b['text'] ?? b['title'] ?? '').toString();
+          alsoBadgesMap[pid] = (b['text'] ?? b['title'] ?? '').toString();
         }
       }
     }
@@ -396,8 +396,6 @@ class _SearchScreenState extends State<SearchScreen> {
       }
     });
   }
-
-
 
   void _showPriceSheet() {
     _priceFromController.text = _priceFrom?.toString() ?? '';
@@ -433,20 +431,18 @@ class _SearchScreenState extends State<SearchScreen> {
             const SizedBox(height: 20),
             Row(
               children: [
-                Expanded(
-                  child: _buildPriceInput('От', _priceFromController),
-                ),
+                Expanded(child: _buildPriceInput('От', _priceFromController)),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     '—',
-                    style:
-                        TextStyle(color: context.colors.textMuted, fontSize: 18),
+                    style: TextStyle(
+                      color: context.colors.textMuted,
+                      fontSize: 18,
+                    ),
                   ),
                 ),
-                Expanded(
-                  child: _buildPriceInput('До', _priceToController),
-                ),
+                Expanded(child: _buildPriceInput('До', _priceToController)),
               ],
             ),
             const SizedBox(height: 20),
@@ -490,8 +486,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      final from =
-                          double.tryParse(_priceFromController.text);
+                      final from = double.tryParse(_priceFromController.text);
                       final to = double.tryParse(_priceToController.text);
                       Navigator.pop(ctx);
                       setState(() {
@@ -554,8 +549,9 @@ class _SearchScreenState extends State<SearchScreen> {
                 builder: (ctx, scrollController) => Container(
                   decoration: BoxDecoration(
                     color: context.colors.surface,
-                    borderRadius:
-                        const BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -593,10 +589,12 @@ class _SearchScreenState extends State<SearchScreen> {
                             filteredBrands = val.isEmpty
                                 ? List.from(_brandsList)
                                 : _brandsList
-                                    .where((b) => b.name
-                                        .toLowerCase()
-                                        .contains(val.toLowerCase()))
-                                    .toList();
+                                      .where(
+                                        (b) => b.name.toLowerCase().contains(
+                                          val.toLowerCase(),
+                                        ),
+                                      )
+                                      .toList();
                           }),
                           decoration: InputDecoration(
                             hintText: 'Поиск бренда...',
@@ -611,8 +609,9 @@ class _SearchScreenState extends State<SearchScreen> {
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide.none,
                             ),
-                            contentPadding:
-                                const EdgeInsets.symmetric(vertical: 12),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
                           ),
                         ),
                       ),
@@ -620,8 +619,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       Expanded(
                         child: ListView(
                           controller: scrollController,
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           children: [
                             _buildBrandTile(
                               'Все бренды',
@@ -683,8 +681,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final initials = name == 'Все бренды'
         ? '+'
         : name.isNotEmpty
-            ? name.substring(0, 2).toUpperCase()
-            : '?';
+        ? name.substring(0, 2).toUpperCase()
+        : '?';
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -733,8 +731,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 name,
                 style: TextStyle(
                   fontSize: 15,
-                  fontWeight:
-                      isSelected ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
                       ? context.colors.brand
                       : context.colors.textPrimary,
@@ -749,11 +746,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   color: context.colors.brand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 14,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
           ],
         ),
@@ -857,8 +850,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 label,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight:
-                      isSelected ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
                       ? context.colors.brand
                       : context.colors.textPrimary,
@@ -873,11 +865,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   color: context.colors.brand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 14,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
           ],
         ),
@@ -885,10 +873,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildPriceInput(
-    String label,
-    TextEditingController controller,
-  ) {
+  Widget _buildPriceInput(String label, TextEditingController controller) {
     return TextField(
       controller: controller,
       keyboardType: TextInputType.number,
@@ -900,8 +885,10 @@ class _SearchScreenState extends State<SearchScreen> {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 12,
+        ),
         isDense: true,
       ),
     );
@@ -947,46 +934,46 @@ class _SearchScreenState extends State<SearchScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
-                        controller: _searchController,
-                        focusNode: _searchFocus,
-                        autofocus: true,
-                        onChanged: _onSearchChanged,
-                        onSubmitted: _performSearch,
-                        style: TextStyle(
-                          color: context.colors.textPrimary,
-                          fontSize: 18,
-                        ),
-                        textAlignVertical: TextAlignVertical.center,
-                        decoration: InputDecoration(
-                          hintText: 'Поиск по товарам...',
-                          hintStyle: TextStyle(
-                            color: context.colors.textDisabled,
-                            fontSize: 15,
-                          ),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
-                          ),
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: context.colors.textMuted,
-                            size: 22,
-                          ),
-                          suffixIcon: _searchController.text.isNotEmpty
-                              ? GestureDetector(
-                                  onTap: () {
-                                    _searchController.clear();
-                                    _onSearchChanged('');
-                                  },
-                                  child: Icon(
-                                    Icons.close,
-                                    color: context.colors.textMuted,
-                                    size: 20,
-                                  ),
-                                )
-                              : null,
-                        ),
+                              controller: _searchController,
+                              focusNode: _searchFocus,
+                              autofocus: true,
+                              onChanged: _onSearchChanged,
+                              onSubmitted: _performSearch,
+                              style: TextStyle(
+                                color: context.colors.textPrimary,
+                                fontSize: 18,
+                              ),
+                              textAlignVertical: TextAlignVertical.center,
+                              decoration: InputDecoration(
+                                hintText: 'Поиск по товарам...',
+                                hintStyle: TextStyle(
+                                  color: context.colors.textDisabled,
+                                  fontSize: 15,
+                                ),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 12,
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: context.colors.textMuted,
+                                  size: 22,
+                                ),
+                                suffixIcon: _searchController.text.isNotEmpty
+                                    ? GestureDetector(
+                                        onTap: () {
+                                          _searchController.clear();
+                                          _onSearchChanged('');
+                                        },
+                                        child: Icon(
+                                          Icons.close,
+                                          color: context.colors.textMuted,
+                                          size: 20,
+                                        ),
+                                      )
+                                    : null,
+                              ),
                             ),
                           ),
                         ),
@@ -1012,25 +999,19 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ),
               Expanded(
-                child: _isSearching
-                    ? _buildResults()
-                    : _buildSuggestions(),
+                child: _isSearching ? _buildResults() : _buildSuggestions(),
               ),
             ],
           ),
           Positioned(
             bottom: bottomPadding + 20,
             right: 40,
-            child: ScrollToTopButton(
-              scrollController: _scrollController,
-            ),
+            child: ScrollToTopButton(scrollController: _scrollController),
           ),
         ],
       ),
     );
   }
-
-
 
   Widget _buildChip(
     String label, {
@@ -1046,13 +1027,12 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color:
-              isPopular ? context.colors.warning.withValues(alpha: 0.15) : context.colors.surfaceAlt,
+          color: isPopular
+              ? context.colors.warning.withValues(alpha: 0.15)
+              : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isPopular
-                ? context.colors.warning
-                : context.colors.border,
+            color: isPopular ? context.colors.warning : context.colors.border,
           ),
           boxShadow: [
             BoxShadow(
@@ -1076,11 +1056,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildFilterChip(
-    String label,
-    bool isActive,
-    VoidCallback onTap,
-  ) {
+  Widget _buildFilterChip(String label, bool isActive, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -1089,8 +1065,7 @@ class _SearchScreenState extends State<SearchScreen> {
           color: isActive ? context.colors.brand : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color:
-                isActive ? context.colors.brand : context.colors.border,
+            color: isActive ? context.colors.brand : context.colors.border,
             width: isActive ? 1.5 : 1,
           ),
         ),
@@ -1102,8 +1077,7 @@ class _SearchScreenState extends State<SearchScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color:
-                    isActive ? Colors.white : context.colors.textSecondary,
+                color: isActive ? Colors.white : context.colors.textSecondary,
               ),
             ),
             if (isActive) ...[
@@ -1169,13 +1143,17 @@ class _SearchScreenState extends State<SearchScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     children: [
-                      ..._history.take(5).map(
+                      ..._history
+                          .take(5)
+                          .map(
                             (q) => Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: _buildChip(q, isHistory: true),
                             ),
                           ),
-                      ..._popular.take(8).map(
+                      ..._popular
+                          .take(8)
+                          .map(
                             (p) => Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: _buildChip(
@@ -1220,10 +1198,7 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildSuggestionItem(
-    dynamic s,
-    FavoriteBrandsProvider favProvider,
-  ) {
+  Widget _buildSuggestionItem(dynamic s, FavoriteBrandsProvider favProvider) {
     final text = s['text'] ?? '';
     final type = s['type'] ?? '';
     final logo = s['logo'] ?? '';
@@ -1236,10 +1211,12 @@ class _SearchScreenState extends State<SearchScreen> {
       if (parsed != null && parsed > 0) brandId = parsed;
     }
     final count = s['count'] is int ? s['count'] as int : null;
-    final inStockCount =
-        s['in_stock_count'] is int ? s['in_stock_count'] as int : null;
-    final isFavorite =
-        brandId != null ? favProvider.isFavorite(brandId) : false;
+    final inStockCount = s['in_stock_count'] is int
+        ? s['in_stock_count'] as int
+        : null;
+    final isFavorite = brandId != null
+        ? favProvider.isFavorite(brandId)
+        : false;
 
     if (type == 'brand') {
       return Padding(
@@ -1288,8 +1265,8 @@ class _SearchScreenState extends State<SearchScreen> {
                           child: Text(
                             text.isNotEmpty
                                 ? text
-                                    .substring(0, min(2, text.length))
-                                    .toUpperCase()
+                                      .substring(0, min(2, text.length))
+                                      .toUpperCase()
                                 : '?',
                             style: TextStyle(
                               fontSize: 14,
@@ -1498,11 +1475,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   color: context.colors.surfaceAlt,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: context.colors.textMuted,
-                ),
+                child: Icon(icon, size: 18, color: context.colors.textMuted),
               ),
               SizedBox(width: 12),
               Expanded(
@@ -1556,13 +1529,17 @@ class _SearchScreenState extends State<SearchScreen> {
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       children: [
-                        ..._history.take(5).map(
+                        ..._history
+                            .take(5)
+                            .map(
                               (q) => Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: _buildChip(q, isHistory: true),
                               ),
                             ),
-                        ..._popular.take(8).map(
+                        ..._popular
+                            .take(8)
+                            .map(
                               (p) => Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: _buildChip(
@@ -1656,19 +1633,16 @@ class _SearchScreenState extends State<SearchScreen> {
               mainAxisSpacing: 1,
               contentHeight: 90,
             ),
-            delegate: SliverChildBuilderDelegate(
-              (ctx, index) {
-                if (index >= _products.length) {
-                  return const ProductCardSkeleton();
-                }
-                return ProductCard(
-  product: _products[index],
-  searchQuery: _query,
-  searchPosition: index + 1,
-);
-              },
-              childCount: _products.length + (_hasMore ? 4 : 0),
-            ),
+            delegate: SliverChildBuilderDelegate((ctx, index) {
+              if (index >= _products.length) {
+                return const ProductCardSkeleton();
+              }
+              return ProductCard(
+                product: _products[index],
+                searchQuery: _query,
+                searchPosition: index + 1,
+              );
+            }, childCount: _products.length + (_hasMore ? 4 : 0)),
           ),
           if (!_hasMore && _products.isNotEmpty)
             SliverToBoxAdapter(
@@ -1695,17 +1669,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 mainAxisSpacing: 1,
                 contentHeight: 90,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (ctx, index) {
-                  if (index >= _alsoProducts.length) {
-                    _loadAlsoProducts();
-                    return const ProductCardSkeleton();
-                  }
-                  return ProductCard(product: _alsoProducts[index]);
-                },
-                childCount:
-                    _alsoProducts.length + (_alsoLoading ? 4 : 0),
-              ),
+              delegate: SliverChildBuilderDelegate((ctx, index) {
+                if (index >= _alsoProducts.length) {
+                  _loadAlsoProducts();
+                  return const ProductCardSkeleton();
+                }
+                return ProductCard(product: _alsoProducts[index]);
+              }, childCount: _alsoProducts.length + (_alsoLoading ? 4 : 0)),
             ),
         ],
         const SliverToBoxAdapter(child: SizedBox(height: 96)),

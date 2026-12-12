@@ -45,21 +45,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
       'dial_code': '7',
       'flag': '🇷🇺',
       'name': 'Россия',
-      'max_digits': 10
+      'max_digits': 10,
     },
     {
       'code': 'kz',
       'dial_code': '7',
       'flag': '🇰🇿',
       'name': 'Казахстан',
-      'max_digits': 10
+      'max_digits': 10,
     },
     {
       'code': 'by',
       'dial_code': '375',
       'flag': '🇧🇾',
       'name': 'Беларусь',
-      'max_digits': 9
+      'max_digits': 9,
     },
   ];
 
@@ -74,13 +74,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void initState() {
     super.initState();
-if (widget.prefillData != null) {
+    if (widget.prefillData != null) {
       _firstNameController.text = widget.prefillData!['first_name'] ?? '';
       _lastNameController.text = widget.prefillData!['last_name'] ?? '';
 
       if (widget.prefillData!['phone']?.isNotEmpty ?? false) {
-        String phone =
-            widget.prefillData!['phone']!.replaceAll(RegExp(r'\D'), '');
+        String phone = widget.prefillData!['phone']!.replaceAll(
+          RegExp(r'\D'),
+          '',
+        );
         if (phone.length > _maxDigits) phone = phone.substring(0, _maxDigits);
         _phoneController.text = phone;
         _onPhoneChanged(phone);
@@ -246,10 +248,7 @@ if (widget.prefillData != null) {
                   ),
                   title: Text(
                     c['name'] as String,
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                   ),
                   trailing: Text(
                     '+${c['dial_code']}',
@@ -332,14 +331,15 @@ if (widget.prefillData != null) {
       final email = _emailController.text.trim();
 
       // Проверка телефона
-      final checkPhone =
-          await ApiService.checkUserExists(normalizedPhone, 'phone');
+      final checkPhone = await ApiService.checkUserExists(
+        normalizedPhone,
+        'phone',
+      );
 
       if (checkPhone.isFailure) {
         if (mounted) {
           setState(() {
-            _error = checkPhone.errorOrNull?.userMessage ??
-                'Ошибка соединения';
+            _error = checkPhone.errorOrNull?.userMessage ?? 'Ошибка соединения';
             _isLoading = false;
           });
         }
@@ -364,8 +364,8 @@ if (widget.prefillData != null) {
         if (checkEmail.isFailure) {
           if (mounted) {
             setState(() {
-              _error = checkEmail.errorOrNull?.userMessage ??
-                  'Ошибка соединения';
+              _error =
+                  checkEmail.errorOrNull?.userMessage ?? 'Ошибка соединения';
               _isLoading = false;
             });
           }
@@ -397,8 +397,10 @@ if (widget.prefillData != null) {
       if (!mounted) return;
 
       if (result.isFailure) {
-        setState(() =>
-            _error = result.errorOrNull?.userMessage ?? 'Ошибка регистрации');
+        setState(
+          () =>
+              _error = result.errorOrNull?.userMessage ?? 'Ошибка регистрации',
+        );
         return;
       }
 
@@ -440,16 +442,14 @@ if (widget.prefillData != null) {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          statusBarBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.dark
-                  : Brightness.light,
-        ),
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
+      ),
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
@@ -504,7 +504,9 @@ if (widget.prefillData != null) {
                         onTap: _showCountryPicker,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 17),
+                            horizontal: 14,
+                            vertical: 17,
+                          ),
                           decoration: BoxDecoration(
                             border: Border(
                               right: BorderSide(color: context.colors.border),
@@ -541,7 +543,9 @@ if (widget.prefillData != null) {
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
                           inputFormatters: [
-                            FilteringTextInputFormatter.allow(RegExp(r'[\d\s]')),
+                            FilteringTextInputFormatter.allow(
+                              RegExp(r'[\d\s]'),
+                            ),
                           ],
                           onChanged: _onPhoneChanged,
                           style: TextStyle(
@@ -556,7 +560,9 @@ if (widget.prefillData != null) {
                             ),
                             border: InputBorder.none,
                             contentPadding: EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 17),
+                              horizontal: 14,
+                              vertical: 17,
+                            ),
                           ),
                         ),
                       ),
@@ -589,8 +595,7 @@ if (widget.prefillData != null) {
                             ),
                           ),
                           child: _termsAccepted
-                              ? Icon(Icons.check,
-                                  size: 14, color: Colors.white)
+                              ? Icon(Icons.check, size: 14, color: Colors.white)
                               : null,
                         ),
                         SizedBox(width: 12),
@@ -658,8 +663,11 @@ if (widget.prefillData != null) {
                             ),
                           ),
                           child: _subscribe
-                              ? const Icon(Icons.check,
-                                  size: 14, color: Colors.white)
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: Colors.white,
+                                )
                               : null,
                         ),
                         const SizedBox(width: 12),
@@ -692,8 +700,9 @@ if (widget.prefillData != null) {
                     onPressed: _isLoading ? null : _register,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.brand,
-                      disabledBackgroundColor:
-                          context.colors.brand.withValues(alpha: 0.5),
+                      disabledBackgroundColor: context.colors.brand.withValues(
+                        alpha: 0.5,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -743,10 +752,15 @@ if (widget.prefillData != null) {
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(fontSize: 16, color: context.colors.textDisabled),
+          hintStyle: TextStyle(
+            fontSize: 16,
+            color: context.colors.textDisabled,
+          ),
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 17,
+          ),
         ),
       ),
     );

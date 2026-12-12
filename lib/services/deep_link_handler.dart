@@ -1,7 +1,6 @@
 // lib/services/deep_link_handler.dart
 import 'package:flutter/material.dart';
 
-
 import 'package:provider/provider.dart';
 
 import '../core/app_logger.dart';
@@ -97,8 +96,7 @@ class DeepLinkHandler {
     // Нормализуем кастомную схему beautyrosha://
     // beautyrosha://product/foo → https://xn--80abvyjk6cts.xn--p1ai/product/foo
     if (uri.scheme == 'beautyrosha') {
-      final newPath =
-          uri.host.isEmpty ? uri.path : '/${uri.host}${uri.path}';
+      final newPath = uri.host.isEmpty ? uri.path : '/${uri.host}${uri.path}';
       final rebuilt = Uri(
         scheme: 'https',
         host: ApiConfig.baseUrl.replaceFirst('https://', ''),
@@ -121,16 +119,11 @@ class DeepLinkHandler {
     }
 
     if (path.startsWith('/product/')) {
-      final slug =
-          uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
+      final slug = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
       if (slug.isEmpty) return;
 
       _goToTab(navState, 0);
-      _push(
-        navState,
-        ProductDetailScreen(slug: slug),
-        delayMs: 300,
-      );
+      _push(navState, ProductDetailScreen(slug: slug), delayMs: 300);
       return;
     }
 
@@ -161,7 +154,8 @@ class DeepLinkHandler {
 
     // Ozon-style: /profile#reviews (fragment) — как /profile/reviews
     // Web-семантика: /profile#reviews → секция reviews (единый deep link для web/app)
-    if ((path == '/profile' || path == '/profile/') && uri.fragment == 'reviews') {
+    if ((path == '/profile' || path == '/profile/') &&
+        uri.fragment == 'reviews') {
       _goToTab(navState, 3);
       _push(navState, const ReviewsScreen(initialTab: 1), delayMs: 300);
       return;
@@ -176,8 +170,7 @@ class DeepLinkHandler {
     if (path.startsWith('/profile/support')) {
       _goToTab(navState, 3);
       final ticketIdStr = queryParams['ticket_id'];
-      final ticketId =
-          ticketIdStr != null ? int.tryParse(ticketIdStr) : null;
+      final ticketId = ticketIdStr != null ? int.tryParse(ticketIdStr) : null;
 
       if (ticketId != null && ticketId > 0) {
         _push(
@@ -202,14 +195,9 @@ class DeepLinkHandler {
     if (path.startsWith('/profile/order-detail')) {
       _goToTab(navState, 3);
       final orderIdStr = queryParams['id'];
-      final orderId =
-          orderIdStr != null ? int.tryParse(orderIdStr) : null;
+      final orderId = orderIdStr != null ? int.tryParse(orderIdStr) : null;
       if (orderId != null && orderId > 0) {
-        _push(
-          navState,
-          OrderDetailScreen(orderId: orderId),
-          delayMs: 300,
-        );
+        _push(navState, OrderDetailScreen(orderId: orderId), delayMs: 300);
       }
       return;
     }
@@ -238,7 +226,10 @@ class DeepLinkHandler {
     String token,
     NavigatorState navState,
   ) async {
-    AppLogger.info(_logTag, 'web-auth: _handleWebAuth START, token=${token.length > 8 ? token.substring(0, 8) : token}');
+    AppLogger.info(
+      _logTag,
+      'web-auth: _handleWebAuth START, token=${token.length > 8 ? token.substring(0, 8) : token}',
+    );
 
     // Сохраняем AuthProvider ДО await (фикс use_build_context_synchronously)
     AuthProvider? authProvider;
@@ -278,11 +269,7 @@ class DeepLinkHandler {
     }
   }
 
-  static void _push(
-    NavigatorState navState,
-    Widget screen, {
-    int delayMs = 0,
-  }) {
+  static void _push(NavigatorState navState, Widget screen, {int delayMs = 0}) {
     if (delayMs <= 0) {
       navState.push(MaterialPageRoute(builder: (_) => screen));
       return;

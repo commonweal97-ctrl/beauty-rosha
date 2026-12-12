@@ -10,12 +10,12 @@ class ProfileDivider extends StatelessWidget {
   const ProfileDivider({super.key});
   @override
   Widget build(BuildContext context) => Divider(
-        height: 1,
-        thickness: 1,
-        indent: 16,
-        endIndent: 16,
-        color: context.colors.surfaceAlt,
-      );
+    height: 1,
+    thickness: 1,
+    indent: 16,
+    endIndent: 16,
+    color: context.colors.surfaceAlt,
+  );
 }
 
 class ProfileTabCard extends StatelessWidget {
@@ -32,31 +32,40 @@ class ProfileTabCard extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    onTap: onTap,
+    child: Container(
+      padding: EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-          child: Column(
-            children: [
-              customIcon,
-              SizedBox(height: 2),
-              Text('$count',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
-              Text(label, style: TextStyle(fontSize: 14, color: context.colors.textPrimary)),
-            ],
+        ],
+      ),
+      child: Column(
+        children: [
+          customIcon,
+          SizedBox(height: 2),
+          Text(
+            '$count',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: context.colors.textPrimary,
+            ),
           ),
-        ),
-      );
+          Text(
+            label,
+            style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class ProfileMenuItem extends StatelessWidget {
@@ -64,34 +73,52 @@ class ProfileMenuItem extends StatelessWidget {
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback onTap;
-  const ProfileMenuItem({super.key, required this.title, this.subtitle, required this.onTap}) : trailing = null;
+  const ProfileMenuItem({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  }) : trailing = null;
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                    if (subtitle != null)
-                      Padding(
-                        padding: EdgeInsets.only(top: 4),
-                        child: Text(subtitle!, style: TextStyle(fontSize: 14, color: context.colors.textMuted)),
-                      ),
-                  ],
+    onTap: onTap,
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-              ),
-              ?trailing,
-              SizedBox(width: 4),
-              Icon(Icons.chevron_right, size: 22, color: context.colors.textDisabled),
-            ],
+                if (subtitle != null)
+                  Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: Text(
+                      subtitle!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.colors.textMuted,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
-        ),
-      );
+          ?trailing,
+          SizedBox(width: 4),
+          Icon(
+            Icons.chevron_right,
+            size: 22,
+            color: context.colors.textDisabled,
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 // ========================================================================
@@ -112,18 +139,61 @@ class HeartPainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..moveTo(11.5 * scaleX, 19.5 * scaleY)
-        ..cubicTo(5.5 * scaleX, 15 * scaleY, 1 * scaleX, 10.8 * scaleY, 1 * scaleX, 7 * scaleY)
-        ..cubicTo(1 * scaleX, 4.2 * scaleY, 3.1 * scaleX, 1.5 * scaleY, 6.5 * scaleX, 1.5 * scaleY)
-        ..cubicTo(8 * scaleX, 1.5 * scaleY, 9.5 * scaleX, 2 * scaleY, 10.7 * scaleX, 3 * scaleY)
+        ..cubicTo(
+          5.5 * scaleX,
+          15 * scaleY,
+          1 * scaleX,
+          10.8 * scaleY,
+          1 * scaleX,
+          7 * scaleY,
+        )
+        ..cubicTo(
+          1 * scaleX,
+          4.2 * scaleY,
+          3.1 * scaleX,
+          1.5 * scaleY,
+          6.5 * scaleX,
+          1.5 * scaleY,
+        )
+        ..cubicTo(
+          8 * scaleX,
+          1.5 * scaleY,
+          9.5 * scaleX,
+          2 * scaleY,
+          10.7 * scaleX,
+          3 * scaleY,
+        )
         ..lineTo(11.5 * scaleX, 3 * scaleY)
         ..lineTo(12.3 * scaleX, 2.2 * scaleY)
-        ..cubicTo(13.5 * scaleX, 1.3 * scaleY, 15 * scaleX, 1.5 * scaleY, 16.5 * scaleX, 1.5 * scaleY)
-        ..cubicTo(19.9 * scaleX, 1.5 * scaleY, 22 * scaleX, 4.2 * scaleY, 22 * scaleX, 7 * scaleY)
-        ..cubicTo(22 * scaleX, 10.8 * scaleY, 17.5 * scaleX, 15 * scaleY, 11.5 * scaleX, 19.5 * scaleY)
+        ..cubicTo(
+          13.5 * scaleX,
+          1.3 * scaleY,
+          15 * scaleX,
+          1.5 * scaleY,
+          16.5 * scaleX,
+          1.5 * scaleY,
+        )
+        ..cubicTo(
+          19.9 * scaleX,
+          1.5 * scaleY,
+          22 * scaleX,
+          4.2 * scaleY,
+          22 * scaleX,
+          7 * scaleY,
+        )
+        ..cubicTo(
+          22 * scaleX,
+          10.8 * scaleY,
+          17.5 * scaleX,
+          15 * scaleY,
+          11.5 * scaleX,
+          19.5 * scaleY,
+        )
         ..close(),
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
@@ -156,6 +226,7 @@ class StarPainter extends CustomPainter {
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
@@ -194,6 +265,7 @@ class PurchasesIconPainter extends CustomPainter {
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
@@ -214,6 +286,7 @@ class WaitlistIconPainter extends CustomPainter {
     canvas.drawLine(const Offset(12, 12), const Offset(12, 6), paint);
     canvas.drawLine(const Offset(12, 12), const Offset(16, 14), paint);
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

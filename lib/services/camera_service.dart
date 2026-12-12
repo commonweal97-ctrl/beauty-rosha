@@ -21,7 +21,7 @@ class CameraService {
         }
       } catch (_) {}
     }
-    
+
     // Для реальных устройств и Android — камера доступна
     return true;
   }

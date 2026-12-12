@@ -18,7 +18,8 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
   bool _wasPaused = false;
 
@@ -31,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
     AnalyticsService.logScreen('home');
     WidgetsBinding.instance.addObserver(this);
     _scrollController.addListener(_onScroll);
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final rec = context.read<HomeRecommendationProvider>();
       if (!rec.isLoaded && !rec.isLoading) {
@@ -55,7 +56,8 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 1000) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 1000) {
       context.read<HomeRecommendationProvider>().loadRecommendations();
     }
     setState(() {});
@@ -71,19 +73,16 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
   Future<void> _handleRefresh() async {
     final rec = context.read<HomeRecommendationProvider>();
     final bannerProvider = context.read<BannerProvider>();
-    
-    await Future.wait([
-      rec.refresh(),
-      bannerProvider.refresh(),
-    ]);
+
+    await Future.wait([rec.refresh(), bannerProvider.refresh()]);
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    
+
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: context.colors.brandDark,
@@ -133,18 +132,19 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
                                 contentHeight: 90,
                               ),
                               itemCount: 6,
-                              itemBuilder: (_, _) => const ProductCardSkeleton(),
+                              itemBuilder: (_, _) =>
+                                  const ProductCardSkeleton(),
                             ),
                           ],
                         ),
                       );
                     }
-                    
+
                     return RefreshIndicator(
                       onRefresh: _handleRefresh,
                       child: CustomScrollView(
                         controller: _scrollController,
-                          slivers: [
+                        slivers: [
                           SliverPadding(
                             padding: const EdgeInsets.only(top: 182),
                             sliver: SliverList(
@@ -159,7 +159,12 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
                                   const BannerSkeleton(),
                                 const SizedBox(height: 8),
                                 Padding(
-                                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    4,
+                                    16,
+                                    10,
+                                  ),
                                   child: Text(
                                     'Подобрали для вас',
                                     style: TextStyle(
@@ -174,16 +179,22 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
                                   padding: EdgeInsets.zero,
-                                  gridDelegate: const AdaptiveProductGridDelegate(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: 1,
-                                    mainAxisSpacing: 1,
-                                    contentHeight: 90,
-                                  ),
-                                  itemCount: rec.products.length + (rec.hasMore ? 4 : 0),
+                                  gridDelegate:
+                                      const AdaptiveProductGridDelegate(
+                                        crossAxisCount: 2,
+                                        crossAxisSpacing: 1,
+                                        mainAxisSpacing: 1,
+                                        contentHeight: 90,
+                                      ),
+                                  itemCount:
+                                      rec.products.length +
+                                      (rec.hasMore ? 4 : 0),
                                   itemBuilder: (context, index) {
-                                    if (index >= rec.products.length) return const ProductCardSkeleton();
-                                    return ProductCard(product: rec.products[index]);
+                                    if (index >= rec.products.length)
+                                      return const ProductCardSkeleton();
+                                    return ProductCard(
+                                      product: rec.products[index],
+                                    );
                                   },
                                 ),
                                 const SizedBox(height: 80),
@@ -197,15 +208,19 @@ class _HomeScreenState extends State<HomeScreen> with AutomaticKeepAliveClientMi
                 ),
               ),
               Positioned(
-                top: 0, left: 0, right: 0,
-                child: AppHeader(scrollOffset: _scrollController.hasClients ? _scrollController.offset : 0),
+                top: 0,
+                left: 0,
+                right: 0,
+                child: AppHeader(
+                  scrollOffset: _scrollController.hasClients
+                      ? _scrollController.offset
+                      : 0,
+                ),
               ),
               Positioned(
                 bottom: bottomPadding + 20,
                 right: 40,
-                child: ScrollToTopButton(
-                  scrollController: _scrollController,
-                ),
+                child: ScrollToTopButton(scrollController: _scrollController),
               ),
             ],
           ),

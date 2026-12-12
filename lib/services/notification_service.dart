@@ -9,8 +9,7 @@ import 'api_service.dart';
 class NotificationService {
   static const _logTag = 'NotificationService';
 
-  static final NotificationService _instance =
-      NotificationService._internal();
+  static final NotificationService _instance = NotificationService._internal();
   factory NotificationService() => _instance;
   NotificationService._internal();
 
@@ -33,10 +32,7 @@ class NotificationService {
   }) async {
     final result = await ApiService.get(
       '/api/notifications',
-      queryParams: {
-        'page': page.toString(),
-        'limit': limit.toString(),
-      },
+      queryParams: {'page': page.toString(), 'limit': limit.toString()},
       forceRefresh: true,
     );
 
@@ -122,10 +118,7 @@ class NotificationService {
       _cachedUnreadCount = _cachedUnreadCount! - 1;
     }
 
-    final result = await ApiService.post(
-      '/api/notifications/read',
-      {'id': id},
-    );
+    final result = await ApiService.post('/api/notifications/read', {'id': id});
 
     if (result.isFailure) {
       // Откат
@@ -142,10 +135,9 @@ class NotificationService {
   }
 
   Future<bool> markAllAsRead() async {
-    final result = await ApiService.post(
-      '/api/notifications/read',
-      {'all': true},
-    );
+    final result = await ApiService.post('/api/notifications/read', {
+      'all': true,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -168,10 +160,9 @@ class NotificationService {
     final id = _parseId(notificationId);
     if (id == null) return false;
 
-    final result = await ApiService.post(
-      '/api/notifications/delete',
-      {'id': id},
-    );
+    final result = await ApiService.post('/api/notifications/delete', {
+      'id': id,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -188,16 +179,15 @@ class NotificationService {
   Future<bool> deleteNotifications(List<int> ids) async {
     if (ids.isEmpty) return false;
 
-    final result = await ApiService.post(
-      '/api/notifications/delete',
-      {'ids': ids},
-    );
+    final result = await ApiService.post('/api/notifications/delete', {
+      'ids': ids,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(
         _logTag,
         'deleteNotifications(${ids.length}) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       return false;
     }

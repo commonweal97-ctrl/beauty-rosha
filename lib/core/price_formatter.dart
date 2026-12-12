@@ -6,7 +6,7 @@ import '../providers/currency_provider.dart';
 
 extension PriceFormatter on BuildContext {
   /// Форматирует цену в текущей валюте пользователя.
-  /// Возвращает Widget, обёрнутый в `Consumer<CurrencyProvider>` — 
+  /// Возвращает Widget, обёрнутый в `Consumer<CurrencyProvider>` —
   /// автоматически перестраивается при смене валюты.
   Widget formatPrice(
     double rubAmount, {

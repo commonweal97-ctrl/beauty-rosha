@@ -53,7 +53,10 @@ class SearchService {
     if (prods is List) {
       for (final p in prods.take(3)) {
         if (p is Map) {
-          AppLogger.warning('SearchService', 'RAW ${p['slug']} price=${p['price']} card_price=${p['card_price']}');
+          AppLogger.warning(
+            'SearchService',
+            'RAW ${p['slug']} price=${p['price']} card_price=${p['card_price']}',
+          );
         }
       }
     }
@@ -74,8 +77,7 @@ class SearchService {
         .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
         .join('&');
 
-    final result =
-        await ApiService.get('/api/search/suggestions?$queryString');
+    final result = await ApiService.get('/api/search/suggestions?$queryString');
 
     if (result.isFailure) {
       AppLogger.warning(

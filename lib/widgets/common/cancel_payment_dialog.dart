@@ -17,13 +17,17 @@ class CancelPaymentDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 64, height: 64,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
-                color: (isWaitingForBank ? Colors.orange : context.colors.brand).withValues(alpha: 0.1),
+                color: (isWaitingForBank ? Colors.orange : context.colors.brand)
+                    .withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                isWaitingForBank ? Icons.hourglass_top_rounded : Icons.payment_rounded,
+                isWaitingForBank
+                    ? Icons.hourglass_top_rounded
+                    : Icons.payment_rounded,
                 size: 32,
                 color: isWaitingForBank ? Colors.orange : context.colors.brand,
               ),
@@ -31,7 +35,11 @@ class CancelPaymentDialog extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               isWaitingForBank ? 'Ожидаем оплату' : 'Прервать оплату?',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: context.colors.textPrimary,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -39,7 +47,11 @@ class CancelPaymentDialog extends StatelessWidget {
               isWaitingForBank
                   ? 'Вы перешли в банк для оплаты. Если вы уже оплатили, подождите несколько секунд.'
                   : 'Если вы закроете окно, заказ не будет оплачен. Вы сможете вернуться к оплате позже в деталях заказа.',
-              style: TextStyle(fontSize: 14, color: context.colors.textSecondary, height: 1.4),
+              style: TextStyle(
+                fontSize: 14,
+                color: context.colors.textSecondary,
+                height: 1.4,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 24),
@@ -50,11 +62,19 @@ class CancelPaymentDialog extends StatelessWidget {
                     onPressed: () => Navigator.of(context).pop(false),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       side: BorderSide(color: context.colors.border),
                       foregroundColor: context.colors.textPrimary,
                     ),
-                    child: Text(isWaitingForBank ? 'Я оплатил' : 'Продолжить', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      isWaitingForBank ? 'Я оплатил' : 'Продолжить',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -66,9 +86,17 @@ class CancelPaymentDialog extends StatelessWidget {
                       backgroundColor: context.colors.brand,
                       foregroundColor: Colors.white,
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                    child: const Text('Выйти', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Выйти',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],

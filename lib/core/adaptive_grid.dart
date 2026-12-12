@@ -38,8 +38,7 @@ class AdaptiveProductGridDelegate extends SliverGridDelegate {
       crossAxisStride: cardWidth + crossAxisSpacing,
       childMainAxisExtent: cardHeight,
       childCrossAxisExtent: cardWidth,
-      reverseCrossAxis:
-          axisDirectionIsReversed(constraints.crossAxisDirection),
+      reverseCrossAxis: axisDirectionIsReversed(constraints.crossAxisDirection),
     );
   }
 
@@ -54,7 +53,8 @@ class AdaptiveProductGridDelegate extends SliverGridDelegate {
 }
 
 /// Хелпер для расчёта aspectRatio
-double adaptiveProductAspectRatio(BuildContext context, {
+double adaptiveProductAspectRatio(
+  BuildContext context, {
   int crossAxisCount = 2,
   double crossAxisSpacing = 1,
   double contentHeight = 90,

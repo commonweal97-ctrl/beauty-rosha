@@ -95,7 +95,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     _syncLiveActivity(order);
   }
 
-
   Future<void> _syncLiveActivity(Map<String, dynamic> order) async {
     final orderId = _parseInt(order['id']);
     if (orderId <= 0) return;
@@ -921,12 +920,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _buildStatusPill(BuildContext context, String text, bool isPaid) {
-    final bg = isPaid
-        ? const Color(0xFFE8F5E9)
-        : const Color(0xFFFFF8E1);
-    final fg = isPaid
-        ? const Color(0xFF2E7D32)
-        : const Color(0xFFF57F17);
+    final bg = isPaid ? const Color(0xFFE8F5E9) : const Color(0xFFFFF8E1);
+    final fg = isPaid ? const Color(0xFF2E7D32) : const Color(0xFFF57F17);
     final icon = isPaid ? Icons.check_circle_rounded : Icons.schedule_rounded;
 
     return Container(
@@ -1813,13 +1808,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ],
                               ),
                               const SizedBox(height: 12),
-                                Row(
-                                  children: [
-                                    _buildStatusPill(context, isPaid ? 'Оплачен' : 'Не оплачен', isPaid),
-                                    const SizedBox(width: 10),
-                                    _buildPaymentMethodChip(context, _getPaymentMethodText(paymentMethod)),
-                                  ],
-                                ),
+                              Row(
+                                children: [
+                                  _buildStatusPill(
+                                    context,
+                                    isPaid ? 'Оплачен' : 'Не оплачен',
+                                    isPaid,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  _buildPaymentMethodChip(
+                                    context,
+                                    _getPaymentMethodText(paymentMethod),
+                                  ),
+                                ],
+                              ),
                             ],
                           ),
                         ),

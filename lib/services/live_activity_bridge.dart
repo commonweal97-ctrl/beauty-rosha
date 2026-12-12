@@ -2,7 +2,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 
 class LiveActivityBridge {
-  static const MethodChannel _channel = MethodChannel('beautyrosha/live_activity');
+  static const MethodChannel _channel = MethodChannel(
+    'beautyrosha/live_activity',
+  );
   static bool _loggingInitialized = false;
 
   static void initLogging() {
@@ -28,7 +30,9 @@ class LiveActivityBridge {
     initLogging();
     if (!Platform.isIOS) return false;
     try {
-      final res = await _channel.invokeMethod<bool>('endActivity', {'order_id': orderId});
+      final res = await _channel.invokeMethod<bool>('endActivity', {
+        'order_id': orderId,
+      });
       return res ?? false;
     } on PlatformException {
       return false;

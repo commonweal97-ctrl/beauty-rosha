@@ -147,7 +147,7 @@ class _ImageTask implements Comparable<_ImageTask> {
   final DateTime timestamp;
 
   _ImageTask({required this.url, required this.priority})
-      : timestamp = DateTime.now();
+    : timestamp = DateTime.now();
 
   @override
   int compareTo(_ImageTask other) {

@@ -33,7 +33,7 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
   @override
   void initState() {
     super.initState();
-    
+
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 400),
@@ -42,14 +42,14 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
       parent: _animationController,
       curve: Curves.easeOut,
     );
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutCubic,
-    ));
-    
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+
     // 🔥 ИСПРАВЛЕНО: используем переданные флаги вместо запроса к API
     _checkPurchasedAndNotRated();
   }
@@ -101,7 +101,10 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
             GestureDetector(
               onTap: _openRateSheet,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 20,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -118,19 +121,25 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(5, (i) => Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4),
-                        child: Icon(
-                          Icons.star,
-                          size: 36,
-                          color: context.colors.border,
+                      children: List.generate(
+                        5,
+                        (i) => Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          child: Icon(
+                            Icons.star,
+                            size: 36,
+                            color: context.colors.border,
+                          ),
                         ),
-                      )),
+                      ),
                     ),
                     SizedBox(height: 8),
                     Text(
                       'Нажмите, чтобы оценить',
-                      style: TextStyle(fontSize: 13, color: context.colors.textMuted),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: context.colors.textMuted,
+                      ),
                     ),
                   ],
                 ),

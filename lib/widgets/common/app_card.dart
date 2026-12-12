@@ -55,8 +55,8 @@ class AppCard extends StatelessWidget {
     this.elevation = 0,
     this.borderColor,
     this.borderWidth = 1,
-  })  : padding = AppSpacing.cardCompact,
-        radius = AppRadii.button;
+  }) : padding = AppSpacing.cardCompact,
+       radius = AppRadii.button;
 
   /// Крупная карточка — padding 20, radius 20
   const AppCard.large({
@@ -68,8 +68,8 @@ class AppCard extends StatelessWidget {
     this.elevation = 0,
     this.borderColor,
     this.borderWidth = 1,
-  })  : padding = AppSpacing.cardLarge,
-        radius = AppRadii.cardLarge;
+  }) : padding = AppSpacing.cardLarge,
+       radius = AppRadii.cardLarge;
 
   /// Карточка без отступов — только фон + радиус
   /// (для изображений, галерей, кастомного layout)

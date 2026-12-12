@@ -16,11 +16,7 @@ class CountrySelectScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFdd1847),
-              Color(0xFFc1163d),
-              Color(0xFF8B0020),
-            ],
+            colors: [Color(0xFFdd1847), Color(0xFFc1163d), Color(0xFF8B0020)],
           ),
         ),
         child: SafeArea(
@@ -32,7 +28,11 @@ class CountrySelectScreen extends StatelessWidget {
                 children: [
                   const Text(
                     'Добро пожаловать!',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
@@ -45,7 +45,11 @@ class CountrySelectScreen extends StatelessWidget {
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 20, offset: const Offset(0, 10)),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
                       ],
                     ),
                     child: Column(
@@ -96,9 +100,9 @@ class CountrySelectScreen extends StatelessWidget {
     } catch (_) {}
 
     if (context.mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const MainShell()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const MainShell()));
     }
   }
 }
@@ -129,10 +133,22 @@ class _CountryTile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: SvgPicture.asset(flag, width: 40, height: 28, fit: BoxFit.cover),
+              child: SvgPicture.asset(
+                flag,
+                width: 40,
+                height: 28,
+                fit: BoxFit.cover,
+              ),
             ),
             const SizedBox(width: 16),
-            Text(name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: context.colors.textPrimary)),
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+                color: context.colors.textPrimary,
+              ),
+            ),
             const Spacer(),
             Text(
               currency,

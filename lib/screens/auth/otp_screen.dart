@@ -37,8 +37,10 @@ class OtpScreen extends StatefulWidget {
 class _OtpScreenState extends State<OtpScreen> {
   static const _logTag = 'OtpScreen';
 
-  final List<TextEditingController> _controllers =
-      List.generate(6, (_) => TextEditingController());
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (_) => TextEditingController(),
+  );
   final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
   bool _isLoading = false;
   String? _error;
@@ -58,7 +60,7 @@ class _OtpScreenState extends State<OtpScreen> {
   @override
   void initState() {
     super.initState();
-_startTimer();
+    _startTimer();
   }
 
   void _startTimer() {
@@ -157,8 +159,7 @@ _startTimer();
       final response = result.valueOrNull ?? const {};
       final data = response['data'];
 
-      final newUserId =
-          (data is Map ? data['user_id'] : null) ?? widget.userId;
+      final newUserId = (data is Map ? data['user_id'] : null) ?? widget.userId;
       final token = (response['remember_token'] as String?) ?? '';
 
       if (token.isNotEmpty) {
@@ -183,13 +184,13 @@ _startTimer();
       if (!mounted) return;
 
       context.read<AuthProvider>().setLoggedIn(
-            true,
-            userId: newUserId,
-            name: userName,
-            phone: userPhone,
-            email: userEmail,
-            token: token,
-          );
+        true,
+        userId: newUserId,
+        name: userName,
+        phone: userPhone,
+        email: userEmail,
+        token: token,
+      );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e, st) {
@@ -210,16 +211,14 @@ _startTimer();
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          statusBarBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.dark
-                  : Brightness.light,
-        ),
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
+      ),
       child: Scaffold(
         backgroundColor: context.colors.surfaceAlt,
         appBar: AppBar(
@@ -339,8 +338,7 @@ _startTimer();
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly,
                                 ],
-                                onChanged: (value) =>
-                                    _onChanged(index, value),
+                                onChanged: (value) => _onChanged(index, value),
                                 style: TextStyle(
                                   fontSize: fontSize,
                                   fontWeight: FontWeight.w700,
@@ -388,8 +386,10 @@ _startTimer();
                     padding: EdgeInsets.only(top: 16),
                     child: Text(
                       _error!,
-                      style:
-                          TextStyle(color: context.colors.error, fontSize: 13),
+                      style: TextStyle(
+                        color: context.colors.error,
+                        fontSize: 13,
+                      ),
                     ),
                   ),
                 SizedBox(height: 32),
@@ -397,12 +397,14 @@ _startTimer();
                   width: double.infinity,
                   height: 54,
                   child: ElevatedButton(
-                    onPressed:
-                        (_code.length == 6 && !_isLoading) ? _verify : null,
+                    onPressed: (_code.length == 6 && !_isLoading)
+                        ? _verify
+                        : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.brand,
-                      disabledBackgroundColor: context.colors.brand
-                          .withValues(alpha: 0.5),
+                      disabledBackgroundColor: context.colors.brand.withValues(
+                        alpha: 0.5,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
@@ -444,8 +446,9 @@ _startTimer();
                             ),
                           ).then((verified) {
                             if (verified == true && context.mounted) {
-                              Navigator.of(context)
-                                  .popUntil((route) => route.isFirst);
+                              Navigator.of(
+                                context,
+                              ).popUntil((route) => route.isFirst);
                             }
                           });
                         }
@@ -453,15 +456,11 @@ _startTimer();
                   icon: Icon(Icons.phone_callback, size: 22),
                   label: Text(
                     'Подтвердить по звонку',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: context.colors.textPrimary,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   ),
                 ),
                 SizedBox(height: 8),

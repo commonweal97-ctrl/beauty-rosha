@@ -27,8 +27,9 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
   bool _isLoading = false;
   String? _error;
 
-  bool get _isValid => RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-      .hasMatch(_emailController.text.trim());
+  bool get _isValid => RegExp(
+    r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+  ).hasMatch(_emailController.text.trim());
 
   @override
   void dispose() {
@@ -51,8 +52,10 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
       if (!mounted) return;
 
       if (result.isFailure) {
-        setState(() =>
-            _error = result.errorOrNull?.userMessage ?? 'Ошибка отправки кода');
+        setState(
+          () => _error =
+              result.errorOrNull?.userMessage ?? 'Ошибка отправки кода',
+        );
         return;
       }
 
@@ -80,7 +83,10 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
             Row(
               children: [
                 IconButton(
-                  icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
+                  icon: Icon(
+                    Icons.arrow_back,
+                    color: context.colors.textPrimary,
+                  ),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -96,8 +102,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         width: 80,
                         height: 80,
                         decoration: BoxDecoration(
-                          color:
-                              context.colors.brand.withValues(alpha: 0.06),
+                          color: context.colors.brand.withValues(alpha: 0.06),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -128,10 +133,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Укажите email для входа',
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: Colors.grey[500],
-                        ),
+                        style: TextStyle(fontSize: 15, color: Colors.grey[500]),
                       ),
                       const SizedBox(height: 36),
                       Container(
@@ -174,10 +176,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           padding: EdgeInsets.only(top: 8),
                           child: Text(
                             _error!,
-                            style: TextStyle(
-                              color: Colors.red,
-                              fontSize: 13,
-                            ),
+                            style: TextStyle(color: Colors.red, fontSize: 13),
                           ),
                         ),
                       SizedBox(height: 28),
@@ -185,13 +184,13 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         width: double.infinity,
                         height: 54,
                         child: ElevatedButton(
-                          onPressed:
-                              (_isValid && !_isLoading) ? _continue : null,
+                          onPressed: (_isValid && !_isLoading)
+                              ? _continue
+                              : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: context.colors.brand,
-                            disabledBackgroundColor:
-                                context.colors.brand
-                                    .withValues(alpha: 0.5),
+                            disabledBackgroundColor: context.colors.brand
+                                .withValues(alpha: 0.5),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -219,10 +218,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                       const SizedBox(height: 24),
                       Text(
                         'На этот email будет отправлен код подтверждения',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey[400],
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.grey[400]),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 40),

@@ -18,10 +18,7 @@ import '../../core/price_formatter.dart';
 class OfflinePurchaseDetailScreen extends StatefulWidget {
   final int purchaseId;
 
-  const OfflinePurchaseDetailScreen({
-    super.key,
-    required this.purchaseId,
-  });
+  const OfflinePurchaseDetailScreen({super.key, required this.purchaseId});
 
   @override
   State<OfflinePurchaseDetailScreen> createState() =>
@@ -52,7 +49,7 @@ class _OfflinePurchaseDetailScreenState
       AppLogger.warning(
         _logTag,
         'loadDetail(${widget.purchaseId}) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       setState(() => _isLoading = false);
       return;
@@ -107,8 +104,18 @@ class _OfflinePurchaseDetailScreenState
     try {
       final date = DateTime.parse(dateStr);
       const months = [
-        'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
-        'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+        'января',
+        'февраля',
+        'марта',
+        'апреля',
+        'мая',
+        'июня',
+        'июля',
+        'августа',
+        'сентября',
+        'октября',
+        'ноября',
+        'декабря',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
     } catch (_) {
@@ -172,8 +179,8 @@ class _OfflinePurchaseDetailScreenState
     final total = _parseDouble(_purchase!['total']);
     final checkId = _purchase!['check_id'] ?? '';
     final shopName = _purchase!['shop_name'] ?? 'Б•Роща — Брянск';
-    final shopAddress = _purchase!['shop_address'] ??
-        StoreService.getDefaultAddress();
+    final shopAddress =
+        _purchase!['shop_address'] ?? StoreService.getDefaultAddress();
     final date = _purchase!['purchase_date'] ?? '';
     final paymentMethod = _purchase!['payment_method'] ?? 'Не указан';
     final itemCount = items.length;
@@ -198,9 +205,7 @@ class _OfflinePurchaseDetailScreenState
                           color: context.colors.surface,
                           padding: EdgeInsets.fromLTRB(0, 20, 0, 0),
                           child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                            ),
+                            padding: EdgeInsets.symmetric(horizontal: 12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -232,17 +237,16 @@ class _OfflinePurchaseDetailScreenState
                                     children: [
                                       _InfoRow(
                                         label: 'График',
-                                        value: 'Будни: 10:00–19:00\n'
+                                        value:
+                                            'Будни: 10:00–19:00\n'
                                             'Выходные: 10:00–18:00',
                                       ),
                                       SizedBox(height: 10),
                                       GestureDetector(
-                                        onTap: () =>
-                                            _callPhone('+79208447732'),
+                                        onTap: () => _callPhone('+79208447732'),
                                         child: Row(
                                           mainAxisAlignment:
-                                              MainAxisAlignment
-                                                  .spaceBetween,
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
                                               'Телефон',
@@ -257,8 +261,7 @@ class _OfflinePurchaseDetailScreenState
                                                 Icon(
                                                   Icons.phone_outlined,
                                                   size: 16,
-                                                  color:
-                                                      context.colors.brand,
+                                                  color: context.colors.brand,
                                                 ),
                                                 SizedBox(width: 6),
                                                 Text(
@@ -266,8 +269,7 @@ class _OfflinePurchaseDetailScreenState
                                                   style: TextStyle(
                                                     fontSize: 14,
                                                     color: context.colors.brand,
-                                                    fontWeight:
-                                                        FontWeight.w500,
+                                                    fontWeight: FontWeight.w500,
                                                   ),
                                                 ),
                                               ],
@@ -291,12 +293,7 @@ class _OfflinePurchaseDetailScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: EdgeInsets.fromLTRB(
-                                  12,
-                                  20,
-                                  12,
-                                  8,
-                                ),
+                                padding: EdgeInsets.fromLTRB(12, 20, 12, 8),
                                 child: Text(
                                   'Товары',
                                   style: TextStyle(
@@ -308,24 +305,20 @@ class _OfflinePurchaseDetailScreenState
                                 ),
                               ),
                               ...items.map((item) {
-                                final itemTotal = _parseDouble(
-                                      item['price'],
-                                    ) *
+                                final itemTotal =
+                                    _parseDouble(item['price']) *
                                     _parseDouble(item['quantity']);
-                                final imageRaw = item['main_image_card'] ??
+                                final imageRaw =
+                                    item['main_image_card'] ??
                                     item['main_image'] ??
                                     '';
-                                final image = imageRaw
-                                    .toString()
-                                    .replaceAll('main.webp', 'main_card.webp');
+                                final image = imageRaw.toString().replaceAll(
+                                  'main.webp',
+                                  'main_card.webp',
+                                );
                                 final slug = item['slug'] ?? '';
                                 return Container(
-                                  padding: EdgeInsets.fromLTRB(
-                                    12,
-                                    14,
-                                    12,
-                                    14,
-                                  ),
+                                  padding: EdgeInsets.fromLTRB(12, 14, 12, 14),
                                   decoration: BoxDecoration(
                                     border: Border(
                                       top: BorderSide(
@@ -343,9 +336,7 @@ class _OfflinePurchaseDetailScreenState
                                             if (slug.isNotEmpty) {
                                               MainShell.push(
                                                 context,
-                                                ProductDetailScreen(
-                                                  slug: slug,
-                                                ),
+                                                ProductDetailScreen(slug: slug),
                                               );
                                             }
                                           },
@@ -366,9 +357,9 @@ class _OfflinePurchaseDetailScreenState
                                               item['name'] ?? '',
                                               style: TextStyle(
                                                 fontSize: 14,
-                                                fontWeight:
-                                                    FontWeight.w600,
-                                                color: context.colors.textPrimary,
+                                                fontWeight: FontWeight.w600,
+                                                color:
+                                                    context.colors.textPrimary,
                                               ),
                                             ),
                                             SizedBox(height: 6),
@@ -400,12 +391,7 @@ class _OfflinePurchaseDetailScreenState
                         Container(
                           width: double.infinity,
                           color: context.colors.surface,
-                          padding: EdgeInsets.fromLTRB(
-                            12,
-                            20,
-                            12,
-                            24,
-                          ),
+                          padding: EdgeInsets.fromLTRB(12, 20, 12, 24),
                           child: Column(
                             children: [
                               Row(
@@ -458,8 +444,7 @@ class _OfflinePurchaseDetailScreenState
                                   ),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFD4EDDA),
-                                    borderRadius:
-                                        BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     paymentMethod,
@@ -485,25 +470,16 @@ class _OfflinePurchaseDetailScreenState
             top: 0,
             left: 0,
             right: 0,
-            child: _buildHeader(
-              topPadding,
-              'Чек $checkId',
-              _formatDate(date),
-            ),
+            child: _buildHeader(topPadding, 'Чек $checkId', _formatDate(date)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildHeader(
-    double topPadding,
-    String title,
-    String subtitle,
-  ) {
+  Widget _buildHeader(double topPadding, String title, String subtitle) {
     return ClipRRect(
-      borderRadius:
-          BorderRadius.vertical(bottom: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
       child: Container(
         padding: EdgeInsets.only(top: topPadding, bottom: 4),
         color: context.colors.surface,
@@ -518,10 +494,7 @@ class _OfflinePurchaseDetailScreenState
               ),
               onPressed: () => Navigator.pop(context),
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(
-                minWidth: 40,
-                minHeight: 40,
-              ),
+              constraints: BoxConstraints(minWidth: 40, minHeight: 40),
             ),
             Expanded(
               child: Column(
@@ -597,19 +570,13 @@ class _InfoRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            fontSize: 14,
-            color: context.colors.textPrimary,
-          ),
+          style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
         ),
         SizedBox(width: 12),
         Flexible(
           child: Text(
             value,
-            style: TextStyle(
-              fontSize: 14,
-              color: context.colors.textPrimary,
-            ),
+            style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
             textAlign: TextAlign.right,
           ),
         ),

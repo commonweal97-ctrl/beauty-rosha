@@ -60,7 +60,8 @@ class FreeDeliveryProgressBar extends StatelessWidget {
     if (!sameThreshold && total < otherThreshold) {
       // Первая полоска — 100% (Ozon открыт).
       // Вторая — прогресс от ozonThreshold до otherThreshold.
-      final progress2 = (total - ozonThreshold) /
+      final progress2 =
+          (total - ozonThreshold) /
           (otherThreshold - ozonThreshold).clamp(1, double.infinity);
 
       return _buildBar(

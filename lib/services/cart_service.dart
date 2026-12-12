@@ -56,10 +56,9 @@ class CartService {
   static Future<Result<Map<String, dynamic>>> syncCart(
     List<Map<String, dynamic>> items,
   ) async {
-    return await ApiService.post('/api/cart/sync', {
-      'items': items,
-    });
+    return await ApiService.post('/api/cart/sync', {'items': items});
   }
+
   /// Fire-and-forget: лог действия пользователя → /api/log/action (шаг 5c).
   static Future<void> _logAction(
     String action,
@@ -77,5 +76,4 @@ class CartService {
       // silent: лог не должен ломать UX
     }
   }
-
 }

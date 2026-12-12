@@ -67,10 +67,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
 
-    final result = await ApiService.get(
-      '/api/reviews/my',
-      forceRefresh: true,
-    );
+    final result = await ApiService.get('/api/reviews/my', forceRefresh: true);
 
     if (!mounted) return;
 
@@ -95,15 +92,15 @@ class _ReviewsScreenState extends State<ReviewsScreen>
     setState(() {
       _reviews = reviewsRaw is List
           ? reviewsRaw
-              .whereType<Map>()
-              .map((r) => Map<String, dynamic>.from(r))
-              .toList()
+                .whereType<Map>()
+                .map((r) => Map<String, dynamic>.from(r))
+                .toList()
           : <Map<String, dynamic>>[];
       _toRate = toRateRaw is List
           ? toRateRaw
-              .whereType<Map>()
-              .map((r) => Map<String, dynamic>.from(r))
-              .toList()
+                .whereType<Map>()
+                .map((r) => Map<String, dynamic>.from(r))
+                .toList()
           : <Map<String, dynamic>>[];
       _isLoading = false;
     });
@@ -136,10 +133,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
           ),
           TextSpan(
             text: ' ${_toRate.length}',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -166,8 +160,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                       ? ListView.builder(
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
                           itemCount: 4,
-                          itemBuilder: (_, _) =>
-                              const _ReviewCardSkeleton(),
+                          itemBuilder: (_, _) => const _ReviewCardSkeleton(),
                         )
                       : TabBarView(
                           controller: _tabController,
@@ -187,9 +180,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
             right: 0,
             child: PhysicalModel(
               color: context.colors.surface,
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               clipBehavior: Clip.antiAlias,
               elevation: 0,
               child: Column(
@@ -232,10 +223,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                     controller: _tabController,
                     indicator: BoxDecoration(
                       border: Border(
-                        bottom: BorderSide(
-                          color: Colors.transparent,
-                          width: 0,
-                        ),
+                        bottom: BorderSide(color: Colors.transparent, width: 0),
                       ),
                     ),
                     indicatorWeight: 0,
@@ -419,8 +407,9 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                                 color: context.colors.brandLight,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: context.colors.brand
-                                      .withValues(alpha: 0.3),
+                                  color: context.colors.brand.withValues(
+                                    alpha: 0.3,
+                                  ),
                                 ),
                               ),
                               child: Row(
@@ -475,22 +464,13 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                                     ? min(200, (price * 0.05).floor())
                                     : 0;
                                 final commentBonus = price >= 300
-                                    ? min(
-                                        50,
-                                        max(5, (price * 0.01).floor()),
-                                      )
+                                    ? min(50, max(5, (price * 0.01).floor()))
                                     : 0;
                                 final photoBonus = price > 0
-                                    ? min(
-                                        50,
-                                        max(5, (price * 0.01).floor()),
-                                      )
+                                    ? min(50, max(5, (price * 0.01).floor()))
                                     : 0;
                                 final videoBonus = price > 0
-                                    ? min(
-                                        100,
-                                        max(5, (price * 0.02).floor()),
-                                      )
+                                    ? min(100, max(5, (price * 0.02).floor()))
                                     : 0;
 
                                 editItem = <String, dynamic>{
@@ -691,8 +671,9 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                             color: context.colors.brandLight,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: context.colors.brand
-                                  .withValues(alpha: 0.3),
+                              color: context.colors.brand.withValues(
+                                alpha: 0.3,
+                              ),
                             ),
                           ),
                           child: Row(
@@ -822,9 +803,9 @@ class _QuestionsTabState extends State<_QuestionsTab> {
     setState(() {
       _questions = questionsRaw is List
           ? questionsRaw
-              .whereType<Map>()
-              .map((q) => Map<String, dynamic>.from(q))
-              .toList()
+                .whereType<Map>()
+                .map((q) => Map<String, dynamic>.from(q))
+                .toList()
           : <Map<String, dynamic>>[];
       _isLoading = false;
     });
@@ -1096,10 +1077,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
               GestureDetector(
                 onTap: _showFilterMenu,
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: context.colors.surfaceAlt,
                     borderRadius: BorderRadius.circular(14),
@@ -1111,8 +1089,8 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                         _filter == 'all'
                             ? 'Все вопросы'
                             : _filter == 'with_answer'
-                                ? 'С ответом'
-                                : 'Без ответа',
+                            ? 'С ответом'
+                            : 'Без ответа',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
@@ -1165,23 +1143,21 @@ class _QuestionsTabState extends State<_QuestionsTab> {
         Expanded(
           child: _isLoading
               ? Center(
-                  child: CircularProgressIndicator(
-                    color: context.colors.brand,
-                  ),
+                  child: CircularProgressIndicator(color: context.colors.brand),
                 )
               : _questions.isEmpty
-                  ? Center(
-                      child: Text(
-                        'Вопросы не найдены',
-                        style: TextStyle(color: context.colors.textMuted),
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
-                      itemCount: _questions.length,
-                      itemBuilder: (context, index) =>
-                          _buildQuestionCard(_questions[index]),
-                    ),
+              ? Center(
+                  child: Text(
+                    'Вопросы не найдены',
+                    style: TextStyle(color: context.colors.textMuted),
+                  ),
+                )
+              : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
+                  itemCount: _questions.length,
+                  itemBuilder: (context, index) =>
+                      _buildQuestionCard(_questions[index]),
+                ),
         ),
       ],
     );
@@ -1233,10 +1209,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: statusClass == 'answered'
                           ? Color(0xFFE8F5E9)
@@ -1389,17 +1362,14 @@ class _QuestionsTabState extends State<_QuestionsTab> {
             ),
             if (_filter == value) Spacer(),
             if (_filter == value)
-              Icon(
-                Icons.check,
-                color: context.colors.brand,
-                size: 20,
-              ),
+              Icon(Icons.check, color: context.colors.brand, size: 20),
           ],
         ),
       ),
     );
   }
 }
+
 /// 🔥 Shimmer-скелетон карточки отзыва.
 class _ReviewCardSkeleton extends StatelessWidget {
   const _ReviewCardSkeleton();

@@ -83,30 +83,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isCustomFont(String code) => code == 'BYN';
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey[400]),
-        filled: true,
-        fillColor: context.colors.surfaceAlt,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(
-            color: context.colors.brand,
-            width: 1.5,
-          ),
-        ),
-        contentPadding: EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-      );
+    hintText: hint,
+    hintStyle: TextStyle(color: Colors.grey[400]),
+    filled: true,
+    fillColor: context.colors.surfaceAlt,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: context.colors.brand, width: 1.5),
+    ),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+  );
 
   void _showEmailDialog() {
     final emailController = TextEditingController();
@@ -149,10 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 20),
               Text(
                 'Изменение email',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
               ),
               SizedBox(height: 4),
               Text(
@@ -195,8 +186,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   maxLength: 6,
                   style: const TextStyle(fontSize: 16, letterSpacing: 4),
                   textAlign: TextAlign.center,
-                  decoration: _inputDecoration('000000')
-                      .copyWith(counterText: ''),
+                  decoration: _inputDecoration(
+                    '000000',
+                  ).copyWith(counterText: ''),
                 ),
                 const SizedBox(height: 8),
                 Container(
@@ -231,10 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     error!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.red, fontSize: 13),
                   ),
                 ),
               const SizedBox(height: 24),
@@ -245,8 +234,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ? null
                       : () async {
                           final newEmail = emailController.text.trim();
-                          if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-                              .hasMatch(newEmail)) {
+                          if (!RegExp(
+                            r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+                          ).hasMatch(newEmail)) {
                             setSheetState(
                               () => error = 'Введите корректный email',
                             );
@@ -274,10 +264,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 AppLogger.warning(
                                   _logTag,
                                   'change-email (send code) failed: '
-                                      '${result.errorOrNull?.message}',
+                                  '${result.errorOrNull?.message}',
                                 );
                                 setSheetState(() {
-                                  error = result.errorOrNull?.userMessage ??
+                                  error =
+                                      result.errorOrNull?.userMessage ??
                                       'Ошибка. Попробуйте позже';
                                   isVerifying = false;
                                 });
@@ -306,10 +297,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 AppLogger.warning(
                                   _logTag,
                                   'change-email (verify) failed: '
-                                      '${result.errorOrNull?.message}',
+                                  '${result.errorOrNull?.message}',
                                 );
                                 setSheetState(() {
-                                  error = result.errorOrNull?.userMessage ??
+                                  error =
+                                      result.errorOrNull?.userMessage ??
                                       'Неверный код';
                                   isVerifying = false;
                                 });
@@ -317,9 +309,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               }
 
                               if (mounted) {
-                                context
-                                    .read<UserProvider>()
-                                    .updateEmail(newEmail);
+                                context.read<UserProvider>().updateEmail(
+                                  newEmail,
+                                );
                               }
                               if (ctx.mounted) Navigator.pop(ctx);
                             }
@@ -346,8 +338,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     isVerifying
                         ? '...'
                         : codeSent
-                            ? 'Подтвердить'
-                            : 'Отправить код',
+                        ? 'Подтвердить'
+                        : 'Отправить код',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -367,8 +359,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _showNameDialog() async {
     final auth = context.read<AuthProvider>();
     final parts = (auth.user.name ?? '').trim().split(RegExp(r'\s+'));
-    final firstNameController = TextEditingController(text: parts.isNotEmpty ? parts.first : '');
-    final lastNameController = TextEditingController(text: parts.length > 1 ? parts.sublist(1).join(' ') : '');
+    final firstNameController = TextEditingController(
+      text: parts.isNotEmpty ? parts.first : '',
+    );
+    final lastNameController = TextEditingController(
+      text: parts.length > 1 ? parts.sublist(1).join(' ') : '',
+    );
     String? error;
     bool saving = false;
 
@@ -384,13 +380,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Future<void> save() async {
             final firstName = firstNameController.text.trim();
             final lastName = lastNameController.text.trim();
-            final name = [firstName, lastName].where((p) => p.isNotEmpty).join(' ');
+            final name = [
+              firstName,
+              lastName,
+            ].where((p) => p.isNotEmpty).join(' ');
             if (name.length < 2) {
               setSheetState(() => error = 'Имя слишком короткое');
               return;
             }
-            setSheetState(() { saving = true; error = null; });
-            final r = await ApiService.post('/api/user/update-name', {'name': name});
+            setSheetState(() {
+              saving = true;
+              error = null;
+            });
+            final r = await ApiService.post('/api/user/update-name', {
+              'name': name,
+            });
             if (!ctx.mounted) return;
             if (r.isSuccess && (r.valueOrNull?['success'] == true)) {
               auth.updateName(name);
@@ -407,112 +411,135 @@ class _SettingsScreenState extends State<SettingsScreen> {
             duration: const Duration(milliseconds: 150),
             curve: Curves.easeOut,
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(ctx).viewInsets.bottom.clamp(0.0, double.infinity),
+              bottom: MediaQuery.of(
+                ctx,
+              ).viewInsets.bottom.clamp(0.0, double.infinity),
             ),
             child: Container(
               decoration: BoxDecoration(
                 color: context.colors.surface,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
               ),
               child: SingleChildScrollView(
                 child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Center(
-                    child: Container(
-                      margin: const EdgeInsets.only(top: 12),
-                      width: 40, height: 4,
-                      decoration: BoxDecoration(
-                        color: context.colors.border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
-                    child: Row(
-                      children: [
-                        Text(
-                          'Имя и фамилия',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                    child: TextField(
-                      controller: firstNameController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        labelText: 'Имя',
-                        hintText: 'Александр',
-                        errorText: error,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Center(
+                      child: Container(
+                        margin: const EdgeInsets.only(top: 12),
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: context.colors.border,
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-                    child: TextField(
-                      controller: lastNameController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
-                        labelText: 'Фамилия',
-                        hintText: 'Рощин',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: saving ? null : () => Navigator.pop(ctx),
-                            style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Имя и фамилия',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: context.colors.textPrimary,
                             ),
-                            child: const Text('Отмена'),
                           ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: saving ? null : save,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: context.colors.brand,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            child: saving
-                                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                                : const Text('Сохранить', style: TextStyle(fontWeight: FontWeight.w700)),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+                      child: TextField(
+                        controller: firstNameController,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          labelText: 'Имя',
+                          hintText: 'Александр',
+                          errorText: error,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
+                      child: TextField(
+                        controller: lastNameController,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(
+                          labelText: 'Фамилия',
+                          hintText: 'Рощин',
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: saving
+                                  ? null
+                                  : () => Navigator.pop(ctx),
+                              style: OutlinedButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              child: const Text('Отмена'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: saving ? null : save,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: context.colors.brand,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              child: saving
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Сохранить',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
+          );
         },
       ),
     );
@@ -562,12 +589,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return false;
               }
               final confirm = await ApiService.post(
-                '/api/user/change-phone/confirm', {},
+                '/api/user/change-phone/confirm',
+                {},
               );
               if (!ctx.mounted) return false;
               if (confirm.isSuccess) {
-                final newPhone =
-                    (confirm.valueOrNull?['data']?['phone'] ?? '').toString();
+                final newPhone = (confirm.valueOrNull?['data']?['phone'] ?? '')
+                    .toString();
                 if (mounted && newPhone.isNotEmpty) {
                   context.read<UserProvider>().updatePhone(newPhone);
                 }
@@ -577,7 +605,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 return true;
               } else {
                 setSheetState(() {
-                  error = confirm.errorOrNull?.userMessage ??
+                  error =
+                      confirm.errorOrNull?.userMessage ??
                       'Не удалось сменить номер';
                 });
                 return false;
@@ -590,7 +619,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           void startPolling() {
             pollTimer?.cancel();
             pollTimer = Timer.periodic(const Duration(seconds: 3), (t) async {
-              if (!ctx.mounted) { t.cancel(); return; }
+              if (!ctx.mounted) {
+                t.cancel();
+                return;
+              }
               final ok = await verifyAndConfirm();
               if (ok) t.cancel();
             });
@@ -622,8 +654,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   verified
                       ? 'Телефон изменён'
                       : step == 1
-                          ? 'Изменение телефона'
-                          : 'Подтвердите номер',
+                      ? 'Изменение телефона'
+                      : 'Подтвердите номер',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 22,
@@ -636,10 +668,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   verified
                       ? 'Новый номер привязан к вашему аккаунту'
                       : step == 1
-                          ? (currentPhone.isNotEmpty
-                              ? 'Текущий: $currentPhone'
-                              : 'Введите новый номер телефона')
-                          : 'Ожидаем звонок с нового номера',
+                      ? (currentPhone.isNotEmpty
+                            ? 'Текущий: $currentPhone'
+                            : 'Введите новый номер телефона')
+                      : 'Ожидаем звонок с нового номера',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -743,7 +775,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Center(
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: context.colors.success.withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(12),
@@ -751,8 +785,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.check_circle_rounded,
-                              size: 20, color: context.colors.success),
+                          Icon(
+                            Icons.check_circle_rounded,
+                            size: 20,
+                            color: context.colors.success,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Готово!',
@@ -771,21 +808,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 10),
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.red.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline,
-                              size: 16, color: Colors.red),
+                          const Icon(
+                            Icons.error_outline,
+                            size: 16,
+                            color: Colors.red,
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               error!,
                               style: const TextStyle(
-                                  color: Colors.red, fontSize: 13),
+                                color: Colors.red,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                         ],
@@ -804,7 +848,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 final inputState = phoneKey.currentState;
                                 if (inputState == null || !inputState.isValid) {
                                   setSheetState(
-                                      () => error = 'Введите номер полностью');
+                                    () => error = 'Введите номер полностью',
+                                  );
                                   return;
                                 }
                                 setSheetState(() {
@@ -819,7 +864,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   if (!ctx.mounted) return;
                                   if (result.isFailure) {
                                     setSheetState(() {
-                                      error = result.errorOrNull?.userMessage ??
+                                      error =
+                                          result.errorOrNull?.userMessage ??
                                           'Ошибка. Попробуйте позже';
                                       isVerifying = false;
                                     });
@@ -838,7 +884,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   startPolling();
                                 } catch (e, st) {
                                   AppLogger.error(
-                                      _logTag, 'change-phone error', e, st);
+                                    _logTag,
+                                    'change-phone error',
+                                    e,
+                                    st,
+                                  );
                                   setSheetState(() {
                                     error = 'Ошибка соединения';
                                     isVerifying = false;
@@ -890,7 +940,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-    Future<void> _clearCache() async {
+  Future<void> _clearCache() async {
     if (!mounted) return;
 
     final navigator = Navigator.of(context, rootNavigator: true);
@@ -901,9 +951,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
-      builder: (ctx) => Center(
-        child: CircularProgressIndicator(color: context.colors.brand),
-      ),
+      builder: (ctx) =>
+          Center(child: CircularProgressIndicator(color: context.colors.brand)),
     );
 
     try {
@@ -968,15 +1017,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Очистка кэша',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         content: Text(
           'Будут удалены сохранённые данные заказов, корзины и изображений. Это может ускорить работу приложения.',
@@ -1043,9 +1087,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.large(
                             child: Column(
                               children: [
@@ -1099,67 +1141,67 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   onTap: _showPhoneDialog,
                                   behavior: HitTestBehavior.opaque,
                                   child: Container(
-                                  width: double.infinity,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 12,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.surfaceAlt,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons.phone_android_outlined,
-                                        size: 20,
-                                        color: context.colors.textMuted,
-                                      ),
-                                      SizedBox(width: 10),
-                                      Expanded(
-                                        child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment
-                                                        .start,
-                                                children: [
-                                                  Text(
-                                                    displayPhone.isNotEmpty
-                                                        ? displayPhone
-                                                        : 'Не указан',
-                                                    style: TextStyle(
-                                                      fontSize: 15,
-                                                      color: context.colors.textPrimary,
-                                                    ),
-                                                  ),
-                                                  SizedBox(height: 2),
-                                                  Text(
-                                                    'Нажмите для смены',
-                                                    style: TextStyle(
-                                                      fontSize: 11,
-                                                      color: context.colors.textMuted,
-                                                    ),
-                                                  ),
-                                                ],
+                                    width: double.infinity,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: context.colors.surfaceAlt,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          Icons.phone_android_outlined,
+                                          size: 20,
+                                          color: context.colors.textMuted,
+                                        ),
+                                        SizedBox(width: 10),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                displayPhone.isNotEmpty
+                                                    ? displayPhone
+                                                    : 'Не указан',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  color: context
+                                                      .colors
+                                                      .textPrimary,
+                                                ),
                                               ),
-                                      ),
-                                    ],
+                                              SizedBox(height: 2),
+                                              Text(
+                                                'Нажмите для смены',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color:
+                                                      context.colors.textMuted,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
                                 ),
                                 SizedBox(height: 8),
                                 GestureDetector(
                                   onTap: _showEmailDialog,
                                   child: Container(
                                     width: double.infinity,
-                                    padding:
-                                        EdgeInsets.symmetric(
+                                    padding: EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
                                     decoration: BoxDecoration(
                                       color: context.colors.surfaceAlt,
-                                      borderRadius:
-                                          BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: Row(
                                       children: [
@@ -1171,16 +1213,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
-                                                  displayEmail.isNotEmpty
-                                                      ? displayEmail
-                                                      : 'Не указан',
-                                                  style: TextStyle(
-                                                    fontSize: 15,
-                                                    color: context.colors.textPrimary,
-                                                  ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
+                                            displayEmail.isNotEmpty
+                                                ? displayEmail
+                                                : 'Не указан',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: context.colors.textPrimary,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
                                         ),
                                         SizedBox(width: 8),
                                         Icon(
@@ -1198,9 +1239,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 16),
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: SizedBox(
                             width: double.infinity,
                             height: 52,
@@ -1233,19 +1272,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 16),
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.flat(
                             child: AppListTile(
                               title: 'Уведомления',
-                              subtitle:
-                                  'Выберите, какие хотите получать',
+                              subtitle: 'Выберите, какие хотите получать',
                               onTap: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        const NotificationsScreen(),
+                                    builder: (_) => const NotificationsScreen(),
                                   ),
                                 );
                               },
@@ -1254,9 +1289,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 12),
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.flat(
                             child: Column(
                               children: [
@@ -1264,20 +1297,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   title: 'Валюта',
                                   subtitle: 'Выберите валюту',
                                   trailing: Text(
-                                    _currencySymbol(
-                                      currencyProvider.currency,
-                                    ),
+                                    _currencySymbol(currencyProvider.currency),
                                     style: TextStyle(
-                                      fontSize: _isCustomFont(
-                                        currencyProvider.currency,
-                                      )
+                                      fontSize:
+                                          _isCustomFont(
+                                            currencyProvider.currency,
+                                          )
                                           ? 22
                                           : 16,
                                       fontWeight: FontWeight.w600,
                                       color: context.colors.brand,
-                                      fontFamily: _isCustomFont(
-                                        currencyProvider.currency,
-                                      )
+                                      fontFamily:
+                                          _isCustomFont(
+                                            currencyProvider.currency,
+                                          )
                                           ? 'NBRB'
                                           : null,
                                     ),
@@ -1310,13 +1343,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     icon: Icon(Icons.dark_mode, size: 16),
                                   ),
                                 ],
-                                selected: {
-                                  context.watch<ThemeProvider>().mode,
-                                },
+                                selected: {context.watch<ThemeProvider>().mode},
                                 onSelectionChanged: (modes) {
-                                  context
-                                      .read<ThemeProvider>()
-                                      .setMode(modes.first);
+                                  context.read<ThemeProvider>().setMode(
+                                    modes.first,
+                                  );
                                 },
                                 showSelectedIcon: false,
                                 style: const ButtonStyle(
@@ -1330,14 +1361,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 12),
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.flat(
                             child: AppListTile(
                               title: 'Безопасность',
-                              subtitle:
-                                  'Управление входом, пин-код, пароль',
+                              subtitle: 'Управление входом, пин-код, пароль',
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute(
                                   builder: (_) => const SecurityScreen(),
@@ -1348,9 +1376,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         SizedBox(height: 12),
                         Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.flat(
                             child: Column(
                               children: [
@@ -1361,8 +1387,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   trailing: Switch(
                                     value: _vibrationEnabled,
                                     onChanged: _toggleVibration,
-                                    activeThumbColor:
-                                        context.colors.brand,
+                                    activeThumbColor: context.colors.brand,
                                   ),
                                 ),
                               ],
@@ -1371,22 +1396,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         const SizedBox(height: 32),
                         Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: SizedBox(
                             width: double.infinity,
                             height: 52,
                             child: ElevatedButton(
                               onPressed: () async {
-                                await context
-                                    .read<AuthProvider>()
-                                    .logout();
+                                await context.read<AuthProvider>().logout();
                                 if (context.mounted) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute(
-                                      builder: (_) =>
-                                          LoginScreen(),
+                                      builder: (_) => LoginScreen(),
                                     ),
                                     (route) => false,
                                   );
@@ -1412,9 +1432,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                         SizedBox(height: 8),
                         Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                          ),
+                          padding: EdgeInsets.symmetric(horizontal: 12),
                           child: SizedBox(
                             width: double.infinity,
                             height: 52,
@@ -1448,9 +1466,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
@@ -1465,10 +1481,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
+                      constraints: BoxConstraints(minWidth: 40, minHeight: 40),
                     ),
                     Expanded(
                       child: Text(
@@ -1491,7 +1504,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
 
   void _showCurrencyPicker() {
     final currencyProvider = context.read<CurrencyProvider>();
@@ -1519,10 +1531,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SizedBox(height: 20),
             const Text(
               'Выберите валюту',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
             _CurrencyOption(
@@ -1568,15 +1577,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Удаление профиля',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         content: Text(
           'Вы уверены, что хотите удалить профиль? Это действие нельзя отменить.',
@@ -1625,65 +1629,53 @@ class _CurrencyOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(12),
+    child: Container(
+      margin: EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? context.colors.brandLight
+            : context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
-        child: Container(
-          margin: EdgeInsets.only(bottom: 8),
-          padding: EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
+        border: isSelected
+            ? Border.all(color: context.colors.brand.withValues(alpha: 0.3))
+            : null,
+      ),
+      child: Row(
+        children: [
+          Text(
+            symbol,
+            style: TextStyle(
+              fontSize: useCustomFont ? 22 : 20,
+              fontWeight: FontWeight.w700,
+              fontFamily: useCustomFont ? 'NBRB' : null,
+            ),
           ),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? context.colors.brandLight
-                : context.colors.surfaceAlt,
-            borderRadius: BorderRadius.circular(12),
-            border: isSelected
-                ? Border.all(
-                    color: context.colors.brand.withValues(alpha: 0.3),
-                  )
-                : null,
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+            ),
           ),
-          child: Row(
-            children: [
-              Text(
-                symbol,
-                style: TextStyle(
-                  fontSize: useCustomFont ? 22 : 20,
-                  fontWeight: FontWeight.w700,
-                  fontFamily: useCustomFont ? 'NBRB' : null,
+          if (isSelected)
+            Icon(Icons.check_circle, color: context.colors.brand, size: 22)
+          else
+            Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: context.colors.textDisabled,
+                  width: 2,
                 ),
               ),
-              SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              if (isSelected)
-                Icon(
-                  Icons.check_circle,
-                  color: context.colors.brand,
-                  size: 22,
-                )
-              else
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: context.colors.textDisabled,
-                      width: 2,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
+            ),
+        ],
+      ),
+    ),
+  );
 }

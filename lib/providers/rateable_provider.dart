@@ -19,10 +19,7 @@ class RateableProvider extends ChangeNotifier {
 
   /// Загружает список товаров для оценки с сервера.
   Future<void> loadRateable() async {
-    final result = await ApiService.get(
-      '/api/reviews/my',
-      forceRefresh: true,
-    );
+    final result = await ApiService.get('/api/reviews/my', forceRefresh: true);
 
     if (result.isFailure) {
       AppLogger.warning(

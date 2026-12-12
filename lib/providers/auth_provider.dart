@@ -81,9 +81,7 @@ class AuthProvider extends ChangeNotifier {
             }
 
             await CrashlyticsService.setUserIdentifier(_user.id.toString());
-            await CrashlyticsService.log(
-              'User authenticated: ${_user.id}',
-            );
+            await CrashlyticsService.log('User authenticated: ${_user.id}');
 
             PushService().syncToken();
 
@@ -106,15 +104,9 @@ class AuthProvider extends ChangeNotifier {
         );
 
         if (savedUserId > 0) {
-          _user = User(
-            id: savedUserId,
-            name: savedName,
-            email: savedEmail,
-          );
+          _user = User(id: savedUserId, name: savedName, email: savedEmail);
 
-          await CrashlyticsService.setUserIdentifier(
-            savedUserId.toString(),
-          );
+          await CrashlyticsService.setUserIdentifier(savedUserId.toString());
 
           PushService().syncToken();
           _isLoading = false;
@@ -174,8 +166,10 @@ class AuthProvider extends ChangeNotifier {
     // и убивает сессию). Иначе clearSession() закроет client до отправки,
     // и hot reload восстановит старую сессию.
     try {
-      final r = await ApiService.post('/api/auth/logout', {})
-          .timeout(const Duration(seconds: 5));
+      final r = await ApiService.post(
+        '/api/auth/logout',
+        {},
+      ).timeout(const Duration(seconds: 5));
       if (r.isFailure) {
         AppLogger.warning(
           _logTag,

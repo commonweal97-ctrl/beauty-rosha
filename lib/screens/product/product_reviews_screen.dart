@@ -158,11 +158,10 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
     });
   }
 
-  String _sortLabel() => _sortOptions
-      .firstWhere(
-        (s) => s['key'] == _sort,
-        orElse: () => _sortOptions[0],
-      )['label']!;
+  String _sortLabel() => _sortOptions.firstWhere(
+    (s) => s['key'] == _sort,
+    orElse: () => _sortOptions[0],
+  )['label']!;
 
   String _pluralReviews(int n) {
     final m10 = n % 10, m100 = n % 100;
@@ -205,10 +204,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
             const SizedBox(height: 20),
             const Text(
               'Сортировка',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 16),
             ..._sortOptions.map(
@@ -219,10 +215,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   _loadReviews(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight
@@ -265,14 +258,14 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final reviewCount =
-        _totalReviews > 0 ? _totalReviews : widget.initialReviewCount;
+    final reviewCount = _totalReviews > 0
+        ? _totalReviews
+        : widget.initialReviewCount;
 
     final allVideos = <Map<String, String>>[];
     final allPhotos = <String>[];
     for (final review in _reviews) {
-      if (review['video'] != null &&
-          review['video'].toString().isNotEmpty) {
+      if (review['video'] != null && review['video'].toString().isNotEmpty) {
         allVideos.add({
           'video': review['video'].toString(),
           'preview': (review['video_preview'] ?? '').toString(),
@@ -289,14 +282,12 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness:
-            isDark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor:
-            isDark ? Color(0xFF1E1E1E) : Colors.white,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: isDark ? Color(0xFF1E1E1E) : Colors.white,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: context.colors.surfaceAlt,
@@ -366,18 +357,14 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   style: const TextStyle(fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Поиск по отзывам...',
-                    hintStyle: TextStyle(
-                      color: Colors.grey[400],
-                      fontSize: 14,
-                    ),
+                    hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
                     prefixIcon: Icon(
                       Icons.search,
                       color: context.colors.textMuted,
                       size: 22,
                     ),
                     border: InputBorder.none,
-                    contentPadding:
-                        const EdgeInsets.symmetric(vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
                     suffixIcon: _searchController.text.isNotEmpty
                         ? GestureDetector(
                             onTap: () {
@@ -474,9 +461,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                             child: Checkbox(
                               value: _onlyWithMedia,
                               onChanged: (v) {
-                                setState(
-                                  () => _onlyWithMedia = v ?? false,
-                                );
+                                setState(() => _onlyWithMedia = v ?? false);
                                 _loadReviews(refresh: true);
                               },
                               activeColor: context.colors.brand,
@@ -565,60 +550,57 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                       ),
                     )
                   : _reviews.isEmpty
-                      ? Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.star_border,
-                                size: 64,
-                                color: context.colors.border,
-                              ),
-                              SizedBox(height: 16),
-                              Text(
-                                'Отзывов пока нет',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: context.colors.textMuted,
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.star_border,
+                            size: 64,
+                            color: context.colors.border,
+                          ),
+                          SizedBox(height: 16),
+                          Text(
+                            'Отзывов пока нет',
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: context.colors.textMuted,
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Будьте первым, кто оставит отзыв',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: context.colors.textDisabled,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : RefreshIndicator(
+                      onRefresh: () => _loadReviews(refresh: true),
+                      color: context.colors.brand,
+                      child: ListView.builder(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.only(bottom: 100 + bottomPadding),
+                        itemCount: _reviews.length + (_hasMore ? 1 : 0),
+                        itemBuilder: (context, index) {
+                          if (index >= _reviews.length) {
+                            return Padding(
+                              padding: EdgeInsets.all(20),
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  color: context.colors.brand,
                                 ),
                               ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Будьте первым, кто оставит отзыв',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: context.colors.textDisabled,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : RefreshIndicator(
-                          onRefresh: () => _loadReviews(refresh: true),
-                          color: context.colors.brand,
-                          child: ListView.builder(
-                            controller: _scrollController,
-                            physics:
-                                const AlwaysScrollableScrollPhysics(),
-                            padding:
-                                EdgeInsets.only(bottom: 100 + bottomPadding),
-                            itemCount:
-                                _reviews.length + (_hasMore ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index >= _reviews.length) {
-                                return Padding(
-                                  padding: EdgeInsets.all(20),
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      color: context.colors.brand,
-                                    ),
-                                  ),
-                                );
-                              }
-                              return _buildReviewCard(context, _reviews[index]);
-                            },
-                          ),
-                        ),
+                            );
+                          }
+                          return _buildReviewCard(context, _reviews[index]);
+                        },
+                      ),
+                    ),
             ),
           ],
         ),
@@ -675,8 +657,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
   Widget _buildPhotoThumbnail(String photo, BuildContext context) {
     return GestureDetector(
-      onTap: () =>
-          _openFullscreenMedia(context, photo, isVideo: false),
+      onTap: () => _openFullscreenMedia(context, photo, isVideo: false),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(6),
         child: Image.network(
@@ -738,34 +719,38 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
       final comment = commentParts.join('\n');
 
       if (video != null && video.isNotEmpty) {
-        items.add(FullscreenMediaItem(
-          mediaUrl: video,
-          isVideo: true,
-          videoPreview: preview,
-          userName: userName,
-          comment: comment,
-          rating: rating,
-          productImage: productImage,
-          productName: productName,
-          productPrice: productPrice,
-          productSalePrice: productSalePrice,
-          productCardPrice: productCardPrice,
-        ));
+        items.add(
+          FullscreenMediaItem(
+            mediaUrl: video,
+            isVideo: true,
+            videoPreview: preview,
+            userName: userName,
+            comment: comment,
+            rating: rating,
+            productImage: productImage,
+            productName: productName,
+            productPrice: productPrice,
+            productSalePrice: productSalePrice,
+            productCardPrice: productCardPrice,
+          ),
+        );
       }
 
       for (final photo in photos) {
-        items.add(FullscreenMediaItem(
-          mediaUrl: photo,
-          isVideo: false,
-          userName: userName,
-          comment: comment,
-          rating: rating,
-          productImage: productImage,
-          productName: productName,
-          productPrice: productPrice,
-          productSalePrice: productSalePrice,
-          productCardPrice: productCardPrice,
-        ));
+        items.add(
+          FullscreenMediaItem(
+            mediaUrl: photo,
+            isVideo: false,
+            userName: userName,
+            comment: comment,
+            rating: rating,
+            productImage: productImage,
+            productName: productName,
+            productPrice: productPrice,
+            productSalePrice: productSalePrice,
+            productCardPrice: productCardPrice,
+          ),
+        );
       }
     }
 
@@ -776,10 +761,8 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute(
-        builder: (_) => FullscreenMediaViewer(
-          items: items,
-          initialIndex: initialIndex,
-        ),
+        builder: (_) =>
+            FullscreenMediaViewer(items: items, initialIndex: initialIndex),
       ),
     );
   }
@@ -849,7 +832,11 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                           ),
                         if (isPinned) ...[
                           if (createdAt.isNotEmpty) const SizedBox(width: 8),
-                          Icon(Icons.push_pin, size: 12, color: context.colors.brand),
+                          Icon(
+                            Icons.push_pin,
+                            size: 12,
+                            color: context.colors.brand,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             'Закреплён',
@@ -902,11 +889,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   if (video != null)
                     Padding(
                       padding: const EdgeInsets.only(right: 6),
-                      child: _buildVideoThumbnail(
-                        video,
-                        videoPreview,
-                        context,
-                      ),
+                      child: _buildVideoThumbnail(video, videoPreview, context),
                     ),
                   ...photos.map(
                     (photo) => Padding(

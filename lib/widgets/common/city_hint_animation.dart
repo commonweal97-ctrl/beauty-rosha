@@ -13,7 +13,10 @@ class CityHintAnimation {
 
   /// Показывает подсказку ОДИН раз (флаг в SharedPreferences).
   /// [cityRect] — глобальный Rect блока города.
-  static Future<void> maybeShow(BuildContext context, {required Rect cityRect}) async {
+  static Future<void> maybeShow(
+    BuildContext context, {
+    required Rect cityRect,
+  }) async {
     if (!context.mounted) return;
 
     final prefs = await SharedPreferences.getInstance();
@@ -63,7 +66,6 @@ class _CityHintOverlayState extends State<_CityHintOverlay>
       vsync: this,
       duration: const Duration(milliseconds: 400),
     )..forward();
-
   }
 
   @override
@@ -80,8 +82,10 @@ class _CityHintOverlayState extends State<_CityHintOverlay>
     final screenWidth = MediaQuery.of(context).size.width;
     // Компактный, но читаемый пузырь (максимум 340)
     final bubbleWidth = (screenWidth - 48).clamp(240.0, 340.0);
-    final bubbleLeft = (r.center.dx - bubbleWidth / 2)
-        .clamp(16.0, screenWidth - bubbleWidth - 16);
+    final bubbleLeft = (r.center.dx - bubbleWidth / 2).clamp(
+      16.0,
+      screenWidth - bubbleWidth - 16,
+    );
     final bubbleTop = r.bottom + 16;
 
     return Material(
@@ -138,63 +142,63 @@ class _CityHintOverlayState extends State<_CityHintOverlay>
                 child: Opacity(
                   opacity: opacity,
                   child: Container(
-                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        borderRadius: BorderRadius.circular(14),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.15),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.location_on_rounded,
-                                color: context.colors.brand,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  'Выберите город',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.textPrimary,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () => Navigator.of(context).pop(),
-                                child: Icon(
-                                  Icons.close,
-                                  size: 18,
-                                  color: context.colors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Установите тут город, куда будет доставка заказов',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              height: 1.35,
-                              color: context.colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
+                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                    decoration: BoxDecoration(
+                      color: context.colors.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 16,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_rounded,
+                              color: context.colors.brand,
+                              size: 18,
+                            ),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                'Выберите город',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: context.colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => Navigator.of(context).pop(),
+                              child: Icon(
+                                Icons.close,
+                                size: 18,
+                                color: context.colors.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Установите тут город, куда будет доставка заказов',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500,
+                            height: 1.35,
+                            color: context.colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
               // Стрелка от пузыря к блоку города

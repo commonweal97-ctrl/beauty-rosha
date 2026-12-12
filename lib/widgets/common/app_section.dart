@@ -44,20 +44,17 @@ class AppSection extends StatelessWidget {
     super.key,
     required this.child,
     this.margin = const EdgeInsets.only(bottom: AppSpacing.md),
-  })  : title = null,
-        subtitle = null,
-        trailing = null,
-        spacing = 0;
+  }) : title = null,
+       subtitle = null,
+       trailing = null,
+       spacing = 0;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
 
     if (title == null) {
-      return Padding(
-        padding: margin,
-        child: child,
-      );
+      return Padding(padding: margin, child: child);
     }
 
     return Padding(
@@ -77,13 +74,17 @@ class AppSection extends StatelessWidget {
                     children: [
                       Text(
                         title!,
-                        style: AppTypography.h4.copyWith(color: colors.textPrimary),
+                        style: AppTypography.h4.copyWith(
+                          color: colors.textPrimary,
+                        ),
                       ),
                       if (subtitle != null) ...[
                         const SizedBox(height: 2),
                         Text(
                           subtitle!,
-                          style: AppTypography.caption.copyWith(color: colors.textMuted),
+                          style: AppTypography.caption.copyWith(
+                            color: colors.textMuted,
+                          ),
                         ),
                       ],
                     ],

@@ -167,10 +167,9 @@ class NotificationProvider extends ChangeNotifier {
   }
 
   Future<void> _syncBadge(int count) async {
-    final result = await ApiService.post(
-      '/api/notifications/sync-badge',
-      {'count': count},
-    );
+    final result = await ApiService.post('/api/notifications/sync-badge', {
+      'count': count,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -187,7 +186,9 @@ class NotificationProvider extends ChangeNotifier {
 
   void markAllAsRead() {
     if (_state.unreadCount == 0) return;
-    NotificationEventBus().add(NotificationReadEvent(count: _state.unreadCount));
+    NotificationEventBus().add(
+      NotificationReadEvent(count: _state.unreadCount),
+    );
   }
 
   void setUnreadCount(int count) {

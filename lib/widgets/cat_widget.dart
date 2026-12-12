@@ -89,10 +89,7 @@ class _CatWidgetState extends State<CatWidget> {
       child: SizedBox(
         width: widget.size,
         height: widget.size,
-        child: rive.RiveWidget(
-          controller: _controller!,
-          fit: rive.Fit.contain,
-        ),
+        child: rive.RiveWidget(controller: _controller!, fit: rive.Fit.contain),
       ),
     );
   }

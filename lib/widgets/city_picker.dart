@@ -102,7 +102,8 @@ class _CityPickerState extends State<CityPicker> {
           if (name.isEmpty) continue;
 
           final rest = parts.length > 1 ? parts.sublist(1) : [];
-          final country = rest.isNotEmpty &&
+          final country =
+              rest.isNotEmpty &&
                   (rest.last == 'Россия' ||
                       rest.last == 'Беларусь' ||
                       rest.last == 'Казахстан')
@@ -110,17 +111,14 @@ class _CityPickerState extends State<CityPicker> {
               : 'Россия';
           final region = rest.isNotEmpty
               ? (country == rest.last
-                  ? rest.sublist(0, rest.length - 1).join(', ')
-                  : rest.join(', '))
+                    ? rest.sublist(0, rest.length - 1).join(', ')
+                    : rest.join(', '))
               : '';
 
-          final key = '${name.toLowerCase()}|${region.toLowerCase()}|${country.toLowerCase()}';
+          final key =
+              '${name.toLowerCase()}|${region.toLowerCase()}|${country.toLowerCase()}';
           if (seen.add(key)) {
-            merged.add({
-              'name': name,
-              'region': region,
-              'country': country,
-            });
+            merged.add({'name': name, 'region': region, 'country': country});
           }
         }
 
@@ -167,7 +165,8 @@ class _CityPickerState extends State<CityPicker> {
         if (mounted) {
           setState(() {
             _isDetectingLocation = false;
-            _locationError = 'Нет доступа к геопозиции — выберите город вручную';
+            _locationError =
+                'Нет доступа к геопозиции — выберите город вручную';
           });
         }
         return;
@@ -503,8 +502,9 @@ class _CityPickerState extends State<CityPicker> {
                           cityName,
                           style: TextStyle(
                             fontSize: 14,
-                            fontWeight:
-                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
                             color: isSelected
                                 ? colors.brand
                                 : colors.textPrimary,
@@ -571,10 +571,7 @@ class _CityPickerState extends State<CityPicker> {
             const SizedBox(height: 4),
             Text(
               'Проверьте написание или выберите из популярных',
-              style: TextStyle(
-                color: colors.textMuted,
-                fontSize: 13,
-              ),
+              style: TextStyle(color: colors.textMuted, fontSize: 13),
               textAlign: TextAlign.center,
             ),
           ],

@@ -6,11 +6,7 @@ class WBContainer extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
-  const WBContainer({
-    super.key,
-    required this.child,
-    this.padding,
-  });
+  const WBContainer({super.key, required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {

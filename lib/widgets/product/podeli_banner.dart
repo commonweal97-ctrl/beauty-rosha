@@ -84,5 +84,4 @@ class PodeliBanner extends StatelessWidget {
       ),
     );
   }
-
 }

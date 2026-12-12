@@ -68,8 +68,7 @@ class CatalogProvider extends ChangeNotifier {
 
   Future<void> loadBrands() async {
     _brands = await CatalogService.getBrands(categoryId: _categoryId);
-    _brandsList =
-        await CatalogService.getBrandsList(categoryId: _categoryId);
+    _brandsList = await CatalogService.getBrandsList(categoryId: _categoryId);
     notifyListeners();
   }
 
@@ -104,7 +103,9 @@ class CatalogProvider extends ChangeNotifier {
       final cat = _categories.where((c) => c.id == categoryId).toList();
       _categoryName = cat.isNotEmpty ? cat.first.name : 'Каталог';
     } else if (brand != null) {
-      if (_categoryId == null) { _categoryName = brand; }
+      if (_categoryId == null) {
+        _categoryName = brand;
+      }
     } else {
       _categoryName = 'Каталог';
     }
@@ -171,15 +172,19 @@ class CatalogProvider extends ChangeNotifier {
         // Проще: SearchService.search должен возвращать CatalogResult (или мы приводим вручную)
         // Пока временно: если есть products — используем
         if (searchResult.containsKey('products')) {
-          final products = (searchResult['products'] as List?)
-              ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
-              .toList() ?? <Product>[];
+          final products =
+              (searchResult['products'] as List?)
+                  ?.map((e) => Product.fromJson(e as Map<String, dynamic>))
+                  .toList() ??
+              <Product>[];
           _products = products;
           _minPrice = (searchResult['minPrice'] as num?)?.toDouble() ?? 0;
           _maxPrice = (searchResult['maxPrice'] as num?)?.toDouble() ?? 0;
-          _badges = (searchResult['badges'] as List?)
-              ?.map((e) => Map<String, dynamic>.from(e as Map))
-              .toList() ?? <Map<String, dynamic>>[];
+          _badges =
+              (searchResult['badges'] as List?)
+                  ?.map((e) => Map<String, dynamic>.from(e as Map))
+                  .toList() ??
+              <Map<String, dynamic>>[];
           _total = (searchResult['total'] as num?)?.toInt() ?? _products.length;
           _hasMore = _products.length >= 24 && _products.length < _total;
         }
@@ -229,8 +234,10 @@ class CatalogProvider extends ChangeNotifier {
         final ids = _products.map((p) => p.id).toList();
         if (ids.isNotEmpty) {
           try {
-            Provider.of<WishlistProvider>(context, listen: false)
-                .checkBatch(ids);
+            Provider.of<WishlistProvider>(
+              context,
+              listen: false,
+            ).checkBatch(ids);
           } catch (e) {
             AppLogger.warning(_logTag, 'checkBatch failed', e);
           }
@@ -254,7 +261,8 @@ class CatalogProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
-    try {      final result = await CatalogService.getProducts(
+    try {
+      final result = await CatalogService.getProducts(
         page: _currentPage,
         categoryId: _categoryId,
         brand: _brand,
@@ -314,7 +322,8 @@ class CatalogProvider extends ChangeNotifier {
 
   void setBrand(String? brand) {
     if (_brand == brand) return;
-    _brand = brand;    loadCategories();
+    _brand = brand;
+    loadCategories();
     notifyListeners();
   }
 

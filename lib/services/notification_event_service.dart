@@ -3,7 +3,8 @@
 import '../providers/notification_provider.dart';
 
 class NotificationEventService {
-  static final NotificationEventService _instance = NotificationEventService._internal();
+  static final NotificationEventService _instance =
+      NotificationEventService._internal();
   factory NotificationEventService() => _instance;
   NotificationEventService._internal();
 

@@ -29,8 +29,9 @@ class ConnectivityService {
 
   void init(BuildContext appContext) {
     _appContext = appContext;
-    _subscription =
-        _connectivity.onConnectivityChanged.listen(_onConnectivityChanged);
+    _subscription = _connectivity.onConnectivityChanged.listen(
+      _onConnectivityChanged,
+    );
     _checkInitialConnectivity();
 
     // 🔥 Убрано: _periodicTimer с 15-секундным HTTP-пингом.
@@ -68,8 +69,9 @@ class ConnectivityService {
   }
 
   String _classifyConnection(List<ConnectivityResult> results) {
-    final hasReal = results.any((r) =>
-        r == ConnectivityResult.wifi || r == ConnectivityResult.ethernet);
+    final hasReal = results.any(
+      (r) => r == ConnectivityResult.wifi || r == ConnectivityResult.ethernet,
+    );
     if (hasReal) return 'real';
 
     final hasMobile = results.contains(ConnectivityResult.mobile);
@@ -143,9 +145,7 @@ class ConnectivityService {
     final client = HttpClient();
     client.connectionTimeout = timeout;
     try {
-      final request = await client.getUrl(
-        Uri.parse(ApiConfig.baseUrl),
-      );
+      final request = await client.getUrl(Uri.parse(ApiConfig.baseUrl));
       // Завершаем запрос — сам ответ нам не нужен,
       // важно только, что соединение удалось.
       await request.close();

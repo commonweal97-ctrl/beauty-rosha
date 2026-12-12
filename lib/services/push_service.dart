@@ -45,11 +45,7 @@ class PushService {
 
     _messaging = FirebaseMessaging.instance;
 
-    await _messaging!.requestPermission(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
+    await _messaging!.requestPermission(alert: true, badge: true, sound: true);
 
     _messaging!.onTokenRefresh.listen((newToken) {
       _fcmToken = newToken;
@@ -120,7 +116,8 @@ class PushService {
   Future<void> _initLocalNotifications() async {
     final androidPlugin = _localNotifications
         .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>();
+          AndroidFlutterLocalNotificationsPlugin
+        >();
 
     if (androidPlugin != null) {
       await androidPlugin.createNotificationChannel(
@@ -133,8 +130,9 @@ class PushService {
       );
     }
 
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_notification');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_notification',
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -166,7 +164,10 @@ class PushService {
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       _maybeUpdateSupportBadge(message);
       final link = _extractLink(message.data);
-      AppLogger.info(_logTag, 'onMessageOpenedApp: link=$link data=${message.data}');
+      AppLogger.info(
+        _logTag,
+        'onMessageOpenedApp: link=$link data=${message.data}',
+      );
       _reportClick(message.data);
       if (link != null && link.isNotEmpty) {
         _dispatch(link);
@@ -177,7 +178,10 @@ class PushService {
       if (message != null) {
         _maybeUpdateSupportBadge(message);
         final link = _extractLink(message.data);
-        AppLogger.info(_logTag, 'getInitialMessage: link=$link data=${message.data}');
+        AppLogger.info(
+          _logTag,
+          'getInitialMessage: link=$link data=${message.data}',
+        );
         _reportClick(message.data);
         if (link != null && link.isNotEmpty) {
           _dispatch(link);
@@ -201,8 +205,10 @@ class PushService {
       if (ctx == null) return;
 
       final int? count = int.tryParse('${data['count'] ?? ''}');
-      Provider.of<SupportBadgeProvider>(ctx, listen: false)
-          .increment(count: count);
+      Provider.of<SupportBadgeProvider>(
+        ctx,
+        listen: false,
+      ).increment(count: count);
     } catch (e) {
       AppLogger.warning(_logTag, 'support badge update failed: $e');
     }
@@ -257,30 +263,37 @@ class PushService {
         targetId == null ||
         sentDate == null ||
         sentDate.isEmpty) {
-      AppLogger.info(_logTag,
-          'push-click: skip (type=$type, target_id=$targetId, sent_date=$sentDate)');
+      AppLogger.info(
+        _logTag,
+        'push-click: skip (type=$type, target_id=$targetId, sent_date=$sentDate)',
+      );
       return;
     }
 
     final body = <String, dynamic>{
       'type': type,
-      'target_id':
-          targetId is int ? targetId : int.tryParse(targetId.toString()) ?? 0,
+      'target_id': targetId is int
+          ? targetId
+          : int.tryParse(targetId.toString()) ?? 0,
       'sent_date': sentDate,
     };
 
     AppLogger.info(_logTag, 'push-click: $body');
 
-    ApiService.post('/api/notifications/push-click', body).then((result) {
-      if (result.isSuccess) {
-        AppLogger.info(_logTag, 'push-click: OK');
-      } else {
-        AppLogger.warning(
-            _logTag, 'push-click: failed ${result.errorOrNull}');
-      }
-    }).catchError((e) {
-      AppLogger.warning(_logTag, 'push-click: exception $e');
-    });
+    ApiService.post('/api/notifications/push-click', body)
+        .then((result) {
+          if (result.isSuccess) {
+            AppLogger.info(_logTag, 'push-click: OK');
+          } else {
+            AppLogger.warning(
+              _logTag,
+              'push-click: failed ${result.errorOrNull}',
+            );
+          }
+        })
+        .catchError((e) {
+          AppLogger.warning(_logTag, 'push-click: exception $e');
+        });
   }
 
   /// Вызывается из `MainShell` в postFrameCallback — отдаёт отложенную
@@ -321,10 +334,7 @@ class PushService {
       colorized: true,
     );
 
-    final payloadMap = <String, dynamic>{
-      'link': link ?? '',
-      ...message.data,
-    };
+    final payloadMap = <String, dynamic>{'link': link ?? '', ...message.data};
 
     await _localNotifications.show(
       id: message.messageId.hashCode,

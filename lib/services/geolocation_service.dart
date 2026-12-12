@@ -51,10 +51,7 @@ class GeolocationService {
     Position? best;
 
     final stream = Geolocator.getPositionStream(
-      locationSettings: LocationSettings(
-        accuracy: accuracy,
-        distanceFilter: 0,
-      ),
+      locationSettings: LocationSettings(accuracy: accuracy, distanceFilter: 0),
     );
 
     final sub = stream.listen(
@@ -65,7 +62,7 @@ class GeolocationService {
           AppLogger.info(
             _logTag,
             'Position: ${pos.latitude},${pos.longitude} '
-                'accuracy=${pos.accuracy.round()}m',
+            'accuracy=${pos.accuracy.round()}m',
           );
         }
         // Если достигли нужной точности — завершаем
@@ -85,7 +82,7 @@ class GeolocationService {
         AppLogger.warning(
           _logTag,
           'Timeout. Best accuracy: '
-              '${best?.accuracy.round() ?? "none"}m',
+          '${best?.accuracy.round() ?? "none"}m',
         );
         completer.complete(best);
       }
@@ -103,7 +100,6 @@ class GeolocationService {
   /// Проверить, выдано ли разрешение.
   static Future<bool> hasPermission() async {
     final p = await Geolocator.checkPermission();
-    return p == LocationPermission.whileInUse ||
-        p == LocationPermission.always;
+    return p == LocationPermission.whileInUse || p == LocationPermission.always;
   }
 }

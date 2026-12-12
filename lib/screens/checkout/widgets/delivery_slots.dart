@@ -72,7 +72,9 @@ class _DeliverySlotsState extends State<DeliverySlots> {
   @override
   Widget build(BuildContext context) {
     if (_loadingDates) {
-      return Center(child: CircularProgressIndicator(color: context.colors.brand));
+      return Center(
+        child: CircularProgressIndicator(color: context.colors.brand),
+      );
     }
 
     if (_dates.isEmpty) {
@@ -99,15 +101,35 @@ class _DeliverySlotsState extends State<DeliverySlots> {
           child: Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: 'Доставим ', style: TextStyle(fontSize: 14, color: context.colors.textPrimary)),
+                TextSpan(
+                  text: 'Доставим ',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: context.colors.textPrimary,
+                  ),
+                ),
                 TextSpan(
                   text: _getSelectedDateLabel(),
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.colors.brand),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: context.colors.brand,
+                  ),
                 ),
-                TextSpan(text: ' с ', style: TextStyle(fontSize: 14, color: context.colors.textPrimary)),
+                TextSpan(
+                  text: ' с ',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: context.colors.textPrimary,
+                  ),
+                ),
                 TextSpan(
                   text: (_selectedTime ?? '').replaceAll('-', ' до '),
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.colors.brand),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: context.colors.brand,
+                  ),
                 ),
               ],
             ),
@@ -117,47 +139,74 @@ class _DeliverySlotsState extends State<DeliverySlots> {
         const SizedBox(height: 12),
 
         // Даты
-        Text('Дата', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
+        Text(
+          'Дата',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: context.colors.textMuted,
+          ),
+        ),
         const SizedBox(height: 6),
         SizedBox(
           height: 40,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            children: _dates.map((d) => Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: GestureDetector(
-                onTap: () {
-                  setState(() => _selectedDate = d['value'] as String);
-                  _applyTimesForDate(_selectedDate!);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: _selectedDate == d['value'] ? context.colors.brandLight : context.colors.surface,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: _selectedDate == d['value'] ? context.colors.brand : context.colors.border,
-                      width: 2,
+            children: _dates
+                .map(
+                  (d) => Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() => _selectedDate = d['value'] as String);
+                        _applyTimesForDate(_selectedDate!);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _selectedDate == d['value']
+                              ? context.colors.brandLight
+                              : context.colors.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: _selectedDate == d['value']
+                                ? context.colors.brand
+                                : context.colors.border,
+                            width: 2,
+                          ),
+                        ),
+                        child: Text(
+                          d['chip_label'] as String,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: _selectedDate == d['value']
+                                ? context.colors.brand
+                                : context.colors.textSecondary,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                  child: Text(
-                    d['chip_label'] as String,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: _selectedDate == d['value'] ? context.colors.brand : context.colors.textSecondary,
-                    ),
-                  ),
-                ),
-              ),
-            )).toList(),
+                )
+                .toList(),
           ),
         ),
 
         const SizedBox(height: 12),
 
         // Время
-        Text('Время', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colors.textMuted)),
+        Text(
+          'Время',
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: context.colors.textMuted,
+          ),
+        ),
         const SizedBox(height: 6),
         if (_availableTimes.isEmpty)
           Container(
@@ -177,34 +226,47 @@ class _DeliverySlotsState extends State<DeliverySlots> {
             height: 40,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              children: _availableTimes.map((t) => Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() => _selectedTime = t);
-                    widget.onSlotSelected(_selectedDate!, _selectedTime!);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: _selectedTime == t ? context.colors.brandLight : context.colors.surface,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: _selectedTime == t ? context.colors.brand : context.colors.border,
-                        width: 2,
+              children: _availableTimes
+                  .map(
+                    (t) => Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() => _selectedTime = t);
+                          widget.onSlotSelected(_selectedDate!, _selectedTime!);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _selectedTime == t
+                                ? context.colors.brandLight
+                                : context.colors.surface,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                              color: _selectedTime == t
+                                  ? context.colors.brand
+                                  : context.colors.border,
+                              width: 2,
+                            ),
+                          ),
+                          child: Text(
+                            t.replaceAll('-', ' до '),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _selectedTime == t
+                                  ? context.colors.brand
+                                  : context.colors.textSecondary,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    child: Text(
-                      t.replaceAll('-', ' до '),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: _selectedTime == t ? context.colors.brand : context.colors.textSecondary,
-                      ),
-                    ),
-                  ),
-                ),
-              )).toList(),
+                  )
+                  .toList(),
             ),
           ),
       ],

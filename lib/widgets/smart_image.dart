@@ -6,7 +6,6 @@ import '../services/cdn_service.dart';
 import '../services/smart_image_loader.dart';
 import '../core/app_colors.dart';
 
-
 /// Безопасный toInt — null для null/Infinity/NaN.
 int? _safeToInt(double? value) {
   if (value == null || !value.isFinite) return null;
@@ -98,8 +97,12 @@ class _SmartImageState extends State<SmartImage> {
       // Учитываем DPR экрана: memCacheWidth/Height должны быть
       // в физических пикселях, иначе картинка будет мутной.
       final dpr = MediaQuery.of(context).devicePixelRatio;
-      final physicalW = widget.width != null ? _safeToInt(widget.width! * dpr) : null;
-      final physicalH = widget.height != null ? _safeToInt(widget.height! * dpr) : null;
+      final physicalW = widget.width != null
+          ? _safeToInt(widget.width! * dpr)
+          : null;
+      final physicalH = widget.height != null
+          ? _safeToInt(widget.height! * dpr)
+          : null;
 
       return CachedNetworkImage(
         imageUrl: _cachedUrl!,

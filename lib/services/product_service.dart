@@ -8,7 +8,8 @@ class ProductService {
 
   /// Детальная информация о товаре. `null` при ошибке.
   static Future<ProductDetail?> getDetail(String slug, String city) async {
-    final url = '/api/products/detail'
+    final url =
+        '/api/products/detail'
         '?slug=${Uri.encodeComponent(slug)}'
         '&city=${Uri.encodeComponent(city)}';
 
@@ -44,10 +45,9 @@ class ProductService {
 
   /// Трекинг просмотра. Fire-and-forget, ошибки не критичны.
   static Future<void> trackView(int productId) async {
-    final result = await ApiService.post(
-      '/api/products/view',
-      {'product_id': productId},
-    );
+    final result = await ApiService.post('/api/products/view', {
+      'product_id': productId,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -64,14 +64,15 @@ class ProductService {
     if (productIds.isEmpty) return [];
 
     final ids = productIds.join(',');
-    final result =
-        await ApiService.get('/api/products/cross-sells?product_ids=$ids');
+    final result = await ApiService.get(
+      '/api/products/cross-sells?product_ids=$ids',
+    );
 
     if (result.isFailure) {
       AppLogger.warning(
         _logTag,
         'getCrossSells(${productIds.length}) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       return [];
     }

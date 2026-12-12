@@ -149,16 +149,56 @@ class SearchProvider extends ChangeNotifier {
   String? get priceFrom => _priceFrom;
   String? get priceTo => _priceTo;
   bool get hasAnyFilter =>
-      _color != null || _stock != 'all' || _brand != null ||
-      _priceFrom != null || _priceTo != null;
+      _color != null ||
+      _stock != 'all' ||
+      _brand != null ||
+      _priceFrom != null ||
+      _priceTo != null;
 
-  void setColor(String? v) { _color = v; _page = 1; _search(); notifyListeners(); }
-  void setStock(String v) { _stock = v; _page = 1; _search(); notifyListeners(); }
+  void setColor(String? v) {
+    _color = v;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
+
+  void setStock(String v) {
+    _stock = v;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
+
   String get sort => _sort;
-  void setSort(String v) { _sort = v; _page = 1; _search(); notifyListeners(); }
-  void setBrand(String? v) { _brand = v; _page = 1; _search(); notifyListeners(); }
-  void setPrice(String? from, String? to) { _priceFrom = from; _priceTo = to; _page = 1; _search(); notifyListeners(); }
-  void applyFilters({String? color, String? stock, String? brand, String? priceFrom, String? priceTo}) {
+  void setSort(String v) {
+    _sort = v;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
+
+  void setBrand(String? v) {
+    _brand = v;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
+
+  void setPrice(String? from, String? to) {
+    _priceFrom = from;
+    _priceTo = to;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
+
+  void applyFilters({
+    String? color,
+    String? stock,
+    String? brand,
+    String? priceFrom,
+    String? priceTo,
+  }) {
     _color = color;
     if (stock != null) _stock = stock;
     _brand = brand;
@@ -169,7 +209,16 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void resetFilters() { _color = null; _stock = 'all'; _brand = null; _priceFrom = null; _priceTo = null; _page = 1; _search(); notifyListeners(); }
+  void resetFilters() {
+    _color = null;
+    _stock = 'all';
+    _brand = null;
+    _priceFrom = null;
+    _priceTo = null;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
 
   Future<void> _search() async {
     try {
@@ -178,17 +227,21 @@ class SearchProvider extends ChangeNotifier {
         page: _page,
         brand: _brand,
         color: _color,
-        priceFrom: _priceFrom != null && _priceFrom!.isNotEmpty ? double.tryParse(_priceFrom!) : null,
-        priceTo: _priceTo != null && _priceTo!.isNotEmpty ? double.tryParse(_priceTo!) : null,
+        priceFrom: _priceFrom != null && _priceFrom!.isNotEmpty
+            ? double.tryParse(_priceFrom!)
+            : null,
+        priceTo: _priceTo != null && _priceTo!.isNotEmpty
+            ? double.tryParse(_priceTo!)
+            : null,
         stock: _stock,
         sort: _sort,
       );
       final productsRaw = data['products'];
       final products = productsRaw is List
           ? productsRaw
-              .whereType<Map>()
-              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
-              .toList()
+                .whereType<Map>()
+                .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+                .toList()
           : <Product>[];
       _products = products;
       _total = (data['total'] ?? 0) as int;

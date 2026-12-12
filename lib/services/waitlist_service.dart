@@ -93,8 +93,9 @@ class WaitlistService {
   static Future<Result<Map<String, dynamic>>> getCrossSells(
     List<int> productIds,
   ) async {
-    return ApiService.get('/api/products/cross-sells', queryParams: {
-      'product_ids': productIds.join(','),
-    });
+    return ApiService.get(
+      '/api/products/cross-sells',
+      queryParams: {'product_ids': productIds.join(',')},
+    );
   }
 }

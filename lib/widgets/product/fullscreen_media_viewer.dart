@@ -187,8 +187,14 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
                 backgroundColor: context.colors.textPrimary,
                 radius: 16,
                 child: Text(
-                  item.userName.isNotEmpty ? item.userName[0].toUpperCase() : '?',
-                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+                  item.userName.isNotEmpty
+                      ? item.userName[0].toUpperCase()
+                      : '?',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -203,11 +209,16 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
                 ),
               ),
               Row(
-                children: List.generate(5, (i) => Icon(
-                  i < item.rating ? Icons.star : Icons.star_border,
-                  size: 18,
-                  color: i < item.rating ? context.colors.warning : Colors.white38,
-                )),
+                children: List.generate(
+                  5,
+                  (i) => Icon(
+                    i < item.rating ? Icons.star : Icons.star_border,
+                    size: 18,
+                    color: i < item.rating
+                        ? context.colors.warning
+                        : Colors.white38,
+                  ),
+                ),
               ),
             ],
           ),
@@ -231,15 +242,17 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
     );
   }
 
-    Widget _buildProductFooter(FullscreenMediaItem item) {
+  Widget _buildProductFooter(FullscreenMediaItem item) {
     // Определяем отображаемую цену
     double? displayPrice;
     double? oldPrice;
 
-    if (item.productSalePrice != null && item.productSalePrice! < (item.productPrice ?? double.infinity)) {
+    if (item.productSalePrice != null &&
+        item.productSalePrice! < (item.productPrice ?? double.infinity)) {
       displayPrice = item.productSalePrice;
       oldPrice = item.productPrice;
-    } else if (item.productCardPrice != null && item.productCardPrice! < (item.productPrice ?? double.infinity)) {
+    } else if (item.productCardPrice != null &&
+        item.productCardPrice! < (item.productPrice ?? double.infinity)) {
       displayPrice = item.productCardPrice;
       oldPrice = item.productPrice;
     } else {
@@ -304,7 +317,11 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
               ),
               child: const Text(
                 'В корзину',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black,
+                ),
               ),
             ),
           ),
@@ -326,7 +343,11 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
               ),
               child: const Text(
                 'Купить сейчас',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
               ),
             ),
           ),
@@ -358,9 +379,11 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
 
   Future<void> _initVideo() async {
     _controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.item.mediaUrl.startsWith('http')
-          ? widget.item.mediaUrl
-          : '${ApiConfig.baseUrl}/${widget.item.mediaUrl}'),
+      Uri.parse(
+        widget.item.mediaUrl.startsWith('http')
+            ? widget.item.mediaUrl
+            : '${ApiConfig.baseUrl}/${widget.item.mediaUrl}',
+      ),
     );
 
     await _controller!.initialize();
@@ -392,7 +415,8 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
       return Stack(
         fit: StackFit.expand,
         children: [
-          if (widget.item.videoPreview != null && widget.item.videoPreview!.isNotEmpty)
+          if (widget.item.videoPreview != null &&
+              widget.item.videoPreview!.isNotEmpty)
             Image.network(
               widget.item.videoPreview!.startsWith('http')
                   ? widget.item.videoPreview!
@@ -401,9 +425,7 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
               width: double.infinity,
               height: double.infinity,
             ),
-          const Center(
-            child: CircularProgressIndicator(color: Colors.white54),
-          ),
+          const Center(child: CircularProgressIndicator(color: Colors.white54)),
         ],
       );
     }
@@ -419,7 +441,11 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
               VideoPlayer(_controller!),
               if (!_isPlaying)
                 const Center(
-                  child: Icon(Icons.play_circle_fill, color: Colors.white, size: 64),
+                  child: Icon(
+                    Icons.play_circle_fill,
+                    color: Colors.white,
+                    size: 64,
+                  ),
                 ),
             ],
           ),

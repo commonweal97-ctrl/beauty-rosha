@@ -34,8 +34,9 @@ class ProductPriceDisplay {
       );
     }
 
-    final resolvedCardPrice =
-        (cardPrice != null && cardPrice > 0) ? cardPrice : regularPrice;
+    final resolvedCardPrice = (cardPrice != null && cardPrice > 0)
+        ? cardPrice
+        : regularPrice;
     final hasDistinctCardPrice = resolvedCardPrice < regularPrice;
 
     return ProductPriceDisplay(

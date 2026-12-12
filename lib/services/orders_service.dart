@@ -15,9 +15,7 @@ class OrdersService {
   static const Duration _cacheMaxAge = Duration(minutes: 5);
 
   /// Загружает заказы: сначала кэш, потом обновляет в фоне.
-  static Future<OrdersResult> loadOrders({
-    bool forceRefresh = false,
-  }) async {
+  static Future<OrdersResult> loadOrders({bool forceRefresh = false}) async {
     // 1. Пробуем загрузить из кэша
     CachedOrders? cachedOrders;
     if (!forceRefresh) {
@@ -73,9 +71,7 @@ class OrdersService {
   }
 
   /// Сохраняет в SharedPreferences.
-  static Future<void> _saveToCache(
-    List<Map<String, dynamic>> orders,
-  ) async {
+  static Future<void> _saveToCache(List<Map<String, dynamic>> orders) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_cacheKey, jsonEncode(orders));
@@ -134,10 +130,9 @@ class OrdersService {
     if (orderIds.isEmpty) return orders;
 
     // 3. Загружаем детали пачкой
-    final batchResult = await ApiService.post(
-      '/api/orders/batch-details',
-      {'order_ids': orderIds},
-    );
+    final batchResult = await ApiService.post('/api/orders/batch-details', {
+      'order_ids': orderIds,
+    });
 
     // 4. Сопоставляем изображения
     if (batchResult.isFailure) {
@@ -153,14 +148,16 @@ class OrdersService {
 
     for (final order in orders) {
       final orderId = order['id'];
-      final key =
-          orderId is int ? orderId.toString() : orderId?.toString() ?? '';
+      final key = orderId is int
+          ? orderId.toString()
+          : orderId?.toString() ?? '';
       final items = detailsMap[key] as List? ?? [];
 
       for (final item in items) {
         if (item is! Map) continue;
         // 🔥 Используем thumb-размер (3 KB вместо 72 KB) — чётче + меньше трафика
-        final img = item['main_image_card']?.toString() ??
+        final img =
+            item['main_image_card']?.toString() ??
             item['main_image']?.toString() ??
             '';
         if (img.isNotEmpty) {

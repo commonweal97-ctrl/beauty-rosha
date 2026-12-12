@@ -94,7 +94,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   void dispose() {
     _disposed = true;
     _scrollController.dispose();
-super.dispose();
+    super.dispose();
   }
 
   void _safeSetState(VoidCallback fn) {
@@ -129,8 +129,10 @@ super.dispose();
             parent = parent.parent;
           }
           if (viewport != null) {
-            final position =
-                renderObject.localToGlobal(Offset.zero, ancestor: viewport);
+            final position = renderObject.localToGlobal(
+              Offset.zero,
+              ancestor: viewport,
+            );
             _tabsHeaderY = position.dy;
           }
         } catch (_) {
@@ -144,8 +146,10 @@ super.dispose();
 
       final startHide = _tabsHeaderY - viewportHeight * 0.3;
       final endHide = _tabsHeaderY;
-      final progress =
-          ((offset - startHide) / (endHide - startHide)).clamp(0.0, 1.0);
+      final progress = ((offset - startHide) / (endHide - startHide)).clamp(
+        0.0,
+        1.0,
+      );
       final barOpacity = (1.0 - progress).clamp(0.0, 1.0);
 
       if ((barOpacity - _bottomBarOpacity).abs() > 0.01) {
@@ -169,10 +173,10 @@ super.dispose();
     SystemChrome.setSystemUIOverlayStyle(
       SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            isTransparent ? Brightness.dark : Brightness.light,
-        statusBarBrightness:
-            isTransparent ? Brightness.light : Brightness.dark,
+        statusBarIconBrightness: isTransparent
+            ? Brightness.dark
+            : Brightness.light,
+        statusBarBrightness: isTransparent ? Brightness.light : Brightness.dark,
       ),
     );
   }
@@ -200,7 +204,8 @@ super.dispose();
           _anchorProduct = product;
           _anchorCrossSells = product.crossSells;
         } else {
-          final inAnchor = _anchorCrossSells.any((cs) => cs.slug == _currentSlug) ||
+          final inAnchor =
+              _anchorCrossSells.any((cs) => cs.slug == _currentSlug) ||
               _anchorProduct!.slug == _currentSlug;
           if (!inAnchor) {
             _anchorProduct = product;
@@ -212,37 +217,27 @@ super.dispose();
 
     if (product != null) {
       if (product.allImages.isNotEmpty) {
-        SmartImageLoader().load(
-          product.imageUrlDetail,
-          priority: 0,
-        );
+        SmartImageLoader().load(product.imageUrlDetail, priority: 0);
 
         Future.delayed(const Duration(milliseconds: 500), () {
           if (_disposed || !mounted) return;
           for (final image in product.allImages.skip(1).take(3)) {
-            SmartImageLoader().load(
-              CdnService.imageUrl(image),
-              priority: 80,
-            );
+            SmartImageLoader().load(CdnService.imageUrl(image), priority: 80);
           }
         });
       }
 
-      AnalyticsService.logProductView(
-        product.id,
-        product.name,
-        product.price,
-      );
+      AnalyticsService.logProductView(product.id, product.name, product.price);
       ProductService.trackView(product.id);
       if (product.crossSells.isNotEmpty) {
-        context
-            .read<WishlistProvider>()
-            .checkBatch(product.crossSells.map((cs) => cs.id).toList());
+        context.read<WishlistProvider>().checkBatch(
+          product.crossSells.map((cs) => cs.id).toList(),
+        );
       }
       if (product.upsells.isNotEmpty) {
-        context
-            .read<WishlistProvider>()
-            .checkBatch(product.upsells.map((u) => u.id).toList());
+        context.read<WishlistProvider>().checkBatch(
+          product.upsells.map((u) => u.id).toList(),
+        );
       }
     }
   }
@@ -278,6 +273,7 @@ super.dispose();
       });
     });
   }
+
   /// «Назад» — закрыть карточку и вернуться туда, откуда пришли
   /// (каталог / поиск / главная / избранное), а не на предыдущий товар.
   /// Переключение объёма и кроссов происходит ВНУТРИ карточки (без push),
@@ -316,10 +312,7 @@ super.dispose();
     if (_alsoPage == 1) {
       final result = await ApiService.get(
         '/api/recommendations/product',
-        queryParams: {
-          'product_id': _product!.id.toString(),
-          'limit': '24',
-        },
+        queryParams: {'product_id': _product!.id.toString(), 'limit': '24'},
       );
 
       if (_disposed || !mounted) return;
@@ -328,7 +321,7 @@ super.dispose();
         AppLogger.warning(
           _logTag,
           'loadAlsoProducts(product) failed: '
-              '${result.errorOrNull?.message}',
+          '${result.errorOrNull?.message}',
         );
         hasMoreFromApi = false;
       } else {
@@ -348,10 +341,7 @@ super.dispose();
 
       final result = await ApiService.get(
         '/api/recommendations/user',
-        queryParams: {
-          'page': apiPage.toString(),
-          'limit': '24',
-        },
+        queryParams: {'page': apiPage.toString(), 'limit': '24'},
       );
 
       if (_disposed || !mounted) return;
@@ -360,7 +350,7 @@ super.dispose();
         AppLogger.warning(
           _logTag,
           'loadAlsoProducts(user, page=$apiPage) failed: '
-              '${result.errorOrNull?.message}',
+          '${result.errorOrNull?.message}',
         );
         hasMoreFromApi = false;
       } else {
@@ -394,9 +384,9 @@ super.dispose();
     });
 
     if (newProducts.isNotEmpty) {
-      context
-          .read<WishlistProvider>()
-          .checkBatch(newProducts.map((p) => p.id).toList());
+      context.read<WishlistProvider>().checkBatch(
+        newProducts.map((p) => p.id).toList(),
+      );
     }
   }
 
@@ -430,10 +420,9 @@ super.dispose();
     cart.toggleAll(false);
     cart.toggleItem(productId);
 
-    final result = await ApiService.post(
-      '/api/orders/initiate',
-      {'product_ids': [productId]},
-    );
+    final result = await ApiService.post('/api/orders/initiate', {
+      'product_ids': [productId],
+    });
 
     if (!mounted) return;
 
@@ -500,9 +489,10 @@ super.dispose();
                         'id': _product!.id,
                         'name': _product!.name,
                         'brand': _product!.brand,
-                        'main_image': _product!.mainImageCard ?? _product!.mainImage,
-                        'order_date': _product!.purchaseItem?['order_date'] ??
-                            '',
+                        'main_image':
+                            _product!.mainImageCard ?? _product!.mainImage,
+                        'order_date':
+                            _product!.purchaseItem?['order_date'] ?? '',
                       },
                     ),
                   ),
@@ -535,9 +525,7 @@ super.dispose();
                 curve: Curves.easeInOut,
                 child: IgnorePointer(
                   ignoring: _bottomBarOpacity >= 0.05,
-                  child: ScrollToTopButton(
-                    scrollController: _scrollController,
-                  ),
+                  child: ScrollToTopButton(scrollController: _scrollController),
                 ),
               ),
             ),
@@ -546,6 +534,7 @@ super.dispose();
       ),
     );
   }
+
   /// 🔥 Блок кросс-селлов внизу: фиксирован по группе (anchor), рамка едет.
   /// Внутри группы — список стабилен. При смене группы — новая фиксация (в _loadProduct).
   List<ProductCrossSell> get _displayCrossSells {
@@ -553,17 +542,19 @@ super.dispose();
     if (anchor == null) return _anchorCrossSells;
 
     final items = <ProductCrossSell>[];
-    items.add(ProductCrossSell(
-      id: anchor.id,
-      name: anchor.name,
-      slug: anchor.slug,
-      price: anchor.price,
-      salePrice: anchor.salePrice,
-      cardPrice: anchor.cardPrice,
-      mainImage: anchor.mainImage,
-      gallery: anchor.gallery,
-      stock: anchor.stock,
-    ));
+    items.add(
+      ProductCrossSell(
+        id: anchor.id,
+        name: anchor.name,
+        slug: anchor.slug,
+        price: anchor.price,
+        salePrice: anchor.salePrice,
+        cardPrice: anchor.cardPrice,
+        mainImage: anchor.mainImage,
+        gallery: anchor.gallery,
+        stock: anchor.stock,
+      ),
+    );
     for (final cs in _anchorCrossSells) {
       if (cs.id != anchor.id) items.add(cs);
     }
@@ -585,10 +576,7 @@ super.dispose();
             const SizedBox(height: 16),
             Text(
               _error ?? 'Товар не найден',
-              style: TextStyle(
-                fontSize: 16,
-                color: context.colors.textMuted,
-              ),
+              style: TextStyle(fontSize: 16, color: context.colors.textMuted),
             ),
             const SizedBox(height: 16),
             ElevatedButton(
@@ -621,9 +609,7 @@ super.dispose();
               SliverToBoxAdapter(
                 child: Column(
                   children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).padding.top - 8,
-                    ),
+                    SizedBox(height: MediaQuery.of(context).padding.top - 8),
                     Container(
                       decoration: BoxDecoration(
                         color: context.colors.surface,
@@ -658,7 +644,10 @@ super.dispose();
                                 ),
                                 decoration: BoxDecoration(
                                   color: product.badgeColor != null
-                                      ? _parseColor(product.badgeColor!, context)
+                                      ? _parseColor(
+                                          product.badgeColor!,
+                                          context,
+                                        )
                                       : context.colors.brand,
                                   borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(20),
@@ -743,8 +732,7 @@ super.dispose();
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child:
-                      ProductDeliveryEstimate(delivery: product.delivery),
+                  child: ProductDeliveryEstimate(delivery: product.delivery),
                 ),
               ),
               SliverToBoxAdapter(
@@ -794,15 +782,14 @@ super.dispose();
                         const SizedBox(height: 8),
                         Text(
                           product.description!
-                                      .replaceAll(
-                                        RegExp(r'<[^>]+>'),
-                                        '',
-                                      )
+                                      .replaceAll(RegExp(r'<[^>]+>'), '')
                                       .length >
                                   120
                               ? '${product.description!.replaceAll(RegExp(r'<[^>]+>'), '').substring(0, 120)}...'
-                              : product.description!
-                                  .replaceAll(RegExp(r'<[^>]+>'), ''),
+                              : product.description!.replaceAll(
+                                  RegExp(r'<[^>]+>'),
+                                  '',
+                                ),
                           style: TextStyle(
                             fontSize: 14,
                             color: context.colors.textSecondary,
@@ -835,12 +822,7 @@ super.dispose();
             ],
           ),
         ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: _buildAppBar(),
-        ),
+        Positioned(top: 0, left: 0, right: 0, child: _buildAppBar()),
       ],
     );
   }
@@ -889,9 +871,7 @@ super.dispose();
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isActive
-                ? context.colors.surfaceAlt
-                : Colors.transparent,
+            color: isActive ? context.colors.surfaceAlt : Colors.transparent,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Center(
@@ -899,8 +879,7 @@ super.dispose();
               text,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight:
-                    isActive ? FontWeight.w600 : FontWeight.w500,
+                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                 color: isActive
                     ? context.colors.textPrimary
                     : context.colors.textMuted,
@@ -948,15 +927,12 @@ super.dispose();
         mainAxisSpacing: 1,
         contentHeight: 90,
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          if (index >= _alsoProducts.length) {
-            return const ProductCardSkeleton();
-          }
-          return ProductCard(product: _alsoProducts[index]);
-        },
-        childCount: _alsoProducts.length + (_alsoLoading ? 4 : 0),
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        if (index >= _alsoProducts.length) {
+          return const ProductCardSkeleton();
+        }
+        return ProductCard(product: _alsoProducts[index]);
+      }, childCount: _alsoProducts.length + (_alsoLoading ? 4 : 0)),
     );
   }
 
@@ -984,25 +960,22 @@ super.dispose();
         mainAxisSpacing: 1,
         contentHeight: 90,
       ),
-      delegate: SliverChildBuilderDelegate(
-        (context, index) {
-          final u = upsells[index];
-          return ProductCard(
-            product: Product(
-              id: u.id,
-              name: u.name,
-              slug: u.slug,
-              price: u.price,
-              salePrice: u.salePrice,
-              cardPrice: u.cardPrice,
-              stock: u.stock,
-              mainImage: u.mainImage,
-              gallery: u.gallery,
-            ),
-          );
-        },
-        childCount: upsells.length,
-      ),
+      delegate: SliverChildBuilderDelegate((context, index) {
+        final u = upsells[index];
+        return ProductCard(
+          product: Product(
+            id: u.id,
+            name: u.name,
+            slug: u.slug,
+            price: u.price,
+            salePrice: u.salePrice,
+            cardPrice: u.cardPrice,
+            stock: u.stock,
+            mainImage: u.mainImage,
+            gallery: u.gallery,
+          ),
+        );
+      }, childCount: upsells.length),
     );
   }
 
@@ -1098,7 +1071,8 @@ super.dispose();
                 children: [
                   Consumer<WishlistProvider>(
                     builder: (context, wishlist, _) {
-                      final inWishlist = _product != null &&
+                      final inWishlist =
+                          _product != null &&
                           wishlist.isInWishlist(_product!.id);
                       return Container(
                         width: 36,
@@ -1112,14 +1086,12 @@ super.dispose();
                         ),
                         child: IconButton(
                           icon: Icon(
-                            inWishlist
-                                ? Icons.favorite
-                                : Icons.favorite_border,
+                            inWishlist ? Icons.favorite : Icons.favorite_border,
                             color: isTransparent && inWishlist
                                 ? context.colors.brand
                                 : (isTransparent
-                                    ? (isDark ? Colors.white : Colors.black87)
-                                    : Colors.white),
+                                      ? (isDark ? Colors.white : Colors.black87)
+                                      : Colors.white),
                             size: 18,
                           ),
                           onPressed: () {
@@ -1127,10 +1099,7 @@ super.dispose();
                               HapticService.medium();
                               final auth = context.read<AuthProvider>();
                               if (!auth.isLoggedIn) {
-                                MainShell.push(
-                                  context,
-                                  const LoginScreen(),
-                                );
+                                MainShell.push(context, const LoginScreen());
                                 return;
                               }
                               wishlist.toggle(_product!.id);
@@ -1174,15 +1143,13 @@ super.dispose();
                         final url =
                             '${ApiConfig.baseUrl}/product/${_product!.slug}';
                         final text = '${_product!.name}\n$url';
-                        final box =
-                            context.findRenderObject() as RenderBox?;
+                        final box = context.findRenderObject() as RenderBox?;
                         SharePlus.instance.share(
                           ShareParams(
                             text: text,
                             subject: _product!.name,
                             sharePositionOrigin: box != null
-                                ? box.localToGlobal(Offset.zero) &
-                                    box.size
+                                ? box.localToGlobal(Offset.zero) & box.size
                                 : null,
                           ),
                         );

@@ -57,10 +57,7 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
 
     final result = await ApiService.get(
       '/api/products/viewed',
-      queryParams: {
-        'page': _page.toString(),
-        'limit': '24',
-      },
+      queryParams: {'page': _page.toString(), 'limit': '24'},
     );
 
     if (!mounted) return;
@@ -69,7 +66,7 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
       AppLogger.warning(
         _logTag,
         'loadProducts(page=$_page) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       setState(() {
         _hasMore = false;
@@ -92,9 +89,9 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
     final productsRaw = data['products'];
     final products = productsRaw is List
         ? productsRaw
-            .whereType<Map>()
-            .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
-            .toList()
+              .whereType<Map>()
+              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .toList()
         : <Product>[];
 
     final ids = products.map((p) => p.id).toList();
@@ -150,38 +147,34 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
               child: CircularProgressIndicator(color: context.colors.brand),
             )
           : _products.isEmpty
-              ? Center(
-                  child: Text(
-                    'Нет просмотренных товаров',
-                    style: TextStyle(
-                      color: context.colors.textMuted,
-                      fontSize: 16,
-                    ),
-                  ),
-                )
-              : GridView.builder(
-                  controller: _scrollController,
-                  padding: EdgeInsets.only(
-                    top: 12,
-                    left: 1,
-                    right: 1,
-                    bottom: bottomPadding + 20,
-                  ),
-                  gridDelegate:
-                      const AdaptiveProductGridDelegate(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 1,
-                    mainAxisSpacing: 1,
-                    contentHeight: 90,
-                  ),
-                  itemCount: _products.length + (_hasMore ? 4 : 0),
-                  itemBuilder: (context, index) {
-                    if (index >= _products.length) {
-                      return const ProductCardSkeleton();
-                    }
-                    return ProductCard(product: _products[index]);
-                  },
-                ),
+          ? Center(
+              child: Text(
+                'Нет просмотренных товаров',
+                style: TextStyle(color: context.colors.textMuted, fontSize: 16),
+              ),
+            )
+          : GridView.builder(
+              controller: _scrollController,
+              padding: EdgeInsets.only(
+                top: 12,
+                left: 1,
+                right: 1,
+                bottom: bottomPadding + 20,
+              ),
+              gridDelegate: const AdaptiveProductGridDelegate(
+                crossAxisCount: 2,
+                crossAxisSpacing: 1,
+                mainAxisSpacing: 1,
+                contentHeight: 90,
+              ),
+              itemCount: _products.length + (_hasMore ? 4 : 0),
+              itemBuilder: (context, index) {
+                if (index >= _products.length) {
+                  return const ProductCardSkeleton();
+                }
+                return ProductCard(product: _products[index]);
+              },
+            ),
     );
   }
 }

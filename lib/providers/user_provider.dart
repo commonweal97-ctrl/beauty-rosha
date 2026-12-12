@@ -11,7 +11,7 @@ class UserProvider extends ChangeNotifier {
   // Ключи совпадают с AuthService.clearLogin() — logout чистит и кэш профиля
   static const _kPhone = 'userPhone';
   static const _kEmail = 'userEmail';
-  static const _kName  = 'userName';
+  static const _kName = 'userName';
 
   String _phone = '';
   String _email = '';
@@ -33,7 +33,7 @@ class UserProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _phone = prefs.getString(_kPhone) ?? '';
     _email = prefs.getString(_kEmail) ?? '';
-    _name  = prefs.getString(_kName)  ?? '';
+    _name = prefs.getString(_kName) ?? '';
     _hydrated = true;
     if (_phone.isNotEmpty || _email.isNotEmpty || _name.isNotEmpty) {
       _isLoading = false;
@@ -45,7 +45,7 @@ class UserProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kPhone, _phone);
     await prefs.setString(_kEmail, _email);
-    await prefs.setString(_kName,  _name);
+    await prefs.setString(_kName, _name);
   }
 
   Future<void> loadUserData({bool forceRefresh = false}) async {
@@ -71,11 +71,11 @@ class UserProvider extends ChangeNotifier {
       if (data is Map) {
         final newPhone = (data['phone'] ?? '').toString();
         final newEmail = (data['email'] ?? '').toString();
-        final newName  = (data['name']  ?? '').toString();
+        final newName = (data['name'] ?? '').toString();
 
         if (newPhone.isNotEmpty) _phone = newPhone;
         if (newEmail.isNotEmpty) _email = newEmail;
-        if (newName.isNotEmpty)  _name  = newName;
+        if (newName.isNotEmpty) _name = newName;
 
         await _persist();
       }

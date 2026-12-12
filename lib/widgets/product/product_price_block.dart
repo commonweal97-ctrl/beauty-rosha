@@ -13,10 +13,7 @@ import '../../core/price_formatter.dart';
 class ProductPriceBlock extends StatelessWidget {
   final ProductDetail product;
 
-  const ProductPriceBlock({
-    super.key,
-    required this.product,
-  });
+  const ProductPriceBlock({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +36,11 @@ class ProductPriceBlock extends StatelessWidget {
               else
                 Text(
                   'Нет в наличии',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.error),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: context.colors.error,
+                  ),
                 ),
               const Spacer(),
               if (product.inStock)
@@ -56,11 +57,19 @@ class ProductPriceBlock extends StatelessWidget {
                           RichText(
                             text: TextSpan(
                               text: 'Осталось ',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.error),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: context.colors.error,
+                              ),
                               children: [
                                 TextSpan(
                                   text: '${product.stock} шт',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.error),
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.colors.error,
+                                  ),
                                 ),
                               ],
                             ),
@@ -70,11 +79,18 @@ class ProductPriceBlock extends StatelessWidget {
                     : RichText(
                         text: TextSpan(
                           text: 'Осталось ',
-                          style: TextStyle(fontSize: 13, color: context.colors.textMuted),
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: context.colors.textMuted,
+                          ),
                           children: [
                             TextSpan(
                               text: '${product.stock} шт',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: context.colors.error),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: context.colors.error,
+                              ),
                             ),
                           ],
                         ),
@@ -142,7 +158,11 @@ class ProductPriceBlock extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.credit_card_rounded, size: 28, color: context.colors.brand),
+          Icon(
+            Icons.credit_card_rounded,
+            size: 28,
+            color: context.colors.brand,
+          ),
           const SizedBox(width: 6),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,

@@ -31,7 +31,7 @@ class GradientButton extends StatelessWidget {
   final EdgeInsets padding;
   final Color? customShadowColor;
   final LinearGradient? customGradient;
-  final Widget? trailing;   // ← текст/виджет справа (цена)
+  final Widget? trailing; // ← текст/виджет справа (цена)
 
   const GradientButton({
     super.key,
@@ -53,7 +53,8 @@ class GradientButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final gradient = customGradient ??
+    final gradient =
+        customGradient ??
         LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -99,70 +100,70 @@ class GradientButton extends StatelessWidget {
                         ),
                       )
                     : trailing != null
-                        ? Row(
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerLeft,
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (icon != null) ...[
-                                        Icon(icon, size: 20, color: Colors.white),
-                                        const SizedBox(width: 8),
-                                      ],
-                                      Text(
-                                        text,
-                                        style: TextStyle(
-                                          fontSize: fontSize ?? 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: _isActive
-                                              ? Colors.white
-                                              : context.colors.textMuted,
-                                        ),
-                                        maxLines: 1,
-                                      ),
-                                    ],
+                    ? Row(
+                        children: [
+                          Expanded(
+                            flex: 3,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (icon != null) ...[
+                                    Icon(icon, size: 20, color: Colors.white),
+                                    const SizedBox(width: 8),
+                                  ],
+                                  Text(
+                                    text,
+                                    style: TextStyle(
+                                      fontSize: fontSize ?? 16,
+                                      fontWeight: FontWeight.w700,
+                                      color: _isActive
+                                          ? Colors.white
+                                          : context.colors.textMuted,
+                                    ),
+                                    maxLines: 1,
                                   ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                flex: 2,
-                                child: FittedBox(
-                                  fit: BoxFit.scaleDown,
-                                  alignment: Alignment.centerRight,
-                                  child: trailing,
-                                ),
-                              ),
-                            ],
-                          )
-                        : FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (icon != null) ...[
-                                  Icon(icon, size: 20, color: Colors.white),
-                                  const SizedBox(width: 8),
                                 ],
-                                Text(
-                                  text,
-                                  style: TextStyle(
-                                    fontSize: fontSize ?? 17,
-                                    fontWeight: FontWeight.w700,
-                                    color: _isActive
-                                        ? Colors.white
-                                        : context.colors.textMuted,
-                                    letterSpacing: -0.2,
-                                  ),
-                                  maxLines: 1,
-                                ),
-                              ],
+                              ),
                             ),
                           ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            flex: 2,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: trailing,
+                            ),
+                          ),
+                        ],
+                      )
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, size: 20, color: Colors.white),
+                              const SizedBox(width: 8),
+                            ],
+                            Text(
+                              text,
+                              style: TextStyle(
+                                fontSize: fontSize ?? 17,
+                                fontWeight: FontWeight.w700,
+                                color: _isActive
+                                    ? Colors.white
+                                    : context.colors.textMuted,
+                                letterSpacing: -0.2,
+                              ),
+                              maxLines: 1,
+                            ),
+                          ],
+                        ),
+                      ),
               ),
             ),
           ),

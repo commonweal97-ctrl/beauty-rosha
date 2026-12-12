@@ -7,28 +7,28 @@ import '../core/app_colors.dart';
 class RefreshOverlay extends StatelessWidget {
   /// Флаг видимости оверлея
   final bool visible;
-  
+
   /// Текст под прелоадером
   final String message;
-  
+
   /// Цвет прелоадера
   final Color? color;
-  
+
   /// Прозрачность фона (0.0 - 1.0)
   final double backgroundOpacity;
-  
+
   /// Задержка анимации появления/исчезновения
   final Duration animationDuration;
-  
+
   /// Показывать ли контейнер с тенью
   final bool showContainer;
-  
+
   /// Размер прелоадера
   final double loaderSize;
-  
+
   /// Радиус контейнера
   final double containerRadius;
-  
+
   /// Дополнительные стили для текста
   final TextStyle? messageStyle;
 
@@ -93,11 +93,13 @@ class RefreshOverlay extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(
                     message,
-                    style: messageStyle ?? TextStyle(
-                      fontSize: 14,
-                      color: context.colors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style:
+                        messageStyle ??
+                        TextStyle(
+                          fontSize: 14,
+                          color: context.colors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                   ),
                 ],
               ],

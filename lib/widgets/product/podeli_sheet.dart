@@ -14,7 +14,11 @@ class PodeliSheet extends StatelessWidget {
 
   double get _monthlyPayment => (price / 4).roundToDouble();
 
-  static void show(BuildContext context, {required double price, String? productImage}) {
+  static void show(
+    BuildContext context, {
+    required double price,
+    String? productImage,
+  }) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -25,7 +29,6 @@ class PodeliSheet extends StatelessWidget {
       builder: (_) => PodeliSheet(price: price, productImage: productImage),
     );
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +54,9 @@ class PodeliSheet extends StatelessWidget {
                     Container(
                       decoration: BoxDecoration(
                         color: context.colors.surface,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
                       ),
                       child: Center(
                         child: Container(
@@ -81,36 +86,59 @@ class PodeliSheet extends StatelessWidget {
                                   children: [
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
                                               Text(
                                                 'Частями ',
-                                                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+                                                style: TextStyle(
+                                                  fontSize: 22,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: context
+                                                      .colors
+                                                      .textPrimary,
+                                                ),
                                               ),
                                               context.formatPrice(
                                                 _monthlyPayment,
                                                 fontSize: 22,
                                                 fontWeight: FontWeight.w700,
-                                                color: context.colors.textPrimary,
+                                                color:
+                                                    context.colors.textPrimary,
                                               ),
                                               Text(
                                                 ' x 4',
-                                                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+                                                style: TextStyle(
+                                                  fontSize: 22,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: context
+                                                      .colors
+                                                      .textPrimary,
+                                                ),
                                               ),
                                             ],
                                           ),
                                           const SizedBox(height: 8),
                                           Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 6,
+                                            ),
                                             decoration: BoxDecoration(
-                                              color: context.colors.success.withValues(alpha: 0.15),
-                                              borderRadius: BorderRadius.circular(8),
+                                              color: context.colors.success
+                                                  .withValues(alpha: 0.15),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
                                             ),
                                             child: Text(
                                               'Без переплат',
-                                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.success),
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                                color: context.colors.success,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -122,22 +150,36 @@ class PodeliSheet extends StatelessWidget {
                                         clipBehavior: Clip.none,
                                         children: [
                                           ClipRRect(
-                                            borderRadius: BorderRadius.circular(10),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                             child: CachedNetworkImage(
                                               imageUrl: productImage!,
                                               width: 56,
                                               height: 74,
-                                              memCacheWidth: imageCacheSize(context, size: 80),
-                                              memCacheHeight: imageCacheSize(context, size: 110),
+                                              memCacheWidth: imageCacheSize(
+                                                context,
+                                                size: 80,
+                                              ),
+                                              memCacheHeight: imageCacheSize(
+                                                context,
+                                                size: 110,
+                                              ),
                                               fit: BoxFit.cover,
                                               placeholder: (_, _) => Container(
-                                                width: 56, height: 74,
-                                                color: context.colors.surfaceAlt,
+                                                width: 56,
+                                                height: 74,
+                                                color:
+                                                    context.colors.surfaceAlt,
                                               ),
-                                              errorWidget: (_, _, _) => Container(
-                                                width: 56, height: 74,
-                                                color: context.colors.surfaceAlt,
-                                              ),
+                                              errorWidget: (_, _, _) =>
+                                                  Container(
+                                                    width: 56,
+                                                    height: 74,
+                                                    color: context
+                                                        .colors
+                                                        .surfaceAlt,
+                                                  ),
                                             ),
                                           ),
                                           Positioned(
@@ -162,8 +204,18 @@ class PodeliSheet extends StatelessWidget {
                                   context,
                                   Row(
                                     children: [
-                                      context.formatPrice(_monthlyPayment, fontSize: 14, color: context.colors.textPrimary),
-                                      Text(' первый платёж', style: TextStyle(fontSize: 14, color: context.colors.textPrimary)),
+                                      context.formatPrice(
+                                        _monthlyPayment,
+                                        fontSize: 14,
+                                        color: context.colors.textPrimary,
+                                      ),
+                                      Text(
+                                        ' первый платёж',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: context.colors.textPrimary,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -172,17 +224,38 @@ class PodeliSheet extends StatelessWidget {
                                   context,
                                   Row(
                                     children: [
-                                      Text('Дальше 3 платежа по ', style: TextStyle(fontSize: 14, color: context.colors.textPrimary)),
-                                      context.formatPrice(_monthlyPayment, fontSize: 14, color: context.colors.textPrimary),
+                                      Text(
+                                        'Дальше 3 платежа по ',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: context.colors.textPrimary,
+                                        ),
+                                      ),
+                                      context.formatPrice(
+                                        _monthlyPayment,
+                                        fontSize: 14,
+                                        color: context.colors.textPrimary,
+                                      ),
                                     ],
                                   ),
                                 ),
                                 Padding(
                                   padding: EdgeInsets.only(left: 32, top: 2),
-                                  child: Text('Каждые 2 недели', style: TextStyle(fontSize: 12, color: context.colors.textMuted)),
+                                  child: Text(
+                                    'Каждые 2 недели',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: context.colors.textMuted,
+                                    ),
+                                  ),
                                 ),
                                 const SizedBox(height: 10),
-                                _buildConditionRow(context, const Text('Подробный график платежей можно увидеть при оплате')),
+                                _buildConditionRow(
+                                  context,
+                                  const Text(
+                                    'Подробный график платежей можно увидеть при оплате',
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -199,35 +272,57 @@ class PodeliSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Почему это удобно', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+                                Text(
+                                  'Почему это удобно',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.colors.textPrimary,
+                                  ),
+                                ),
                                 const SizedBox(height: 16),
-                                _buildFeatureCard(context, 
+                                _buildFeatureCard(
+                                  context,
                                   icon: Icons.money_off,
                                   title: 'Переплата 0 ₽',
-                                  subtitle: 'Никаких скрытых комиссий — это регулируется федеральным законом',
+                                  subtitle:
+                                      'Никаких скрытых комиссий — это регулируется федеральным законом',
                                 ),
-                                _buildFeatureCard(context, 
+                                _buildFeatureCard(
+                                  context,
                                   icon: Icons.flash_on,
                                   title: 'Оформление за пару шагов',
-                                  subtitle: 'Может понадобиться подтверждение через Госуслуги и короткая анкета',
+                                  subtitle:
+                                      'Может понадобиться подтверждение через Госуслуги и короткая анкета',
                                 ),
-                                _buildFeatureCard(context, 
+                                _buildFeatureCard(
+                                  context,
                                   icon: Icons.schedule,
                                   title: 'Досрочно или по графику',
-                                  subtitle: 'Платежи будут списываться сами — или можно внести их досрочно',
+                                  subtitle:
+                                      'Платежи будут списываться сами — или можно внести их досрочно',
                                 ),
                                 const SizedBox(height: 8),
                                 Center(
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: context.colors.success.withValues(alpha: 0.15),
+                                      color: context.colors.success.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
                                       'Можно оплатить частями до 30 000 ₽',
                                       textAlign: TextAlign.center,
-                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: context.colors.success),
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w700,
+                                        color: context.colors.success,
+                                      ),
                                     ),
                                   ),
                                 ),
@@ -247,16 +342,55 @@ class PodeliSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Частые вопросы', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+                                Text(
+                                  'Частые вопросы',
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: context.colors.textPrimary,
+                                  ),
+                                ),
                                 const SizedBox(height: 16),
-                                _buildFaqItem(context, 'Как оплатить частями?', 'При оформлении заказа выберите способ оплаты «Подели». Сумма заказа разделится на 4 равных платежа. Первый платёж спишется сразу, остальные — каждые 2 недели.'),
-                                _buildFaqItem(context, 'Это кредит или рассрочка?', 'Нет. Это сервис оплаты частями без процентов и переплат. Вы платите ровно столько, сколько стоит товар.'),
-                                _buildFaqItem(context, 'Что нужно для оформления?', 'Только паспортные данные и подтверждение через Госуслуги. Весь процесс занимает пару минут прямо при оформлении заказа.'),
-                                _buildFaqItem(context, 'Можно ли оплатить досрочно?', 'Да, вы можете погасить оставшиеся платежи досрочно в любой момент в личном кабинете Подели.'),
-                                _buildFaqItem(context, 'Что если я захочу вернуть товар?', 'Возврат оформляется как обычно — через магазин. Деньги вернутся от сервиса Подели с учётом уже внесённых платежей.'),
-                                _buildFaqItem(context, 'Есть ли ограничения по сумме?', 'Максимальная сумма заказа для оплаты частями — 30 000 ₽. Минимальная сумма не ограничена.'),
-                                _buildFaqItem(context, 'Как отслеживать график платежей?', 'График и статус платежей доступен в личном кабинете Подели. Также вы получите уведомления перед каждым списанием.'),
-                                _buildFaqItem(context, 'Какие способы оплаты принимаете?', 'Оплата частями доступна только при оплате картой. Наложенным платежом или по счёту — недоступна.'),
+                                _buildFaqItem(
+                                  context,
+                                  'Как оплатить частями?',
+                                  'При оформлении заказа выберите способ оплаты «Подели». Сумма заказа разделится на 4 равных платежа. Первый платёж спишется сразу, остальные — каждые 2 недели.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Это кредит или рассрочка?',
+                                  'Нет. Это сервис оплаты частями без процентов и переплат. Вы платите ровно столько, сколько стоит товар.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Что нужно для оформления?',
+                                  'Только паспортные данные и подтверждение через Госуслуги. Весь процесс занимает пару минут прямо при оформлении заказа.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Можно ли оплатить досрочно?',
+                                  'Да, вы можете погасить оставшиеся платежи досрочно в любой момент в личном кабинете Подели.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Что если я захочу вернуть товар?',
+                                  'Возврат оформляется как обычно — через магазин. Деньги вернутся от сервиса Подели с учётом уже внесённых платежей.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Есть ли ограничения по сумме?',
+                                  'Максимальная сумма заказа для оплаты частями — 30 000 ₽. Минимальная сумма не ограничена.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Как отслеживать график платежей?',
+                                  'График и статус платежей доступен в личном кабинете Подели. Также вы получите уведомления перед каждым списанием.',
+                                ),
+                                _buildFaqItem(
+                                  context,
+                                  'Какие способы оплаты принимаете?',
+                                  'Оплата частями доступна только при оплате картой. Наложенным платежом или по счёту — недоступна.',
+                                ),
                               ],
                             ),
                           ),
@@ -266,12 +400,16 @@ class PodeliSheet extends StatelessWidget {
                     ),
                     Container(
                       padding: EdgeInsets.only(
-                        left: 20, right: 20, top: 12,
+                        left: 20,
+                        right: 20,
+                        top: 12,
                         bottom: 12 + MediaQuery.of(context).padding.bottom,
                       ),
                       decoration: BoxDecoration(
                         color: context.colors.surface,
-                        border: Border(top: BorderSide(color: context.colors.border)),
+                        border: Border(
+                          top: BorderSide(color: context.colors.border),
+                        ),
                       ),
                       child: GradientButton(
                         text: 'К оформлению',
@@ -294,14 +432,32 @@ class PodeliSheet extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(Icons.check_circle_outline, size: 20, color: context.colors.success),
+        Icon(
+          Icons.check_circle_outline,
+          size: 20,
+          color: context.colors.success,
+        ),
         SizedBox(width: 12),
-        Expanded(child: DefaultTextStyle.merge(style: TextStyle(fontSize: 14, color: context.colors.textPrimary, height: 1.4), child: text)),
+        Expanded(
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: 14,
+              color: context.colors.textPrimary,
+              height: 1.4,
+            ),
+            child: text,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildFeatureCard(BuildContext context, {required IconData icon, required String title, required String subtitle}) {
+  Widget _buildFeatureCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+  }) {
     return Container(
       margin: EdgeInsets.only(bottom: 12),
       padding: EdgeInsets.all(14),
@@ -318,9 +474,23 @@ class PodeliSheet extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.colors.textPrimary)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: context.colors.textPrimary,
+                  ),
+                ),
                 SizedBox(height: 4),
-                Text(subtitle, style: TextStyle(fontSize: 12, color: context.colors.textMuted, height: 1.4)),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.colors.textMuted,
+                    height: 1.4,
+                  ),
+                ),
               ],
             ),
           ),
@@ -333,14 +503,35 @@ class PodeliSheet extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Theme(
-        data: ThemeData(dividerColor: Colors.transparent, splashColor: Colors.transparent, highlightColor: Colors.transparent),
+        data: ThemeData(
+          dividerColor: Colors.transparent,
+          splashColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+        ),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
           childrenPadding: EdgeInsets.only(bottom: 12),
-          title: Text(question, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: context.colors.textPrimary)),
-          trailing: Icon(Icons.keyboard_arrow_down, color: context.colors.textMuted),
+          title: Text(
+            question,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: context.colors.textPrimary,
+            ),
+          ),
+          trailing: Icon(
+            Icons.keyboard_arrow_down,
+            color: context.colors.textMuted,
+          ),
           children: [
-            Text(answer, style: TextStyle(fontSize: 13, color: context.colors.textSecondary, height: 1.5)),
+            Text(
+              answer,
+              style: TextStyle(
+                fontSize: 13,
+                color: context.colors.textSecondary,
+                height: 1.5,
+              ),
+            ),
           ],
         ),
       ),

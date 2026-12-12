@@ -41,8 +41,7 @@ class _ProductGalleryState extends State<ProductGallery> {
   int get _totalCount =>
       (widget.videoUrl != null ? 1 : 0) + widget.images.length;
   int get _videoIndex => _hasVideo ? 0 : -1;
-  bool get _hasVideo =>
-      widget.videoUrl != null && widget.videoUrl!.isNotEmpty;
+  bool get _hasVideo => widget.videoUrl != null && widget.videoUrl!.isNotEmpty;
 
   @override
   void initState() {
@@ -94,23 +93,26 @@ class _ProductGalleryState extends State<ProductGallery> {
       ),
     );
 
-    _videoController!.initialize().then((_) {
-      if (!_disposed && mounted) {
-        _safeSetState(() {
-          _videoInitialized = true;
-          _videoLoading = false;
+    _videoController!
+        .initialize()
+        .then((_) {
+          if (!_disposed && mounted) {
+            _safeSetState(() {
+              _videoInitialized = true;
+              _videoLoading = false;
+            });
+            _videoController!.setLooping(true);
+            _videoController!.setVolume(0);
+          }
+        })
+        .catchError((_) {
+          if (!_disposed && mounted) {
+            _safeSetState(() {
+              _videoInitialized = false;
+              _videoLoading = false;
+            });
+          }
         });
-        _videoController!.setLooping(true);
-        _videoController!.setVolume(0);
-      }
-    }).catchError((_) {
-      if (!_disposed && mounted) {
-        _safeSetState(() {
-          _videoInitialized = false;
-          _videoLoading = false;
-        });
-      }
-    });
   }
 
   void _onVideoListener() {
@@ -151,56 +153,58 @@ class _ProductGalleryState extends State<ProductGallery> {
 
     final wasPlaying = _isVideoPlaying;
 
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: Colors.black,
-          body: SafeArea(
-            child: Stack(
-              children: [
-                Center(
-                  child: GestureDetector(
-                    onTap: () {
-                      if (_videoController!.value.isPlaying) {
-                        _videoController!.pause();
-                      } else {
-                        _videoController!.play();
-                      }
-                      setState(() {});
-                    },
-                    child: VideoPlayer(_videoController!),
-                  ),
-                ),
-                Positioned(
-                  top: 16,
-                  left: 16,
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 22,
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute(
+            builder: (_) => Scaffold(
+              backgroundColor: Colors.black,
+              body: SafeArea(
+                child: Stack(
+                  children: [
+                    Center(
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_videoController!.value.isPlaying) {
+                            _videoController!.pause();
+                          } else {
+                            _videoController!.play();
+                          }
+                          setState(() {});
+                        },
+                        child: VideoPlayer(_videoController!),
                       ),
                     ),
-                  ),
+                    Positioned(
+                      top: 16,
+                      left: 16,
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
-    ).then((_) {
-      if (wasPlaying && !_videoController!.value.isPlaying) {
-        _videoController!.play();
-      }
-    });
+        )
+        .then((_) {
+          if (wasPlaying && !_videoController!.value.isPlaying) {
+            _videoController!.play();
+          }
+        });
   }
 
   @override
@@ -240,11 +244,14 @@ class _ProductGalleryState extends State<ProductGallery> {
                   fullscreenDialog: true,
                   builder: (_) => PhotoViewScreen(
                     images: widget.images
-                        .map((url) => CdnService.imageUrl(
-                              url.replaceAll('_detail.webp', '.webp')
-                                  .replaceAll('_card.webp', '.webp')
-                                  .replaceAll('_thumb.webp', '.webp'),
-                            ))
+                        .map(
+                          (url) => CdnService.imageUrl(
+                            url
+                                .replaceAll('_detail.webp', '.webp')
+                                .replaceAll('_card.webp', '.webp')
+                                .replaceAll('_thumb.webp', '.webp'),
+                          ),
+                        )
                         .toList(),
                     initialIndex: _hasVideo ? _currentPage - 1 : _currentPage,
                   ),
@@ -261,35 +268,35 @@ class _ProductGalleryState extends State<ProductGallery> {
                   height: screenWidth * 1.35,
                   color: context.colors.surfaceAlt,
                   child: PageView.builder(
-                      controller: _pageController,
-                      onPageChanged: (index) {
-                        _safeSetState(() {
-                          _currentPage = index;
-                          _zoomed = false;
-                          _zoomController.value = Matrix4.identity();
-                        });
-                        if (index != _videoIndex && _isVideoPlaying) {
-                          _videoController?.pause();
-                          _safeSetState(() => _isVideoPlaying = false);
-                        }
-                      },
-                      itemCount: _totalCount,
-                      itemBuilder: (context, index) {
-                        if (_hasVideo && index == _videoIndex) {
-                          return _buildVideoSlide();
-                        }
-                        final imageIndex = _hasVideo ? index - 1 : index;
-                        final url = widget.images[imageIndex];
+                    controller: _pageController,
+                    onPageChanged: (index) {
+                      _safeSetState(() {
+                        _currentPage = index;
+                        _zoomed = false;
+                        _zoomController.value = Matrix4.identity();
+                      });
+                      if (index != _videoIndex && _isVideoPlaying) {
+                        _videoController?.pause();
+                        _safeSetState(() => _isVideoPlaying = false);
+                      }
+                    },
+                    itemCount: _totalCount,
+                    itemBuilder: (context, index) {
+                      if (_hasVideo && index == _videoIndex) {
+                        return _buildVideoSlide();
+                      }
+                      final imageIndex = _hasVideo ? index - 1 : index;
+                      final url = widget.images[imageIndex];
 
-                        return ImageLoader(
-                          imageUrl: url,
-                          width: screenWidth,
-                          height: screenWidth * 1.35,
-                          borderRadius: 0,
-                          errorIcon: Icons.broken_image,
-                        );
-                      },
-                    ),
+                      return ImageLoader(
+                        imageUrl: url,
+                        width: screenWidth,
+                        height: screenWidth * 1.35,
+                        borderRadius: 0,
+                        errorIcon: Icons.broken_image,
+                      );
+                    },
+                  ),
                 ),
                 if (widget.salePercent != null && widget.salePercent! > 0)
                   Positioned(
@@ -394,7 +401,11 @@ class _ProductGalleryState extends State<ProductGallery> {
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.play_circle_outline, color: Colors.white, size: 14),
+                  Icon(
+                    Icons.play_circle_outline,
+                    color: Colors.white,
+                    size: 14,
+                  ),
                   SizedBox(width: 4),
                   Text(
                     'Видео',
@@ -466,8 +477,9 @@ class _ProductGalleryState extends State<ProductGallery> {
                 GestureDetector(
                   onTap: () {
                     if (_videoController != null) {
-                      final newVolume =
-                          _videoController!.value.volume > 0 ? 0.0 : 1.0;
+                      final newVolume = _videoController!.value.volume > 0
+                          ? 0.0
+                          : 1.0;
                       _videoController!.setVolume(newVolume);
                       _safeSetState(() {});
                     }

@@ -131,7 +131,9 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> {
             width: widget.size,
             height: widget.size,
             decoration: BoxDecoration(
-              color: widget.backgroundColor ?? context.colors.surface.withValues(alpha: 0.85),
+              color:
+                  widget.backgroundColor ??
+                  context.colors.surface.withValues(alpha: 0.85),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(

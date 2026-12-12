@@ -142,8 +142,11 @@ class PromotionService {
       }
     }
 
-    allUnits.sort((a, b) =>
-        (a['effective_price'] as double).compareTo(b['effective_price'] as double));
+    allUnits.sort(
+      (a, b) => (a['effective_price'] as double).compareTo(
+        b['effective_price'] as double,
+      ),
+    );
 
     double discount = 0;
     for (int i = 0; i < freeCount; i++) {

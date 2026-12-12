@@ -29,7 +29,7 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
       final prefs = await SharedPreferences.getInstance();
       _isLoggedIn = prefs.getBool('isLoggedIn') ?? false;
       final cached = prefs.getString('cached_qr_card');
-      
+
       if (_isLoggedIn && cached != null && cached.isNotEmpty && mounted) {
         setState(() {
           _qrData = cached;
@@ -44,10 +44,10 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-        _hasCard = false;
-        _qrData = null;
-        _isLoggedIn = false;
-      });
+          _hasCard = false;
+          _qrData = null;
+          _isLoggedIn = false;
+        });
       }
     }
   }
@@ -77,45 +77,75 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
             children: [
               if (_hasCard) ...[
                 const SizedBox(height: 16),
-                const Text('Б•Карта', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
+                const Text(
+                  'Б•Карта',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
                 const Spacer(),
               ] else
                 const Spacer(),
-              
+
               if (_hasCard && _qrData != null) ...[
                 Container(
-                  width: 220, height: 220,
+                  width: 220,
+                  height: 220,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 10))],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
+                      ),
+                    ],
                   ),
-                  child: QrImageView(data: _qrData!, version: QrVersions.auto, size: 196, backgroundColor: Colors.white),
+                  child: QrImageView(
+                    data: _qrData!,
+                    version: QrVersions.auto,
+                    size: 196,
+                    backgroundColor: Colors.white,
+                  ),
                 ),
                 const Spacer(),
               ],
-              
+
               if (!_hasCard)
                 const Padding(
                   padding: EdgeInsets.only(bottom: 20),
                   child: Text(
                     'Вы не в сети',
-                    style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                 ),
-              
+
               Container(
                 margin: EdgeInsets.symmetric(horizontal: _hasCard ? 24 : 32),
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: _hasCard ? 12 : 20),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: _hasCard ? 12 : 20,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(_hasCard ? 12 : 16),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.wifi_off, color: Colors.white70, size: _hasCard ? 20 : 28),
+                    Icon(
+                      Icons.wifi_off,
+                      color: Colors.white70,
+                      size: _hasCard ? 20 : 28,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -123,43 +153,82 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                         style: TextStyle(
                           color: Colors.white70,
                           fontSize: _hasCard ? 13 : 17,
-                          fontWeight: _hasCard ? FontWeight.w400 : FontWeight.w500,
+                          fontWeight: _hasCard
+                              ? FontWeight.w400
+                              : FontWeight.w500,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              
+
               if (_hasCard) ...[
                 const SizedBox(height: 40),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 30),
-                  child: Text('Связь пропала, но выгода осталась', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700), textAlign: TextAlign.center),
+                  child: Text(
+                    'Связь пропала, но выгода осталась',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
                 SizedBox(height: 12),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 30),
-                  child: Text('Б•Карта доступна для начисления и списания. Проверьте подключение и обновите страницу.', style: TextStyle(color: Colors.white70, fontSize: 15, height: 1.5), textAlign: TextAlign.center),
+                  child: Text(
+                    'Б•Карта доступна для начисления и списания. Проверьте подключение и обновите страницу.',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontSize: 15,
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ],
-              
+
               SizedBox(height: 32),
-              
+
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 40),
                 child: SizedBox(
-                  width: double.infinity, height: 52,
+                  width: double.infinity,
+                  height: 52,
                   child: ElevatedButton(
                     onPressed: _isChecking ? null : _retryConnection,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: context.colors.brand, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)), elevation: 0),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: context.colors.brand,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      elevation: 0,
+                    ),
                     child: _isChecking
-                        ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(color: context.colors.brand, strokeWidth: 2.5))
-                        : const Text('Обновить страницу', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                        ? SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                              color: context.colors.brand,
+                              strokeWidth: 2.5,
+                            ),
+                          )
+                        : const Text(
+                            'Обновить страницу',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                   ),
                 ),
               ),
-              
+
               const Spacer(),
             ],
           ),

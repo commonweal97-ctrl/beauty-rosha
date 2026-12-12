@@ -12,7 +12,7 @@ import '../core/app_colors.dart';
 /// - Делегирование всей бизнес-логики в PushPermissionService
 class PushPermissionDialog extends StatefulWidget {
   final VoidCallback? onDismiss;
-  
+
   const PushPermissionDialog({super.key, this.onDismiss});
 
   @override
@@ -21,64 +21,63 @@ class PushPermissionDialog extends StatefulWidget {
 
 class _PushPermissionDialogState extends State<PushPermissionDialog>
     with SingleTickerProviderStateMixin {
-  
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  
+
   @override
   void initState() {
     super.initState();
-    
+
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    
+
     _fadeAnimation = CurvedAnimation(
       parent: _animationController,
       curve: Curves.easeOut,
     );
-    
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutCubic,
-    ));
-    
+
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+
     _animationController.forward();
     PushPermissionService.saveLastShown();
   }
-  
+
   Future<void> _enableAllNotifications() async {
     await _animationController.reverse();
-    
+
     if (mounted) {
       Navigator.of(context).pop(PushDialogResult.enable);
     }
   }
-  
+
   Future<void> _setupLater() async {
     await PushPermissionService.saveLastDismissed();
     await _animationController.reverse();
-    
+
     if (mounted) {
       Navigator.of(context).pop(PushDialogResult.later);
     }
   }
-  
+
   Future<void> _closeDialog() async {
     await PushPermissionService.saveLastDismissed();
     await _animationController.reverse();
-    
+
     if (mounted) {
       Navigator.of(context).pop(PushDialogResult.dismiss);
       widget.onDismiss?.call();
     }
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
@@ -104,16 +103,13 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        context.colors.textPrimary,
-                        Color(0xFF2D2D2D),
-                      ],
+                      colors: [context.colors.textPrimary, Color(0xFF2D2D2D)],
                     ),
                   ),
                 );
               },
             ),
-            
+
             // Градиент для улучшения читаемости текста
             Positioned(
               bottom: 0,
@@ -137,7 +133,7 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                 ),
               ),
             ),
-            
+
             // Контент
             SafeArea(
               child: Column(
@@ -166,9 +162,9 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                       ),
                     ),
                   ),
-                  
+
                   const Spacer(),
-                  
+
                   // Нижняя панель с текстом и кнопками
                   SlideTransition(
                     position: _slideAnimation,
@@ -188,9 +184,9 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                               letterSpacing: -0.5,
                             ),
                           ),
-                          
+
                           SizedBox(height: 24),
-                          
+
                           SizedBox(
                             width: double.infinity,
                             height: 56,
@@ -213,9 +209,9 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                               ),
                             ),
                           ),
-                          
+
                           const SizedBox(height: 12),
-                          
+
                           SizedBox(
                             width: double.infinity,
                             height: 56,
@@ -240,7 +236,7 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                               ),
                             ),
                           ),
-                          
+
                           const SizedBox(height: 8),
                         ],
                       ),
@@ -257,8 +253,4 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
 }
 
 /// Результат взаимодействия с диалогом
-enum PushDialogResult {
-  enable,
-  later,
-  dismiss,
-}
+enum PushDialogResult { enable, later, dismiss }

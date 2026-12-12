@@ -6,16 +6,20 @@ import '../../models/product_detail.dart';
 class ProductAboutPanel extends StatelessWidget {
   final ProductDetail product;
 
-  const ProductAboutPanel({
-    super.key,
-    required this.product,
-  });
+  const ProductAboutPanel({super.key, required this.product});
 
   static const _labels = {
-    'Цвет': 'Цвет', 'Объем': 'Объем', 'Страна производства': 'Страна',
-    'Бренд': 'Бренд', 'Состав': 'Состав', 'Гарантия': 'Гарантия',
-    'cvet': 'Цвет', 'obem': 'Объем', 'strana': 'Страна',
-    'sostav': 'Состав', 'garantia': 'Гарантия',
+    'Цвет': 'Цвет',
+    'Объем': 'Объем',
+    'Страна производства': 'Страна',
+    'Бренд': 'Бренд',
+    'Состав': 'Состав',
+    'Гарантия': 'Гарантия',
+    'cvet': 'Цвет',
+    'obem': 'Объем',
+    'strana': 'Страна',
+    'sostav': 'Состав',
+    'garantia': 'Гарантия',
   };
 
   @override
@@ -42,7 +46,7 @@ class ProductAboutPanel extends StatelessWidget {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              
+
               // Заголовок
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -66,15 +70,19 @@ class ProductAboutPanel extends StatelessWidget {
                           color: context.colors.surfaceAlt,
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(Icons.close, size: 18, color: context.colors.textMuted),
+                        child: Icon(
+                          Icons.close,
+                          size: 18,
+                          color: context.colors.textMuted,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              
+
               const SizedBox(height: 16),
-              
+
               // Содержимое
               Expanded(
                 child: ListView(
@@ -82,7 +90,8 @@ class ProductAboutPanel extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   children: [
                     // Описание
-                    if (product.description != null && product.description!.isNotEmpty) ...[
+                    if (product.description != null &&
+                        product.description!.isNotEmpty) ...[
                       Text(
                         'Описание',
                         style: TextStyle(
@@ -102,7 +111,7 @@ class ProductAboutPanel extends StatelessWidget {
                       ),
                       const SizedBox(height: 24),
                     ],
-                    
+
                     // Характеристики
                     Text(
                       'Характеристики',
@@ -113,19 +122,25 @@ class ProductAboutPanel extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    
+
                     if (product.attributes != null)
                       ...product.attributes!.entries
-                          .where((e) => e.value != null && e.value.toString().isNotEmpty)
-                          .map((entry) => _buildSpecRow(
-                                context,
-                                _labels[entry.key] ?? entry.key,
-                                entry.value.toString(),
-                              )),
-                    
+                          .where(
+                            (e) =>
+                                e.value != null &&
+                                e.value.toString().isNotEmpty,
+                          )
+                          .map(
+                            (entry) => _buildSpecRow(
+                              context,
+                              _labels[entry.key] ?? entry.key,
+                              entry.value.toString(),
+                            ),
+                          ),
+
                     if (product.sku != null)
                       _buildSpecRow(context, 'Артикул', product.sku!),
-                    
+
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -147,10 +162,7 @@ class ProductAboutPanel extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: TextStyle(
-                fontSize: 14,
-                color: context.colors.textMuted,
-              ),
+              style: TextStyle(fontSize: 14, color: context.colors.textMuted),
             ),
           ),
           Expanded(

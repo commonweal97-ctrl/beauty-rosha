@@ -81,10 +81,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       _notificationService.clearBadge();
       _notificationService.markAllAsRead().then((success) {
         if (!success) {
-          AppLogger.warning(
-            _logTag,
-            'markAllAsRead returned false (resume)',
-          );
+          AppLogger.warning(_logTag, 'markAllAsRead returned false (resume)');
         }
       });
       Future.microtask(() {
@@ -119,9 +116,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
 
         final notifications = rawList is List
             ? rawList
-                .whereType<Map>()
-                .map((n) => Map<String, dynamic>.from(n))
-                .toList()
+                  .whereType<Map>()
+                  .map((n) => Map<String, dynamic>.from(n))
+                  .toList()
             : <Map<String, dynamic>>[];
 
         setState(() {
@@ -160,19 +157,15 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     if (link.contains('/profile#')) {
       final fragment = uri.fragment;
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ProfileScreen(initialTab: fragment),
-        ),
+        MaterialPageRoute(builder: (_) => ProfileScreen(initialTab: fragment)),
       );
       return;
     }
 
     if (link == '/profile' || link.endsWith('/profile')) {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const ProfileScreen(),
-        ),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
       return;
     }
 
@@ -209,9 +202,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     }
 
     if (link.contains('#support') || link == '/profile#support') {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SupportScreen()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const SupportScreen()));
       return;
     }
 
@@ -236,9 +229,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           return;
         }
       }
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const SupportScreen()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const SupportScreen()));
       return;
     }
 
@@ -307,8 +300,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     });
 
     try {
-      final success =
-          await _notificationService.deleteNotification(notificationId);
+      final success = await _notificationService.deleteNotification(
+        notificationId,
+      );
       if (!success && mounted) {
         _refreshNotifications();
         _showErrorSnackbar('Не удалось удалить уведомление');
@@ -337,10 +331,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     if (idsToDelete.isNotEmpty) {
       _notificationService.deleteNotifications(idsToDelete).then((success) {
         if (!success) {
-          AppLogger.warning(
-            _logTag,
-            'deleteNotifications returned false',
-          );
+          AppLogger.warning(_logTag, 'deleteNotifications returned false');
         }
       });
     }
@@ -381,14 +372,12 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            Theme.of(context).brightness == Brightness.dark
-                ? Brightness.light
-                : Brightness.dark,
-        statusBarBrightness:
-            Theme.of(context).brightness == Brightness.dark
-                ? Brightness.dark
-                : Brightness.light,
+        statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
       ),
       child: GestureDetector(
         onHorizontalDragEnd: (details) {
@@ -523,9 +512,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
-                child: CircularProgressIndicator(
-                  color: context.colors.brand,
-                ),
+                child: CircularProgressIndicator(color: context.colors.brand),
               ),
             );
           }
@@ -555,13 +542,12 @@ class _NotificationsScreenState extends State<NotificationsScreen>
             : (isUnread ? context.colors.brandLight : context.colors.surface),
         borderRadius: BorderRadius.circular(14),
         border: isDeleting
-            ? Border.all(
-                color: context.colors.error.withValues(alpha: 0.3),
-              )
+            ? Border.all(color: context.colors.error.withValues(alpha: 0.3))
             : (isUnread
-                ? Border.all(
-                    color: context.colors.brand.withValues(alpha: 0.15))
-                : null),
+                  ? Border.all(
+                      color: context.colors.brand.withValues(alpha: 0.15),
+                    )
+                  : null),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -620,8 +606,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                       title,
                       style: TextStyle(
                         fontSize: 17,
-                        fontWeight:
-                            isUnread ? FontWeight.w700 : FontWeight.w600,
+                        fontWeight: isUnread
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                         color: context.colors.textPrimary,
                         height: 1.4,
                       ),
@@ -743,9 +730,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         content: Text(message),
         backgroundColor: context.colors.textPrimary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -808,8 +793,7 @@ class _DeleteProgressIndicatorState extends State<_DeleteProgressIndicator>
             value: 1.0 - _controller.value,
             strokeWidth: 2.5,
             backgroundColor: Colors.transparent,
-            valueColor:
-                AlwaysStoppedAnimation<Color>(context.colors.error),
+            valueColor: AlwaysStoppedAnimation<Color>(context.colors.error),
           ),
         );
       },

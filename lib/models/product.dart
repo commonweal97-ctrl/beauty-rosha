@@ -107,14 +107,18 @@ class Product {
       reviewCount: json['review_count'] ?? 0,
       attributes: attributes,
       // Ozon-fix: badge — строка (text), fallback из badges.text (для /api/search).
-      badge: json['badge'] ?? (json['badges'] is Map ? json['badges']['text'] : null),
-      badgeColor: json['badges'] is Map ? json['badges']['color']?.toString() : null,
-      videoUrl: videoUrl,
-      saleDateFrom: json['sale_date_from'] != null 
-          ? DateTime.tryParse(json['sale_date_from'].toString()) 
+      badge:
+          json['badge'] ??
+          (json['badges'] is Map ? json['badges']['text'] : null),
+      badgeColor: json['badges'] is Map
+          ? json['badges']['color']?.toString()
           : null,
-      saleDateTo: json['sale_date_to'] != null 
-          ? DateTime.tryParse(json['sale_date_to'].toString()) 
+      videoUrl: videoUrl,
+      saleDateFrom: json['sale_date_from'] != null
+          ? DateTime.tryParse(json['sale_date_from'].toString())
+          : null,
+      saleDateTo: json['sale_date_to'] != null
+          ? DateTime.tryParse(json['sale_date_to'].toString())
           : null,
     );
   }
@@ -150,18 +154,16 @@ class Product {
   bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
   bool get inStock => stock > 0;
   bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
-  
+
   // 🔥 Есть ли действующая акция со сроком
-  bool get hasActiveSaleDate => hasSale && saleDateTo != null && saleDateTo!.isAfter(DateTime.now());
+  bool get hasActiveSaleDate =>
+      hasSale && saleDateTo != null && saleDateTo!.isAfter(DateTime.now());
   DateTime? get saleEndDate => saleDateTo;
 
   // 🔥 ВИДЕО ДЛЯ ВОСПРОИЗВЕДЕНИЯ — всегда основной домен
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
-    return videoUrl!.replaceFirst(
-      ApiConfig.cdnUrl,
-      ApiConfig.baseUrl,
-    );
+    return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
   }
 
   double get effectivePrice {
@@ -228,7 +230,7 @@ class Product {
     }
     return '';
   }
-  
+
   // 🔥 Возвращает все изображения с CDN
   List<String> get allImagesCdn {
     return allImages.map((img) => CdnService.imageUrl(img)).toList();

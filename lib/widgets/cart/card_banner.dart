@@ -23,23 +23,20 @@ class CardBanner extends StatelessWidget {
         checkedCount: c.checkedIds.length,
       ),
     );
-    
+
     if (cart.checkedCount == 0) return const SizedBox.shrink();
     if (cart.cardStatus == 'active') return const SizedBox.shrink();
-    
-    final isLoggedIn = context.select<AuthProvider, bool>(
-      (a) => a.isLoggedIn,
-    );
-    
-    
+
+    final isLoggedIn = context.select<AuthProvider, bool>((a) => a.isLoggedIn);
+
     final isPendingCart = cart.hasCard && cart.cardStatus == 'pending_cart';
-    
+
     if (cart.hasCard && cart.cardDiscount <= 0) return const SizedBox.shrink();
-    
+
     final potentialDiscount = (cart.totalOldPrice * 0.05).roundToDouble();
-    
+
     if (!cart.hasCard && potentialDiscount <= 0) return const SizedBox.shrink();
-    
+
     return GestureDetector(
       onTap: () {
         if (!isLoggedIn) {
@@ -121,14 +118,13 @@ class CardBanner extends StatelessWidget {
               ),
             ),
             if (isPendingCart)
-              Icon(
-                Icons.check_circle,
-                color: context.colors.success,
-                size: 20,
-              )
+              Icon(Icons.check_circle, color: context.colors.success, size: 20)
             else
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: context.colors.brand.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -147,7 +143,6 @@ class CardBanner extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _CardBannerData {
@@ -176,5 +171,10 @@ class _CardBannerData {
           checkedCount == other.checkedCount;
 
   @override
-  int get hashCode => hasCard.hashCode ^ cardStatus.hashCode ^ cardDiscount.hashCode ^ totalOldPrice.hashCode ^ checkedCount.hashCode;
+  int get hashCode =>
+      hasCard.hashCode ^
+      cardStatus.hashCode ^
+      cardDiscount.hashCode ^
+      totalOldPrice.hashCode ^
+      checkedCount.hashCode;
 }

@@ -57,7 +57,8 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
       _loadItems();
     }
   }
@@ -65,7 +66,10 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   Future<void> _loadItems({bool refresh = false}) async {
     if (!_initialLoad && (!_hasMore || _isLoading)) return;
     if (refresh) {
-      _page = 1; _hasMore = true; _initialLoad = true; _items = [];
+      _page = 1;
+      _hasMore = true;
+      _initialLoad = true;
+      _items = [];
     }
     setState(() => _isLoading = true);
     try {
@@ -76,7 +80,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         inStock: _stock == 'in_stock',
         source: 'all',
         brand: _brand,
-        search: _searchController.text.isNotEmpty ? _searchController.text : null,
+        search: _searchController.text.isNotEmpty
+            ? _searchController.text
+            : null,
       );
       if (!mounted) return;
       setState(() {
@@ -92,23 +98,34 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         _initialLoad = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _isLoading = false; _initialLoad = false; });
+      if (mounted)
+        setState(() {
+          _isLoading = false;
+          _initialLoad = false;
+        });
     }
   }
 
   String _pluralItems(int n) {
     final m10 = n % 10, m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) return 'товара';
+    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100))
+      return 'товара';
     return 'товаров';
   }
 
-  String _sortLabel() => _sortOptions.firstWhere((s) => s['key'] == _sort, orElse: () => _sortOptions[0])['label']!;
+  String _sortLabel() => _sortOptions.firstWhere(
+    (s) => s['key'] == _sort,
+    orElse: () => _sortOptions[0],
+  )['label']!;
   String _stockLabel() {
     switch (_stock) {
-      case 'in_stock': return 'В наличии';
-      case 'out_of_stock': return 'Не в наличии';
-      default: return 'Все';
+      case 'in_stock':
+        return 'В наличии';
+      case 'out_of_stock':
+        return 'Не в наличии';
+      default:
+        return 'Все';
     }
   }
 
@@ -131,7 +148,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                     slivers: [
                       // 🔥 Отступ от хедера
                       SliverToBoxAdapter(child: SizedBox(height: 20)),
-                      
+
                       // 🔥 Блок поиска
                       SliverToBoxAdapter(
                         child: Container(
@@ -142,7 +159,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                             decoration: BoxDecoration(
                               color: context.colors.surfaceAlt,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: context.colors.surfaceAlt),
+                              border: Border.all(
+                                color: context.colors.surfaceAlt,
+                              ),
                             ),
                             child: TextField(
                               controller: _searchController,
@@ -151,23 +170,42 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                 _hasMore = true;
                                 _loadItems(refresh: true);
                               },
-                              onChanged: (value) { if (value.isEmpty) { _initialLoad = true; _hasMore = true; _loadItems(refresh: true); } },
+                              onChanged: (value) {
+                                if (value.isEmpty) {
+                                  _initialLoad = true;
+                                  _hasMore = true;
+                                  _loadItems(refresh: true);
+                                }
+                              },
                               style: TextStyle(fontSize: 15),
                               decoration: InputDecoration(
                                 hintText: 'Название, артикул, бренд, цвет',
-                                hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 14),
-                                prefixIcon: Icon(Icons.search, color: context.colors.textMuted, size: 22),
+                                hintStyle: TextStyle(
+                                  color: context.colors.textDisabled,
+                                  fontSize: 14,
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: context.colors.textMuted,
+                                  size: 22,
+                                ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                                contentPadding: EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
                                 suffixIcon: _searchController.text.isNotEmpty
                                     ? GestureDetector(
-                                        onTap: () { 
-                                          _searchController.clear(); 
-                                          _initialLoad = true; 
-                                          _hasMore = true; 
-                                          _loadItems(refresh: true); 
-                                        }, 
-                                        child: Icon(Icons.close, size: 18, color: context.colors.textMuted),
+                                        onTap: () {
+                                          _searchController.clear();
+                                          _initialLoad = true;
+                                          _hasMore = true;
+                                          _loadItems(refresh: true);
+                                        },
+                                        child: Icon(
+                                          Icons.close,
+                                          size: 18,
+                                          color: context.colors.textMuted,
+                                        ),
                                       )
                                     : null,
                               ),
@@ -186,19 +224,35 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                             children: [
                               Expanded(
                                 child: _buildStatItem(
-                                  CustomPaint(size: const Size(28, 26), painter: _StarPainter(color: context.colors.brand)),
+                                  CustomPaint(
+                                    size: const Size(28, 26),
+                                    painter: _StarPainter(
+                                      color: context.colors.brand,
+                                    ),
+                                  ),
                                   '${_stats!.ratedCount}',
                                   'Оценено',
-                                  () => MainShell.push(context, const ReviewsScreen(initialTab: 0)),
+                                  () => MainShell.push(
+                                    context,
+                                    const ReviewsScreen(initialTab: 0),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: _buildStatItem(
-                                  CustomPaint(size: const Size(28, 26), painter: _StarBorderPainter(color: context.colors.brand)),
+                                  CustomPaint(
+                                    size: const Size(28, 26),
+                                    painter: _StarBorderPainter(
+                                      color: context.colors.brand,
+                                    ),
+                                  ),
                                   '${_stats!.unratedCount}',
                                   'Ждут оценки',
-                                  () => MainShell.push(context, const ReviewsScreen(initialTab: 1)),
+                                  () => MainShell.push(
+                                    context,
+                                    const ReviewsScreen(initialTab: 1),
+                                  ),
                                 ),
                               ),
                             ],
@@ -218,11 +272,23 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                             scrollDirection: Axis.horizontal,
                             child: Row(
                               children: [
-                                _buildFilterChip(_sortLabel(), true, _showSortSheet),
+                                _buildFilterChip(
+                                  _sortLabel(),
+                                  true,
+                                  _showSortSheet,
+                                ),
                                 SizedBox(width: 8),
-                                _buildFilterChip(_stockLabel(), true, _showStockSheet),
+                                _buildFilterChip(
+                                  _stockLabel(),
+                                  true,
+                                  _showStockSheet,
+                                ),
                                 SizedBox(width: 8),
-                                _buildFilterChip(_brand ?? 'Бренд', _brand != null, () => _showBrandSheet()),
+                                _buildFilterChip(
+                                  _brand ?? 'Бренд',
+                                  _brand != null,
+                                  () => _showBrandSheet(),
+                                ),
                               ],
                             ),
                           ),
@@ -231,26 +297,67 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
 
                       // 🔥 Товары
                       _isLoading && _items.isEmpty
-                          ? SliverFillRemaining(child: Center(child: CircularProgressIndicator(color: context.colors.brand)))
-                          : _items.isEmpty
-                              ? SliverFillRemaining(child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.shopping_bag_outlined, size: 64, color: context.colors.textDisabled), SizedBox(height: 16), Text('Нет купленных товаров', style: TextStyle(fontSize: 16, color: context.colors.textMuted))])))
-                              : SliverPadding(
-                                  padding: EdgeInsets.only(bottom: 100 + bottomPadding),
-                                  sliver: SliverGrid(
-                                    gridDelegate: const AdaptiveProductGridDelegate(crossAxisCount: 2, crossAxisSpacing: 1, mainAxisSpacing: 1, contentHeight: 90),
-                                    delegate: SliverChildBuilderDelegate(
-                                      (context, index) {
-                                        if (index >= _items.length) return const ProductCardSkeleton();
-                                        final item = _items[index];
-                                        return GestureDetector(
-                                          onTap: () => MainShell.push(context, ProductDetailScreen(slug: item.product.slug)),
-                                          child: ProductCard(product: item.product),
-                                        );
-                                      },
-                                      childCount: _items.length + (_isLoading ? 4 : 0),
-                                    ),
-                                  ),
+                          ? SliverFillRemaining(
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  color: context.colors.brand,
                                 ),
+                              ),
+                            )
+                          : _items.isEmpty
+                          ? SliverFillRemaining(
+                              child: Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.shopping_bag_outlined,
+                                      size: 64,
+                                      color: context.colors.textDisabled,
+                                    ),
+                                    SizedBox(height: 16),
+                                    Text(
+                                      'Нет купленных товаров',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: context.colors.textMuted,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : SliverPadding(
+                              padding: EdgeInsets.only(
+                                bottom: 100 + bottomPadding,
+                              ),
+                              sliver: SliverGrid(
+                                gridDelegate: const AdaptiveProductGridDelegate(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 1,
+                                  mainAxisSpacing: 1,
+                                  contentHeight: 90,
+                                ),
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    if (index >= _items.length)
+                                      return const ProductCardSkeleton();
+                                    final item = _items[index];
+                                    return GestureDetector(
+                                      onTap: () => MainShell.push(
+                                        context,
+                                        ProductDetailScreen(
+                                          slug: item.product.slug,
+                                        ),
+                                      ),
+                                      child: ProductCard(product: item.product),
+                                    );
+                                  },
+                                  childCount:
+                                      _items.length + (_isLoading ? 4 : 0),
+                                ),
+                              ),
+                            ),
                     ],
                   ),
                 ),
@@ -259,21 +366,25 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
           ),
           // 🔥 Хедер
           Positioned(
-            top: 0, left: 0, right: 0,
+            top: 0,
+            left: 0,
+            right: 0,
             child: AnnotatedRegion<SystemUiOverlayStyle>(
               value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          statusBarBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.dark
-                  : Brightness.light,
-        ),
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness:
+                    Theme.of(context).brightness == Brightness.dark
+                    ? Brightness.light
+                    : Brightness.dark,
+                statusBarBrightness:
+                    Theme.of(context).brightness == Brightness.dark
+                    ? Brightness.dark
+                    : Brightness.light,
+              ),
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
                 child: Container(
                   padding: EdgeInsets.only(top: topPadding, bottom: 12),
                   color: context.colors.surface,
@@ -281,10 +392,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                     children: [
                       SizedBox(width: 8),
                       IconButton(
-                        icon: Icon(Icons.arrow_back, color: context.colors.error, size: 22),
+                        icon: Icon(
+                          Icons.arrow_back,
+                          color: context.colors.error,
+                          size: 22,
+                        ),
                         onPressed: () => Navigator.pop(context),
                         padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                        constraints: BoxConstraints(
+                          minWidth: 40,
+                          minHeight: 40,
+                        ),
                       ),
                       Expanded(
                         child: Column(
@@ -293,11 +411,18 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                             Text(
                               'Купленные товары',
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: context.colors.textPrimary,
+                              ),
                             ),
                             Text(
                               '${_items.length} ${_pluralItems(_items.length)}',
-                              style: TextStyle(fontSize: 13, color: context.colors.textMuted),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: context.colors.textMuted,
+                              ),
                             ),
                           ],
                         ),
@@ -312,16 +437,19 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
           Positioned(
             bottom: bottomPadding + 20,
             right: 40,
-            child: ScrollToTopButton(
-              scrollController: _scrollController,
-            ),
+            child: ScrollToTopButton(scrollController: _scrollController),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatItem(Widget customIcon, String count, String label, VoidCallback onTap) {
+  Widget _buildStatItem(
+    Widget customIcon,
+    String count,
+    String label,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -334,9 +462,19 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
           children: [
             customIcon,
             SizedBox(height: 8),
-            Text(count, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+            Text(
+              count,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: context.colors.textPrimary,
+              ),
+            ),
             SizedBox(height: 2),
-            Text(label, style: TextStyle(fontSize: 11, color: context.colors.textMuted)),
+            Text(
+              label,
+              style: TextStyle(fontSize: 11, color: context.colors.textMuted),
+            ),
           ],
         ),
       ),
@@ -351,13 +489,29 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         decoration: BoxDecoration(
           color: isActive ? context.colors.brand : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isActive ? context.colors.brand : context.colors.border),
+          border: Border.all(
+            color: isActive ? context.colors.brand : context.colors.border,
+          ),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isActive ? Colors.white : context.colors.textSecondary)),
-          SizedBox(width: 4),
-          Icon(isActive ? Icons.close : Icons.keyboard_arrow_down, size: 16, color: isActive ? Colors.white : context.colors.textMuted),
-        ]),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: isActive ? Colors.white : context.colors.textSecondary,
+              ),
+            ),
+            SizedBox(width: 4),
+            Icon(
+              isActive ? Icons.close : Icons.keyboard_arrow_down,
+              size: 16,
+              color: isActive ? Colors.white : context.colors.textMuted,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -368,22 +522,73 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        decoration: BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         padding: EdgeInsets.all(20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: context.colors.border, borderRadius: BorderRadius.circular(2)))),
-          SizedBox(height: 20),
-          Text('Сортировка', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          SizedBox(height: 16),
-          ..._sortOptions.map((s) => GestureDetector(
-            onTap: () { Navigator.pop(ctx); setState(() => _sort = s['key']!); _loadItems(refresh: true); },
-            child: Container(
-              padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-              decoration: BoxDecoration(color: _sort == s['key'] ? context.colors.brandLight : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [Text(s['label']!, style: TextStyle(fontSize: 15, fontWeight: _sort == s['key'] ? FontWeight.w600 : FontWeight.w400, color: _sort == s['key'] ? context.colors.brand : context.colors.textPrimary)), if (_sort == s['key']) Spacer(), if (_sort == s['key']) Icon(Icons.check, color: context.colors.brand, size: 20)]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.colors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
             ),
-          )),
-        ]),
+            SizedBox(height: 20),
+            Text(
+              'Сортировка',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: 16),
+            ..._sortOptions.map(
+              (s) => GestureDetector(
+                onTap: () {
+                  Navigator.pop(ctx);
+                  setState(() => _sort = s['key']!);
+                  _loadItems(refresh: true);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: _sort == s['key']
+                        ? context.colors.brandLight
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        s['label']!,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: _sort == s['key']
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: _sort == s['key']
+                              ? context.colors.brand
+                              : context.colors.textPrimary,
+                        ),
+                      ),
+                      if (_sort == s['key']) Spacer(),
+                      if (_sort == s['key'])
+                        Icon(
+                          Icons.check,
+                          color: context.colors.brand,
+                          size: 20,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -394,30 +599,84 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
-        decoration: BoxDecoration(color: context.colors.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        decoration: BoxDecoration(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         padding: EdgeInsets.all(20),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Center(child: Container(width: 40, height: 4, decoration: BoxDecoration(color: context.colors.border, borderRadius: BorderRadius.circular(2)))),
-          SizedBox(height: 20),
-          Text('Наличие', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-          SizedBox(height: 16),
-          ...['all', 'in_stock', 'out_of_stock'].map((key) {
-            String label;
-            switch (key) {
-              case 'in_stock': label = 'В наличии'; break;
-              case 'out_of_stock': label = 'Не в наличии'; break;
-              default: label = 'Все';
-            }
-            return GestureDetector(
-              onTap: () { Navigator.pop(ctx); setState(() => _stock = key); _loadItems(refresh: true); },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Center(
               child: Container(
-                padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-                decoration: BoxDecoration(color: _stock == key ? context.colors.brandLight : Colors.transparent, borderRadius: BorderRadius.circular(12)),
-                child: Row(children: [Text(label, style: TextStyle(fontSize: 15, fontWeight: _stock == key ? FontWeight.w600 : FontWeight.w400, color: _stock == key ? context.colors.brand : context.colors.textPrimary)), if (_stock == key) Spacer(), if (_stock == key) Icon(Icons.check, color: context.colors.brand, size: 20)]),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: context.colors.border,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            );
-          }),
-        ]),
+            ),
+            SizedBox(height: 20),
+            Text(
+              'Наличие',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            ),
+            SizedBox(height: 16),
+            ...['all', 'in_stock', 'out_of_stock'].map((key) {
+              String label;
+              switch (key) {
+                case 'in_stock':
+                  label = 'В наличии';
+                  break;
+                case 'out_of_stock':
+                  label = 'Не в наличии';
+                  break;
+                default:
+                  label = 'Все';
+              }
+              return GestureDetector(
+                onTap: () {
+                  Navigator.pop(ctx);
+                  setState(() => _stock = key);
+                  _loadItems(refresh: true);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: _stock == key
+                        ? context.colors.brandLight
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: _stock == key
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: _stock == key
+                              ? context.colors.brand
+                              : context.colors.textPrimary,
+                        ),
+                      ),
+                      if (_stock == key) Spacer(),
+                      if (_stock == key)
+                        Icon(
+                          Icons.check,
+                          color: context.colors.brand,
+                          size: 20,
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
+        ),
       ),
     );
   }
@@ -448,15 +707,21 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: context.colors.surface,
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
                 ),
                 child: Column(
                   children: [
                     Center(
                       child: Container(
                         margin: const EdgeInsets.only(top: 12),
-                        width: 40, height: 4,
-                        decoration: BoxDecoration(color: context.colors.border, borderRadius: BorderRadius.circular(2)),
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: context.colors.border,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -464,7 +729,15 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                       padding: EdgeInsets.symmetric(horizontal: 20),
                       child: Row(
                         children: [
-                          Expanded(child: Text('Бренд', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
+                          Expanded(
+                            child: Text(
+                              'Бренд',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -476,15 +749,30 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                         onChanged: (val) => setSheetState(() {
                           filteredBrands = val.isEmpty
                               ? List.from(brands)
-                              : brands.where((b) => (b['name'] as String).toLowerCase().contains(val.toLowerCase())).toList();
+                              : brands
+                                    .where(
+                                      (b) => (b['name'] as String)
+                                          .toLowerCase()
+                                          .contains(val.toLowerCase()),
+                                    )
+                                    .toList();
                         }),
                         decoration: InputDecoration(
                           hintText: 'Поиск бренда...',
-                          prefixIcon: Icon(Icons.search, color: context.colors.textMuted, size: 20),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            color: context.colors.textMuted,
+                            size: 20,
+                          ),
                           filled: true,
                           fillColor: context.colors.surfaceAlt,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                          ),
                         ),
                       ),
                     ),
@@ -540,12 +828,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     );
   }
 
-  Widget _buildBrandTile(String name, String? logoUrl, bool isSelected, VoidCallback onTap) {
+  Widget _buildBrandTile(
+    String name,
+    String? logoUrl,
+    bool isSelected,
+    VoidCallback onTap,
+  ) {
     final initials = name == 'Все бренды'
         ? '⊕'
         : name.isNotEmpty
-            ? name.substring(0, 2).toUpperCase()
-            : '?';
+        ? name.substring(0, 2).toUpperCase()
+        : '?';
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -558,9 +851,12 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         child: Row(
           children: [
             Container(
-              width: 36, height: 36,
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: isSelected ? context.colors.brand.withValues(alpha: 0.1) : context.colors.surfaceAlt,
+                color: isSelected
+                    ? context.colors.brand.withValues(alpha: 0.1)
+                    : context.colors.surfaceAlt,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: logoUrl != null && logoUrl.isNotEmpty
@@ -573,20 +869,39 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                       errorIconSize: 14,
                     )
                   : Center(
-                      child: Text(initials, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: isSelected ? context.colors.brand : context.colors.textMuted)),
+                      child: Text(
+                        initials,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? context.colors.brand
+                              : context.colors.textMuted,
+                        ),
+                      ),
                     ),
             ),
             SizedBox(width: 12),
             Expanded(
               child: Text(
                 name,
-                style: TextStyle(fontSize: 15, fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400, color: isSelected ? context.colors.brand : context.colors.textPrimary),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                  color: isSelected
+                      ? context.colors.brand
+                      : context.colors.textPrimary,
+                ),
               ),
             ),
             if (isSelected)
               Container(
-                width: 22, height: 22,
-                decoration: BoxDecoration(color: context.colors.brand, shape: BoxShape.circle),
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: context.colors.brand,
+                  shape: BoxShape.circle,
+                ),
                 child: Icon(Icons.check, color: Colors.white, size: 14),
               ),
           ],
@@ -625,6 +940,7 @@ class _StarPainter extends CustomPainter {
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
@@ -657,6 +973,7 @@ class _StarBorderPainter extends CustomPainter {
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

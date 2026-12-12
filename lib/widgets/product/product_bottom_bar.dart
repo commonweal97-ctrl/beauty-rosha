@@ -40,7 +40,10 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
           decoration: BoxDecoration(
             color: context.colors.surface.withValues(alpha: 0.9),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: context.colors.border.withValues(alpha: 0.6), width: 0.8),
+            border: Border.all(
+              color: context.colors.border.withValues(alpha: 0.6),
+              width: 0.8,
+            ),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.06),
@@ -58,7 +61,10 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                   color: context.colors.surfaceAlt,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -71,7 +77,11 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                           cart.removeFromCart(widget.product.id);
                         }
                       },
-                      child: Icon(Icons.remove, size: 20, color: context.colors.textSecondary),
+                      child: Icon(
+                        Icons.remove,
+                        size: 20,
+                        color: context.colors.textSecondary,
+                      ),
                     ),
                     SizedBox(width: 16),
                     Text(
@@ -93,7 +103,9 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                       child: Icon(
                         Icons.add,
                         size: 20,
-                        color: canAddMore ? context.colors.textSecondary : context.colors.textDisabled,
+                        color: canAddMore
+                            ? context.colors.textSecondary
+                            : context.colors.textDisabled,
                       ),
                     ),
                   ],
@@ -111,7 +123,10 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [context.colors.brand, context.colors.brandDark],
+                        colors: [
+                          context.colors.brand,
+                          context.colors.brandDark,
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -145,7 +160,10 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
         decoration: BoxDecoration(
           color: context.colors.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: context.colors.border.withValues(alpha: 0.6), width: 0.8),
+          border: Border.all(
+            color: context.colors.border.withValues(alpha: 0.6),
+            width: 0.8,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -205,7 +223,10 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [context.colors.brand, context.colors.brandDark],
+                        colors: [
+                          context.colors.brand,
+                          context.colors.brandDark,
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -241,25 +262,37 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                   },
                   child: Consumer<WaitlistProvider>(
                     builder: (context, waitlist, _) {
-                      final inWaitlist = waitlist.isInWaitlist(widget.product.id);
+                      final inWaitlist = waitlist.isInWaitlist(
+                        widget.product.id,
+                      );
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        padding: EdgeInsets.symmetric(vertical: 14, horizontal: 2),
+                        padding: EdgeInsets.symmetric(
+                          vertical: 14,
+                          horizontal: 2,
+                        ),
                         decoration: BoxDecoration(
                           gradient: inWaitlist
                               ? null
                               : LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  colors: [context.colors.brand, context.colors.brandDark],
+                                  colors: [
+                                    context.colors.brand,
+                                    context.colors.brandDark,
+                                  ],
                                 ),
-                          color: inWaitlist ? context.colors.success.withValues(alpha: 0.15) : null,
+                          color: inWaitlist
+                              ? context.colors.success.withValues(alpha: 0.15)
+                              : null,
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: inWaitlist
                               ? null
                               : [
                                   BoxShadow(
-                                    color: context.colors.brand.withValues(alpha: 0.3),
+                                    color: context.colors.brand.withValues(
+                                      alpha: 0.3,
+                                    ),
                                     blurRadius: 8,
                                     offset: const Offset(0, 3),
                                   ),
@@ -269,11 +302,15 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              inWaitlist ? 'В листе ожидания ✓' : 'В лист ожидания',
+                              inWaitlist
+                                  ? 'В листе ожидания ✓'
+                                  : 'В лист ожидания',
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
-                                color: inWaitlist ? context.colors.success : Colors.white,
+                                color: inWaitlist
+                                    ? context.colors.success
+                                    : Colors.white,
                               ),
                               maxLines: 1,
                             ),

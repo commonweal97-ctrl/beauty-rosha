@@ -157,8 +157,9 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
 
           final shakeAngle = _lockOpened
               ? 0.0
-              : math.sin(_shake.value * math.pi * 10) * 0.15 * (1 - _shake.value);
-
+              : math.sin(_shake.value * math.pi * 10) *
+                    0.15 *
+                    (1 - _shake.value);
 
           return Stack(
             children: [
@@ -168,7 +169,9 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
                   child: CustomPaint(
                     painter: _SpotlightPainter(
                       rect: r,
-                      color: Colors.black.withValues(alpha: 0.82 * overlayOpacity),
+                      color: Colors.black.withValues(
+                        alpha: 0.82 * overlayOpacity,
+                      ),
                       radius: 18,
                     ),
                   ),
@@ -238,10 +241,12 @@ class _SpotlightPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final outer = Path()
-      ..addRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(0, 0, size.width, size.height),
-        Radius.zero,
-      ));
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, size.width, size.height),
+          Radius.zero,
+        ),
+      );
 
     final inner = Path()
       ..addRRect(RRect.fromRectAndRadius(rect, Radius.circular(radius)));

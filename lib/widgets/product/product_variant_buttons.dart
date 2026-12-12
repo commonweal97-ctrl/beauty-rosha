@@ -48,10 +48,16 @@ class ProductVariantButtons extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               onTap: (isActive || disabled) ? null : () => onSelect(v),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: bgColor,
-                  border: Border.all(color: borderColor, width: isActive ? 2 : 1),
+                  border: Border.all(
+                    color: borderColor,
+                    width: isActive ? 2 : 1,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -68,7 +74,9 @@ class ProductVariantButtons extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'Объем товара',
-          style: theme.textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: Colors.grey.shade600,
+          ),
         ),
       ],
     );

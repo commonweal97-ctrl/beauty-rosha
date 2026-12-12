@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 
 class CrashlyticsService {
   static final CrashlyticsService instance = CrashlyticsService._();
-  
+
   CrashlyticsService._();
 
   // Логирование события (видно в Crashlytics Logs)
@@ -12,7 +12,7 @@ class CrashlyticsService {
       debugPrint('📝 ${DateTime.now().toIso8601String()} | $message');
       return;
     }
-    
+
     await FirebaseCrashlytics.instance.log(message);
   }
 
@@ -26,7 +26,7 @@ class CrashlyticsService {
       debugPrint('🔴 ${reason ?? "Error"}: $error');
       return;
     }
-    
+
     await FirebaseCrashlytics.instance.recordError(
       error,
       stackTrace,
@@ -37,14 +37,14 @@ class CrashlyticsService {
   // Установка ID пользователя (видно в Crashlytics)
   static Future<void> setUserIdentifier(String userId) async {
     if (kDebugMode) return;
-    
+
     await FirebaseCrashlytics.instance.setUserIdentifier(userId);
   }
 
   // Добавление кастомного ключа (для фильтрации)
   static Future<void> setCustomKey(String key, String value) async {
     if (kDebugMode) return;
-    
+
     await FirebaseCrashlytics.instance.setCustomKey(key, value);
   }
 }

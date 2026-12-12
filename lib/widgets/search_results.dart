@@ -78,8 +78,12 @@ class _SearchResultsState extends State<SearchResults> {
     }
   }
 
-
-  Widget _buildChip(BuildContext context, String label, bool active, VoidCallback onTap) {
+  Widget _buildChip(
+    BuildContext context,
+    String label,
+    bool active,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -97,7 +101,9 @@ class _SearchResultsState extends State<SearchResults> {
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
-                color: active ? context.colors.brand : context.colors.textPrimary,
+                color: active
+                    ? context.colors.brand
+                    : context.colors.textPrimary,
               ),
             ),
             const SizedBox(width: 4),
@@ -120,7 +126,9 @@ class _SearchResultsState extends State<SearchResults> {
         decoration: BoxDecoration(
           color: context.colors.brandLight,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: context.colors.brand.withValues(alpha: 0.3)),
+          border: Border.all(
+            color: context.colors.brand.withValues(alpha: 0.3),
+          ),
         ),
         child: Text(
           'Сбросить',
@@ -149,11 +157,7 @@ class _SearchResultsState extends State<SearchResults> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.search_off,
-              size: 64,
-              color: context.colors.textMuted,
-            ),
+            Icon(Icons.search_off, size: 64, color: context.colors.textMuted),
             const SizedBox(height: 16),
             Text(
               'Ничего не найдено',
@@ -166,10 +170,7 @@ class _SearchResultsState extends State<SearchResults> {
             const SizedBox(height: 8),
             Text(
               'Попробуйте изменить запрос',
-              style: TextStyle(
-                fontSize: 14,
-                color: context.colors.textMuted,
-              ),
+              style: TextStyle(fontSize: 14, color: context.colors.textMuted),
             ),
           ],
         ),
@@ -187,13 +188,33 @@ class _SearchResultsState extends State<SearchResults> {
               scrollDirection: Axis.horizontal,
               child: Row(
                 children: [
-                  _buildChip(context, 'Цена', widget.hasPrice, widget.onPriceTap),
+                  _buildChip(
+                    context,
+                    'Цена',
+                    widget.hasPrice,
+                    widget.onPriceTap,
+                  ),
                   const SizedBox(width: 8),
-                  _buildChip(context, 'Бренд', widget.hasBrand, widget.onBrandTap),
+                  _buildChip(
+                    context,
+                    'Бренд',
+                    widget.hasBrand,
+                    widget.onBrandTap,
+                  ),
                   const SizedBox(width: 8),
-                  _buildChip(context, 'Цвет', widget.hasColor, widget.onColorTap),
+                  _buildChip(
+                    context,
+                    'Цвет',
+                    widget.hasColor,
+                    widget.onColorTap,
+                  ),
                   const SizedBox(width: 8),
-                  _buildChip(context, 'Наличие', widget.hasStock, widget.onStockTap),
+                  _buildChip(
+                    context,
+                    'Наличие',
+                    widget.hasStock,
+                    widget.onStockTap,
+                  ),
                   if (widget.hasAnyFilter) ...[
                     const SizedBox(width: 8),
                     _buildResetChip(context, widget.onResetTap),
@@ -208,10 +229,7 @@ class _SearchResultsState extends State<SearchResults> {
           sliver: SliverToBoxAdapter(
             child: Text(
               '${search.total} товаров',
-              style: TextStyle(
-                fontSize: 13,
-                color: context.colors.textMuted,
-              ),
+              style: TextStyle(fontSize: 13, color: context.colors.textMuted),
             ),
           ),
         ),
@@ -222,19 +240,16 @@ class _SearchResultsState extends State<SearchResults> {
             mainAxisSpacing: 1,
             contentHeight: 90,
           ),
-          delegate: SliverChildBuilderDelegate(
-            (ctx, index) {
-              if (index >= search.products.length) {
-                return const ProductCardSkeleton();
-              }
-              return ProductCard(
-                product: search.products[index],
-                searchQuery: search.query,
-                searchPosition: index + 1,
-              );
-            },
-            childCount: search.products.length + (search.hasMore ? 4 : 0),
-          ),
+          delegate: SliverChildBuilderDelegate((ctx, index) {
+            if (index >= search.products.length) {
+              return const ProductCardSkeleton();
+            }
+            return ProductCard(
+              product: search.products[index],
+              searchQuery: search.query,
+              searchPosition: index + 1,
+            );
+          }, childCount: search.products.length + (search.hasMore ? 4 : 0)),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],

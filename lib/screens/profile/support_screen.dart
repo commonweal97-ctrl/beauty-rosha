@@ -90,9 +90,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
     Navigator.of(context, rootNavigator: true)
         .push(
-          MaterialPageRoute(
-            builder: (_) => SupportChatScreen(ticket: ticket),
-          ),
+          MaterialPageRoute(builder: (_) => SupportChatScreen(ticket: ticket)),
         )
         .then((_) => _loadTickets());
   }
@@ -157,7 +155,10 @@ class _SupportScreenState extends State<SupportScreen> {
                 SizedBox(height: 4),
                 Text(
                   'Опишите проблему и мы поможем',
-                  style: TextStyle(fontSize: 14, color: context.colors.textMuted),
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: context.colors.textMuted,
+                  ),
                 ),
                 SizedBox(height: 24),
                 if (errorText != null)
@@ -203,8 +204,10 @@ class _SupportScreenState extends State<SupportScreen> {
                   style: TextStyle(fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Например: Проблема с заказом',
-                    hintStyle:
-                        TextStyle(color: context.colors.textDisabled, fontSize: 15),
+                    hintStyle: TextStyle(
+                      color: context.colors.textDisabled,
+                      fontSize: 15,
+                    ),
                     filled: true,
                     fillColor: context.colors.surfaceAlt,
                     border: OutlineInputBorder(
@@ -243,10 +246,11 @@ class _SupportScreenState extends State<SupportScreen> {
                   maxLines: 4,
                   style: TextStyle(fontSize: 15),
                   decoration: InputDecoration(
-                    hintText:
-                        'Опишите ситуацию — мы обязательно поможем',
-                    hintStyle:
-                        TextStyle(color: context.colors.textDisabled, fontSize: 15),
+                    hintText: 'Опишите ситуацию — мы обязательно поможем',
+                    hintStyle: TextStyle(
+                      color: context.colors.textDisabled,
+                      fontSize: 15,
+                    ),
                     filled: true,
                     fillColor: context.colors.surfaceAlt,
                     border: OutlineInputBorder(
@@ -280,8 +284,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          side:
-                              BorderSide(color: context.colors.border),
+                          side: BorderSide(color: context.colors.border),
                         ),
                         child: Text(
                           'Отмена',
@@ -299,19 +302,15 @@ class _SupportScreenState extends State<SupportScreen> {
                         onPressed: isSubmitting
                             ? null
                             : () async {
-                                if (subjectController.text
-                                    .trim()
-                                    .isEmpty) {
-                                  setSheetState(() => errorText =
-                                      'Укажите тему обращения');
+                                if (subjectController.text.trim().isEmpty) {
+                                  setSheetState(
+                                    () => errorText = 'Укажите тему обращения',
+                                  );
                                   return;
                                 }
-                                if (messageController.text
-                                    .trim()
-                                    .isEmpty) {
+                                if (messageController.text.trim().isEmpty) {
                                   setSheetState(
-                                    () => errorText =
-                                        'Опишите вашу проблему',
+                                    () => errorText = 'Опишите вашу проблему',
                                   );
                                   return;
                                 }
@@ -334,12 +333,14 @@ class _SupportScreenState extends State<SupportScreen> {
                                     AppLogger.warning(
                                       _logTag,
                                       'create-ticket failed: '
-                                          '${result.errorOrNull?.message}',
+                                      '${result.errorOrNull?.message}',
                                     );
                                     if (ctx.mounted) {
-                                      setSheetState(() => errorText =
-                                          result.errorOrNull?.userMessage ??
-                                              'Ошибка создания обращения');
+                                      setSheetState(
+                                        () => errorText =
+                                            result.errorOrNull?.userMessage ??
+                                            'Ошибка создания обращения',
+                                      );
                                     }
                                     return;
                                   }
@@ -347,8 +348,10 @@ class _SupportScreenState extends State<SupportScreen> {
                                   final data = result.valueOrNull?['data'];
                                   if (data is! Map) {
                                     if (ctx.mounted) {
-                                      setSheetState(() => errorText =
-                                          'Ошибка создания обращения');
+                                      setSheetState(
+                                        () => errorText =
+                                            'Ошибка создания обращения',
+                                      );
                                     }
                                     return;
                                   }
@@ -357,14 +360,14 @@ class _SupportScreenState extends State<SupportScreen> {
                                   _loadTickets();
 
                                   final ticket = SupportTicket(
-                                    id: (data['ticket_id'] as num?)?.toInt() ?? 0,
-                                    subject:
-                                        subjectController.text.trim(),
+                                    id:
+                                        (data['ticket_id'] as num?)?.toInt() ??
+                                        0,
+                                    subject: subjectController.text.trim(),
                                     status:
                                         (data['status'] as String?) ?? 'open',
                                     unread: 0,
-                                    createdAt:
-                                        DateTime.now().toIso8601String(),
+                                    createdAt: DateTime.now().toIso8601String(),
                                   );
                                   _openTicket(ticket);
                                 } catch (e, st) {
@@ -375,14 +378,14 @@ class _SupportScreenState extends State<SupportScreen> {
                                     st,
                                   );
                                   if (ctx.mounted) {
-                                    setSheetState(() => errorText =
-                                        'Ошибка соединения с сервером');
+                                    setSheetState(
+                                      () => errorText =
+                                          'Ошибка соединения с сервером',
+                                    );
                                   }
                                 } finally {
                                   if (ctx.mounted) {
-                                    setSheetState(
-                                      () => isSubmitting = false,
-                                    );
+                                    setSheetState(() => isSubmitting = false);
                                   }
                                 }
                               },
@@ -451,13 +454,12 @@ class _SupportScreenState extends State<SupportScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
-        statusBarBrightness:
-            isDark ? Brightness.dark : Brightness.light,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
         systemNavigationBarColor: context.colors.background,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: Scaffold(
         backgroundColor: context.colors.surfaceAlt,
@@ -481,9 +483,8 @@ class _SupportScreenState extends State<SupportScreen> {
                                 ? ListView(
                                     children: [
                                       SizedBox(
-                                        height: MediaQuery.of(context)
-                                                .size
-                                                .height *
+                                        height:
+                                            MediaQuery.of(context).size.height *
                                             0.7,
                                         child: Center(
                                           child: Column(
@@ -495,18 +496,15 @@ class _SupportScreenState extends State<SupportScreen> {
                                                 decoration: BoxDecoration(
                                                   color: context.colors.surface,
                                                   borderRadius:
-                                                      BorderRadius.circular(
-                                                    24,
-                                                  ),
+                                                      BorderRadius.circular(24),
                                                   boxShadow: [
                                                     BoxShadow(
                                                       color: Colors.black
                                                           .withValues(
-                                                        alpha: 0.04,
-                                                      ),
+                                                            alpha: 0.04,
+                                                          ),
                                                       blurRadius: 12,
-                                                      offset:
-                                                          Offset(0, 4),
+                                                      offset: Offset(0, 4),
                                                     ),
                                                   ],
                                                 ),
@@ -522,7 +520,9 @@ class _SupportScreenState extends State<SupportScreen> {
                                                 style: TextStyle(
                                                   fontSize: 18,
                                                   fontWeight: FontWeight.w600,
-                                                  color: context.colors.textPrimary,
+                                                  color: context
+                                                      .colors
+                                                      .textPrimary,
                                                 ),
                                               ),
                                               SizedBox(height: 6),
@@ -530,7 +530,8 @@ class _SupportScreenState extends State<SupportScreen> {
                                                 'Создайте обращение — мы поможем',
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: context.colors.textMuted,
+                                                  color:
+                                                      context.colors.textMuted,
                                                 ),
                                               ),
                                             ],

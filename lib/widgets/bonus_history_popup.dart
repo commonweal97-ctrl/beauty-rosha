@@ -184,9 +184,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
           Divider(height: 1, color: context.colors.border),
 
           // Content
-          Expanded(
-            child: _buildContent(),
-          ),
+          Expanded(child: _buildContent()),
         ],
       ),
     );
@@ -327,10 +325,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
             SizedBox(height: 6),
             Text(
               'Совершайте покупки и получайте бонусы',
-              style: TextStyle(
-                fontSize: 13,
-                color: context.colors.textMuted,
-              ),
+              style: TextStyle(fontSize: 13, color: context.colors.textMuted),
             ),
           ],
         ),
@@ -371,10 +366,12 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
     final orderId = item['order_id'];
 
     final formattedDate = _formatDate(createdAt);
-    final icon =
-        isPositive ? Icons.add_circle_outline : Icons.remove_circle_outline;
-    final iconColor =
-        isPositive ? context.colors.success : context.colors.brand;
+    final icon = isPositive
+        ? Icons.add_circle_outline
+        : Icons.remove_circle_outline;
+    final iconColor = isPositive
+        ? context.colors.success
+        : context.colors.brand;
     final amountText = isPositive ? '+$amount' : '$amount';
 
     return Padding(
@@ -480,8 +477,18 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
     try {
       final date = DateTime.parse(dateStr).toLocal();
       const months = [
-        'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
-        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+        'янв',
+        'фев',
+        'мар',
+        'апр',
+        'мая',
+        'июн',
+        'июл',
+        'авг',
+        'сен',
+        'окт',
+        'ноя',
+        'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
     } catch (_) {

@@ -59,7 +59,7 @@ class CartRecommendationProvider extends ChangeNotifier {
       AppLogger.warning(
         _logTag,
         'recommendations failed: ${mainResult.errorOrNull?.message}, '
-            'trying fallback',
+        'trying fallback',
       );
     }
 
@@ -93,9 +93,9 @@ class CartRecommendationProvider extends ChangeNotifier {
     final productsRaw = data['products'];
     final productsJson = productsRaw is List
         ? productsRaw
-            .whereType<Map>()
-            .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
-            .toList()
+              .whereType<Map>()
+              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .toList()
         : <Product>[];
 
     _products.addAll(productsJson);

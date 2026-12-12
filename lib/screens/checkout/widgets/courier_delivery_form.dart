@@ -47,8 +47,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
 
     AppLogger.info(_logTag, 'restoreSavedAddress: savedData=$savedData');
 
-    if (savedData.isNotEmpty &&
-        (savedData['address']?.isNotEmpty ?? false)) {
+    if (savedData.isNotEmpty && (savedData['address']?.isNotEmpty ?? false)) {
       AppLogger.info(
         _logTag,
         'restoreSavedAddress: found saved address=${savedData['address']}',
@@ -70,10 +69,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       );
       _refreshDeliveryCost();
     } else {
-      AppLogger.info(
-        _logTag,
-        'restoreSavedAddress: no saved address found',
-      );
+      AppLogger.info(_logTag, 'restoreSavedAddress: no saved address found');
     }
   }
 
@@ -84,7 +80,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(
       _logTag,
       'refreshDeliveryCost: fetching /api/delivery/courier-cost'
-          '?cart_total=$cartTotal',
+      '?cart_total=$cartTotal',
     );
 
     final result = await ApiService.get(
@@ -111,7 +107,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(
       _logTag,
       'refreshDeliveryCost: cost=$cost, isFree=$isFree, '
-          'hasAddress=$hasAddress',
+      'hasAddress=$hasAddress',
     );
 
     setState(() {
@@ -133,18 +129,18 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(_logTag, 'openAddressMap: PUSH CourierAddressScreen');
     final result = await Navigator.of(context, rootNavigator: true)
         .push<Map<String, String>>(
-      MaterialPageRoute(
-        builder: (_) {
-          final cityProvider = context.read<CityProvider>();
-          return CourierAddressScreen(
-            initialAddress: '',
-            initialCity: cityProvider.city,
-            userLatitude: cityProvider.cityLat,
-            userLongitude: cityProvider.cityLng,
-          );
-        },
-      ),
-    );
+          MaterialPageRoute(
+            builder: (_) {
+              final cityProvider = context.read<CityProvider>();
+              return CourierAddressScreen(
+                initialAddress: '',
+                initialCity: cityProvider.city,
+                userLatitude: cityProvider.cityLat,
+                userLongitude: cityProvider.cityLng,
+              );
+            },
+          ),
+        );
 
     AppLogger.info(_logTag, 'openAddressMap: result=$result');
 
@@ -162,12 +158,10 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
 
   Future<void> _fetchGeolocationInBackground() async {
     try {
-      final serviceEnabled =
-          await Geolocator.isLocationServiceEnabled();
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) return;
 
-      LocationPermission permission =
-          await Geolocator.checkPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
@@ -187,9 +181,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     }
   }
 
-  Future<void> _saveAddressAndFetchCost(
-    Map<String, String> data,
-  ) async {
+  Future<void> _saveAddressAndFetchCost(Map<String, String> data) async {
     AppLogger.info(_logTag, 'saveAddressAndFetchCost: data=$data');
     setState(() => _loadingCost = true);
 
@@ -209,21 +201,15 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       checkout.setCourierReady(true);
     }
 
-    AppLogger.info(
-      _logTag,
-      'saveAddressAndFetchCost: saving to server...',
-    );
-    final saveResult = await ApiService.post(
-      '/api/delivery/save-courier',
-      {
-        'address': address,
-        'apartment': data['apartment'] ?? '',
-        'floor': data['floor'] ?? '',
-        'entrance': data['entrance'] ?? '',
-        'doorphone': data['doorphone'] ?? '',
-        'comments': data['comment'] ?? '',
-      },
-    );
+    AppLogger.info(_logTag, 'saveAddressAndFetchCost: saving to server...');
+    final saveResult = await ApiService.post('/api/delivery/save-courier', {
+      'address': address,
+      'apartment': data['apartment'] ?? '',
+      'floor': data['floor'] ?? '',
+      'entrance': data['entrance'] ?? '',
+      'doorphone': data['doorphone'] ?? '',
+      'comments': data['comment'] ?? '',
+    });
 
     if (!mounted) return;
 
@@ -240,7 +226,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(
       _logTag,
       'saveAddressAndFetchCost: fetching courier-cost with '
-          'cartTotal=${cart.finalTotal}',
+      'cartTotal=${cart.finalTotal}',
     );
 
     final result = await ApiService.get(
@@ -264,8 +250,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       return;
     }
 
-    final cost =
-        (responseData['delivery_cost'] as num?)?.toDouble() ?? 0;
+    final cost = (responseData['delivery_cost'] as num?)?.toDouble() ?? 0;
     final isFree = responseData['is_free'] ?? (cost == 0);
 
     AppLogger.info(
@@ -287,7 +272,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(
       _logTag,
       'build: hasAddress=$_hasAddress, cost=$_deliveryCost, '
-          'isFree=$_isFree',
+      'isFree=$_isFree',
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,8 +438,9 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
                   isFree: _isFree,
                   onSlotSelected: (date, time) {
                     final checkout = context.read<CheckoutProvider>();
-                    final allData =
-                        Map<String, String>.from(checkout.courierData);
+                    final allData = Map<String, String>.from(
+                      checkout.courierData,
+                    );
                     allData['delivery_date'] = date;
                     allData['delivery_time'] = time;
                     checkout.setCourierData(allData);
@@ -464,18 +450,17 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
                       'onSlotSelected: saving allData=$allData',
                     );
 
-                    ApiService.post(
-                      '/api/delivery/save-courier',
-                      allData,
-                    ).then((result) {
-                      if (result.isFailure) {
-                        AppLogger.warning(
-                          _logTag,
-                          'save-courier (slot) failed: '
-                              '${result.errorOrNull?.message}',
-                        );
-                      }
-                    });
+                    ApiService.post('/api/delivery/save-courier', allData).then(
+                      (result) {
+                        if (result.isFailure) {
+                          AppLogger.warning(
+                            _logTag,
+                            'save-courier (slot) failed: '
+                            '${result.errorOrNull?.message}',
+                          );
+                        }
+                      },
+                    );
                   },
                 ),
               ],
@@ -486,9 +471,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
           Padding(
             padding: EdgeInsets.all(16),
             child: Center(
-              child: CircularProgressIndicator(
-                color: context.colors.brand,
-              ),
+              child: CircularProgressIndicator(color: context.colors.brand),
             ),
           ),
       ],

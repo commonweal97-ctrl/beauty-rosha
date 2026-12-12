@@ -22,7 +22,8 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   bool _disposed = false;
 
   // 🔥 Кэш первой страницы — мгновенный старт при повторном запуске
-  static const int _cacheTtlSeconds = 30; // 30 сек (сервер кэширует 5 мин в Redis)
+  static const int _cacheTtlSeconds =
+      30; // 30 сек (сервер кэширует 5 мин в Redis)
 
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
@@ -151,7 +152,10 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           .toList();
       _isLoaded = true;
       _safeNotify();
-      AppLogger.info(_logTag, 'cache loaded: ${_products.length} products, age=${ageSec}s');
+      AppLogger.info(
+        _logTag,
+        'cache loaded: ${_products.length} products, age=${ageSec}s',
+      );
       return true;
     } catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed: $e');
@@ -218,8 +222,9 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
             return;
           }
 
-          final products =
-              productsJson.map((p) => Product.fromJson(p)).toList();
+          final products = productsJson
+              .map((p) => Product.fromJson(p))
+              .toList();
 
           final badges = _extractBadges(data);
           _applyBadges(products, badges);
@@ -238,7 +243,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           AppLogger.info(
             _logTag,
             'has_more=$hasMoreFromApi, total=$total, '
-                'current=${_products.length}',
+            'current=${_products.length}',
           );
 
           _hasMore = hasMoreFromApi == true || productsJson.length >= 24;
@@ -269,17 +274,14 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
       final result = await ApiService.get(
         '/api/recommendations/product',
         forceRefresh: true,
-        queryParams: {
-          'product_id': productId.toString(),
-          'limit': '12',
-        },
+        queryParams: {'product_id': productId.toString(), 'limit': '12'},
       );
 
       if (result.isFailure) {
         AppLogger.warning(
           _logTag,
           'loadSimilarProducts($productId) failed: '
-              '${result.errorOrNull?.message}',
+          '${result.errorOrNull?.message}',
         );
         return [];
       }

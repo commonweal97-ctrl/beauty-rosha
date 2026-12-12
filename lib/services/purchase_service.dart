@@ -90,7 +90,8 @@ class PurchasesResponse {
 
   factory PurchasesResponse.fromJson(Map<String, dynamic> json) {
     final itemsList = json['items'] as List<dynamic>?;
-    final items = itemsList
+    final items =
+        itemsList
             ?.whereType<Map>()
             .map((e) => PurchasedProduct.fromJson(Map<String, dynamic>.from(e)))
             .toList() ??
@@ -153,15 +154,18 @@ class PurchaseService {
     }
 
     final queryString = params.entries
-        .map((e) =>
-            '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}')
+        .map(
+          (e) =>
+              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+        )
         .join('&');
 
     final path = '/api/purchases/items?$queryString';
     final result = await ApiService.get(path);
 
     if (result.isFailure) {
-      final error = result.errorOrNull ??
+      final error =
+          result.errorOrNull ??
           const UnknownError('Не удалось загрузить покупки');
       AppLogger.warning(_logTag, 'getItems failed: ${error.message}');
       throw error;
@@ -189,7 +193,8 @@ class PurchaseService {
     final result = await ApiService.get('/api/purchases/stats');
 
     if (result.isFailure) {
-      final error = result.errorOrNull ??
+      final error =
+          result.errorOrNull ??
           const UnknownError('Не удалось загрузить статистику');
       AppLogger.warning(_logTag, 'getStats failed: ${error.message}');
       throw error;
@@ -230,7 +235,7 @@ class PurchaseService {
       AppLogger.warning(
         _logTag,
         'getBrandsWithLogos/purchases-brands failed: '
-            '${brandsResult.errorOrNull?.message}',
+        '${brandsResult.errorOrNull?.message}',
       );
     }
 
@@ -241,7 +246,7 @@ class PurchaseService {
       AppLogger.warning(
         _logTag,
         'getBrandsWithLogos/all-brands failed: '
-            '${allBrandsResult.errorOrNull?.message}',
+        '${allBrandsResult.errorOrNull?.message}',
       );
       return [];
     }

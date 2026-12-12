@@ -67,7 +67,9 @@ class BonusProvider extends ChangeNotifier {
             _balance = data['points'] ?? 0;
             final rawRate = data['bonus_rate'];
             if (rawRate is Map) {
-              _bonusRate = BonusRate.fromJson(Map<String, dynamic>.from(rawRate));
+              _bonusRate = BonusRate.fromJson(
+                Map<String, dynamic>.from(rawRate),
+              );
             }
             _isLoaded = true;
             loaded = true;
@@ -79,7 +81,7 @@ class BonusProvider extends ChangeNotifier {
           AppLogger.warning(
             _logTag,
             'loadBalance attempt ${attempt + 1} failed: '
-                '${result.errorOrNull?.message}',
+            '${result.errorOrNull?.message}',
           );
         }
 
@@ -132,7 +134,7 @@ class BonusProvider extends ChangeNotifier {
         AppLogger.info(
           _logTag,
           'expiring batches loaded = ${_expiringBatches.length}, '
-              'soon = $_totalExpiringSoon',
+          'soon = $_totalExpiringSoon',
         );
       }
     }
@@ -191,10 +193,7 @@ class BonusProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_cacheKey, balance);
-      await prefs.setInt(
-        _cacheTimeKey,
-        DateTime.now().millisecondsSinceEpoch,
-      );
+      await prefs.setInt(_cacheTimeKey, DateTime.now().millisecondsSinceEpoch);
     } catch (e) {
       AppLogger.warning(_logTag, 'saveToCache failed', e);
     }

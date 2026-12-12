@@ -22,7 +22,7 @@ class CityService {
       AppLogger.warning(
         _logTag,
         'searchCities("$query", $country) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       return [];
     }
@@ -65,10 +65,7 @@ class CityService {
   }
 
   /// Сохранение выбранного города.
-  static Future<void> saveCity(
-    String city, {
-    String country = 'Россия',
-  }) async {
+  static Future<void> saveCity(String city, {String country = 'Россия'}) async {
     final result = await ApiService.post('/api/city/save', {
       'city': city,
       'country': country,

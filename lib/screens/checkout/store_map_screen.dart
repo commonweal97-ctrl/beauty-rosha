@@ -69,7 +69,10 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
-                  setState(() { _isLoading = true; _error = null; });
+                  setState(() {
+                    _isLoading = true;
+                    _error = null;
+                  });
                   _loadStores();
                 },
                 child: const Text('Повторить'),
@@ -87,7 +90,9 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
         children: [
           // Карта или список на весь экран
           Positioned.fill(
-            child: _isMapView ? _buildMapView(topPadding) : _buildListView(topPadding),
+            child: _isMapView
+                ? _buildMapView(topPadding)
+                : _buildListView(topPadding),
           ),
           // Заголовок с белым фоном до верха экрана
           Positioned(
@@ -98,12 +103,7 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
           ),
           // Попап магазина снизу
           if (_selectedStore != null)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: _buildStorePopup(),
-            ),
+            Positioned(bottom: 0, left: 0, right: 0, child: _buildStorePopup()),
         ],
       ),
     );
@@ -135,13 +135,21 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   GestureDetector(
-                    onTap: () => setState(() { _isMapView = true; _selectedStore = null; }),
+                    onTap: () => setState(() {
+                      _isMapView = true;
+                      _selectedStore = null;
+                    }),
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
                         border: Border(
                           bottom: BorderSide(
-                            color: _isMapView ? context.colors.brand : Colors.transparent,
+                            color: _isMapView
+                                ? context.colors.brand
+                                : Colors.transparent,
                             width: 2,
                           ),
                         ),
@@ -151,20 +159,30 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: _isMapView ? context.colors.brand : context.colors.textMuted,
+                          color: _isMapView
+                              ? context.colors.brand
+                              : context.colors.textMuted,
                         ),
                       ),
                     ),
                   ),
                   SizedBox(width: 20),
                   GestureDetector(
-                    onTap: () => setState(() { _isMapView = false; _selectedStore = null; }),
+                    onTap: () => setState(() {
+                      _isMapView = false;
+                      _selectedStore = null;
+                    }),
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
                       decoration: BoxDecoration(
                         border: Border(
                           bottom: BorderSide(
-                            color: !_isMapView ? context.colors.brand : Colors.transparent,
+                            color: !_isMapView
+                                ? context.colors.brand
+                                : Colors.transparent,
                             width: 2,
                           ),
                         ),
@@ -174,7 +192,9 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: !_isMapView ? context.colors.brand : context.colors.textMuted,
+                          color: !_isMapView
+                              ? context.colors.brand
+                              : context.colors.textMuted,
                         ),
                       ),
                     ),
@@ -195,11 +215,19 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.store_mall_directory_outlined, size: 64, color: context.colors.textMuted),
+            Icon(
+              Icons.store_mall_directory_outlined,
+              size: 64,
+              color: context.colors.textMuted,
+            ),
             SizedBox(height: 16),
             Text(
               'Магазины недоступны',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: context.colors.textPrimary),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: context.colors.textPrimary,
+              ),
             ),
             SizedBox(height: 8),
             Text(
@@ -225,30 +253,42 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
           children: [
             buildMapTileLayer(),
             MarkerLayer(
-              markers: _stores.map((s) => Marker(
-                point: LatLng(s.lat, s.lon),
-                width: 44,
-                height: 44,
-                child: GestureDetector(
-                  onTap: () => setState(() => _selectedStore = s),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: context.colors.brand,
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: Colors.white, width: 2),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6, offset: const Offset(0, 2)),
-                      ],
+              markers: _stores
+                  .map(
+                    (s) => Marker(
+                      point: LatLng(s.lat, s.lon),
+                      width: 44,
+                      height: 44,
+                      child: GestureDetector(
+                        onTap: () => setState(() => _selectedStore = s),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: context.colors.brand,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 6,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.store,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                      ),
                     ),
-                    child: Icon(Icons.store, color: Colors.white, size: 22),
-                  ),
-                ),
-              )).toList(),
+                  )
+                  .toList(),
             ),
-                      buildMapAttribution(),
-],
+            buildMapAttribution(),
+          ],
         ),
 
         // Селектор города
@@ -264,20 +304,36 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: context.colors.border),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: Offset(0, 2)),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: Offset(0, 2),
+                  ),
                 ],
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.location_on, size: 16, color: context.colors.brand),
+                  Icon(
+                    Icons.location_on,
+                    size: 16,
+                    color: context.colors.brand,
+                  ),
                   SizedBox(width: 6),
                   Text(
                     'г. Брянск',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: context.colors.textPrimary),
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: context.colors.textPrimary,
+                    ),
                   ),
                   SizedBox(width: 4),
-                  Icon(Icons.keyboard_arrow_down, size: 18, color: context.colors.textMuted),
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 18,
+                    color: context.colors.textMuted,
+                  ),
                 ],
               ),
             ),
@@ -296,7 +352,11 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: context.colors.border),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: Offset(0, 2)),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
                   ],
                 ),
                 child: Column(
@@ -305,18 +365,27 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                       icon: Icons.add,
                       onTap: () {
                         final currentZoom = _mapController.camera.zoom;
-                        _mapController.move(_mapController.camera.center, currentZoom + 1);
+                        _mapController.move(
+                          _mapController.camera.center,
+                          currentZoom + 1,
+                        );
                       },
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Divider(height: 1, color: context.colors.surfaceAlt),
+                      child: Divider(
+                        height: 1,
+                        color: context.colors.surfaceAlt,
+                      ),
                     ),
                     _ZoomButton(
                       icon: Icons.remove,
                       onTap: () {
                         final currentZoom = _mapController.camera.zoom;
-                        _mapController.move(_mapController.camera.center, currentZoom - 1);
+                        _mapController.move(
+                          _mapController.camera.center,
+                          currentZoom - 1,
+                        );
                       },
                     ),
                   ],
@@ -366,15 +435,32 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(store.name, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: context.colors.textPrimary)),
+                      Text(
+                        store.name,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.textPrimary,
+                        ),
+                      ),
                       SizedBox(height: 4),
-                      Text(store.address, style: TextStyle(fontSize: 13, color: context.colors.textMuted), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      Text(
+                        store.address,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.textMuted,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
                         runSpacing: 4,
                         children: [
-                          _buildInfoChip('Можно забрать — ${store.pickupDateLabel}'),
+                          _buildInfoChip(
+                            'Можно забрать — ${store.pickupDateLabel}',
+                          ),
                           _buildInfoChip(store.workHours.split(',').first),
                         ],
                       ),
@@ -396,7 +482,10 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(text, style: TextStyle(fontSize: 11, color: context.colors.textSecondary)),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, color: context.colors.textSecondary),
+      ),
     );
   }
 
@@ -408,7 +497,11 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
         color: context.colors.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 20, offset: Offset(0, -4)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 20,
+            offset: Offset(0, -4),
+          ),
         ],
       ),
       child: Column(
@@ -445,9 +538,22 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(store.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+                    Text(
+                      store.name,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: context.colors.textPrimary,
+                      ),
+                    ),
                     SizedBox(height: 4),
-                    Text(store.address, style: TextStyle(fontSize: 14, color: context.colors.textMuted)),
+                    Text(
+                      store.address,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.colors.textMuted,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -460,7 +566,11 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                     color: context.colors.surfaceAlt,
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(Icons.close, size: 18, color: context.colors.textMuted),
+                  child: Icon(
+                    Icons.close,
+                    size: 18,
+                    color: context.colors.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -476,7 +586,10 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
             ),
             child: Column(
               children: [
-                _buildPopupInfoRow(Icons.calendar_today, 'Можно забрать — ${store.pickupDateLabel}'),
+                _buildPopupInfoRow(
+                  Icons.calendar_today,
+                  'Можно забрать — ${store.pickupDateLabel}',
+                ),
                 const SizedBox(height: 8),
                 _buildPopupInfoRow(Icons.access_time, store.workHours),
               ],
@@ -489,7 +602,10 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
           SizedBox(height: 8),
 
           // Срок хранения
-          _buildPopupInfoRow(Icons.inventory_2_outlined, 'Срок хранения заказа — ${store.storageDays} дня'),
+          _buildPopupInfoRow(
+            Icons.inventory_2_outlined,
+            'Срок хранения заказа — ${store.storageDays} дня',
+          ),
 
           SizedBox(height: 20),
 
@@ -502,10 +618,15 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                 backgroundColor: context.colors.brand,
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 elevation: 0,
               ),
-              child: Text('Выбрать этот магазин', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              child: Text(
+                'Выбрать этот магазин',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],
@@ -518,7 +639,12 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
       children: [
         Icon(icon, size: 16, color: context.colors.textMuted),
         SizedBox(width: 8),
-        Expanded(child: Text(text, style: TextStyle(fontSize: 13, color: context.colors.textPrimary))),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 13, color: context.colors.textPrimary),
+          ),
+        ),
       ],
     );
   }

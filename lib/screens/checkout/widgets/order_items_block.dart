@@ -12,15 +12,15 @@ class OrderItemsBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
-    
+
     // ✅ Только отмеченные товары
     final items = cart.details.entries
         .where((e) => cart.checkedIds.contains(e.key))
         .map((e) => e.value)
         .toList();
-    
+
     if (items.isEmpty) return SizedBox();
-    
+
     return Container(
       color: context.colors.surface,
       margin: EdgeInsets.only(top: 8),
@@ -30,10 +30,14 @@ class OrderItemsBlock extends StatelessWidget {
         children: [
           Text(
             'Ваш заказ',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: context.colors.textPrimary,
+            ),
           ),
           const SizedBox(height: 12),
-          
+
           SizedBox(
             height: 130,
             child: ListView.separated(
@@ -42,13 +46,14 @@ class OrderItemsBlock extends StatelessWidget {
               separatorBuilder: (_, _) => SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final item = items[i];
-                final image = item['main_image_card'] as String? ??
+                final image =
+                    item['main_image_card'] as String? ??
                     item['main_image'] as String? ??
                     '';
                 final qty = item['quantity'] as int;
                 final cdnUrl = CdnService.imageUrl(image);
                 final fallbackUrl = CdnService.imageUrlFallback(image);
-                
+
                 return GestureDetector(
                   onTap: () {},
                   child: Column(
@@ -96,23 +101,37 @@ class OrderItemsBlock extends StatelessWidget {
                                     ),
                                     errorWidget: (_, _, _) => Container(
                                       color: context.colors.surfaceAlt,
-                                      child: Icon(Icons.image, color: context.colors.textDisabled, size: 28),
+                                      child: Icon(
+                                        Icons.image,
+                                        color: context.colors.textDisabled,
+                                        size: 28,
+                                      ),
                                     ),
                                   ),
                                 )
-                              : Icon(Icons.image, color: context.colors.textDisabled),
+                              : Icon(
+                                  Icons.image,
+                                  color: context.colors.textDisabled,
+                                ),
                         ),
                       ),
                       SizedBox(height: 4),
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: context.colors.surfaceAlt,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           '×$qty',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: context.colors.textMuted),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: context.colors.textMuted,
+                          ),
                         ),
                       ),
                     ],

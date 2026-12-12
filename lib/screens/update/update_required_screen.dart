@@ -7,7 +7,7 @@ import '../../core/app_colors.dart';
 
 class UpdateRequiredScreen extends StatefulWidget {
   final VoidCallback? onDismiss;
-  
+
   const UpdateRequiredScreen({super.key, this.onDismiss});
 
   @override
@@ -16,15 +16,16 @@ class UpdateRequiredScreen extends StatefulWidget {
 
 class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
     with SingleTickerProviderStateMixin {
-  
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
-  
+
   // Реальные ссылки
   static const String _appStoreUrl = 'https://apps.apple.com/app/id6789254420';
-  static const String _googlePlayUrl = 'https://play.google.com/store/apps/details?id=com.beautyrosha.beauty_rosha';
-  static const String _ruStoreUrl = 'https://www.rustore.ru/catalog/app/com.beautyrosha.beauty_rosha';
+  static const String _googlePlayUrl =
+      'https://play.google.com/store/apps/details?id=com.beautyrosha.beauty_rosha';
+  static const String _ruStoreUrl =
+      'https://www.rustore.ru/catalog/app/com.beautyrosha.beauty_rosha';
 
   bool? _isRuStore;
 
@@ -43,25 +44,25 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
   @override
   void initState() {
     super.initState();
-    
+
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    
+
     _fadeAnimation = CurvedAnimation(
       parent: _animationController,
       curve: Curves.easeOut,
     );
-    
-    _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.3),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _animationController,
-      curve: Curves.easeOutCubic,
-    ));
-    
+
+    _slideAnimation =
+        Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _animationController,
+            curve: Curves.easeOutCubic,
+          ),
+        );
+
     _animationController.forward();
     _detectRuStore();
   }
@@ -70,12 +71,15 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
     if (!Platform.isAndroid) return;
     try {
       const channel = MethodChannel('beautyrosha/installer');
-      final installer = await channel.invokeMethod<String>('getInstallerPackage');
+      final installer = await channel.invokeMethod<String>(
+        'getInstallerPackage',
+      );
       if (mounted) {
         setState(() {
-          _isRuStore = installer != null &&
+          _isRuStore =
+              installer != null &&
               (installer.toLowerCase().contains('rustore') ||
-               installer.toLowerCase().contains('ru.store'));
+                  installer.toLowerCase().contains('ru.store'));
         });
       }
     } catch (_) {
@@ -104,7 +108,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
       widget.onDismiss?.call();
     }
   }
-  
+
   @override
   void dispose() {
     _animationController.dispose();
@@ -132,16 +136,13 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [
-                          context.colors.textPrimary,
-                          Color(0xFF2D2D2D),
-                        ],
+                        colors: [context.colors.textPrimary, Color(0xFF2D2D2D)],
                       ),
                     ),
                   );
                 },
               ),
-              
+
               // Градиент для улучшения читаемости
               Positioned(
                 bottom: 0,
@@ -165,7 +166,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                   ),
                 ),
               ),
-              
+
               // Контент
               SafeArea(
                 child: Column(
@@ -194,9 +195,9 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                         ),
                       ),
                     ),
-                    
+
                     const Spacer(),
-                    
+
                     // Нижняя панель
                     SlideTransition(
                       position: _slideAnimation,
@@ -216,9 +217,9 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                                 letterSpacing: -0.5,
                               ),
                             ),
-                            
+
                             SizedBox(height: 24),
-                            
+
                             SizedBox(
                               width: double.infinity,
                               height: 56,
@@ -241,9 +242,9 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                                 ),
                               ),
                             ),
-                            
+
                             const SizedBox(height: 12),
-                            
+
                             SizedBox(
                               width: double.infinity,
                               height: 56,
@@ -254,7 +255,9 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     side: BorderSide(
-                                      color: Colors.white.withValues(alpha: 0.3),
+                                      color: Colors.white.withValues(
+                                        alpha: 0.3,
+                                      ),
                                       width: 1,
                                     ),
                                   ),
@@ -268,7 +271,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                                 ),
                               ),
                             ),
-                            
+
                             const SizedBox(height: 8),
                           ],
                         ),

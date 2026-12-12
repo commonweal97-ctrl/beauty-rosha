@@ -30,27 +30,29 @@ class SupportMessage {
 
   factory SupportMessage.fromJson(Map<String, dynamic> json) {
     final rawMessage = json['message'] ?? '';
-    
+
     String? attachmentUrl;
     String? attachmentName;
     String cleanMessage = rawMessage;
-    
+
     final regex = RegExp(r'\[Файл:\s*(.+?)\]\((.+?)\)');
     final match = regex.firstMatch(rawMessage);
-    
+
     if (match != null) {
       attachmentName = match.group(1) ?? '';
       attachmentUrl = match.group(2) ?? '';
       cleanMessage = rawMessage.replaceAll(match.group(0) ?? '', '').trim();
     }
-    
-    if (json['attachment_url'] != null && json['attachment_url'].toString().isNotEmpty) {
+
+    if (json['attachment_url'] != null &&
+        json['attachment_url'].toString().isNotEmpty) {
       attachmentUrl = json['attachment_url'].toString();
     }
-    if (json['attachment_name'] != null && json['attachment_name'].toString().isNotEmpty) {
+    if (json['attachment_name'] != null &&
+        json['attachment_name'].toString().isNotEmpty) {
       attachmentName = json['attachment_name'].toString();
     }
-    
+
     if (json['file_path'] != null && json['file_path'].toString().isNotEmpty) {
       attachmentUrl = json['file_path'].toString();
     }
@@ -100,29 +102,32 @@ class SupportMessage {
     );
   }
 
-  bool get isFile => attachmentUrl != null && 
-                     attachmentName != null && 
-                     attachmentUrl!.isNotEmpty && 
-                     attachmentName!.isNotEmpty;
-                     
-  bool get isImage => isFile && RegExp(
-    r'\.(jpg|jpeg|png|gif|webp|heic|heif|bmp)$', 
-    caseSensitive: false
-  ).hasMatch(attachmentName!);
-  
+  bool get isFile =>
+      attachmentUrl != null &&
+      attachmentName != null &&
+      attachmentUrl!.isNotEmpty &&
+      attachmentName!.isNotEmpty;
+
+  bool get isImage =>
+      isFile &&
+      RegExp(
+        r'\.(jpg|jpeg|png|gif|webp|heic|heif|bmp)$',
+        caseSensitive: false,
+      ).hasMatch(attachmentName!);
+
   String get displayUrl {
     if (attachmentUrl == null || attachmentUrl!.isEmpty) return '';
-    
-    if (tempId != null && 
+
+    if (tempId != null &&
         !attachmentUrl!.startsWith('http') &&
         !attachmentUrl!.startsWith('/uploads')) {
       return attachmentUrl!;
     }
-    
+
     if (attachmentUrl!.startsWith('http')) {
       return attachmentUrl!;
     }
-    
+
     String fileParam = attachmentUrl!;
     if (fileParam.startsWith('/')) {
       fileParam = fileParam.substring(1);
@@ -130,7 +135,7 @@ class SupportMessage {
     if (fileParam.startsWith('uploads/support/')) {
       fileParam = fileParam.substring('uploads/support/'.length);
     }
-    
+
     return '${ApiConfig.baseUrl}/api/support/file?file=${Uri.encodeComponent(fileParam)}';
   }
 }

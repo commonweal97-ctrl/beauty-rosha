@@ -138,10 +138,7 @@ class CdnService {
       final response = await http
           .head(
             Uri.parse(url),
-            headers: {
-              'Accept': 'image/*,*/*',
-              'User-Agent': 'BeautyRosha/1.0',
-            },
+            headers: {'Accept': 'image/*,*/*', 'User-Agent': 'BeautyRosha/1.0'},
           )
           .timeout(_measureTimeout);
 
@@ -163,10 +160,9 @@ class CdnService {
   static Future<String?> _detectByIp() async {
     try {
       final uri = Uri.parse('${ApiConfig.baseUrl}/api/city/detect-by-ip');
-      final response = await http.get(
-        uri,
-        headers: {'Accept': 'application/json'},
-      ).timeout(_apiTimeout);
+      final response = await http
+          .get(uri, headers: {'Accept': 'application/json'})
+          .timeout(_apiTimeout);
 
       if (response.statusCode != 200) return null;
 

@@ -33,8 +33,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _loadSettings() async {
     setState(() => _isLoading = true);
 
-    final result =
-        await ApiService.get('/api/user/notification-settings');
+    final result = await ApiService.get('/api/user/notification-settings');
 
     if (!mounted) return;
 
@@ -80,16 +79,12 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      _orderStatusEmail =
-          prefs.getBool('notif_order_status_email') ?? true;
-      _orderStatusPush =
-          prefs.getBool('notif_order_status_push') ?? true;
+      _orderStatusEmail = prefs.getBool('notif_order_status_email') ?? true;
+      _orderStatusPush = prefs.getBool('notif_order_status_push') ?? true;
       _paymentEmail = prefs.getBool('notif_payment_email') ?? true;
       _paymentPush = prefs.getBool('notif_payment_push') ?? true;
-      _marketingEmail =
-          prefs.getBool('notif_marketing_email') ?? true;
-      _marketingPush =
-          prefs.getBool('notif_marketing_push') ?? true;
+      _marketingEmail = prefs.getBool('notif_marketing_email') ?? true;
+      _marketingPush = prefs.getBool('notif_marketing_push') ?? true;
     });
   }
 
@@ -107,18 +102,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final result = await ApiService.post(
       '/api/user/save-notification-settings',
       {
-        'order_status': {
-          'email': _orderStatusEmail,
-          'push': _orderStatusPush,
-        },
-        'payment': {
-          'email': _paymentEmail,
-          'push': _paymentPush,
-        },
-        'marketing': {
-          'email': _marketingEmail,
-          'push': _marketingPush,
-        },
+        'order_status': {'email': _orderStatusEmail, 'push': _orderStatusPush},
+        'payment': {'email': _paymentEmail, 'push': _paymentPush},
+        'marketing': {'email': _marketingEmail, 'push': _marketingPush},
       },
     );
 
@@ -205,8 +191,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   _buildBlock(
                     icon: Icons.discount_outlined,
                     title: 'Акции и предложения',
-                    subtitle:
-                        'Персональные рекомендации, скидки и бонусы',
+                    subtitle: 'Персональные рекомендации, скидки и бонусы',
                     emailKey: 'marketing_email',
                     emailValue: _marketingEmail,
                     pushKey: 'marketing_push',
@@ -247,11 +232,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     color: context.colors.brandLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(
-                    icon,
-                    size: 22,
-                    color: context.colors.brand,
-                  ),
+                  child: Icon(icon, size: 22, color: context.colors.brand),
                 ),
                 SizedBox(width: 12),
                 Expanded(

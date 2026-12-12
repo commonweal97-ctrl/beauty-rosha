@@ -16,7 +16,8 @@ class StoreService {
 
     try {
       final response = await ApiService.get('/api/stores/default');
-      if (response.valueOrNull?['success'] == true && response.valueOrNull?['store'] != null) {
+      if (response.valueOrNull?['success'] == true &&
+          response.valueOrNull?['store'] != null) {
         _cachedStore = Store.fromJson(response.valueOrNull?['store']);
         _lastFetch = DateTime.now();
         return _cachedStore;
@@ -42,20 +43,19 @@ class StoreService {
   static Future<List<Store>> getStores() async {
     try {
       final response = await ApiService.get('/api/stores');
-      
-      if (response.valueOrNull?['success'] == true && response.valueOrNull?['stores'] != null) {
+
+      if (response.valueOrNull?['success'] == true &&
+          response.valueOrNull?['stores'] != null) {
         final list = (response.valueOrNull?['stores'] as List);
         final result = <Store>[];
         for (final json in list) {
           try {
             result.add(Store.fromJson(json as Map<String, dynamic>));
-} catch (_) {
-          }
+          } catch (_) {}
         }
         return result;
       }
-} catch (_) {
-    }
+    } catch (_) {}
     return [];
   }
 }

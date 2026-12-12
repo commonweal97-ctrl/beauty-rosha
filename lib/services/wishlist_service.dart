@@ -102,8 +102,9 @@ class WishlistService {
   /// Возвращает `true`, если товар в избранном.
   /// При ошибке сети/парсинга — `false`.
   static Future<bool> check(int productId) async {
-    final result =
-        await ApiService.get('/api/wishlist/check?product_id=$productId');
+    final result = await ApiService.get(
+      '/api/wishlist/check?product_id=$productId',
+    );
     if (result.isFailure) return false;
     return result.valueOrNull?['data']?['in_wishlist'] ?? false;
   }
@@ -115,6 +116,7 @@ class WishlistService {
     if (result.isFailure) return 0;
     return result.valueOrNull?['data']?['count'] ?? 0;
   }
+
   /// Fire-and-forget: лог действия → /api/log/action (шаг 5c).
   static Future<void> _logAction(String action, int productId) async {
     try {
@@ -125,5 +127,4 @@ class WishlistService {
       });
     } catch (_) {}
   }
-
 }

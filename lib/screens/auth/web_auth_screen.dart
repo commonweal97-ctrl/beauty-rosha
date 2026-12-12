@@ -53,14 +53,16 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
   Future<void> _start() async {
     try {
       final deviceId = await _buildDeviceId();
-      final resp = await http.post(
-        Uri.parse('$_baseUrl/api/auth/app-init'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'device_id': deviceId,
-          'device_name': _deviceName(),
-        }),
-      ).timeout(const Duration(seconds: 15));
+      final resp = await http
+          .post(
+            Uri.parse('$_baseUrl/api/auth/app-init'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'device_id': deviceId,
+              'device_name': _deviceName(),
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
 
       if (resp.statusCode != 200) {
         throw Exception('HTTP ${resp.statusCode}');
@@ -101,9 +103,9 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
     }
 
     try {
-      final resp = await http.get(
-        Uri.parse('$_baseUrl/api/auth/app-poll?state=$_state'),
-      ).timeout(const Duration(seconds: 10));
+      final resp = await http
+          .get(Uri.parse('$_baseUrl/api/auth/app-poll?state=$_state'))
+          .timeout(const Duration(seconds: 10));
 
       if (resp.statusCode != 200) return;
       final data = jsonDecode(resp.body) as Map<String, dynamic>;
@@ -122,10 +124,9 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
         }
         await ApiService.setCookie('remember_token=$token');
         if (!mounted) return;
-        Navigator.of(context).pop(<String, dynamic>{
-          'remember_token': token,
-          'user': d['user'],
-        });
+        Navigator.of(
+          context,
+        ).pop(<String, dynamic>{'remember_token': token, 'user': d['user']});
       } else if (status == 'expired') {
         _pollTimer?.cancel();
         if (!mounted) return;
@@ -146,7 +147,8 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
     const key = 'web_auth_device_id';
     var id = prefs.getString(key);
     if (id == null || id.isEmpty) {
-      id = 'dev_${DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecond}';
+      id =
+          'dev_${DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecond}';
       await prefs.setString(key, id);
     }
     return id;
@@ -184,12 +186,19 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 48, color: context.colors.textMuted),
+              Icon(
+                Icons.error_outline,
+                size: 48,
+                color: context.colors.textMuted,
+              ),
               const SizedBox(height: 16),
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 15, color: context.colors.textPrimary),
+                style: TextStyle(
+                  fontSize: 15,
+                  color: context.colors.textPrimary,
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -211,7 +220,11 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
                   ),
                   child: const Text(
                     'Попробовать снова',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),

@@ -106,10 +106,7 @@ class _SearchBarState extends State<AppSearchBar> {
                 FocusScope.of(context).unfocus(); // Ozon-fix: убрать клавиатуру
                 search.performSearch(value);
               },
-              style: TextStyle(
-                color: context.colors.textPrimary,
-                fontSize: 20,
-              ),
+              style: TextStyle(color: context.colors.textPrimary, fontSize: 20),
               textAlignVertical: TextAlignVertical.center,
               decoration: InputDecoration(
                 hintText: 'Поиск по товарам...',

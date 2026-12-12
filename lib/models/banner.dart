@@ -1,5 +1,6 @@
 // lib/models/banner.dart
 import '../services/cdn_service.dart';
+
 class BannerItem {
   final int id;
   final String title;

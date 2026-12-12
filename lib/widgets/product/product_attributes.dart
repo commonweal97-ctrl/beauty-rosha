@@ -60,15 +60,22 @@ class ProductAttributes extends StatelessWidget {
       child: Column(
         children: [
           ...attributes.entries
-              .where((e) => e.value != null && e.value.toString().isNotEmpty && e.key != 'Бренд')
+              .where(
+                (e) =>
+                    e.value != null &&
+                    e.value.toString().isNotEmpty &&
+                    e.key != 'Бренд',
+              )
               .take(5)
-              .map((entry) => _buildAttrRow(context, entry.key, entry.value.toString())),
-          
-          if (sku != null)
-            _buildAttrRow(context, 'Артикул', sku!),
-          
+              .map(
+                (entry) =>
+                    _buildAttrRow(context, entry.key, entry.value.toString()),
+              ),
+
+          if (sku != null) _buildAttrRow(context, 'Артикул', sku!),
+
           const SizedBox(height: 12),
-          
+
           // Кнопка показать все
           if (onShowAll != null)
             GestureDetector(
@@ -104,10 +111,7 @@ class ProductAttributes extends StatelessWidget {
             width: 90,
             child: Text(
               _labels[key] ?? key,
-              style: TextStyle(
-                fontSize: 13,
-                color: context.colors.textMuted,
-              ),
+              style: TextStyle(fontSize: 13, color: context.colors.textMuted),
             ),
           ),
           Expanded(

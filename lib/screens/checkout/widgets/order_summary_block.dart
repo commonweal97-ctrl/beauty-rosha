@@ -15,8 +15,11 @@ class OrderSummaryBlock extends StatelessWidget {
     final cart = context.watch<CartProvider>();
     final currency = context.watch<CurrencyProvider>();
     final checkout = context.watch<CheckoutProvider>();
-    
-    final checkedCount = cart.checkedIds.fold(0, (sum, id) => sum + (cart.items[id] ?? 0));
+
+    final checkedCount = cart.checkedIds.fold(
+      0,
+      (sum, id) => sum + (cart.items[id] ?? 0),
+    );
     final totalOldPrice = cart.totalOldPrice;
     final totalPrice = cart.totalPrice;
     final cardDiscount = cart.cardDiscount;
@@ -25,9 +28,11 @@ class OrderSummaryBlock extends StatelessWidget {
     final deliveryCost = checkout.deliveryCost;
     final finalTotal = cart.finalTotal + deliveryCost - checkout.bonusAmount;
     final hasCard = cart.hasCard;
-    
-    final saleDiscount = (totalOldPrice - totalPrice - cardDiscount).clamp(0.0, double.infinity).toDouble();
-    
+
+    final saleDiscount = (totalOldPrice - totalPrice - cardDiscount)
+        .clamp(0.0, double.infinity)
+        .toDouble();
+
     return Container(
       color: context.colors.surface,
       margin: EdgeInsets.only(top: 8),
@@ -35,33 +40,94 @@ class OrderSummaryBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Сводка', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+          Text(
+            'Сводка',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: context.colors.textPrimary,
+            ),
+          ),
           SizedBox(height: 16),
-          
-          _buildRow(context, 'Товары ($checkedCount шт.)', context.formatPrice(totalOldPrice), currency),
-          
-          if (hasCard && cardDiscount > 0)
-            _buildRow(context, 'Скидка по Б-карте', context.formatPrice(cardDiscount, prefix: '−'), currency, isDiscount: true),
-          
-          if (saleDiscount > 0)
-  _buildRow(context, 'Скидка по акции', context.formatPrice(saleDiscount, prefix: '−'), currency, isDiscount: true),
 
-if (promoDiscount > 0)
-  _buildRow(context, 'Промо-акция', context.formatPrice(promoDiscount, prefix: '−'), currency, isDiscount: true),
-          
+          _buildRow(
+            context,
+            'Товары ($checkedCount шт.)',
+            context.formatPrice(totalOldPrice),
+            currency,
+          ),
+
+          if (hasCard && cardDiscount > 0)
+            _buildRow(
+              context,
+              'Скидка по Б-карте',
+              context.formatPrice(cardDiscount, prefix: '−'),
+              currency,
+              isDiscount: true,
+            ),
+
+          if (saleDiscount > 0)
+            _buildRow(
+              context,
+              'Скидка по акции',
+              context.formatPrice(saleDiscount, prefix: '−'),
+              currency,
+              isDiscount: true,
+            ),
+
+          if (promoDiscount > 0)
+            _buildRow(
+              context,
+              'Промо-акция',
+              context.formatPrice(promoDiscount, prefix: '−'),
+              currency,
+              isDiscount: true,
+            ),
+
           if (firstOrderDiscount > 0)
-            _buildRow(context, 'Иные скидки', context.formatPrice(firstOrderDiscount, prefix: '−'), currency, isDiscount: true),
-          
+            _buildRow(
+              context,
+              'Иные скидки',
+              context.formatPrice(firstOrderDiscount, prefix: '−'),
+              currency,
+              isDiscount: true,
+            ),
+
           if (checkout.bonusAmount > 0)
-            _buildRow(context, 'Бонусы', context.formatPrice(checkout.bonusAmount.toDouble(), prefix: '−'), currency, isDiscount: true),
-          
-          _buildRow(context, 'Доставка', deliveryCost > 0 ? context.formatPrice(deliveryCost) : const Text('Бесплатно'), currency, valueColor: deliveryCost > 0 ? null : context.colors.success),
-          
+            _buildRow(
+              context,
+              'Бонусы',
+              context.formatPrice(checkout.bonusAmount.toDouble(), prefix: '−'),
+              currency,
+              isDiscount: true,
+            ),
+
+          _buildRow(
+            context,
+            'Доставка',
+            deliveryCost > 0
+                ? context.formatPrice(deliveryCost)
+                : const Text('Бесплатно'),
+            currency,
+            valueColor: deliveryCost > 0 ? null : context.colors.success,
+          ),
+
           SizedBox(height: 12),
           Divider(height: 1, color: context.colors.border),
           const SizedBox(height: 12),
-          
-          _buildRow(context, 'К оплате', context.formatPrice(finalTotal, fontSize: 22, fontWeight: FontWeight.w800, color: context.colors.brand), currency, isTotal: true),
+
+          _buildRow(
+            context,
+            'К оплате',
+            context.formatPrice(
+              finalTotal,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              color: context.colors.brand,
+            ),
+            currency,
+            isTotal: true,
+          ),
         ],
       ),
     );
@@ -82,13 +148,33 @@ if (promoDiscount > 0)
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(fontSize: isTotal ? 20 : 15, fontWeight: isTotal ? FontWeight.w800 : FontWeight.w400, color: isMuted ? context.colors.textMuted : context.colors.textPrimary)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: isTotal ? 20 : 15,
+              fontWeight: isTotal ? FontWeight.w800 : FontWeight.w400,
+              color: isMuted
+                  ? context.colors.textMuted
+                  : context.colors.textPrimary,
+            ),
+          ),
           isTotal
               ? value
-              : DefaultTextStyle.merge(style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, fontFamily: currency.fontFamily, color: valueColor ?? (isDiscount ? context.colors.success : context.colors.textPrimary)), child: value),
+              : DefaultTextStyle.merge(
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: currency.fontFamily,
+                    color:
+                        valueColor ??
+                        (isDiscount
+                            ? context.colors.success
+                            : context.colors.textPrimary),
+                  ),
+                  child: value,
+                ),
         ],
       ),
     );
   }
-
 }

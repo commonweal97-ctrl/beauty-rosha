@@ -14,14 +14,17 @@ class OrdersApi {
     );
 
     if (result.isFailure) {
-      return Result.failure(result.errorOrNull ?? const ServerError('Ошибка сети'));
+      return Result.failure(
+        result.errorOrNull ?? const ServerError('Ошибка сети'),
+      );
     }
 
     final response = result.valueOrNull;
     if (response == null || response['success'] != true) {
       return Result.failure(
         ServerError(
-          response?['message']?.toString() ?? 'Не удалось получить preview отмены',
+          response?['message']?.toString() ??
+              'Не удалось получить preview отмены',
         ),
       );
     }
@@ -36,19 +39,22 @@ class OrdersApi {
         CancellationInfo.fromJson(Map<String, dynamic>.from(data)),
       );
     } catch (e, st) {
-      return Result.failure(UnknownError('Ошибка парсинга', cause: e, stackTrace: st));
+      return Result.failure(
+        UnknownError('Ошибка парсинга', cause: e, stackTrace: st),
+      );
     }
   }
 
   /// Отменить заказ.
   static Future<Result<void>> cancel(int orderId) async {
-    final result = await ApiService.post(
-      '/api/orders/cancel',
-      {'order_id': orderId},
-    );
+    final result = await ApiService.post('/api/orders/cancel', {
+      'order_id': orderId,
+    });
 
     if (result.isFailure) {
-      return Result.failure(result.errorOrNull ?? const ServerError('Ошибка сети'));
+      return Result.failure(
+        result.errorOrNull ?? const ServerError('Ошибка сети'),
+      );
     }
 
     final response = result.valueOrNull;

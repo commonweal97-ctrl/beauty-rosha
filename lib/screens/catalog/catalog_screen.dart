@@ -32,6 +32,7 @@ import 'filter_screen.dart';
 class CatalogScreen extends StatefulWidget {
   final int? initialCategoryId;
   final String? initialBrand;
+
   /// Ozon-fix: открыть сразу в режиме поиска (фокус на SearchBar).
   final bool initialSearch;
   final String? initialSort;
@@ -86,8 +87,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     for (final b in data.whereType<Map>()) {
       if (b['name'].toString().toLowerCase() == brandName.toLowerCase()) {
         final id = b['id'];
-        final brandId =
-            id is int ? id : int.tryParse(id?.toString() ?? '');
+        final brandId = id is int ? id : int.tryParse(id?.toString() ?? '');
         if (!mounted) return;
         setState(() => _brandId = brandId);
         if (brandId != null) {
@@ -118,8 +118,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (b['name'].toString().toLowerCase() == brandName.toLowerCase()) {
         final logo = (b['logo_url'] ?? b['image_url'] ?? '').toString();
         final id = b['id'];
-        final brandId =
-            id is int ? id : int.tryParse(id?.toString() ?? '');
+        final brandId = id is int ? id : int.tryParse(id?.toString() ?? '');
         if (!mounted || logo.isEmpty) return;
         setState(() {
           _brandLogo = logo;
@@ -135,11 +134,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.initState();
     AnalyticsService.logScreen('catalog');
     // Ozon-fix: белые системные иконки (батарея, Wi-Fi) на красном фоне.
-    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.light, // Android
-      statusBarBrightness: Brightness.dark, // iOS
-    ));
+    SystemChrome.setSystemUIOverlayStyle(
+      const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light, // Android
+        statusBarBrightness: Brightness.dark, // iOS
+      ),
+    );
     if (widget.initialSearch) {
       _isSearchActive = true;
     }
@@ -154,10 +155,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           brand: widget.initialBrand,
         );
       } else if (widget.initialCategoryId != null) {
-        catalog.loadWithParams(
-          context,
-          categoryId: widget.initialCategoryId,
-        );
+        catalog.loadWithParams(context, categoryId: widget.initialCategoryId);
       } else if (widget.initialBrand != null) {
         catalog.loadWithParams(context, brand: widget.initialBrand);
         _loadBrandId(widget.initialBrand!);
@@ -222,8 +220,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
         if (firstProductId != null) {
           final rec = context.read<HomeRecommendationProvider>();
-          final similarProducts =
-              await rec.loadSimilarProducts(firstProductId);
+          final similarProducts = await rec.loadSimilarProducts(firstProductId);
 
           newProducts = similarProducts
               .where((p) => !existingIds.contains(p.id))
@@ -237,10 +234,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
         final result = await ApiService.get(
           '/api/recommendations/user',
-          queryParams: {
-            'page': apiPage.toString(),
-            'limit': '24',
-          },
+          queryParams: {'page': apiPage.toString(), 'limit': '24'},
         );
 
         if (!mounted) return;
@@ -249,7 +243,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           AppLogger.warning(
             _logTag,
             'loadAlsoProducts(page=$apiPage) failed: '
-                '${result.errorOrNull?.message}',
+            '${result.errorOrNull?.message}',
           );
           hasMoreFromApi = false;
         } else {
@@ -372,22 +366,19 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
             const SizedBox(height: 16),
             ...sorts.map(
-              (s) => _buildSortOption(
-                s['label']!,
-                catalog.sort == s['key'],
-                () {
-                  Navigator.pop(ctx);
-                  final search = context.read<SearchProvider>();
-                  if (search.isSearching) {
-                    search.setSort(s['key']!);
-                  } else {
-                    catalog.setSort(s['key']!);
-                    _resetAlsoProducts();
-                    _scrollToTop();
-                    catalog.loadProducts(context, refresh: true);
-                  }
-                },
-              ),
+              (s) =>
+                  _buildSortOption(s['label']!, catalog.sort == s['key'], () {
+                    Navigator.pop(ctx);
+                    final search = context.read<SearchProvider>();
+                    if (search.isSearching) {
+                      search.setSort(s['key']!);
+                    } else {
+                      catalog.setSort(s['key']!);
+                      _resetAlsoProducts();
+                      _scrollToTop();
+                      catalog.loadProducts(context, refresh: true);
+                    }
+                  }),
             ),
           ],
         ),
@@ -395,11 +386,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  Widget _buildSortOption(
-    String label,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
+  Widget _buildSortOption(String label, bool isSelected, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -416,8 +403,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 label,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight:
-                      isSelected ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
                       ? context.colors.brand
                       : context.colors.textPrimary,
@@ -432,11 +418,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   color: context.colors.brand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 14,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
           ],
         ),
@@ -492,10 +474,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             SizedBox(height: 20),
             Row(
               children: [
-                Expanded(
-                  child:
-                      _buildPriceInput('От', _priceFromController),
-                ),
+                Expanded(child: _buildPriceInput('От', _priceFromController)),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
@@ -512,8 +491,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
             const SizedBox(height: 20),
             Row(
               children: [
-                if (catalog.priceFrom != null ||
-                    catalog.priceTo != null)
+                if (catalog.priceFrom != null || catalog.priceTo != null)
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () {
@@ -521,8 +499,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         _applyFilter(priceFrom: null, priceTo: null);
                       },
                       style: OutlinedButton.styleFrom(
-                        padding:
-                            EdgeInsets.symmetric(vertical: 14),
+                        padding: EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -538,16 +515,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
                       ),
                     ),
                   ),
-                if (catalog.priceFrom != null ||
-                    catalog.priceTo != null)
+                if (catalog.priceFrom != null || catalog.priceTo != null)
                   SizedBox(width: 12),
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      final from =
-                          double.tryParse(_priceFromController.text);
-                      final to =
-                          double.tryParse(_priceToController.text);
+                      final from = double.tryParse(_priceFromController.text);
+                      final to = double.tryParse(_priceToController.text);
                       Navigator.pop(ctx);
                       _applyFilter(
                         priceFrom: from?.toString(),
@@ -587,7 +561,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
     // Ozon-fix: future/query/allColors — ВНЕ StatefulBuilder,
     // иначе setSheetState пересоздаёт builder и сбрасывает query.
-    final Future<List<Map<String, dynamic>>> future = _loadColorsForSheet(catalog);
+    final Future<List<Map<String, dynamic>>> future = _loadColorsForSheet(
+      catalog,
+    );
     List<Map<String, dynamic>> allColors = [];
     String query = '';
 
@@ -610,12 +586,13 @@ class _CatalogScreenState extends State<CatalogScreen> {
               final filtered = query.isEmpty
                   ? allColors
                   : allColors
-                      .where((c) =>
-                          (c['name'] ?? '')
+                        .where(
+                          (c) => (c['name'] ?? '')
                               .toString()
                               .toLowerCase()
-                              .contains(query.toLowerCase()))
-                      .toList();
+                              .contains(query.toLowerCase()),
+                        )
+                        .toList();
 
               return GestureDetector(
                 onTap: () => Navigator.pop(ctx),
@@ -633,8 +610,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: context.colors.surface,
-                          borderRadius:
-                              BorderRadius.vertical(top: Radius.circular(24)),
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(24),
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -688,8 +666,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                           size: 20,
                                         ),
                                         border: InputBorder.none,
-                                        contentPadding:
-                                            EdgeInsets.symmetric(vertical: 12),
+                                        contentPadding: EdgeInsets.symmetric(
+                                          vertical: 12,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -709,8 +688,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                     )
                                   : ListView.builder(
                                       controller: scrollController,
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 20),
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                      ),
                                       itemCount: filtered.length + 1,
                                       itemBuilder: (ctx, i) {
                                         if (i == 0) {
@@ -727,11 +707,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                           );
                                         }
                                         final c = filtered[i - 1];
-                                        final name =
-                                            (c['name'] ?? '').toString();
-                                        final hex =
-                                            (c['hex'] ?? '#ccc').toString();
-                                        final isSelected = catalog.color == name;
+                                        final name = (c['name'] ?? '')
+                                            .toString();
+                                        final hex = (c['hex'] ?? '#ccc')
+                                            .toString();
+                                        final isSelected =
+                                            catalog.color == name;
                                         return _colorRow(
                                           ctx,
                                           hex,
@@ -749,8 +730,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         ),
                       ),
                     ),
-                    ),
                   ),
+                ),
               );
             },
           );
@@ -760,7 +741,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Future<List<Map<String, dynamic>>> _loadColorsForSheet(
-      CatalogProvider catalog) async {
+    CatalogProvider catalog,
+  ) async {
     final search = context.read<SearchProvider>();
     if (search.isSearching) {
       return await FiltersService.colors(
@@ -888,8 +870,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
           initials: (m['initials'] ?? '').toString().isNotEmpty
               ? (m['initials'] ?? '').toString()
               : (name.isNotEmpty
-                  ? name.substring(0, name.length < 2 ? name.length : 2).toUpperCase()
-                  : '?'),
+                    ? name
+                          .substring(0, name.length < 2 ? name.length : 2)
+                          .toUpperCase()
+                    : '?'),
         );
       }).toList();
     } else {
@@ -909,9 +893,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
           final filteredBrands = query.isEmpty
               ? List<Brand>.from(brands)
               : brands
-                  .where((b) =>
-                      b.name.toLowerCase().contains(query.toLowerCase()))
-                  .toList();
+                    .where(
+                      (b) => b.name.toLowerCase().contains(query.toLowerCase()),
+                    )
+                    .toList();
 
           return GestureDetector(
             onTap: () => Navigator.pop(ctx),
@@ -933,8 +918,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding:
-                              EdgeInsets.fromLTRB(20, 20, 20, 0),
+                          padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
                           child: Column(
                             children: [
                               Center(
@@ -943,8 +927,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   height: 4,
                                   decoration: BoxDecoration(
                                     color: context.colors.border,
-                                    borderRadius:
-                                        BorderRadius.circular(2),
+                                    borderRadius: BorderRadius.circular(2),
                                   ),
                                 ),
                               ),
@@ -965,8 +948,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 height: 44,
                                 decoration: BoxDecoration(
                                   color: context.colors.surfaceAlt,
-                                  borderRadius:
-                                      BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: TextField(
                                   controller: searchController,
@@ -985,8 +967,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                       size: 20,
                                     ),
                                     border: InputBorder.none,
-                                    contentPadding:
-                                        EdgeInsets.symmetric(
+                                    contentPadding: EdgeInsets.symmetric(
                                       vertical: 12,
                                     ),
                                   ),
@@ -1008,16 +989,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                 )
                               : ListView.builder(
                                   controller: scrollController,
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                  ),
+                                  padding: EdgeInsets.symmetric(horizontal: 20),
                                   itemCount: filteredBrands.length + 1,
                                   itemBuilder: (_, i) {
                                     if (i == 0) {
                                       return Padding(
-                                        padding: EdgeInsets.only(
-                                          bottom: 8,
-                                        ),
+                                        padding: EdgeInsets.only(bottom: 8),
                                         child: Material(
                                           color: Colors.transparent,
                                           child: ListTile(
@@ -1029,9 +1006,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                     ? context.colors.brand
                                                     : context.colors.surfaceAlt,
                                                 borderRadius:
-                                                    BorderRadius.circular(
-                                                  12,
-                                                ),
+                                                    BorderRadius.circular(12),
                                               ),
                                               child: Icon(
                                                 Icons.grid_view,
@@ -1046,18 +1021,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                               style: TextStyle(
                                                 fontWeight:
                                                     catalog.brand == null
-                                                        ? FontWeight.w700
-                                                        : FontWeight.w500,
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
                                                 fontSize: 15,
                                               ),
                                             ),
-                                            trailing:
-                                                catalog.brand == null
-                                                    ? Icon(
-                                                        Icons.check,
-                                                        color: context.colors.brand,
-                                                      )
-                                                    : null,
+                                            trailing: catalog.brand == null
+                                                ? Icon(
+                                                    Icons.check,
+                                                    color: context.colors.brand,
+                                                  )
+                                                : null,
                                             onTap: () {
                                               Navigator.pop(ctx);
                                               catalog.setBrand(null);
@@ -1083,37 +1057,35 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                           height: 40,
                                           decoration: BoxDecoration(
                                             color: context.colors.surface,
-                                            borderRadius:
-                                                BorderRadius.circular(
+                                            borderRadius: BorderRadius.circular(
                                               12,
                                             ),
                                           ),
                                           child: Center(
-                                            child: brand.logoUrl != null &&
-                                                    brand.logoUrl!
-                                                        .isNotEmpty
+                                            child:
+                                                brand.logoUrl != null &&
+                                                    brand.logoUrl!.isNotEmpty
                                                 ? ImageLoader(
-                                                    imageUrl:
-                                                        brand.logoUrl,
+                                                    imageUrl: brand.logoUrl,
                                                     width: 32,
                                                     height: 32,
                                                     borderRadius: 8,
-                                                    errorIcon:
-                                                        Icons.business,
+                                                    errorIcon: Icons.business,
                                                     errorIconSize: 12,
                                                   )
                                                 : Text(
                                                     brand.name.isNotEmpty
                                                         ? brand.name
-                                                            .substring(
-                                                            0,
-                                                            min(
-                                                              2,
-                                                              brand.name
-                                                                  .length,
-                                                            ),
-                                                          )
-                                                            .toUpperCase()
+                                                              .substring(
+                                                                0,
+                                                                min(
+                                                                  2,
+                                                                  brand
+                                                                      .name
+                                                                      .length,
+                                                                ),
+                                                              )
+                                                              .toUpperCase()
                                                         : '?',
                                                     style: TextStyle(
                                                       fontSize: 12,
@@ -1121,7 +1093,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                                           FontWeight.w700,
                                                       color: isSelected
                                                           ? context.colors.brand
-                                                          : context.colors.textMuted,
+                                                          : context
+                                                                .colors
+                                                                .textMuted,
                                                     ),
                                                   ),
                                           ),
@@ -1169,10 +1143,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  void _applyFilter({String? color, String? stock, String? brand, String? priceFrom, String? priceTo}) {
+  void _applyFilter({
+    String? color,
+    String? stock,
+    String? brand,
+    String? priceFrom,
+    String? priceTo,
+  }) {
     final search = context.read<SearchProvider>();
     if (search.isSearching) {
-      search.applyFilters(color: color, stock: stock, brand: brand, priceFrom: priceFrom, priceTo: priceTo);
+      search.applyFilters(
+        color: color,
+        stock: stock,
+        brand: brand,
+        priceFrom: priceFrom,
+        priceTo: priceTo,
+      );
     } else {
       final catalog = context.read<CatalogProvider>();
       if (color != null) catalog.setColor(color);
@@ -1180,8 +1166,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (brand != null) catalog.setBrand(brand);
       if (priceFrom != null || priceTo != null) {
         catalog.setPriceRange(
-          priceFrom != null && priceFrom.isNotEmpty ? double.tryParse(priceFrom) : null,
-          priceTo != null && priceTo.isNotEmpty ? double.tryParse(priceTo) : null,
+          priceFrom != null && priceFrom.isNotEmpty
+              ? double.tryParse(priceFrom)
+              : null,
+          priceTo != null && priceTo.isNotEmpty
+              ? double.tryParse(priceTo)
+              : null,
         );
       }
       _resetAlsoProducts();
@@ -1274,8 +1264,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 label,
                 style: TextStyle(
                   fontSize: 16,
-                  fontWeight:
-                      isSelected ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
                   color: isSelected
                       ? context.colors.brand
                       : context.colors.textPrimary,
@@ -1290,11 +1279,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                   color: context.colors.brand,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.check,
-                  color: Colors.white,
-                  size: 14,
-                ),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
           ],
         ),
@@ -1352,6 +1337,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       ),
     );
   }
+
   Future<void> _showFiltersSheet() async {
     final catalog = context.read<CatalogProvider>();
     // Ozon-fix: FilterScreen возвращает FilterResult (свой локальный state),
@@ -1405,11 +1391,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     _scrollToTop();
   }
 
-
-  Widget _buildPriceInput(
-    String label,
-    TextEditingController controller,
-  ) {
+  Widget _buildPriceInput(String label, TextEditingController controller) {
     final currency = context.watch<CurrencyProvider>();
     final rate = currency.rate > 0 ? currency.rate : 1.0;
     final minPrice = context.read<CatalogProvider>().minPrice;
@@ -1450,7 +1432,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-
   String _pluralItems(int n) {
     final m10 = n % 10, m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
@@ -1473,7 +1454,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
           search.clearSearch();
           setState(() {});
         },
-        hasPrice: _priceFromController.text.isNotEmpty || _priceToController.text.isNotEmpty,
+        hasPrice:
+            _priceFromController.text.isNotEmpty ||
+            _priceToController.text.isNotEmpty,
         hasBrand: search.query.isNotEmpty,
         hasStock: true,
         hasColor: false,
@@ -1488,7 +1471,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
     final catalog = context.watch<CatalogProvider>();
@@ -1496,7 +1478,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
     // Ozon-fix: если есть categoryId (Гель) — заголовок = категория, НЕ бренд.
     // SearchBar/скрытый заголовок — только для «чистого» бренда (без категории).
     final hasCategory = catalog.categoryId != null;
-    final hasBrand = !hasCategory && catalog.brand != null && catalog.brand!.isNotEmpty;
+    final hasBrand =
+        !hasCategory && catalog.brand != null && catalog.brand!.isNotEmpty;
 
     String? brandLogo;
     int? brandId;
@@ -1519,48 +1502,50 @@ class _CatalogScreenState extends State<CatalogScreen> {
       backgroundColor: context.colors.surface,
       // WB-style: розовая шапка (стрелка, название, сортировка, фильтры).
       // В поиске — свой header (без дубля).
-      appBar: _isSearchActive ? null : AppBar(
-        backgroundColor: context.colors.brand,
-        elevation: 0,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () {
-            if (Navigator.canPop(context)) {
-              Navigator.pop(context);
-            } else {
-              setState(() => _isSearchActive = true);
-            }
-          },
-        ),
-        title: Consumer<CatalogProvider>(
-          builder: (context, catalog, _) => Text(
-            catalog.categoryName,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+      appBar: _isSearchActive
+          ? null
+          : AppBar(
+              backgroundColor: context.colors.brand,
+              elevation: 0,
+              centerTitle: true,
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  } else {
+                    setState(() => _isSearchActive = true);
+                  }
+                },
+              ),
+              title: Consumer<CatalogProvider>(
+                builder: (context, catalog, _) => Text(
+                  catalog.categoryName,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.swap_vert, color: Colors.white),
+                  onPressed: _showSortSheet,
+                ),
+                IconButton(
+                  icon: const Icon(Icons.tune, color: Colors.white),
+                  onPressed: () => _showFiltersSheet(),
+                ),
+              ],
+              systemOverlayStyle: const SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: Brightness.light,
+                statusBarBrightness: Brightness.dark,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.swap_vert, color: Colors.white),
-            onPressed: _showSortSheet,
-          ),
-          IconButton(
-            icon: const Icon(Icons.tune, color: Colors.white),
-            onPressed: () => _showFiltersSheet(),
-          ),
-        ],
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-        ),
-      ),
       body: AnnotatedRegion<SystemUiOverlayStyle>(
         value: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
@@ -1568,464 +1553,502 @@ class _CatalogScreenState extends State<CatalogScreen> {
           statusBarBrightness: Brightness.dark,
         ),
         child: _isSearchActive
-          ? LayoutBuilder(
-              builder: (context, constraints) {
-                final search = context.watch<SearchProvider>();
-                final isResults = search.isSearching;
-                // Ozon-fix: header высота 66 (фокус) ↔ 110 (результаты, со стрелкой/иконками).
-                final headerHeight = isResults ? 120.0 : 66.0; // +10 (стрелка+иконки+SearchBar)
-                final topPadding = MediaQuery.of(context).padding.top;
-                return Stack(
-                  children: [
-                    // Контент — с отступом сверху (header + статус-бар).
-                    Padding(
-                      padding: EdgeInsets.only(top: topPadding + headerHeight),
-                      child: _buildSearchBody(),
-                    ),
-                    // Кастомный header (красный, анимированный).
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      height: topPadding + headerHeight,
-                      decoration: BoxDecoration(
-                        color: context.colors.brand,
-                      ),
-                      child: SafeArea(
-                        bottom: false,
-                        child: Column(
-                          children: [
-                            // Верхняя панель (стрелка + иконки) — при результатах.
-                            AnimatedSize(
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOutCubic,
-                              child: isResults
-                                  ? Row(
-                                      children: [
-                                        IconButton(
-                                          icon: const Icon(Icons.arrow_back, color: Colors.white),
-                                          onPressed: () {
-                                            // Ozon-fix: из результатов — вернуться к подсказкам.
-                                            final search = context.read<SearchProvider>();
-                                            _hadResultsBeforeFocus = false;
-                                            search.resetResults();
-                                          },
-                                        ),
-                                        const Spacer(),
-                                        IconButton(
-                                          icon: const Icon(Icons.swap_vert, color: Colors.white),
-                                          onPressed: _showSortSheet,
-                                        ),
-                                        IconButton(
-                                          icon: const Icon(Icons.tune, color: Colors.white),
-                                          onPressed: () => _showFiltersSheet(),
-                                        ),
-                                      ],
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                            // SearchBar (всегда).
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                              child: AppSearchBar(
-                                showCancel: !isResults,
-                                onFocus: () {
-                                  final search = context.read<SearchProvider>();
-                                  if (search.isSearching) {
-                                    _hadResultsBeforeFocus = true;
-                                  }
-                                },
-                                onCancel: () {
-                                  final search = context.read<SearchProvider>();
-                                  if (_hadResultsBeforeFocus) {
-                                    // Были результаты до фокуса — вернуться к результатам.
-                                    _hadResultsBeforeFocus = false;
-                                    search.performSearch(search.query);
-                                  } else {
-                                    // Фокус без результатов — назад.
-                                    setState(() => _isSearchActive = false);
-                                    search.clearSearch();
-                                    if (Navigator.canPop(context)) {
-                                      Navigator.pop(context);
-                                    }
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
+            ? LayoutBuilder(
+                builder: (context, constraints) {
+                  final search = context.watch<SearchProvider>();
+                  final isResults = search.isSearching;
+                  // Ozon-fix: header высота 66 (фокус) ↔ 110 (результаты, со стрелкой/иконками).
+                  final headerHeight = isResults
+                      ? 120.0
+                      : 66.0; // +10 (стрелка+иконки+SearchBar)
+                  final topPadding = MediaQuery.of(context).padding.top;
+                  return Stack(
+                    children: [
+                      // Контент — с отступом сверху (header + статус-бар).
+                      Padding(
+                        padding: EdgeInsets.only(
+                          top: topPadding + headerHeight,
                         ),
+                        child: _buildSearchBody(),
                       ),
-                    ),
-                  ],
-                );
-              },
-            )
-          : Stack(
-        children: [
-          Column(
-            children: [
-              Expanded(
-                child: RefreshIndicator(
-                    color: context.colors.brand,
-                    onRefresh: () async {
-                      final catalog = context.read<CatalogProvider>();
-                      await catalog.loadProducts(context, refresh: true);
-                    },
-                    child: CustomScrollView(
-                      controller: _scrollController,
-                      slivers: [
-                      if (catalog.products.isEmpty && catalog.isLoading)
-                        SliverFillRemaining(
-                          child: Center(
-                            child: CircularProgressIndicator(
-                              color: context.colors.brand,
-                            ),
-                          ),
-                        )
-                      else ...[
-                        SliverToBoxAdapter(
-                          child: SizedBox(height: 12),
-                        ),
-                        if (hasBrand) ...[
-                          SliverToBoxAdapter(
-                            child: Consumer<FavoriteBrandsProvider>(
-                              builder: (context, favProvider, _) {
-                                final isFav = brandId != null
-                                    ? favProvider.isFavorite(brandId)
-                                    : false;
-                                return Container(
-                                  margin: EdgeInsets.symmetric(
-                                    horizontal: 0,
-                                  ),
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.surface,
-                                    borderRadius:
-                                        BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black
-                                            .withValues(alpha: 0.04),
-                                        blurRadius: 8,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 42,
-                                        height: 42,
-                                        decoration: BoxDecoration(
-                                          color: context.colors.surfaceAlt,
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                        ),
-                                        child: brandLogo != null &&
-                                                brandLogo.isNotEmpty
-                                            ? ImageLoader(
-                                                imageUrl: brandLogo,
-                                                width: 42,
-                                                height: 42,
-                                                borderRadius: 8,
-                                                errorIcon:
-                                                    Icons.business,
-                                                errorIconSize: 16,
-                                              )
-                                            : Center(
-                                                child: Text(
-                                                  catalog.brand!.isNotEmpty
-                                                      ? catalog.brand!
-                                                          .substring(
-                                                          0,
-                                                          min(
-                                                            2,
-                                                            catalog
-                                                                .brand!
-                                                                .length,
-                                                          ),
-                                                        )
-                                                          .toUpperCase()
-                                                      : '?',
-                                                  style:
-                                                      TextStyle(
-                                                    fontSize: 14,
-                                                    fontWeight:
-                                                        FontWeight.w700,
-                                                    color: context.colors.textMuted,
-                                                  ),
-                                                ),
-                                              ),
-                                      ),
-                                      SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisSize:
-                                              MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              catalog.brand!,
-                                              style: TextStyle(
-                                                fontSize: 15,
-                                                fontWeight:
-                                                    FontWeight.w600,
-                                                color: context.colors.textPrimary,
-                                              ),
+                      // Кастомный header (красный, анимированный).
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        height: topPadding + headerHeight,
+                        decoration: BoxDecoration(color: context.colors.brand),
+                        child: SafeArea(
+                          bottom: false,
+                          child: Column(
+                            children: [
+                              // Верхняя панель (стрелка + иконки) — при результатах.
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                child: isResults
+                                    ? Row(
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.arrow_back,
+                                              color: Colors.white,
                                             ),
-                                            Text(
-                                              '${catalog.total} '
-                                              '${_pluralItems(catalog.total)}',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: context.colors.textMuted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      if (brandId != null)
-                                        GestureDetector(
-                                          onTap: () => favProvider
-                                              .toggle(brandId!),
-                                          child: Container(
-                                            width: 36,
-                                            height: 36,
-                                            decoration: BoxDecoration(
-                                              color: isFav
-                                                  ? context.colors.brandLight
-                                                  : context.colors.surfaceAlt,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child:
-                                                favProvider.isLoading(
-                                              brandId,
-                                            )
-                                                    ? SizedBox(
-                                                        width: 16,
-                                                        height: 16,
-                                                        child:
-                                                            CircularProgressIndicator(
-                                                          strokeWidth: 2,
-                                                          color: context.colors.brand,
-                                                        ),
-                                                      )
-                                                    : Icon(
-                                                        isFav
-                                                            ? Icons.favorite
-                                                            : Icons
-                                                                .favorite_border,
-                                                        size: 18,
-                                                        color: isFav
-                                                            ? context.colors.brand
-                                                            : context.colors.textDisabled,
-                                                      ),
+                                            onPressed: () {
+                                              // Ozon-fix: из результатов — вернуться к подсказкам.
+                                              final search = context
+                                                  .read<SearchProvider>();
+                                              _hadResultsBeforeFocus = false;
+                                              search.resetResults();
+                                            },
                                           ),
-                                        ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          const SliverToBoxAdapter(
-                            child: SizedBox(height: 8),
-                          ),
-                        ],
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 8,
-                            ),
-                            child: SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              physics:
-                                  const ClampingScrollPhysics(),
-                              child: Row(
-                                children: [
-                                  _buildFilterChip(
-                                    'Цена',
-                                    catalog.priceFrom != null ||
-                                        catalog.priceTo != null,
-                                    _showPriceSheet,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  if (!hasBrand) ...[
-                                    _buildFilterChip(
-                                      'Бренд',
-                                      catalog.brand != null,
-                                      _showBrandSheet,
-                                    ),
-                                    const SizedBox(width: 8),
-                                  ],
-                                  _buildFilterChip(
-                                    'Цвет',
-                                    catalog.color != null,
-                                    _showColorSheet,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _buildFilterChip(
-                                    'Категория',
-                                    catalog.categoryId != null,
-                                    _showCategorySheet,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _buildFilterChip(
-                                    'Наличие',
-                                    catalog.stock != 'all',
-                                    _showStockSheet,
-                                  ),
-                                ],
+                                          const Spacer(),
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.swap_vert,
+                                              color: Colors.white,
+                                            ),
+                                            onPressed: _showSortSheet,
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(
+                                              Icons.tune,
+                                              color: Colors.white,
+                                            ),
+                                            onPressed: () =>
+                                                _showFiltersSheet(),
+                                          ),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
                               ),
-                            ),
-                          ),
-                        ),
-                        if (catalog.products.isEmpty &&
-                            !catalog.isLoading)
-                          SliverFillRemaining(
-                            child: Center(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.inventory_2_outlined,
-                                    size: 64,
-                                    color: context.colors.border,
-                                  ),
-                                  SizedBox(height: 12),
-                                  Text(
-                                    'Товары не найдены',
-                                    style: TextStyle(
-                                      color: context.colors.textMuted,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    'Попробуйте изменить фильтры',
-                                    style: TextStyle(
-                                      color: context.colors.textDisabled,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          )
-                        else ...[
-                          SliverGrid(
-                            gridDelegate:
-                                const AdaptiveProductGridDelegate(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 1,
-                              mainAxisSpacing: 1,
-                              contentHeight: 90,
-                            ),
-                            delegate: SliverChildBuilderDelegate(
-                              (ctx, index) {
-                                if (index >= catalog.products.length) {
-                                  if (!catalog.hasMore) return null;
-                                  return ProductCardSkeleton();
-                                }
-                                return ProductCard(
-                                  product: catalog.products[index],
-                                );
-                              },
-                              childCount: catalog.products.length +
-                                  (catalog.hasMore ? 4 : 0),
-                            ),
-                          ),
-                          if (!catalog.hasMore &&
-                              catalog.products.isNotEmpty) ...[
-                            SliverToBoxAdapter(
-                              child: Container(
-                                color: Colors.transparent,
-                                padding: EdgeInsets.fromLTRB(
+                              // SearchBar (всегда).
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
                                   16,
-                                  24,
+                                  0,
                                   16,
                                   12,
                                 ),
-                                child: Text(
-                                  'Смотрите также',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.textPrimary,
-                                  ),
+                                child: AppSearchBar(
+                                  showCancel: !isResults,
+                                  onFocus: () {
+                                    final search = context
+                                        .read<SearchProvider>();
+                                    if (search.isSearching) {
+                                      _hadResultsBeforeFocus = true;
+                                    }
+                                  },
+                                  onCancel: () {
+                                    final search = context
+                                        .read<SearchProvider>();
+                                    if (_hadResultsBeforeFocus) {
+                                      // Были результаты до фокуса — вернуться к результатам.
+                                      _hadResultsBeforeFocus = false;
+                                      search.performSearch(search.query);
+                                    } else {
+                                      // Фокус без результатов — назад.
+                                      setState(() => _isSearchActive = false);
+                                      search.clearSearch();
+                                      if (Navigator.canPop(context)) {
+                                        Navigator.pop(context);
+                                      }
+                                    }
+                                  },
                                 ),
                               ),
-                            ),
-                            SliverGrid(
-                              gridDelegate:
-                                  const AdaptiveProductGridDelegate(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 1,
-                                mainAxisSpacing: 1,
-                                contentHeight: 90,
-                              ),
-                              delegate: SliverChildBuilderDelegate(
-                                (ctx, index) {
-                                  if (index >= _alsoProducts.length) {
-                                    if (!_alsoHasMore && !_alsoLoading) {
-                                      return null;
-                                    }
-                                    return const ProductCardSkeleton();
-                                  }
-                                  return ProductCard(
-                                    product: _alsoProducts[index],
-                                  );
-                                },
-                                childCount: _alsoProducts.length +
-                                    (_alsoHasMore || _alsoLoading ? 4 : 0),
-                              ),
-                            ),
-                          ],
-                        ],
-                        SliverToBoxAdapter(
-                          child: SizedBox(height: 100 + bottomPadding),
+                            ],
+                          ),
                         ),
-                      ],
+                      ),
+                    ],
+                  );
+                },
+              )
+            : Stack(
+                children: [
+                  Column(
+                    children: [
+                      Expanded(
+                        child: RefreshIndicator(
+                          color: context.colors.brand,
+                          onRefresh: () async {
+                            final catalog = context.read<CatalogProvider>();
+                            await catalog.loadProducts(context, refresh: true);
+                          },
+                          child: CustomScrollView(
+                            controller: _scrollController,
+                            slivers: [
+                              if (catalog.products.isEmpty && catalog.isLoading)
+                                SliverFillRemaining(
+                                  child: Center(
+                                    child: CircularProgressIndicator(
+                                      color: context.colors.brand,
+                                    ),
+                                  ),
+                                )
+                              else ...[
+                                SliverToBoxAdapter(child: SizedBox(height: 12)),
+                                if (hasBrand) ...[
+                                  SliverToBoxAdapter(
+                                    child: Consumer<FavoriteBrandsProvider>(
+                                      builder: (context, favProvider, _) {
+                                        final isFav = brandId != null
+                                            ? favProvider.isFavorite(brandId)
+                                            : false;
+                                        return Container(
+                                          margin: EdgeInsets.symmetric(
+                                            horizontal: 0,
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 10,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: context.colors.surface,
+                                            borderRadius: BorderRadius.circular(
+                                              12,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.04,
+                                                ),
+                                                blurRadius: 8,
+                                                offset: Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                width: 42,
+                                                height: 42,
+                                                decoration: BoxDecoration(
+                                                  color:
+                                                      context.colors.surfaceAlt,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                ),
+                                                child:
+                                                    brandLogo != null &&
+                                                        brandLogo.isNotEmpty
+                                                    ? ImageLoader(
+                                                        imageUrl: brandLogo,
+                                                        width: 42,
+                                                        height: 42,
+                                                        borderRadius: 8,
+                                                        errorIcon:
+                                                            Icons.business,
+                                                        errorIconSize: 16,
+                                                      )
+                                                    : Center(
+                                                        child: Text(
+                                                          catalog
+                                                                  .brand!
+                                                                  .isNotEmpty
+                                                              ? catalog.brand!
+                                                                    .substring(
+                                                                      0,
+                                                                      min(
+                                                                        2,
+                                                                        catalog
+                                                                            .brand!
+                                                                            .length,
+                                                                      ),
+                                                                    )
+                                                                    .toUpperCase()
+                                                              : '?',
+                                                          style: TextStyle(
+                                                            fontSize: 14,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                            color: context
+                                                                .colors
+                                                                .textMuted,
+                                                          ),
+                                                        ),
+                                                      ),
+                                              ),
+                                              SizedBox(width: 12),
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    Text(
+                                                      catalog.brand!,
+                                                      style: TextStyle(
+                                                        fontSize: 15,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                        color: context
+                                                            .colors
+                                                            .textPrimary,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      '${catalog.total} '
+                                                      '${_pluralItems(catalog.total)}',
+                                                      style: TextStyle(
+                                                        fontSize: 12,
+                                                        color: context
+                                                            .colors
+                                                            .textMuted,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              if (brandId != null)
+                                                GestureDetector(
+                                                  onTap: () => favProvider
+                                                      .toggle(brandId!),
+                                                  child: Container(
+                                                    width: 36,
+                                                    height: 36,
+                                                    decoration: BoxDecoration(
+                                                      color: isFav
+                                                          ? context
+                                                                .colors
+                                                                .brandLight
+                                                          : context
+                                                                .colors
+                                                                .surfaceAlt,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                    child:
+                                                        favProvider.isLoading(
+                                                          brandId,
+                                                        )
+                                                        ? SizedBox(
+                                                            width: 16,
+                                                            height: 16,
+                                                            child:
+                                                                CircularProgressIndicator(
+                                                                  strokeWidth:
+                                                                      2,
+                                                                  color: context
+                                                                      .colors
+                                                                      .brand,
+                                                                ),
+                                                          )
+                                                        : Icon(
+                                                            isFav
+                                                                ? Icons.favorite
+                                                                : Icons
+                                                                      .favorite_border,
+                                                            size: 18,
+                                                            color: isFav
+                                                                ? context
+                                                                      .colors
+                                                                      .brand
+                                                                : context
+                                                                      .colors
+                                                                      .textDisabled,
+                                                          ),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  const SliverToBoxAdapter(
+                                    child: SizedBox(height: 8),
+                                  ),
+                                ],
+                                SliverToBoxAdapter(
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    child: SingleChildScrollView(
+                                      scrollDirection: Axis.horizontal,
+                                      physics: const ClampingScrollPhysics(),
+                                      child: Row(
+                                        children: [
+                                          _buildFilterChip(
+                                            'Цена',
+                                            catalog.priceFrom != null ||
+                                                catalog.priceTo != null,
+                                            _showPriceSheet,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          if (!hasBrand) ...[
+                                            _buildFilterChip(
+                                              'Бренд',
+                                              catalog.brand != null,
+                                              _showBrandSheet,
+                                            ),
+                                            const SizedBox(width: 8),
+                                          ],
+                                          _buildFilterChip(
+                                            'Цвет',
+                                            catalog.color != null,
+                                            _showColorSheet,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          _buildFilterChip(
+                                            'Категория',
+                                            catalog.categoryId != null,
+                                            _showCategorySheet,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          _buildFilterChip(
+                                            'Наличие',
+                                            catalog.stock != 'all',
+                                            _showStockSheet,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                if (catalog.products.isEmpty &&
+                                    !catalog.isLoading)
+                                  SliverFillRemaining(
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.inventory_2_outlined,
+                                            size: 64,
+                                            color: context.colors.border,
+                                          ),
+                                          SizedBox(height: 12),
+                                          Text(
+                                            'Товары не найдены',
+                                            style: TextStyle(
+                                              color: context.colors.textMuted,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          SizedBox(height: 4),
+                                          Text(
+                                            'Попробуйте изменить фильтры',
+                                            style: TextStyle(
+                                              color:
+                                                  context.colors.textDisabled,
+                                              fontSize: 13,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )
+                                else ...[
+                                  SliverGrid(
+                                    gridDelegate:
+                                        const AdaptiveProductGridDelegate(
+                                          crossAxisCount: 2,
+                                          crossAxisSpacing: 1,
+                                          mainAxisSpacing: 1,
+                                          contentHeight: 90,
+                                        ),
+                                    delegate: SliverChildBuilderDelegate(
+                                      (ctx, index) {
+                                        if (index >= catalog.products.length) {
+                                          if (!catalog.hasMore) return null;
+                                          return ProductCardSkeleton();
+                                        }
+                                        return ProductCard(
+                                          product: catalog.products[index],
+                                        );
+                                      },
+                                      childCount:
+                                          catalog.products.length +
+                                          (catalog.hasMore ? 4 : 0),
+                                    ),
+                                  ),
+                                  if (!catalog.hasMore &&
+                                      catalog.products.isNotEmpty) ...[
+                                    SliverToBoxAdapter(
+                                      child: Container(
+                                        color: Colors.transparent,
+                                        padding: EdgeInsets.fromLTRB(
+                                          16,
+                                          24,
+                                          16,
+                                          12,
+                                        ),
+                                        child: Text(
+                                          'Смотрите также',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.w700,
+                                            color: context.colors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SliverGrid(
+                                      gridDelegate:
+                                          const AdaptiveProductGridDelegate(
+                                            crossAxisCount: 2,
+                                            crossAxisSpacing: 1,
+                                            mainAxisSpacing: 1,
+                                            contentHeight: 90,
+                                          ),
+                                      delegate: SliverChildBuilderDelegate(
+                                        (ctx, index) {
+                                          if (index >= _alsoProducts.length) {
+                                            if (!_alsoHasMore &&
+                                                !_alsoLoading) {
+                                              return null;
+                                            }
+                                            return const ProductCardSkeleton();
+                                          }
+                                          return ProductCard(
+                                            product: _alsoProducts[index],
+                                          );
+                                        },
+                                        childCount:
+                                            _alsoProducts.length +
+                                            (_alsoHasMore || _alsoLoading
+                                                ? 4
+                                                : 0),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                                SliverToBoxAdapter(
+                                  child: SizedBox(height: 100 + bottomPadding),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
                     ],
                   ),
-                ),
+                  Positioned(
+                    bottom: bottomPadding + 20,
+                    right: 40,
+                    child: ScrollToTopButton(
+                      scrollController: _scrollController,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-          Positioned(
-            bottom: bottomPadding + 20,
-            right: 40,
-            child: ScrollToTopButton(
-              scrollController: _scrollController,
-            ),
-          ),
-        ],
       ),
-        ),
     );
   }
 
-  Widget _buildFilterChip(
-    String label,
-    bool isActive,
-    VoidCallback onTap,
-  ) =>
+  Widget _buildFilterChip(String label, bool isActive, VoidCallback onTap) =>
       GestureDetector(
         onTap: onTap,
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color:
-                isActive ? context.colors.brand : context.colors.surfaceAlt,
+            color: isActive ? context.colors.brand : context.colors.surfaceAlt,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isActive
-                  ? context.colors.brand
-                  : context.colors.border,
+              color: isActive ? context.colors.brand : context.colors.border,
             ),
           ),
           child: Row(
@@ -2036,8 +2059,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color:
-                      isActive ? Colors.white : context.colors.textSecondary,
+                  color: isActive ? Colors.white : context.colors.textSecondary,
                 ),
               ),
               SizedBox(width: 4),
@@ -2165,14 +2187,12 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
             builder: (ctx, scrollController) => Container(
               decoration: BoxDecoration(
                 color: context.colors.surface,
-                borderRadius:
-                    BorderRadius.vertical(top: Radius.circular(24)),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: Column(
                 children: [
                   Padding(
-                    padding:
-                        EdgeInsets.fromLTRB(20, 20, 20, 12),
+                    padding: EdgeInsets.fromLTRB(20, 20, 20, 12),
                     child: Column(
                       children: [
                         Center(
@@ -2215,8 +2235,7 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                                 size: 22,
                               ),
                               border: InputBorder.none,
-                              contentPadding:
-                                  EdgeInsets.symmetric(
+                              contentPadding: EdgeInsets.symmetric(
                                 vertical: 14,
                               ),
                             ),
@@ -2234,23 +2253,19 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                         ? Center(
                             child: Text(
                               'Категории не найдены',
-                              style: TextStyle(
-                                color: context.colors.textMuted,
-                              ),
+                              style: TextStyle(color: context.colors.textMuted),
                             ),
                           )
                         : ListView.builder(
                             controller: scrollController,
-                            padding:
-                                EdgeInsets.symmetric(horizontal: 20),
+                            padding: EdgeInsets.symmetric(horizontal: 20),
                             itemCount: _filteredCategories.length + 1,
                             itemBuilder: (context, index) {
                               if (index == 0) {
                                 final isSelected =
                                     widget.currentCategoryId == null;
                                 return Padding(
-                                  padding:
-                                      EdgeInsets.only(bottom: 8),
+                                  padding: EdgeInsets.only(bottom: 8),
                                   child: Material(
                                     color: Colors.transparent,
                                     child: ListTile(
@@ -2261,8 +2276,9 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                                           color: isSelected
                                               ? context.colors.brand
                                               : context.colors.surfaceAlt,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                         ),
                                         child: Icon(
                                           Icons.grid_view,
@@ -2288,27 +2304,23 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                                               color: context.colors.brand,
                                             )
                                           : null,
-                                      onTap: () =>
-                                          widget.onSelect(null),
+                                      onTap: () => widget.onSelect(null),
                                     ),
                                   ),
                                 );
                               }
 
-                              final parent =
-                                  _filteredCategories[index - 1];
+                              final parent = _filteredCategories[index - 1];
                               final isSelected =
                                   widget.currentCategoryId == parent.id;
                               final isExpanded =
                                   _expandedCategories[parent.id] ?? false;
                               final isLoading =
                                   _loadingSubcategories[parent.id] == true;
-                              final subs =
-                                  _subcategoriesCache[parent.id];
+                              final subs = _subcategoriesCache[parent.id];
 
                               return Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Material(
                                     color: Colors.transparent,
@@ -2331,20 +2343,18 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                                           ? SizedBox(
                                               width: 20,
                                               height: 20,
-                                              child:
-                                                  CircularProgressIndicator(
+                                              child: CircularProgressIndicator(
                                                 strokeWidth: 2,
                                                 color: context.colors.brand,
                                               ),
                                             )
                                           : Icon(
                                               isExpanded
-                                                  ? Icons
-                                                      .keyboard_arrow_up
-                                                  : Icons
-                                                      .keyboard_arrow_down,
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
                                               size: 20,
-                                              color: context.colors.textDisabled,
+                                              color:
+                                                  context.colors.textDisabled,
                                             ),
                                       onTap: () {
                                         if (isSelected) {
@@ -2355,17 +2365,14 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                                       },
                                     ),
                                   ),
-                                  if (isSelected &&
-                                      !isExpanded &&
-                                      !isLoading)
+                                  if (isSelected && !isExpanded && !isLoading)
                                     Padding(
                                       padding: EdgeInsets.only(
                                         left: 52,
                                         bottom: 4,
                                       ),
                                       child: GestureDetector(
-                                        onTap: () =>
-                                            _toggleExpand(parent.id),
+                                        onTap: () => _toggleExpand(parent.id),
                                         child: Text(
                                           'Показать подкатегории',
                                           style: TextStyle(
@@ -2377,47 +2384,43 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
                                       ),
                                     ),
                                   if (isExpanded && subs != null)
-                                    ...subs.map(
-                                      (sub) {
-                                        final isSubSelected = widget
-                                                .currentCategoryId ==
-                                            sub.id;
-                                        return Padding(
-                                          padding: EdgeInsets.only(
-                                            left: 16,
-                                          ),
-                                          child: Material(
-                                            color: Colors.transparent,
-                                            child: ListTile(
-                                              dense: true,
-                                              leading:
-                                                  _buildSmallLeading(sub),
-                                              title: Text(
-                                                sub.name,
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: isSubSelected
-                                                      ? FontWeight.w600
-                                                      : FontWeight.w400,
-                                                  color: isSubSelected
-                                                      ? context.colors.brand
-                                                      : context.colors.textPrimary,
-                                                ),
+                                    ...subs.map((sub) {
+                                      final isSubSelected =
+                                          widget.currentCategoryId == sub.id;
+                                      return Padding(
+                                        padding: EdgeInsets.only(left: 16),
+                                        child: Material(
+                                          color: Colors.transparent,
+                                          child: ListTile(
+                                            dense: true,
+                                            leading: _buildSmallLeading(sub),
+                                            title: Text(
+                                              sub.name,
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: isSubSelected
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w400,
+                                                color: isSubSelected
+                                                    ? context.colors.brand
+                                                    : context
+                                                          .colors
+                                                          .textPrimary,
                                               ),
-                                              trailing: isSubSelected
-                                                  ? Icon(
-                                                      Icons.check,
-                                                      color: context.colors.brand,
-                                                      size: 18,
-                                                    )
-                                                  : null,
-                                              onTap: () => widget
-                                                  .onSelect(sub.id),
                                             ),
+                                            trailing: isSubSelected
+                                                ? Icon(
+                                                    Icons.check,
+                                                    color: context.colors.brand,
+                                                    size: 18,
+                                                  )
+                                                : null,
+                                            onTap: () =>
+                                                widget.onSelect(sub.id),
                                           ),
-                                        );
-                                      },
-                                    ),
+                                        ),
+                                      );
+                                    }),
                                   const SizedBox(height: 4),
                                 ],
                               );
@@ -2489,8 +2492,7 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        color:
-            isSelected ? context.colors.brand : context.colors.surfaceAlt,
+        color: isSelected ? context.colors.brand : context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Center(

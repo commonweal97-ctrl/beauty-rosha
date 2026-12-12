@@ -79,7 +79,10 @@ class _ProductCardState extends State<ProductCard> {
       await precacheImage(CachedNetworkImageProvider(url), context);
     } catch (_) {
       if (attempts > 1) {
-        Future.delayed(const Duration(seconds: 1), () => _precacheWithRetry(url, attempts - 1));
+        Future.delayed(
+          const Duration(seconds: 1),
+          () => _precacheWithRetry(url, attempts - 1),
+        );
       }
     }
   }
@@ -95,16 +98,19 @@ class _ProductCardState extends State<ProductCard> {
         allowBackgroundPlayback: false,
       ),
     );
-    _videoController!.initialize().then((_) {
-      if (mounted) {
-        setState(() => _videoInitialized = true);
-        _videoController!.setLooping(true);
-        _videoController!.setVolume(0);
-        _videoController!.play();
-      }
-    }).catchError((_) {
-      if (mounted) setState(() => _videoInitialized = false);
-    });
+    _videoController!
+        .initialize()
+        .then((_) {
+          if (mounted) {
+            setState(() => _videoInitialized = true);
+            _videoController!.setLooping(true);
+            _videoController!.setVolume(0);
+            _videoController!.play();
+          }
+        })
+        .catchError((_) {
+          if (mounted) setState(() => _videoInitialized = false);
+        });
   }
 
   void _onVisibilityChanged(bool visible) {
@@ -138,11 +144,7 @@ class _ProductCardState extends State<ProductCard> {
     try {
       await ApiService.post(
         '/api/search/log-click',
-        {
-          'query': query,
-          'product_id': widget.product.id,
-          'position': position,
-        },
+        {'query': query, 'product_id': widget.product.id, 'position': position},
         retry: false,
         timeout: const Duration(seconds: 3),
       );
@@ -175,12 +177,12 @@ class _ProductCardState extends State<ProductCard> {
     }, 1);
   }
 
-
   String _pluralReviews(int count) {
     final mod10 = count % 10;
     final mod100 = count % 100;
     if (mod10 == 1 && mod100 != 11) return 'оценка';
-    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100)) return 'оценки';
+    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100))
+      return 'оценки';
     return 'оценок';
   }
 
@@ -194,7 +196,6 @@ class _ProductCardState extends State<ProductCard> {
     final hasActiveCard = cart.hasCard;
     final inCartQty = cart.getQuantity(product.id);
     final canAddMore = product.inStock && inCartQty < product.stock;
-
 
     return VisibilityDetector(
       key: ValueKey('product_${product.id}'),
@@ -222,39 +223,58 @@ class _ProductCardState extends State<ProductCard> {
                         aspectRatio: 1000 / 1350,
                         child: PageView.builder(
                           controller: _pageController,
-                          onPageChanged: (index) => setState(() => _currentImage = index % (displayDots > 0 ? displayDots : 1)),
+                          onPageChanged: (index) => setState(
+                            () => _currentImage =
+                                index % (displayDots > 0 ? displayDots : 1),
+                          ),
                           itemCount: _getTotalSlides(),
                           itemBuilder: (context, index) {
                             if (product.hasVideo && index == 0) {
                               return _buildVideoSlide();
                             }
-                            final imageIndex = product.hasVideo ? index - 1 : index;
-                            final url = imageIndex < images.length ? images[imageIndex] : product.imageUrl;
+                            final imageIndex = product.hasVideo
+                                ? index - 1
+                                : index;
+                            final url = imageIndex < images.length
+                                ? images[imageIndex]
+                                : product.imageUrl;
 
                             // Если это main_image (первая картинка) — берём готовый card-размер
                             // из API (main_image_card). Иначе — обычный URL галереи.
-                            final isMain = imageIndex == 0 ||
-                                url == product.mainImage;
-                            final cdnUrl = isMain && product.mainImageCard != null
+                            final isMain =
+                                imageIndex == 0 || url == product.mainImage;
+                            final cdnUrl =
+                                isMain && product.mainImageCard != null
                                 ? product.imageUrlCard
                                 : CdnService.imageUrl(url);
-                            final fallbackUrl = CdnService.imageUrlFallback(url);
+                            final fallbackUrl = CdnService.imageUrlFallback(
+                              url,
+                            );
 
                             return CachedNetworkImage(
                               imageUrl: cdnUrl,
                               fit: BoxFit.cover,
                               filterQuality: FilterQuality.high,
                               fadeInDuration: Duration.zero,
-                              placeholder: (_, _) => const SkeletonBox(height: double.infinity, borderRadius: 0),
+                              placeholder: (_, _) => const SkeletonBox(
+                                height: double.infinity,
+                                borderRadius: 0,
+                              ),
                               errorWidget: (_, _, error) {
                                 return CachedNetworkImage(
                                   imageUrl: fallbackUrl,
                                   fit: BoxFit.cover,
                                   filterQuality: FilterQuality.high,
                                   fadeInDuration: Duration.zero,
-                                  placeholder: (_, _) => const SkeletonBox(height: double.infinity, borderRadius: 0),
+                                  placeholder: (_, _) => const SkeletonBox(
+                                    height: double.infinity,
+                                    borderRadius: 0,
+                                  ),
                                   errorWidget: (_, _, fallbackError) {
-                                    return const SkeletonBox(height: double.infinity, borderRadius: 0);
+                                    return const SkeletonBox(
+                                      height: double.infinity,
+                                      borderRadius: 0,
+                                    );
                                   },
                                 );
                               },
@@ -269,7 +289,8 @@ class _ProductCardState extends State<ProductCard> {
                       child: Consumer2<AuthProvider, RateableProvider>(
                         builder: (context, auth, rateable, _) {
                           if (!auth.isLoggedIn) return const SizedBox.shrink();
-                          if (!rateable.canRate(product.id)) return const SizedBox.shrink();
+                          if (!rateable.canRate(product.id))
+                            return const SizedBox.shrink();
 
                           return _RateOverlay(
                             product: product,
@@ -282,9 +303,13 @@ class _ProductCardState extends State<ProductCard> {
                                 'order_date': '',
                                 'price': product.price,
                               };
-                              final result = await RateProductSheet.show(context, item, () {
-                                rateable.markRated(product.id);
-                              });
+                              final result = await RateProductSheet.show(
+                                context,
+                                item,
+                                () {
+                                  rateable.markRated(product.id);
+                                },
+                              );
                               if (result == true) {
                                 rateable.markRated(product.id);
                               }
@@ -300,20 +325,35 @@ class _ProductCardState extends State<ProductCard> {
                     // Шильдик акции
                     if (product.badge != null && product.badge!.isNotEmpty)
                       Positioned(
-                        top: 0, left: 0,
+                        top: 0,
+                        left: 0,
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: _parseColor(product.badgeColor, context),
-                            borderRadius: BorderRadius.only(topLeft: Radius.circular(20), bottomRight: Radius.circular(8)),
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(20),
+                              bottomRight: Radius.circular(8),
+                            ),
                           ),
-                          child: Text(product.badge!, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                          child: Text(
+                            product.badge!,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
 
                     // Сердечко избранного
                     Positioned(
-                      top: 0, right: 0,
+                      top: 0,
+                      right: 0,
                       child: Consumer2<AuthProvider, WishlistProvider>(
                         builder: (context, auth, wishlist, _) {
                           final inWishlist = wishlist.isInWishlist(product.id);
@@ -328,13 +368,18 @@ class _ProductCardState extends State<ProductCard> {
                             },
                             behavior: HitTestBehavior.opaque,
                             child: Container(
-                              width: 48, height: 48,
+                              width: 48,
+                              height: 48,
                               alignment: Alignment.center,
                               child: CustomPaint(
                                 size: const Size(24, 22),
                                 painter: inWishlist
-                                    ? _HeartFilledPainter(color: context.colors.brand)
-                                    : _HeartOutlinePainter(color: context.colors.textPrimary),
+                                    ? _HeartFilledPainter(
+                                        color: context.colors.brand,
+                                      )
+                                    : _HeartOutlinePainter(
+                                        color: context.colors.textPrimary,
+                                      ),
                               ),
                             ),
                           );
@@ -345,11 +390,25 @@ class _ProductCardState extends State<ProductCard> {
                     // Скидка
                     if (product.hasSale)
                       Positioned(
-                        bottom: 5, left: 6,
+                        bottom: 5,
+                        left: 6,
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                          decoration: BoxDecoration(color: context.colors.error, borderRadius: BorderRadius.circular(5)),
-                          child: Text('−${product.salePercent}%', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.colors.error,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                          child: Text(
+                            '−${product.salePercent}%',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
 
@@ -379,13 +438,18 @@ class _ProductCardState extends State<ProductCard> {
                               height: 44,
                               decoration: BoxDecoration(
                                 color: canAddMore
-                                    ? (inCartQty > 0 ? context.colors.brand.withValues(alpha: 0.15) : context.colors.brand)
+                                    ? (inCartQty > 0
+                                          ? context.colors.brand.withValues(
+                                              alpha: 0.15,
+                                            )
+                                          : context.colors.brand)
                                     : context.colors.textDisabled,
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: canAddMore && inCartQty == 0
                                     ? [
                                         BoxShadow(
-                                          color: context.colors.brand.withValues(alpha: 0.3),
+                                          color: context.colors.brand
+                                              .withValues(alpha: 0.3),
                                           blurRadius: 8,
                                           offset: const Offset(0, 2),
                                         ),
@@ -397,7 +461,9 @@ class _ProductCardState extends State<ProductCard> {
                                   size: Size(22, 22),
                                   painter: _CartIconPainter(
                                     color: canAddMore
-                                        ? (inCartQty > 0 ? context.colors.brand : Colors.white)
+                                        ? (inCartQty > 0
+                                              ? context.colors.brand
+                                              : Colors.white)
                                         : context.colors.textMuted,
                                   ),
                                 ),
@@ -427,7 +493,9 @@ class _ProductCardState extends State<ProductCard> {
                                   height: 5,
                                   margin: EdgeInsets.symmetric(horizontal: 2),
                                   decoration: BoxDecoration(
-                                    color: isActive ? context.colors.brand : context.colors.border,
+                                    color: isActive
+                                        ? context.colors.brand
+                                        : context.colors.border,
                                     borderRadius: BorderRadius.circular(3),
                                   ),
                                 );
@@ -454,13 +522,16 @@ class _ProductCardState extends State<ProductCard> {
                               final display = ProductPriceDisplay.resolve(
                                 regularPrice: product.price,
                                 cardPrice: product.cardPrice,
-                                salePrice: product.hasSale ? product.salePrice : null,
+                                salePrice: product.hasSale
+                                    ? product.salePrice
+                                    : null,
                                 hasActiveCard: hasActiveCard,
                               );
 
                               if (display.isSale) {
                                 return Row(
-                                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.baseline,
                                   textBaseline: TextBaseline.alphabetic,
                                   children: [
                                     context.formatPrice(
@@ -478,7 +549,8 @@ class _ProductCardState extends State<ProductCard> {
                                           display.secondaryPrice!,
                                           fontSize: 13,
                                           color: context.colors.textMuted,
-                                          decoration: TextDecoration.lineThrough,
+                                          decoration:
+                                              TextDecoration.lineThrough,
                                           maxLines: 1,
                                         ),
                                       ),
@@ -516,7 +588,8 @@ class _ProductCardState extends State<ProductCard> {
                                         display.secondaryPrice!,
                                         fontSize: 13,
                                         color: context.colors.textMuted,
-                                        decoration: display.strikethroughSecondary
+                                        decoration:
+                                            display.strikethroughSecondary
                                             ? TextDecoration.lineThrough
                                             : null,
                                         maxLines: 1,
@@ -532,14 +605,38 @@ class _ProductCardState extends State<ProductCard> {
                         // Название — одна строка
                         Text.rich(
                           TextSpan(
-                            children: product.brand != null && product.brand!.isNotEmpty
+                            children:
+                                product.brand != null &&
+                                    product.brand!.isNotEmpty
                                 ? [
-                                    TextSpan(text: '${product.brand} ', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: context.colors.textPrimary)),
-                                    TextSpan(text: '/ ', style: TextStyle(fontSize: 13)),
-                                    TextSpan(text: product.name, style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
+                                    TextSpan(
+                                      text: '${product.brand} ',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                        color: context.colors.textPrimary,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: '/ ',
+                                      style: TextStyle(fontSize: 13),
+                                    ),
+                                    TextSpan(
+                                      text: product.name,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: context.colors.textMuted,
+                                      ),
+                                    ),
                                   ]
                                 : [
-                                    TextSpan(text: product.name, style: TextStyle(fontSize: 13, color: context.colors.textMuted)),
+                                    TextSpan(
+                                      text: product.name,
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: context.colors.textMuted,
+                                      ),
+                                    ),
                                   ],
                           ),
                           maxLines: 1,
@@ -550,7 +647,11 @@ class _ProductCardState extends State<ProductCard> {
                           const SizedBox(height: 2),
                           Row(
                             children: [
-                              Icon(Icons.star, size: 14, color: context.colors.warning),
+                              Icon(
+                                Icons.star,
+                                size: 14,
+                                color: context.colors.warning,
+                              ),
                               const SizedBox(width: 3),
                               Flexible(
                                 child: Text(
@@ -594,13 +695,15 @@ class _ProductCardState extends State<ProductCard> {
             fit: BoxFit.cover,
             filterQuality: FilterQuality.high,
             fadeInDuration: Duration.zero,
-            placeholder: (_, _) => const SkeletonBox(height: double.infinity, borderRadius: 0),
+            placeholder: (_, _) =>
+                const SkeletonBox(height: double.infinity, borderRadius: 0),
             errorWidget: (_, _, _) => CachedNetworkImage(
               imageUrl: widget.product.imageUrl,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,
               fadeInDuration: Duration.zero,
-              errorWidget: (_, _, _) => SkeletonBox(height: double.infinity, borderRadius: 0),
+              errorWidget: (_, _, _) =>
+                  SkeletonBox(height: double.infinity, borderRadius: 0),
             ),
           )
         else
@@ -615,7 +718,8 @@ class _ProductCardState extends State<ProductCard> {
           ),
 
         Positioned(
-          top: 6, left: 6,
+          top: 6,
+          left: 6,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
             decoration: BoxDecoration(
@@ -624,7 +728,11 @@ class _ProductCardState extends State<ProductCard> {
             ),
             child: const Text(
               'Видео',
-              style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 9,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ),
@@ -661,7 +769,8 @@ class _RateOverlay extends StatefulWidget {
   State<_RateOverlay> createState() => _RateOverlayState();
 }
 
-class _RateOverlayState extends State<_RateOverlay> with SingleTickerProviderStateMixin {
+class _RateOverlayState extends State<_RateOverlay>
+    with SingleTickerProviderStateMixin {
   late AnimationController _animController;
   late Animation<double> _scaleAnim;
   late Animation<double> _opacityAnim;
@@ -716,20 +825,43 @@ class _RateOverlayState extends State<_RateOverlay> with SingleTickerProviderSta
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.star_rounded, size: 28, color: context.colors.border),
+                              Icon(
+                                Icons.star_rounded,
+                                size: 28,
+                                color: context.colors.border,
+                              ),
                               SizedBox(width: 3),
-                              Icon(Icons.star_rounded, size: 28, color: context.colors.border),
+                              Icon(
+                                Icons.star_rounded,
+                                size: 28,
+                                color: context.colors.border,
+                              ),
                               SizedBox(width: 3),
-                              Icon(Icons.star_rounded, size: 28, color: context.colors.border),
+                              Icon(
+                                Icons.star_rounded,
+                                size: 28,
+                                color: context.colors.border,
+                              ),
                               SizedBox(width: 3),
-                              Icon(Icons.star_rounded, size: 28, color: context.colors.border),
+                              Icon(
+                                Icons.star_rounded,
+                                size: 28,
+                                color: context.colors.border,
+                              ),
                               SizedBox(width: 3),
-                              Icon(Icons.star_rounded, size: 28, color: context.colors.border),
+                              Icon(
+                                Icons.star_rounded,
+                                size: 28,
+                                color: context.colors.border,
+                              ),
                             ],
                           ),
                           const SizedBox(height: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 5,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.95),
                               borderRadius: BorderRadius.circular(16),
@@ -832,18 +964,61 @@ class _HeartOutlinePainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..moveTo(11.5 * scaleX, 19.5 * scaleY)
-        ..cubicTo(5.5 * scaleX, 15 * scaleY, 1 * scaleX, 10.8 * scaleY, 1 * scaleX, 7 * scaleY)
-        ..cubicTo(1 * scaleX, 4.2 * scaleY, 3.1 * scaleX, 1.5 * scaleY, 6.5 * scaleX, 1.5 * scaleY)
-        ..cubicTo(8 * scaleX, 1.5 * scaleY, 9.5 * scaleX, 2 * scaleY, 10.7 * scaleX, 3 * scaleY)
+        ..cubicTo(
+          5.5 * scaleX,
+          15 * scaleY,
+          1 * scaleX,
+          10.8 * scaleY,
+          1 * scaleX,
+          7 * scaleY,
+        )
+        ..cubicTo(
+          1 * scaleX,
+          4.2 * scaleY,
+          3.1 * scaleX,
+          1.5 * scaleY,
+          6.5 * scaleX,
+          1.5 * scaleY,
+        )
+        ..cubicTo(
+          8 * scaleX,
+          1.5 * scaleY,
+          9.5 * scaleX,
+          2 * scaleY,
+          10.7 * scaleX,
+          3 * scaleY,
+        )
         ..lineTo(11.5 * scaleX, 3 * scaleY)
         ..lineTo(12.3 * scaleX, 2.2 * scaleY)
-        ..cubicTo(13.5 * scaleX, 1.3 * scaleY, 15 * scaleX, 1.5 * scaleY, 16.5 * scaleX, 1.5 * scaleY)
-        ..cubicTo(19.9 * scaleX, 1.5 * scaleY, 22 * scaleX, 4.2 * scaleY, 22 * scaleX, 7 * scaleY)
-        ..cubicTo(22 * scaleX, 10.8 * scaleY, 17.5 * scaleX, 15 * scaleY, 11.5 * scaleX, 19.5 * scaleY)
+        ..cubicTo(
+          13.5 * scaleX,
+          1.3 * scaleY,
+          15 * scaleX,
+          1.5 * scaleY,
+          16.5 * scaleX,
+          1.5 * scaleY,
+        )
+        ..cubicTo(
+          19.9 * scaleX,
+          1.5 * scaleY,
+          22 * scaleX,
+          4.2 * scaleY,
+          22 * scaleX,
+          7 * scaleY,
+        )
+        ..cubicTo(
+          22 * scaleX,
+          10.8 * scaleY,
+          17.5 * scaleX,
+          15 * scaleY,
+          11.5 * scaleX,
+          19.5 * scaleY,
+        )
         ..close(),
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
@@ -863,19 +1038,61 @@ class _HeartFilledPainter extends CustomPainter {
     canvas.drawPath(
       Path()
         ..moveTo(11.5 * scaleX, 19.5 * scaleY)
-        ..cubicTo(5.5 * scaleX, 15 * scaleY, 1 * scaleX, 10.8 * scaleY, 1 * scaleX, 7 * scaleY)
-        ..cubicTo(1 * scaleX, 4.2 * scaleY, 3.1 * scaleX, 1.5 * scaleY, 6.5 * scaleX, 1.5 * scaleY)
-        ..cubicTo(8 * scaleX, 1.5 * scaleY, 9.5 * scaleX, 2 * scaleY, 10.7 * scaleX, 3 * scaleY)
+        ..cubicTo(
+          5.5 * scaleX,
+          15 * scaleY,
+          1 * scaleX,
+          10.8 * scaleY,
+          1 * scaleX,
+          7 * scaleY,
+        )
+        ..cubicTo(
+          1 * scaleX,
+          4.2 * scaleY,
+          3.1 * scaleX,
+          1.5 * scaleY,
+          6.5 * scaleX,
+          1.5 * scaleY,
+        )
+        ..cubicTo(
+          8 * scaleX,
+          1.5 * scaleY,
+          9.5 * scaleX,
+          2 * scaleY,
+          10.7 * scaleX,
+          3 * scaleY,
+        )
         ..lineTo(11.5 * scaleX, 3 * scaleY)
         ..lineTo(12.3 * scaleX, 2.2 * scaleY)
-        ..cubicTo(13.5 * scaleX, 1.3 * scaleY, 15 * scaleX, 1.5 * scaleY, 16.5 * scaleX, 1.5 * scaleY)
-        ..cubicTo(19.9 * scaleX, 1.5 * scaleY, 22 * scaleX, 4.2 * scaleY, 22 * scaleX, 7 * scaleY)
-        ..cubicTo(22 * scaleX, 10.8 * scaleY, 17.5 * scaleX, 15 * scaleY, 11.5 * scaleX, 19.5 * scaleY)
+        ..cubicTo(
+          13.5 * scaleX,
+          1.3 * scaleY,
+          15 * scaleX,
+          1.5 * scaleY,
+          16.5 * scaleX,
+          1.5 * scaleY,
+        )
+        ..cubicTo(
+          19.9 * scaleX,
+          1.5 * scaleY,
+          22 * scaleX,
+          4.2 * scaleY,
+          22 * scaleX,
+          7 * scaleY,
+        )
+        ..cubicTo(
+          22 * scaleX,
+          10.8 * scaleY,
+          17.5 * scaleX,
+          15 * scaleY,
+          11.5 * scaleX,
+          19.5 * scaleY,
+        )
         ..close(),
       paint,
     );
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
-

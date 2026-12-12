@@ -31,9 +31,10 @@ class DeliveryProgressBar extends StatelessWidget {
     final steps = _buildSteps();
     final currentIndex = _getCurrentIndex();
 
-    final showEstimated = !['ready_pickup', 'completed'].contains(status)
-        && estimatedDeliveryDate != null
-        && estimatedDeliveryDate!.isNotEmpty;
+    final showEstimated =
+        !['ready_pickup', 'completed'].contains(status) &&
+        estimatedDeliveryDate != null &&
+        estimatedDeliveryDate!.isNotEmpty;
 
     final deliveryInfo = _buildDeliveryInfo(context);
 
@@ -127,8 +128,8 @@ class DeliveryProgressBar extends StatelessWidget {
                           color: index == 0
                               ? Colors.transparent
                               : (isCompleted || isCurrent
-                                  ? context.colors.brand
-                                  : context.colors.border),
+                                    ? context.colors.brand
+                                    : context.colors.border),
                         ),
                       ),
                       _buildDot(context, isCompleted, isCurrent),
@@ -138,8 +139,8 @@ class DeliveryProgressBar extends StatelessWidget {
                           color: isLast
                               ? Colors.transparent
                               : (isCompleted
-                                  ? context.colors.brand
-                                  : context.colors.border),
+                                    ? context.colors.brand
+                                    : context.colors.border),
                         ),
                       ),
                     ],
@@ -155,8 +156,8 @@ class DeliveryProgressBar extends StatelessWidget {
                     color: isCurrent
                         ? context.colors.textPrimary
                         : (isCompleted
-                            ? context.colors.textSecondary
-                            : context.colors.textDisabled),
+                              ? context.colors.textSecondary
+                              : context.colors.textDisabled),
                     height: 1.3,
                   ),
                   maxLines: 2,
@@ -194,8 +195,18 @@ class DeliveryProgressBar extends StatelessWidget {
     final parsed = DateTime.tryParse(trimmed);
     if (parsed != null) {
       const months = [
-        'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
-        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек',
+        'янв',
+        'фев',
+        'мар',
+        'апр',
+        'мая',
+        'июн',
+        'июл',
+        'авг',
+        'сен',
+        'окт',
+        'ноя',
+        'дек',
       ];
       return '${parsed.day} ${months[parsed.month - 1]}';
     }
@@ -231,11 +242,7 @@ class DeliveryProgressBar extends StatelessWidget {
             : null,
       ),
       child: isCurrent
-          ? Icon(
-              Icons.check_rounded,
-              size: 18,
-              color: context.colors.surface,
-            )
+          ? Icon(Icons.check_rounded, size: 18, color: context.colors.surface)
           : null,
     );
   }
@@ -246,7 +253,11 @@ class DeliveryProgressBar extends StatelessWidget {
         return [
           _StepData('Создан', Icons.receipt_long_outlined, createdAt),
           _StepData('Обработка', Icons.inventory_2_outlined, null),
-          _StepData('Курьер в пути', Icons.delivery_dining_outlined, shippingAt),
+          _StepData(
+            'Курьер в пути',
+            Icons.delivery_dining_outlined,
+            shippingAt,
+          ),
           _StepData('Получен', Icons.check_circle_outline, completedAt),
         ];
       case 'pickup-store':

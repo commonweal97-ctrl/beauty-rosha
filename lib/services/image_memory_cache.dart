@@ -44,8 +44,8 @@ class ImageMemoryCache {
 
   /// Статистика (для отладки).
   Map<String, dynamic> stats() => {
-        'count': _cache.length,
-        'sizeBytes': _currentSizeBytes,
-        'sizeMb': (_currentSizeBytes / 1024 / 1024).toStringAsFixed(1),
-      };
+    'count': _cache.length,
+    'sizeBytes': _currentSizeBytes,
+    'sizeMb': (_currentSizeBytes / 1024 / 1024).toStringAsFixed(1),
+  };
 }

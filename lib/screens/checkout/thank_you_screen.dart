@@ -51,9 +51,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
   void initState() {
     super.initState();
 
-    CrashlyticsService.log(
-      'ThankYouScreen shown: order ${widget.orderId}',
-    );
+    CrashlyticsService.log('ThankYouScreen shown: order ${widget.orderId}');
 
     _loadOrderData();
     _startStatusPolling();
@@ -96,8 +94,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       );
       if (checkRes.isSuccess) {
         final checkData = checkRes.valueOrNull;
-        final checkStatus =
-            (checkData?['status'] ?? '').toString();
+        final checkStatus = (checkData?['status'] ?? '').toString();
         if (checkStatus == 'paid') {
           AppLogger.info(
             _logTag,
@@ -131,7 +128,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       AppLogger.warning(
         _logTag,
         'refreshOrderStatus(${widget.orderId}) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       return;
     }
@@ -193,9 +190,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
           if (item is! Map) return null;
           final img = item['main_image']?.toString() ?? '';
           if (img.isEmpty) return null;
-          return img.startsWith('http')
-              ? img
-              : '${ApiConfig.baseUrl}/$img';
+          return img.startsWith('http') ? img : '${ApiConfig.baseUrl}/$img';
         })
         .whereType<String>()
         .toSet()
@@ -213,7 +208,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       AppLogger.warning(
         _logTag,
         'loadOrderData(${widget.orderId}) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
     } else {
       final data = result.valueOrNull?['data'];
@@ -422,8 +417,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       iconData = Icons.hourglass_top;
     } else if (paymentMethod == 'card') {
       titleText = 'Ожидание оплаты';
-      subtitleText =
-          'Подтверждаем оплату картой. Это займёт несколько секунд.';
+      subtitleText = 'Подтверждаем оплату картой. Это займёт несколько секунд.';
       iconBgColor = Color(0xFFFFF3E0);
       iconData = Icons.hourglass_top;
     } else {
@@ -604,11 +598,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                     color: iconBgColor,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(
-                    iconData,
-                    color: Color(0xFF15803D),
-                    size: 28,
-                  ),
+                  child: Icon(iconData, color: Color(0xFF15803D), size: 28),
                 ),
                 SizedBox(width: 16),
                 Expanded(
@@ -697,10 +687,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Text(
         title,
-        style: const TextStyle(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-        ),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -719,8 +706,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
           contentHeight: 90,
         ),
         itemCount: products.length,
-        itemBuilder: (context, index) =>
-            ProductCard(product: products[index]),
+        itemBuilder: (context, index) => ProductCard(product: products[index]),
       ),
     );
   }

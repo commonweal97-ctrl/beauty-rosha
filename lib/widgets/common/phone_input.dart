@@ -23,9 +23,27 @@ class PhoneCountry {
 }
 
 const kPhoneCountries = <PhoneCountry>[
-  PhoneCountry(code: 'ru', dial: '7', flag: '🇷🇺', name: 'Россия', maxDigits: 10),
-  PhoneCountry(code: 'kz', dial: '7', flag: '🇰🇿', name: 'Казахстан', maxDigits: 10),
-  PhoneCountry(code: 'by', dial: '375', flag: '🇧🇾', name: 'Беларусь', maxDigits: 9),
+  PhoneCountry(
+    code: 'ru',
+    dial: '7',
+    flag: '🇷🇺',
+    name: 'Россия',
+    maxDigits: 10,
+  ),
+  PhoneCountry(
+    code: 'kz',
+    dial: '7',
+    flag: '🇰🇿',
+    name: 'Казахстан',
+    maxDigits: 10,
+  ),
+  PhoneCountry(
+    code: 'by',
+    dial: '375',
+    flag: '🇧🇾',
+    name: 'Беларусь',
+    maxDigits: 9,
+  ),
 ];
 
 class PhoneInput extends StatefulWidget {
@@ -59,8 +77,7 @@ class PhoneInputState extends State<PhoneInput> {
 
   PhoneCountry get country => _country;
 
-  String get _digits =>
-      widget.controller.text.replaceAll(RegExp(r'\D'), '');
+  String get _digits => widget.controller.text.replaceAll(RegExp(r'\D'), '');
 
   /// Чистый номер: +79991234567
   String get fullPhone => '+${_country.dial}$_digits';
@@ -156,17 +173,22 @@ class PhoneInputState extends State<PhoneInput> {
       final d = digits;
       final parts = <String>[];
       parts.add('(${d.substring(0, d.length > 2 ? 2 : d.length)}');
-      if (d.length > 2) parts.add(') ${d.substring(2, d.length > 4 ? 4 : d.length)}');
-      if (d.length > 4) parts.add('-${d.substring(4, d.length > 6 ? 6 : d.length)}');
-      if (d.length > 6) parts.add('-${d.substring(6, d.length > 8 ? 8 : d.length)}');
+      if (d.length > 2)
+        parts.add(') ${d.substring(2, d.length > 4 ? 4 : d.length)}');
+      if (d.length > 4)
+        parts.add('-${d.substring(4, d.length > 6 ? 6 : d.length)}');
+      if (d.length > 6)
+        parts.add('-${d.substring(6, d.length > 8 ? 8 : d.length)}');
       if (d.length > 8) parts.add('-${d.substring(8)}');
       return parts.join();
     } else {
       final d = digits;
       final parts = <String>[];
       parts.add('(${d.substring(0, d.length > 3 ? 3 : d.length)}');
-      if (d.length > 3) parts.add(') ${d.substring(3, d.length > 6 ? 6 : d.length)}');
-      if (d.length > 6) parts.add('-${d.substring(6, d.length > 8 ? 8 : d.length)}');
+      if (d.length > 3)
+        parts.add(') ${d.substring(3, d.length > 6 ? 6 : d.length)}');
+      if (d.length > 6)
+        parts.add('-${d.substring(6, d.length > 8 ? 8 : d.length)}');
       if (d.length > 8) parts.add('-${d.substring(8)}');
       return parts.join();
     }
@@ -207,19 +229,26 @@ class PhoneInputState extends State<PhoneInput> {
                 final selected = c.code == _country.code;
                 return ListTile(
                   leading: Text(c.flag, style: const TextStyle(fontSize: 32)),
-                  title: Text(c.name,
-                      style: const TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w600)),
-                  trailing: Text('+${c.dial}',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: context.colors.textSecondary,
-                      )),
+                  title: Text(
+                    c.name,
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: Text(
+                    '+${c.dial}',
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
                   selected: selected,
                   selectedTileColor: context.colors.brandLight,
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   onTap: () {
                     Navigator.pop(ctx);
                     setState(() {
@@ -256,9 +285,7 @@ class PhoneInputState extends State<PhoneInput> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 17),
               decoration: BoxDecoration(
-                border: Border(
-                  right: BorderSide(color: context.colors.border),
-                ),
+                border: Border(right: BorderSide(color: context.colors.border)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -274,8 +301,11 @@ class PhoneInputState extends State<PhoneInput> {
                     ),
                   ),
                   const SizedBox(width: 2),
-                  Icon(Icons.keyboard_arrow_down,
-                      size: 18, color: context.colors.textMuted),
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 18,
+                    color: context.colors.textMuted,
+                  ),
                 ],
               ),
             ),
@@ -306,8 +336,10 @@ class PhoneInputState extends State<PhoneInput> {
                 focusedBorder: InputBorder.none,
                 filled: true,
                 fillColor: Colors.transparent,
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 17),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 17,
+                ),
               ),
             ),
           ),

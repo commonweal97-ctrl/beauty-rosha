@@ -13,7 +13,11 @@ class CancelOrderDialog extends StatelessWidget {
     required this.info,
   });
 
-  static Future<bool> show(BuildContext context, int orderId, CancellationInfo info) async {
+  static Future<bool> show(
+    BuildContext context,
+    int orderId,
+    CancellationInfo info,
+  ) async {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
@@ -49,9 +53,7 @@ class CancelOrderDialog extends StatelessWidget {
       fontWeight: FontWeight.w600,
       color: context.colors.textPrimary,
     );
-    final normalStyle = TextStyle(
-      color: context.colors.textSecondary,
-    );
+    final normalStyle = TextStyle(color: context.colors.textSecondary);
 
     if (!isPaid) {
       messageSpan = TextSpan(
@@ -95,7 +97,10 @@ class CancelOrderDialog extends StatelessWidget {
             TextSpan(text: provider, style: providerStyle),
             const TextSpan(text: ')'),
           ],
-          const TextSpan(text: ' в связи с тем, что услуги доставки частично были оказаны. Оставшиеся '),
+          const TextSpan(
+            text:
+                ' в связи с тем, что услуги доставки частично были оказаны. Оставшиеся ',
+          ),
           TextSpan(text: info.formatMoney(info.refund), style: refundStyle),
           const TextSpan(text: ' вернутся в течение '),
           TextSpan(text: '1–3 рабочих дней', style: keyStyle),
@@ -130,7 +135,10 @@ class CancelOrderDialog extends StatelessWidget {
             Container(
               width: 64,
               height: 64,
-              decoration: BoxDecoration(color: iconBgColor, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: iconBgColor,
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, size: 32, color: iconColor),
             ),
             const SizedBox(height: 20),
@@ -164,7 +172,9 @@ class CancelOrderDialog extends StatelessWidget {
                     onPressed: () => Navigator.pop(context, false),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       side: BorderSide(color: context.colors.border),
                     ),
                     child: Text(
@@ -182,15 +192,22 @@ class CancelOrderDialog extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () => Navigator.pop(context, true),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isFree ? const Color(0xFF2E7D32) : const Color(0xFFEF6C00),
+                      backgroundColor: isFree
+                          ? const Color(0xFF2E7D32)
+                          : const Color(0xFFEF6C00),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       elevation: 0,
                     ),
                     child: const Text(
                       'Отменить заказ',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

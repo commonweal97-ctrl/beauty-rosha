@@ -91,8 +91,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                 final itemWidth = totalWidth / _itemCount;
 
                 final indicatorWidth = itemWidth - 8;
-                final indicatorLeft =
-                    (itemWidth * widget.currentIndex) + 4;
+                final indicatorLeft = (itemWidth * widget.currentIndex) + 4;
 
                 return SizedBox(
                   height: 56,
@@ -112,8 +111,9 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                             color: context.colors.brand,
                             boxShadow: [
                               BoxShadow(
-                                color: context.colors.brand
-                                    .withValues(alpha: 0.35),
+                                color: context.colors.brand.withValues(
+                                  alpha: 0.35,
+                                ),
                                 blurRadius: 12,
                                 offset: const Offset(0, 2),
                               ),
@@ -130,7 +130,10 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                             child: CustomPaint(
                               size: const Size(24, 24),
                               painter: _HomeIconPainter(
-                                isActive: widget.currentIndex == 0, activeColor: Colors.white, inactiveColor: context.colors.textMuted),
+                                isActive: widget.currentIndex == 0,
+                                activeColor: Colors.white,
+                                inactiveColor: context.colors.textMuted,
+                              ),
                             ),
                           ),
                           _buildNavItem(
@@ -139,7 +142,10 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                             child: CustomPaint(
                               size: const Size(24, 24),
                               painter: _MenuIconPainter(
-                                isActive: widget.currentIndex == 1, activeColor: Colors.white, inactiveColor: context.colors.textMuted),
+                                isActive: widget.currentIndex == 1,
+                                activeColor: Colors.white,
+                                inactiveColor: context.colors.textMuted,
+                              ),
                             ),
                           ),
                           _buildNavItem(
@@ -147,13 +153,16 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                             label: 'Корзина',
                             badge: widget.cartCount > 0
                                 ? (widget.cartCount > 99
-                                    ? '99+'
-                                    : '${widget.cartCount}')
+                                      ? '99+'
+                                      : '${widget.cartCount}')
                                 : null,
                             child: CustomPaint(
                               size: const Size(24, 24),
                               painter: _CartIconPainter(
-                                isActive: widget.currentIndex == 2, activeColor: Colors.white, inactiveColor: context.colors.textMuted),
+                                isActive: widget.currentIndex == 2,
+                                activeColor: Colors.white,
+                                inactiveColor: context.colors.textMuted,
+                              ),
                             ),
                           ),
                           _buildNavItem(
@@ -162,7 +171,10 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                             child: CustomPaint(
                               size: const Size(24, 24),
                               painter: _ProfileIconPainter(
-                                isActive: widget.currentIndex == 3, activeColor: Colors.white, inactiveColor: context.colors.textMuted),
+                                isActive: widget.currentIndex == 3,
+                                activeColor: Colors.white,
+                                inactiveColor: context.colors.textMuted,
+                              ),
                             ),
                           ),
                         ],
@@ -229,8 +241,9 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                               BoxShadow(
                                 color: isActive
                                     ? Colors.black.withValues(alpha: 0.15)
-                                    : context.colors.brand
-                                        .withValues(alpha: 0.4),
+                                    : context.colors.brand.withValues(
+                                        alpha: 0.4,
+                                      ),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -260,9 +273,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
-                    color: isActive
-                        ? Colors.white
-                        : context.colors.textMuted,
+                    color: isActive ? Colors.white : context.colors.textMuted,
                     letterSpacing: isActive ? 0.2 : 0,
                   ),
                   child: Text(
@@ -286,7 +297,11 @@ class _HomeIconPainter extends CustomPainter {
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _HomeIconPainter({this.isActive = false, required this.activeColor, required this.inactiveColor});
+  _HomeIconPainter({
+    this.isActive = false,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -321,7 +336,11 @@ class _MenuIconPainter extends CustomPainter {
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _MenuIconPainter({this.isActive = false, required this.activeColor, required this.inactiveColor});
+  _MenuIconPainter({
+    this.isActive = false,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -344,7 +363,11 @@ class _CartIconPainter extends CustomPainter {
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _CartIconPainter({this.isActive = false, required this.activeColor, required this.inactiveColor});
+  _CartIconPainter({
+    this.isActive = false,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -377,7 +400,11 @@ class _ProfileIconPainter extends CustomPainter {
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _ProfileIconPainter({this.isActive = false, required this.activeColor, required this.inactiveColor});
+  _ProfileIconPainter({
+    this.isActive = false,
+    required this.activeColor,
+    required this.inactiveColor,
+  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()

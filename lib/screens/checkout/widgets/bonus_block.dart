@@ -61,10 +61,10 @@ class _BonusBlockState extends State<BonusBlock> {
     } else {
       final data = result.valueOrNull?['data'];
       if (data is Map) {
-      final rawRate = data['bonus_rate'];
-      if (rawRate is Map) {
-        _bonusRate = BonusRate.fromJson(Map<String, dynamic>.from(rawRate));
-      }
+        final rawRate = data['bonus_rate'];
+        if (rawRate is Map) {
+          _bonusRate = BonusRate.fromJson(Map<String, dynamic>.from(rawRate));
+        }
         _bonusAvailable = (data['points'] as num?)?.toInt() ?? 0;
         _bonusToSpend = _bonusAvailable;
         AppLogger.info(_logTag, 'bonus available: $_bonusAvailable');

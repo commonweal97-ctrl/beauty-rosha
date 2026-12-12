@@ -70,7 +70,8 @@ class OrderPreviewState extends State<OrderPreview> {
     if (data is List) {
       orders = data;
     } else if (data is Map) {
-      orders = (data['orders'] as List?) ??
+      orders =
+          (data['orders'] as List?) ??
           (data['items'] as List?) ??
           (data['data'] as List?) ??
           const [];
@@ -119,7 +120,8 @@ class OrderPreviewState extends State<OrderPreview> {
 
         for (final item in detailItems.take(2)) {
           if (item is Map) {
-            final img = item['main_image_thumb'] ??
+            final img =
+                item['main_image_thumb'] ??
                 item['main_image_card'] ??
                 item['main_image'] ??
                 item['image'];
@@ -242,12 +244,7 @@ class OrderPreviewState extends State<OrderPreview> {
     if (path == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: Image.asset(
-        path,
-        width: 18,
-        height: 18,
-        fit: BoxFit.contain,
-      ),
+      child: Image.asset(path, width: 18, height: 18, fit: BoxFit.contain),
     );
   }
 
@@ -256,8 +253,18 @@ class OrderPreviewState extends State<OrderPreview> {
     try {
       final date = DateTime.parse(dateStr);
       const months = [
-        'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
-        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+        'янв',
+        'фев',
+        'мар',
+        'апр',
+        'мая',
+        'июн',
+        'июл',
+        'авг',
+        'сен',
+        'окт',
+        'ноя',
+        'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
     } catch (_) {
@@ -525,7 +532,7 @@ class OrderPreviewState extends State<OrderPreview> {
     );
   }
 
-    Widget _buildSkeleton() {
+  Widget _buildSkeleton() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(

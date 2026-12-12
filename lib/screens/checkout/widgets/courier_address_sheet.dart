@@ -19,21 +19,21 @@ class CourierAddressSheet extends StatefulWidget {
 class _CourierAddressSheetState extends State<CourierAddressSheet> {
   final _addressController = TextEditingController();
   final MapController _mapController = MapController();
-  
+
   List<Map<String, dynamic>> _suggestions = [];
   LatLng? _selectedLatLng; // F-4b: красный маркер выбранной подсказки
 
   bool _showSuggestions = false;
   bool _ignoreTextChanges = false;
-  
+
   final _apartmentController = TextEditingController();
   final _floorController = TextEditingController();
   final _entranceController = TextEditingController();
   final _doorphoneController = TextEditingController();
   final _commentController = TextEditingController();
-  
+
   bool _showDetails = false;
-  
+
   final _allowedCities = ['брянск', 'путевка', 'супонево'];
 
   @override
@@ -100,12 +100,12 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
   void _confirmAddress() {
     final address = _addressController.text.trim();
     if (address.length < 5) return;
-    
+
     if (!_showDetails) {
       setState(() => _showDetails = true);
       return;
     }
-    
+
     Navigator.pop(context, {
       'address': address,
       'apartment': _apartmentController.text,
@@ -119,7 +119,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
   @override
   Widget build(BuildContext context) {
     final title = _showDetails ? 'Детали доставки' : 'Укажите адрес доставки';
-    
+
     return Scaffold(
       backgroundColor: context.colors.surfaceAlt,
       body: SafeArea(
@@ -130,19 +130,28 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
               height: 56,
               decoration: BoxDecoration(
                 color: context.colors.surface,
-                border: Border(bottom: BorderSide(color: context.colors.border)),
+                border: Border(
+                  bottom: BorderSide(color: context.colors.border),
+                ),
               ),
               child: Row(
                 children: [
                   IconButton(
-                    icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: context.colors.textPrimary,
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                   Expanded(
                     child: Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: context.colors.textPrimary),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: context.colors.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 48),
@@ -183,7 +192,11 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                           point: _selectedLatLng!,
                           width: 40,
                           height: 40,
-                          child: const Icon(Icons.location_pin, color: Colors.red, size: 40),
+                          child: const Icon(
+                            Icons.location_pin,
+                            color: Colors.red,
+                            size: 40,
+                          ),
                         ),
                       ],
                     ),
@@ -204,7 +217,11 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: Colors.white, width: 2),
                         boxShadow: [
-                          BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 6, offset: Offset(0, 2)),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.3),
+                            blurRadius: 6,
+                            offset: Offset(0, 2),
+                          ),
                         ],
                       ),
                     ),
@@ -224,7 +241,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                   ],
                 ),
               ),
-              
+
               // Зум
               Positioned(
                 right: 16,
@@ -234,7 +251,12 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                     color: context.colors.surface,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: context.colors.border),
-                    boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 10)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 10,
+                      ),
+                    ],
                   ),
                   child: Column(
                     children: [
@@ -242,7 +264,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                         icon: Icons.add,
                         onTap: () {
                           final zoom = _mapController.camera.zoom;
-                          _mapController.move(_mapController.camera.center, zoom + 1);
+                          _mapController.move(
+                            _mapController.camera.center,
+                            zoom + 1,
+                          );
                         },
                       ),
                       Container(height: 1, color: context.colors.surfaceAlt),
@@ -250,7 +275,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                         icon: Icons.remove,
                         onTap: () {
                           final zoom = _mapController.camera.zoom;
-                          _mapController.move(_mapController.camera.center, zoom - 1);
+                          _mapController.move(
+                            _mapController.camera.center,
+                            zoom - 1,
+                          );
                         },
                       ),
                     ],
@@ -271,10 +299,19 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                       color: context.colors.surface,
                       shape: BoxShape.circle,
                       border: Border.all(color: context.colors.border),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 10)],
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 10,
+                        ),
+                      ],
                     ),
                     child: Center(
-                      child: SvgPicture.asset('assets/icons/cursor-svgrepo-com.svg', width: 22, height: 22),
+                      child: SvgPicture.asset(
+                        'assets/icons/cursor-svgrepo-com.svg',
+                        width: 22,
+                        height: 22,
+                      ),
                     ),
                   ),
                 ),
@@ -297,8 +334,14 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                     hintText: 'Улица, дом, корпус, строение',
                     filled: true,
                     fillColor: context.colors.surfaceAlt,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                   ),
                 ),
 
@@ -309,7 +352,12 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                     decoration: BoxDecoration(
                       color: context.colors.surface,
                       borderRadius: BorderRadius.circular(12),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 12)],
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 12,
+                        ),
+                      ],
                     ),
                     child: ListView.builder(
                       shrinkWrap: true,
@@ -317,7 +365,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                       itemCount: _suggestions.length,
                       itemBuilder: (_, i) => ListTile(
                         dense: true,
-                        title: Text(_suggestions[i]['value'] as String, style: TextStyle(fontSize: 14)),
+                        title: Text(
+                          _suggestions[i]['value'] as String,
+                          style: TextStyle(fontSize: 14),
+                        ),
                         onTap: () => _selectSuggestion(_suggestions[i]),
                       ),
                     ),
@@ -328,16 +379,26 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _addressController.text.trim().length >= 5 ? _confirmAddress : null,
+                    onPressed: _addressController.text.trim().length >= 5
+                        ? _confirmAddress
+                        : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.brand,
                       disabledBackgroundColor: context.colors.brand,
                       foregroundColor: Colors.white,
                       disabledForegroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                    child: const Text('Продолжить', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                    child: const Text(
+                      'Продолжить',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -362,22 +423,45 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: context.colors.border),
             ),
-            child: Text(_addressController.text, style: TextStyle(fontSize: 14, color: context.colors.textPrimary)),
+            child: Text(
+              _addressController.text,
+              style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
+            ),
           ),
           const SizedBox(height: 16),
           Row(
             children: [
-              Expanded(child: TextField(controller: _apartmentController, decoration: _inputDecoration('Квартира'))),
+              Expanded(
+                child: TextField(
+                  controller: _apartmentController,
+                  decoration: _inputDecoration('Квартира'),
+                ),
+              ),
               const SizedBox(width: 8),
-              Expanded(child: TextField(controller: _floorController, decoration: _inputDecoration('Этаж'))),
+              Expanded(
+                child: TextField(
+                  controller: _floorController,
+                  decoration: _inputDecoration('Этаж'),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: TextField(controller: _entranceController, decoration: _inputDecoration('Подъезд'))),
+              Expanded(
+                child: TextField(
+                  controller: _entranceController,
+                  decoration: _inputDecoration('Подъезд'),
+                ),
+              ),
               SizedBox(width: 8),
-              Expanded(child: TextField(controller: _doorphoneController, decoration: _inputDecoration('Домофон'))),
+              Expanded(
+                child: TextField(
+                  controller: _doorphoneController,
+                  decoration: _inputDecoration('Домофон'),
+                ),
+              ),
             ],
           ),
           SizedBox(height: 8),
@@ -395,9 +479,14 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                 backgroundColor: context.colors.brand,
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
-              child: Text('Сохранить адрес', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              child: Text(
+                'Сохранить адрес',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
         ],
@@ -410,7 +499,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
       hintText: hint,
       filled: true,
       fillColor: context.colors.surfaceAlt,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
       contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }

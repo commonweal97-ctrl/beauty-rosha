@@ -49,10 +49,7 @@ class AppTheme {
         labelLarge: AppTypography.buttonMedium,
         labelMedium: AppTypography.caption,
         labelSmall: AppTypography.label,
-      ).apply(
-        bodyColor: c.textPrimary,
-        displayColor: c.textPrimary,
-      ),
+      ).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary),
 
       // AppBar
       appBarTheme: AppBarTheme(
@@ -65,8 +62,8 @@ class AppTheme {
         iconTheme: IconThemeData(color: c.textPrimary),
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.dark,      // Android: тёмные иконки
-          statusBarBrightness: Brightness.light,         // iOS: чёрные иконки
+          statusBarIconBrightness: Brightness.dark, // Android: тёмные иконки
+          statusBarBrightness: Brightness.light, // iOS: чёрные иконки
           systemNavigationBarColor: Colors.transparent,
           systemNavigationBarIconBrightness: Brightness.dark,
         ),
@@ -81,7 +78,9 @@ class AppTheme {
           disabledForegroundColor: Colors.white,
           textStyle: AppTypography.buttonLarge,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           elevation: 0,
         ),
       ),
@@ -92,7 +91,9 @@ class AppTheme {
           textStyle: AppTypography.buttonMedium,
           side: BorderSide(color: c.brand, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
 
@@ -115,7 +116,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surfaceAlt,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: AppTypography.input.copyWith(color: c.textMuted),
         labelStyle: AppTypography.caption.copyWith(color: c.textSecondary),
         border: OutlineInputBorder(
@@ -163,7 +167,9 @@ class AppTheme {
         backgroundColor: c.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titleTextStyle: AppTypography.h3.copyWith(color: c.textPrimary),
-        contentTextStyle: AppTypography.bodyMedium.copyWith(color: c.textSecondary),
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: c.textSecondary,
+        ),
       ),
 
       // Иконки
@@ -211,10 +217,7 @@ class AppTheme {
         labelLarge: AppTypography.buttonMedium,
         labelMedium: AppTypography.caption,
         labelSmall: AppTypography.label,
-      ).apply(
-        bodyColor: c.textPrimary,
-        displayColor: c.textPrimary,
-      ),
+      ).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary),
 
       appBarTheme: AppBarTheme(
         backgroundColor: c.surface,
@@ -226,8 +229,8 @@ class AppTheme {
         iconTheme: IconThemeData(color: c.textPrimary),
         systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,     // Android: светлые иконки
-          statusBarBrightness: Brightness.dark,          // iOS: белые иконки
+          statusBarIconBrightness: Brightness.light, // Android: светлые иконки
+          statusBarBrightness: Brightness.dark, // iOS: белые иконки
           systemNavigationBarColor: Colors.transparent,
           systemNavigationBarIconBrightness: Brightness.light,
         ),
@@ -241,7 +244,9 @@ class AppTheme {
           disabledForegroundColor: Colors.white,
           textStyle: AppTypography.buttonLarge,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           elevation: 0,
         ),
       ),
@@ -252,7 +257,9 @@ class AppTheme {
           textStyle: AppTypography.buttonMedium,
           side: BorderSide(color: c.brand, width: 1.5),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
         ),
       ),
 
@@ -273,7 +280,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: c.surfaceAlt,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: AppTypography.input.copyWith(color: c.textMuted),
         labelStyle: AppTypography.caption.copyWith(color: c.textSecondary),
         border: OutlineInputBorder(
@@ -308,7 +318,9 @@ class AppTheme {
 
       snackBarTheme: SnackBarThemeData(
         backgroundColor: c.surfaceAlt,
-        contentTextStyle: AppTypography.bodyMedium.copyWith(color: c.textPrimary),
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: c.textPrimary,
+        ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         behavior: SnackBarBehavior.floating,
       ),
@@ -317,7 +329,9 @@ class AppTheme {
         backgroundColor: c.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titleTextStyle: AppTypography.h3.copyWith(color: c.textPrimary),
-        contentTextStyle: AppTypography.bodyMedium.copyWith(color: c.textSecondary),
+        contentTextStyle: AppTypography.bodyMedium.copyWith(
+          color: c.textSecondary,
+        ),
       ),
 
       iconTheme: IconThemeData(color: c.textPrimary, size: 24),

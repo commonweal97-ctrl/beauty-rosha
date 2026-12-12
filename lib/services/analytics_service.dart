@@ -18,18 +18,19 @@ class AnalyticsService {
     await _analytics?.logScreenView(screenName: screenName);
   }
 
-    static Future<void> logSearch(String query, int resultsCount) async {
+  static Future<void> logSearch(String query, int resultsCount) async {
     await _analytics?.logEvent(
       name: 'search',
-      parameters: {
-        'search_term': query,
-        'results_count': resultsCount,
-      },
+      parameters: {'search_term': query, 'results_count': resultsCount},
     );
   }
 
   // Просмотр товара
-  static Future<void> logProductView(int productId, String productName, double price) async {
+  static Future<void> logProductView(
+    int productId,
+    String productName,
+    double price,
+  ) async {
     await _analytics?.logViewItem(
       currency: 'RUB',
       value: price,
@@ -44,7 +45,12 @@ class AnalyticsService {
   }
 
   // Добавление в корзину
-  static Future<void> logAddToCart(int productId, String productName, double price, int quantity) async {
+  static Future<void> logAddToCart(
+    int productId,
+    String productName,
+    double price,
+    int quantity,
+  ) async {
     await _analytics?.logAddToCart(
       currency: 'RUB',
       value: price * quantity,
@@ -61,10 +67,7 @@ class AnalyticsService {
 
   // Начало оформления заказа
   static Future<void> logCheckout(double total, int itemsCount) async {
-    await _analytics?.logBeginCheckout(
-      currency: 'RUB',
-      value: total,
-    );
+    await _analytics?.logBeginCheckout(currency: 'RUB', value: total);
   }
 
   // Покупка
@@ -77,13 +80,13 @@ class AnalyticsService {
   }
 
   // Добавление в избранное
-  static Future<void> logAddToWishlist(int productId, String productName) async {
+  static Future<void> logAddToWishlist(
+    int productId,
+    String productName,
+  ) async {
     await _analytics?.logEvent(
       name: 'add_to_wishlist',
-      parameters: {
-        'product_id': productId,
-        'product_name': productName,
-      },
+      parameters: {'product_id': productId, 'product_name': productName},
     );
   }
 

@@ -13,15 +13,22 @@ class ProfileShimmerWidget extends StatefulWidget {
   State<ProfileShimmerWidget> createState() => _ProfileShimmerWidgetState();
 }
 
-class _ProfileShimmerWidgetState extends State<ProfileShimmerWidget> with SingleTickerProviderStateMixin {
+class _ProfileShimmerWidgetState extends State<ProfileShimmerWidget>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _animation;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
-    _animation = Tween<double>(begin: -2, end: 2).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    _animation = Tween<double>(
+      begin: -2,
+      end: 2,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
     _controller.repeat();
   }
 
@@ -61,7 +68,7 @@ class _ProfileShimmerWidgetState extends State<ProfileShimmerWidget> with Single
 class ProfileAnimatedBannerWrapper extends StatelessWidget {
   final Widget child;
   final bool isLoaded;
-  
+
   const ProfileAnimatedBannerWrapper({
     super.key,
     required this.child,
@@ -101,7 +108,7 @@ class ProfileBanner extends StatelessWidget {
   final bool isLoading;
   final bool imageReady;
   final VoidCallback? onTap;
-  
+
   const ProfileBanner({
     super.key,
     this.bannerUrl,
@@ -113,7 +120,8 @@ class ProfileBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (isLoading || (bannerUrl != null && bannerUrl!.isNotEmpty && !imageReady)) {
+    if (isLoading ||
+        (bannerUrl != null && bannerUrl!.isNotEmpty && !imageReady)) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: ProfileAnimatedBannerWrapper(
@@ -133,7 +141,7 @@ class ProfileBanner extends StatelessWidget {
         ),
       );
     }
-    
+
     if (bannerUrl == null || bannerUrl!.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -143,7 +151,7 @@ class ProfileBanner extends StatelessWidget {
         ),
       );
     }
-    
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: ProfileAnimatedBannerWrapper(
@@ -171,16 +179,22 @@ class ProfileBanner extends StatelessWidget {
   Widget _buildDefaultBanner() {
     return Container(
       key: const ValueKey('banner_default'),
-      width: double.infinity, 
+      width: double.infinity,
       height: 160,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFFFDF2F5), Color(0xFFFFE4E9)]), 
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFDF2F5), Color(0xFFFFE4E9)],
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: const Center(
         child: Text(
-          'Специальные предложения и акции', 
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFDD1847)),
+          'Специальные предложения и акции',
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFFDD1847),
+          ),
         ),
       ),
     );

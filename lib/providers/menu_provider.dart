@@ -24,15 +24,16 @@ class MenuProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isIconsPreloading => _isIconsPreloading;
   bool get isMenuReady => _isMenuReady;
-  
+
   void setMenuReady(bool value) {
     if (_isMenuReady != value) {
       _isMenuReady = value;
       notifyListeners();
     }
   }
+
   MobileMenuData? get data => _data;
-  
+
   void setIconsPreloading(bool value) {
     if (_isIconsPreloading != value) {
       _isIconsPreloading = value;
@@ -92,14 +93,16 @@ class MenuProvider extends ChangeNotifier {
           city: _data?.city ?? ApiConfig.defaultCity,
         );
         notifyListeners();
-        
+
         // 🔥 Предзагрузка баннеров в RAM (после загрузки)
         for (final banner in newData.banners) {
           final url = banner.imageUrl;
           if (url.isEmpty) continue;
           try {
             // 🔥 Кэшируем .avif (как ищет ImageLoader)
-            final fullUrl = CdnService.imageUrl(url); // WebP (быстрее декодируется)
+            final fullUrl = CdnService.imageUrl(
+              url,
+            ); // WebP (быстрее декодируется)
             final file = await DefaultCacheManager().getSingleFile(fullUrl);
             final bytes = await file.readAsBytes();
             ImageMemoryCache().put(fullUrl, bytes);

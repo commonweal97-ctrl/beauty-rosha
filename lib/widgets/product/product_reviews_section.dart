@@ -7,10 +7,7 @@ import '../../config/api_config.dart';
 class ProductReviewsSection extends StatelessWidget {
   final List<ProductReview> reviews;
 
-  const ProductReviewsSection({
-    super.key,
-    required this.reviews,
-  });
+  const ProductReviewsSection({super.key, required this.reviews});
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
@@ -51,7 +48,8 @@ class ProductReviewsSection extends StatelessWidget {
 
   Widget _buildReviewCard(ProductReview review, BuildContext context) {
     final hasMedia = review.photos.isNotEmpty || review.video != null;
-    final hasText = (review.text?.isNotEmpty ?? false) ||
+    final hasText =
+        (review.text?.isNotEmpty ?? false) ||
         (review.pros?.isNotEmpty ?? false) ||
         (review.cons?.isNotEmpty ?? false);
 
@@ -90,19 +88,26 @@ class ProductReviewsSection extends StatelessWidget {
                   ),
                 ),
                 Row(
-                  children: List.generate(5, (i) => Text(
-                    i < review.rating ? '★' : '☆',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: i < review.rating ? context.colors.warning : context.colors.border,
+                  children: List.generate(
+                    5,
+                    (i) => Text(
+                      i < review.rating ? '★' : '☆',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: i < review.rating
+                            ? context.colors.warning
+                            : context.colors.border,
+                      ),
                     ),
-                  )),
+                  ),
                 ),
               ],
             ),
             SizedBox(height: 2),
             Text(
-              review.createdAt.length >= 10 ? review.createdAt.substring(0, 10) : review.createdAt,
+              review.createdAt.length >= 10
+                  ? review.createdAt.substring(0, 10)
+                  : review.createdAt,
               style: TextStyle(fontSize: 11, color: context.colors.textMuted),
             ),
 
@@ -143,10 +148,14 @@ class ProductReviewsSection extends StatelessWidget {
                       _buildVideoThumbnail(review.video!, context),
                       const SizedBox(width: 6),
                     ],
-                    ...review.photos.take(3).map((photo) => Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: _buildPhotoThumbnail(photo, context),
-                    )),
+                    ...review.photos
+                        .take(3)
+                        .map(
+                          (photo) => Padding(
+                            padding: const EdgeInsets.only(right: 6),
+                            child: _buildPhotoThumbnail(photo, context),
+                          ),
+                        ),
                   ],
                 ),
               ),
@@ -217,7 +226,11 @@ class ProductReviewsSection extends StatelessWidget {
     );
   }
 
-  void _openFullscreenMedia(BuildContext context, String mediaUrl, {required bool isVideo}) {
+  void _openFullscreenMedia(
+    BuildContext context,
+    String mediaUrl, {
+    required bool isVideo,
+  }) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => _FullscreenMediaViewer(
@@ -249,8 +262,13 @@ class ProductReviewsSection extends StatelessWidget {
                     CircleAvatar(
                       backgroundColor: context.colors.surfaceAlt,
                       child: Text(
-                        review.firstName.isNotEmpty ? review.firstName[0].toUpperCase() : '?',
-                        style: TextStyle(fontWeight: FontWeight.w600, color: context.colors.textSecondary),
+                        review.firstName.isNotEmpty
+                            ? review.firstName[0].toUpperCase()
+                            : '?',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.textSecondary,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -258,10 +276,21 @@ class ProductReviewsSection extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(review.firstName, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                           Text(
-                            review.createdAt.length >= 10 ? review.createdAt.substring(0, 10) : review.createdAt,
-                            style: TextStyle(fontSize: 12, color: context.colors.textMuted),
+                            review.firstName,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
+                          Text(
+                            review.createdAt.length >= 10
+                                ? review.createdAt.substring(0, 10)
+                                : review.createdAt,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: context.colors.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -278,25 +307,35 @@ class ProductReviewsSection extends StatelessWidget {
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (i) => Text(
-                  i < review.rating ? '★' : '☆',
-                  style: TextStyle(
-                    fontSize: 32,
-                    color: i < review.rating ? context.colors.warning : context.colors.border,
+                children: List.generate(
+                  5,
+                  (i) => Text(
+                    i < review.rating ? '★' : '☆',
+                    style: TextStyle(
+                      fontSize: 32,
+                      color: i < review.rating
+                          ? context.colors.warning
+                          : context.colors.border,
+                    ),
                   ),
-                )),
+                ),
               ),
 
               if (review.photos.isNotEmpty || review.video != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   child: Wrap(
                     spacing: 6,
                     runSpacing: 6,
                     children: [
                       if (review.video != null)
                         _buildVideoThumbnail(review.video!, ctx),
-                      ...review.photos.map((photo) => _buildPhotoThumbnail(photo, ctx)),
+                      ...review.photos.map(
+                        (photo) => _buildPhotoThumbnail(photo, ctx),
+                      ),
                     ],
                   ),
                 ),
@@ -335,10 +374,7 @@ class _FullscreenMediaViewer extends StatefulWidget {
   final String mediaUrl;
   final bool isVideo;
 
-  const _FullscreenMediaViewer({
-    required this.mediaUrl,
-    required this.isVideo,
-  });
+  const _FullscreenMediaViewer({required this.mediaUrl, required this.isVideo});
 
   @override
   State<_FullscreenMediaViewer> createState() => _FullscreenMediaViewerState();
@@ -359,7 +395,11 @@ class _FullscreenMediaViewerState extends State<_FullscreenMediaViewer> {
             ? InteractiveViewer(
                 child: GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: const Icon(Icons.play_circle_fill, color: Colors.white, size: 64),
+                  child: const Icon(
+                    Icons.play_circle_fill,
+                    color: Colors.white,
+                    size: 64,
+                  ),
                 ),
               )
             : InteractiveViewer(

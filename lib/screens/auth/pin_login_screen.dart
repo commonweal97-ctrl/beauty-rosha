@@ -74,10 +74,7 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
             });
           }
         } else {
-          AppLogger.warning(
-            _logTag,
-            'verifyPin failed: ${error?.message}',
-          );
+          AppLogger.warning(_logTag, 'verifyPin failed: ${error?.message}');
           setState(() {
             _error = error?.userMessage ?? 'Ошибка соединения';
             _pin = '';
@@ -106,12 +103,12 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
       if (!mounted) return;
 
       context.read<AuthProvider>().setLoggedIn(
-            true,
-            userId: widget.userId,
-            name: (userData is Map ? userData['name'] : null) ?? '',
-            phone: (userData is Map ? userData['phone'] : null) ?? '',
-            email: (userData is Map ? userData['email'] : null) ?? '',
-          );
+        true,
+        userId: widget.userId,
+        name: (userData is Map ? userData['name'] : null) ?? '',
+        phone: (userData is Map ? userData['phone'] : null) ?? '',
+        email: (userData is Map ? userData['email'] : null) ?? '',
+      );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e, st) {
@@ -149,7 +146,10 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
             SizedBox(height: 8),
             Text(
               'Для входа в аккаунт',
-              style: TextStyle(fontSize: 15, color: context.colors.textSecondary),
+              style: TextStyle(
+                fontSize: 15,
+                color: context.colors.textSecondary,
+              ),
             ),
             SizedBox(height: 32),
             Row(
@@ -165,11 +165,11 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
                     shape: BoxShape.circle,
                     color: i < _pin.length
                         ? (_error != null
-                            ? context.colors.error
-                            : context.colors.brand)
+                              ? context.colors.error
+                              : context.colors.brand)
                         : (_verifying
-                            ? context.colors.brand.withValues(alpha: 0.3)
-                            : context.colors.border),
+                              ? context.colors.brand.withValues(alpha: 0.3)
+                              : context.colors.border),
                   ),
                 ),
               ),
@@ -245,11 +245,10 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: keys
-          .map((k) => _PinKey(
-                label: k,
-                onTap: () => _onKey(k),
-                enabled: !_verifying,
-              ))
+          .map(
+            (k) =>
+                _PinKey(label: k, onTap: () => _onKey(k), enabled: !_verifying),
+          )
           .toList(),
     );
   }
@@ -278,16 +277,16 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown:
-          widget.enabled ? (_) => setState(() => _pressed = true) : null,
+      onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
       onTapUp: widget.enabled
           ? (_) {
               setState(() => _pressed = false);
               widget.onTap();
             }
           : null,
-      onTapCancel:
-          widget.enabled ? () => setState(() => _pressed = false) : null,
+      onTapCancel: widget.enabled
+          ? () => setState(() => _pressed = false)
+          : null,
       child: AnimatedContainer(
         duration: Duration(milliseconds: 150),
         width: 72,
@@ -296,8 +295,8 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
           color: _pressed
               ? context.colors.brand
               : (widget.enabled
-                  ? context.colors.surfaceAlt
-                  : context.colors.surfaceAlt),
+                    ? context.colors.surfaceAlt
+                    : context.colors.surfaceAlt),
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -308,8 +307,8 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
                 color: _pressed
                     ? Colors.white
                     : (widget.enabled
-                        ? context.colors.textPrimary
-                        : context.colors.textDisabled),
+                          ? context.colors.textPrimary
+                          : context.colors.textDisabled),
               )
             : Text(
                 widget.label,
@@ -319,8 +318,8 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
                   color: _pressed
                       ? Colors.white
                       : (widget.enabled
-                          ? context.colors.textPrimary
-                          : context.colors.textDisabled),
+                            ? context.colors.textPrimary
+                            : context.colors.textDisabled),
                 ),
               ),
       ),

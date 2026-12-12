@@ -33,9 +33,7 @@ class ServiceService {
       if (_cachedPrices != null) {
         return Result.success(_cachedPrices!);
       }
-      return Result.failure(
-        const ServerError('Некорректный ответ API'),
-      );
+      return Result.failure(const ServerError('Некорректный ответ API'));
     }
 
     _cachedPrices = Map<String, dynamic>.from(data);

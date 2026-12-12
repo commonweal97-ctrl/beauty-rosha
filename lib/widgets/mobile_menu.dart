@@ -38,14 +38,14 @@ class MobileMenu extends StatefulWidget {
 
 class _MobileMenuState extends State<MobileMenu> {
   String _city = ApiConfig.defaultCity;
-  
+
   final List<MenuNavItem> _navStack = [];
   List<MenuCategory> _currentCategories = [];
   String _currentTitle = '';
   bool _loadingCategories = false;
 
   bool _visible = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -95,24 +95,28 @@ class _MobileMenuState extends State<MobileMenu> {
 
   Future<void> _onCategoryTap(MenuCategory category) async {
     setState(() => _loadingCategories = true);
-    
+
     final result = await MobileMenuService.getSubcategories(category.id);
-    
+
     if (mounted && result != null) {
       final List subJson = result['subcategories'] ?? [];
-      final subcategories = subJson.map((s) => MenuCategory.fromJson(s)).toList();
-      
+      final subcategories = subJson
+          .map((s) => MenuCategory.fromJson(s))
+          .toList();
+
       if (subcategories.isEmpty) {
         setState(() => _loadingCategories = false);
         _navigateToCatalog(category.id);
       } else {
         setState(() {
-          _navStack.add(MenuNavItem(
-            categories: _currentCategories,
-            title: _currentTitle,
-            parentId: category.id,
-            parentName: category.name,
-          ));
+          _navStack.add(
+            MenuNavItem(
+              categories: _currentCategories,
+              title: _currentTitle,
+              parentId: category.id,
+              parentName: category.name,
+            ),
+          );
           _currentCategories = subcategories;
           _currentTitle = category.name;
           _loadingCategories = false;
@@ -138,10 +142,7 @@ class _MobileMenuState extends State<MobileMenu> {
       MaterialPageRoute(
         builder: (_) => ChangeNotifierProvider(
           create: (_) => CatalogProvider(),
-          child: CatalogScreen(
-            initialCategoryId: categoryId,
-            fromMenu: true,
-          ),
+          child: CatalogScreen(initialCategoryId: categoryId, fromMenu: true),
         ),
       ),
     );
@@ -149,14 +150,16 @@ class _MobileMenuState extends State<MobileMenu> {
 
   void _openBannerLink(String linkUrl) async {
     if (linkUrl.isEmpty) return;
-    
+
     final cleanUrl = linkUrl.startsWith('/') ? linkUrl.substring(1) : linkUrl;
-    
+
     if (cleanUrl == 'service') {
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ServiceScreen()));
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ServiceScreen()));
       return;
     }
-    
+
     final uri = Uri.tryParse(linkUrl);
     if (uri != null && await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -167,8 +170,12 @@ class _MobileMenuState extends State<MobileMenu> {
 
   @override
   Widget build(BuildContext context) {
-    final featuredBanners = widget.menuData.banners.where((b) => b.bannerType == 'featured').toList();
-    final mediumBanners = widget.menuData.banners.where((b) => b.bannerType == 'medium').toList();
+    final featuredBanners = widget.menuData.banners
+        .where((b) => b.bannerType == 'featured')
+        .toList();
+    final mediumBanners = widget.menuData.banners
+        .where((b) => b.bannerType == 'medium')
+        .toList();
     final screenWidth = MediaQuery.of(context).size.width;
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
@@ -178,42 +185,52 @@ class _MobileMenuState extends State<MobileMenu> {
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
       child: AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
+        value: SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness:
               Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          statusBarBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.dark
-                  : Brightness.light,
+              ? Brightness.light
+              : Brightness.dark,
+          statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+              ? Brightness.dark
+              : Brightness.light,
         ),
-      child: Container(
-        color: context.colors.surface,
-        child: Column(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-              child: Container(
-                padding: EdgeInsets.only(top: statusBarHeight, bottom: 4),
-                color: context.colors.surface,
-                child: _isOnMainScreen
-                    ? _buildMainHeader()
-                    : _buildSubcategoryHeader(),
+        child: Container(
+          color: context.colors.surface,
+          child: Column(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(20),
+                ),
+                child: Container(
+                  padding: EdgeInsets.only(top: statusBarHeight, bottom: 4),
+                  color: context.colors.surface,
+                  child: _isOnMainScreen
+                      ? _buildMainHeader()
+                      : _buildSubcategoryHeader(),
+                ),
               ),
-            ),
-            Expanded(
-              child: _loadingCategories
-                  ? Center(child: CircularProgressIndicator(color: context.colors.brand))
-                  : _isOnMainScreen
-                      ? _buildMainView(screenWidth, featuredBanners, mediumBanners, bottomPadding)
-                      : _buildCategoriesView(screenWidth, bottomPadding),
-            ),
-          ],
+              Expanded(
+                child: _loadingCategories
+                    ? Center(
+                        child: CircularProgressIndicator(
+                          color: context.colors.brand,
+                        ),
+                      )
+                    : _isOnMainScreen
+                    ? _buildMainView(
+                        screenWidth,
+                        featuredBanners,
+                        mediumBanners,
+                        bottomPadding,
+                      )
+                    : _buildCategoriesView(screenWidth, bottomPadding),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -226,33 +243,87 @@ class _MobileMenuState extends State<MobileMenu> {
             onTap: _openCityPicker,
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: context.colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-              child: Row(children: [
-                Icon(Icons.location_on, color: context.colors.brand, size: 18),
-                SizedBox(width: 6),
-                Text(_city, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: context.colors.textPrimary)),
-                SizedBox(width: 4),
-                Icon(Icons.arrow_drop_down, color: context.colors.brand, size: 18),
-              ]),
+              decoration: BoxDecoration(
+                color: context.colors.surfaceAlt,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.location_on,
+                    color: context.colors.brand,
+                    size: 18,
+                  ),
+                  SizedBox(width: 6),
+                  Text(
+                    _city,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: context.colors.textPrimary,
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_drop_down,
+                    color: context.colors.brand,
+                    size: 18,
+                  ),
+                ],
+              ),
             ),
           ),
           Spacer(),
           GestureDetector(
             onTap: widget.onNotificationsTap,
             child: Container(
-              width: 44, height: 44, decoration: BoxDecoration(color: context.colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
-              child: Stack(children: [
-                Center(
-                  child: SvgPicture.asset(
-                    'assets/icons/kolokol.svg',
-                    width: 22,
-                    height: 22,
-                    colorFilter: ColorFilter.mode(context.colors.textSecondary, BlendMode.srcIn),
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: context.colors.surfaceAlt,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Stack(
+                children: [
+                  Center(
+                    child: SvgPicture.asset(
+                      'assets/icons/kolokol.svg',
+                      width: 22,
+                      height: 22,
+                      colorFilter: ColorFilter.mode(
+                        context.colors.textSecondary,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                   ),
-                ),
-                if (widget.menuData.unreadNotifications > 0)
-                  Positioned(top: 4, right: 4, child: Container(constraints: BoxConstraints(minWidth: 18), height: 18, padding: const EdgeInsets.symmetric(horizontal: 4), decoration: BoxDecoration(color: context.colors.brand, borderRadius: BorderRadius.circular(9)), child: Center(child: Text(widget.menuData.unreadNotifications > 99 ? '99+' : '${widget.menuData.unreadNotifications}', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700))))),
-              ]),
+                  if (widget.menuData.unreadNotifications > 0)
+                    Positioned(
+                      top: 4,
+                      right: 4,
+                      child: Container(
+                        constraints: BoxConstraints(minWidth: 18),
+                        height: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: context.colors.brand,
+                          borderRadius: BorderRadius.circular(9),
+                        ),
+                        child: Center(
+                          child: Text(
+                            widget.menuData.unreadNotifications > 99
+                                ? '99+'
+                                : '${widget.menuData.unreadNotifications}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ],
@@ -276,7 +347,11 @@ class _MobileMenuState extends State<MobileMenu> {
             child: Text(
               _currentTitle,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: context.colors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(width: 48),
@@ -285,37 +360,69 @@ class _MobileMenuState extends State<MobileMenu> {
     );
   }
 
-  Widget _buildMainView(double screenWidth, List<MenuBanner> featuredBanners, List<MenuBanner> mediumBanners, double bottomPadding) {
+  Widget _buildMainView(
+    double screenWidth,
+    List<MenuBanner> featuredBanners,
+    List<MenuBanner> mediumBanners,
+    double bottomPadding,
+  ) {
     final categorySize = (screenWidth - 32 - 6) / 3;
     final bottomNavHeight = 80.0 + bottomPadding;
-    
+
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       children: [
         if (featuredBanners.isNotEmpty) ...[
-          _buildFeaturedBanner(imageUrl: featuredBanners.first.imageUrl, linkUrl: featuredBanners.first.linkUrl),
+          _buildFeaturedBanner(
+            imageUrl: featuredBanners.first.imageUrl,
+            linkUrl: featuredBanners.first.linkUrl,
+          ),
           const SizedBox(height: 2),
         ],
         if (mediumBanners.length >= 2) ...[
-          Row(children: [
-            Expanded(child: _buildMediumBanner(imageUrl: mediumBanners[0].imageUrl, linkUrl: mediumBanners[0].linkUrl, title: 'Заточка и\nремонт')),
-            const SizedBox(width: 2),
-            Expanded(child: _buildMediumBanner(imageUrl: mediumBanners[1].imageUrl, linkUrl: mediumBanners[1].linkUrl, title: 'Запись в\nБ-Рощу')),
-          ]),
+          Row(
+            children: [
+              Expanded(
+                child: _buildMediumBanner(
+                  imageUrl: mediumBanners[0].imageUrl,
+                  linkUrl: mediumBanners[0].linkUrl,
+                  title: 'Заточка и\nремонт',
+                ),
+              ),
+              const SizedBox(width: 2),
+              Expanded(
+                child: _buildMediumBanner(
+                  imageUrl: mediumBanners[1].imageUrl,
+                  linkUrl: mediumBanners[1].linkUrl,
+                  title: 'Запись в\nБ-Рощу',
+                ),
+              ),
+            ],
+          ),
           SizedBox(height: 2),
         ],
         if (_currentCategories.isNotEmpty) ...[
-          ..._chunkCategories(_currentCategories, 3).map((row) => Padding(
-            padding: EdgeInsets.only(bottom: 2),
-            child: Row(
-              children: [
-                for (var i = 0; i < row.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 2),
-                  SizedBox(width: categorySize, height: categorySize, child: _buildCategoryItem(imageUrl: row[i].iconUrl ?? row[i].imageUrl, label: row[i].name, onTap: () => _onCategoryTap(row[i]))),
+          ..._chunkCategories(_currentCategories, 3).map(
+            (row) => Padding(
+              padding: EdgeInsets.only(bottom: 2),
+              child: Row(
+                children: [
+                  for (var i = 0; i < row.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 2),
+                    SizedBox(
+                      width: categorySize,
+                      height: categorySize,
+                      child: _buildCategoryItem(
+                        imageUrl: row[i].iconUrl ?? row[i].imageUrl,
+                        label: row[i].name,
+                        onTap: () => _onCategoryTap(row[i]),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          )),
+          ),
         ],
         SizedBox(height: bottomNavHeight),
       ],
@@ -323,10 +430,16 @@ class _MobileMenuState extends State<MobileMenu> {
   }
 
   Widget _buildCategoriesView(double screenWidth, double bottomPadding) {
-    if (_currentCategories.isEmpty) return Center(child: Text('Нет категорий', style: TextStyle(color: context.colors.textMuted)));
+    if (_currentCategories.isEmpty)
+      return Center(
+        child: Text(
+          'Нет категорий',
+          style: TextStyle(color: context.colors.textMuted),
+        ),
+      );
     final itemWidth = (screenWidth - 32 - 4) / 3;
     final bottomNavHeight = 80.0 + bottomPadding;
-    
+
     return ListView(
       padding: EdgeInsets.symmetric(horizontal: 16),
       children: [
@@ -334,30 +447,58 @@ class _MobileMenuState extends State<MobileMenu> {
         if (_navStack.isNotEmpty)
           Padding(
             padding: EdgeInsets.only(bottom: 12),
-            child: SizedBox(width: double.infinity, child: ElevatedButton(
-              onPressed: () => _navigateToCatalog(_navStack.last.parentId),
-              style: ElevatedButton.styleFrom(backgroundColor: context.colors.brand, foregroundColor: Colors.white, padding: EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-              child: Text('Все товары — ${_navStack.last.parentName}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-            )),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => _navigateToCatalog(_navStack.last.parentId),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.colors.brand,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(
+                  'Все товары — ${_navStack.last.parentName}',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ..._chunkCategories(_currentCategories, 3).map((row) => Padding(
-          padding: const EdgeInsets.only(bottom: 2),
-          child: Row(
-            children: [
-              for (var i = 0; i < row.length; i++) ...[
-                if (i > 0) const SizedBox(width: 2),
-                SizedBox(width: itemWidth, height: itemWidth, child: _buildCategoryItem(imageUrl: row[i].iconUrl ?? row[i].imageUrl, label: row[i].name, onTap: () => _onCategoryTap(row[i]))),
+        ..._chunkCategories(_currentCategories, 3).map(
+          (row) => Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Row(
+              children: [
+                for (var i = 0; i < row.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 2),
+                  SizedBox(
+                    width: itemWidth,
+                    height: itemWidth,
+                    child: _buildCategoryItem(
+                      imageUrl: row[i].iconUrl ?? row[i].imageUrl,
+                      label: row[i].name,
+                      onTap: () => _onCategoryTap(row[i]),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        )),
+        ),
         SizedBox(height: bottomNavHeight),
       ],
     );
   }
 
-  Widget _buildFeaturedBanner({required String imageUrl, required String linkUrl}) {
-
+  Widget _buildFeaturedBanner({
+    required String imageUrl,
+    required String linkUrl,
+  }) {
     return GestureDetector(
       onTap: () => _openBannerLink(linkUrl),
       child: ClipRRect(
@@ -379,7 +520,10 @@ class _MobileMenuState extends State<MobileMenu> {
                   gradient: LinearGradient(
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
-                    colors: [Colors.black.withValues(alpha: 0.35), Colors.transparent],
+                    colors: [
+                      Colors.black.withValues(alpha: 0.35),
+                      Colors.transparent,
+                    ],
                     stops: const [0.0, 0.6],
                   ),
                 ),
@@ -402,7 +546,11 @@ class _MobileMenuState extends State<MobileMenu> {
                         height: 1.1,
                         color: Colors.white,
                         shadows: [
-                          Shadow(offset: Offset(0, 2), blurRadius: 4, color: Colors.black38),
+                          Shadow(
+                            offset: Offset(0, 2),
+                            blurRadius: 4,
+                            color: Colors.black38,
+                          ),
                         ],
                       ),
                     ),
@@ -416,9 +564,17 @@ class _MobileMenuState extends State<MobileMenu> {
     );
   }
 
-  Widget _buildMediumBanner({required String imageUrl, required String linkUrl, required String title}) {
+  Widget _buildMediumBanner({
+    required String imageUrl,
+    required String linkUrl,
+    required String title,
+  }) {
     if (widget.isIconsPreloading) {
-      return SkeletonBox(height: double.infinity, width: double.infinity, borderRadius: 16);
+      return SkeletonBox(
+        height: double.infinity,
+        width: double.infinity,
+        borderRadius: 16,
+      );
     }
     return GestureDetector(
       onTap: () => _openBannerLink(linkUrl),
@@ -449,7 +605,11 @@ class _MobileMenuState extends State<MobileMenu> {
                     height: 1.1,
                     color: Colors.white,
                     shadows: [
-                      Shadow(offset: Offset(0, 2), blurRadius: 4, color: Colors.black45),
+                      Shadow(
+                        offset: Offset(0, 2),
+                        blurRadius: 4,
+                        color: Colors.black45,
+                      ),
                     ],
                   ),
                 ),
@@ -461,10 +621,13 @@ class _MobileMenuState extends State<MobileMenu> {
     );
   }
 
-  Widget _buildCategoryItem({required String? imageUrl, required String label, required VoidCallback onTap}) {
+  Widget _buildCategoryItem({
+    required String? imageUrl,
+    required String label,
+    required VoidCallback onTap,
+  }) {
     if (widget.isIconsPreloading) {
-    } else {
-    }
+    } else {}
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -491,7 +654,9 @@ class _MobileMenuState extends State<MobileMenu> {
               ),
             // Текст поверх (градиент + label)
             Positioned(
-              top: 0, left: 0, right: 0,
+              top: 0,
+              left: 0,
+              right: 0,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
                 decoration: const BoxDecoration(
@@ -527,7 +692,12 @@ class _MobileMenuState extends State<MobileMenu> {
         ),
       ),
     );
-  }  List<List<MenuCategory>> _chunkCategories(List<MenuCategory> list, int chunkSize) {
+  }
+
+  List<List<MenuCategory>> _chunkCategories(
+    List<MenuCategory> list,
+    int chunkSize,
+  ) {
     final chunks = <List<MenuCategory>>[];
     for (var i = 0; i < list.length; i += chunkSize) {
       final end = (i + chunkSize < list.length) ? i + chunkSize : list.length;
@@ -543,5 +713,10 @@ class MenuNavItem {
   final int parentId;
   final String parentName;
 
-  MenuNavItem({required this.categories, required this.title, required this.parentId, required this.parentName});
+  MenuNavItem({
+    required this.categories,
+    required this.title,
+    required this.parentId,
+    required this.parentName,
+  });
 }

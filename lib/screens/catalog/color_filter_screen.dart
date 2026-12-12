@@ -67,11 +67,14 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
           icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Цвет',
-            style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: context.colors.textPrimary)),
+        title: Text(
+          'Цвет',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: context.colors.textPrimary,
+          ),
+        ),
         centerTitle: true,
       ),
       body: Column(
@@ -88,8 +91,15 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
                 onChanged: (v) => setState(() => _query = v.toLowerCase()),
                 decoration: InputDecoration(
                   hintText: 'Поиск цвета...',
-                  hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 14),
-                  prefixIcon: Icon(Icons.search, color: context.colors.textDisabled, size: 20),
+                  hintStyle: TextStyle(
+                    color: context.colors.textDisabled,
+                    fontSize: 14,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: context.colors.textDisabled,
+                    size: 20,
+                  ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
@@ -106,11 +116,20 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
                 final all = snap.data ?? [];
                 final colors = _query.isEmpty
                     ? all
-                    : all.where((c) => (c['name'] ?? '').toString().toLowerCase().contains(_query)).toList();
+                    : all
+                          .where(
+                            (c) => (c['name'] ?? '')
+                                .toString()
+                                .toLowerCase()
+                                .contains(_query),
+                          )
+                          .toList();
                 if (colors.isEmpty) {
                   return Center(
-                    child: Text('Цвета не найдены',
-                        style: TextStyle(color: context.colors.textMuted)),
+                    child: Text(
+                      'Цвета не найдены',
+                      style: TextStyle(color: context.colors.textMuted),
+                    ),
                   );
                 }
                 return SingleChildScrollView(
@@ -141,7 +160,12 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
             ),
           ),
           Container(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              12 + MediaQuery.of(context).padding.bottom,
+            ),
             decoration: BoxDecoration(
               color: context.colors.surface,
               border: Border(top: BorderSide(color: context.colors.border)),
@@ -155,14 +179,19 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
                     },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       side: BorderSide.none,
                     ),
-                    child: Text('Сбросить',
-                        style: TextStyle(
-                            color: context.colors.textSecondary,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600)),
+                    child: Text(
+                      'Сбросить',
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -173,10 +202,18 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
                       backgroundColor: context.colors.brand,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                    child: const Text('Применить',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
+                    child: const Text(
+                      'Применить',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -194,9 +231,13 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         decoration: BoxDecoration(
-          color: isSelected ? context.colors.brandLight : context.colors.surfaceAlt,
+          color: isSelected
+              ? context.colors.brandLight
+              : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: isSelected ? context.colors.brand : Colors.transparent),
+          border: Border.all(
+            color: isSelected ? context.colors.brand : Colors.transparent,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.max,
@@ -213,11 +254,16 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
               ),
               const SizedBox(width: 6),
             ],
-            Text(name,
-                style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: isSelected ? context.colors.brand : context.colors.textSecondary)),
+            Text(
+              name,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: isSelected
+                    ? context.colors.brand
+                    : context.colors.textSecondary,
+              ),
+            ),
           ],
         ),
       ),

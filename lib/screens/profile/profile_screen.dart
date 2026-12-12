@@ -277,8 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           _viewedUserInteracting) {
         return;
       }
-      if (_viewedPageController == null ||
-          !_viewedPageController!.hasClients) {
+      if (_viewedPageController == null || !_viewedPageController!.hasClients) {
         return;
       }
 
@@ -401,10 +400,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     await _loadStats();
     await _loadBanner();
 
-    await Future.wait([
-      _loadViewedProducts(),
-      _loadProviderCounts(),
-    ]);
+    await Future.wait([_loadViewedProducts(), _loadProviderCounts()]);
 
     await _safeLoadRecommendations();
   }
@@ -479,8 +475,8 @@ class _ProfileScreenState extends State<ProfileScreen>
       return;
     }
 
-    final banners = (result.valueOrNull?['data']?['banners'] as List?) ??
-        const [];
+    final banners =
+        (result.valueOrNull?['data']?['banners'] as List?) ?? const [];
     if (banners.isEmpty) {
       setState(() => _bannerLoading = false);
       return;
@@ -519,8 +515,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       result.onSuccess((data) {
         final list = (data['data']?['products'] as List?) ?? const [];
         setState(() {
-          _viewedProducts =
-              list.map((p) => Product.fromJson(p)).toList();
+          _viewedProducts = list.map((p) => Product.fromJson(p)).toList();
         });
         Future.delayed(const Duration(milliseconds: 300), () {
           if (mounted) _resetViewedAutoScroll();
@@ -534,11 +529,12 @@ class _ProfileScreenState extends State<ProfileScreen>
   Future<void> _loadProviderCounts() async {
     await Future.wait([
       _safeProviderCall(
-          () => context.read<NotificationProvider>().loadUnreadCount()),
+        () => context.read<NotificationProvider>().loadUnreadCount(),
+      ),
+      _safeProviderCall(() => context.read<WishlistProvider>().loadCount()),
       _safeProviderCall(
-          () => context.read<WishlistProvider>().loadCount()),
-      _safeProviderCall(
-          () => context.read<FavoriteBrandsProvider>().loadCount()),
+        () => context.read<FavoriteBrandsProvider>().loadCount(),
+      ),
     ]);
 
     if (!mounted) return;
@@ -588,8 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         await Future.delayed(Duration(milliseconds: 500 * (i + 1)));
       }
     }
-    return last ??
-        Result.failure(UnknownError('Exhausted retries for $path'));
+    return last ?? Result.failure(UnknownError('Exhausted retries for $path'));
   }
 
   // ============================================================
@@ -657,8 +652,10 @@ class _ProfileScreenState extends State<ProfileScreen>
     _bonusAnimController!.forward(from: 0);
     _bonusAnimation?.addListener(() {
       if (mounted) {
-        setState(() =>
-            _displayBonus = (_bonusBalance * _bonusAnimation!.value).round());
+        setState(
+          () =>
+              _displayBonus = (_bonusBalance * _bonusAnimation!.value).round(),
+        );
       }
     });
   }
@@ -680,8 +677,18 @@ class _ProfileScreenState extends State<ProfileScreen>
     try {
       final date = DateTime.parse(dateStr).toLocal();
       const months = [
-        'янв', 'фев', 'мар', 'апр', 'мая', 'июн',
-        'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'
+        'янв',
+        'фев',
+        'мар',
+        'апр',
+        'мая',
+        'июн',
+        'июл',
+        'авг',
+        'сен',
+        'окт',
+        'ноя',
+        'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
     } catch (_) {
@@ -827,16 +834,14 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          statusBarBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.dark
-                  : Brightness.light,
-        ),
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
+      ),
       child: Scaffold(
         backgroundColor: context.colors.surfaceAlt,
         body: Stack(
@@ -885,11 +890,14 @@ class _ProfileScreenState extends State<ProfileScreen>
                         children: [
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                            child: Text('Подобрали для вас',
-                                style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.textPrimary)),
+                            child: Text(
+                              'Подобрали для вас',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                                color: context.colors.textPrimary,
+                              ),
+                            ),
                           ),
                           _buildRecentlyViewed(rec),
                         ],
@@ -967,13 +975,14 @@ class _ProfileScreenState extends State<ProfileScreen>
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: List.generate(
-                  3,
-                  (_) => Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
-                          child: _buildSkeletonBox(height: 90),
-                        ),
-                      )),
+                3,
+                (_) => Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    child: _buildSkeletonBox(height: 90),
+                  ),
+                ),
+              ),
             ),
           ),
           SizedBox(height: 16),
@@ -983,11 +992,14 @@ class _ProfileScreenState extends State<ProfileScreen>
           SizedBox(height: 20),
           Padding(
             padding: EdgeInsets.only(left: 12),
-            child: Text('Подобрали для вас',
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
-                    color: context.colors.textPrimary)),
+            child: Text(
+              'Подобрали для вас',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: context.colors.textPrimary,
+              ),
+            ),
           ),
           const SizedBox(height: 12),
           Padding(
@@ -1063,16 +1075,20 @@ class _ProfileScreenState extends State<ProfileScreen>
                 Text(
                   'Войдите в профиль',
                   style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                      letterSpacing: -0.3),
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: context.colors.textPrimary,
+                    letterSpacing: -0.3,
+                  ),
                 ),
                 SizedBox(height: 8),
                 Text(
                   'Отслеживайте заказы, копите бонусы\nи сохраняйте любимые товары',
                   style: TextStyle(
-                      fontSize: 14, color: context.colors.textMuted, height: 1.5),
+                    fontSize: 14,
+                    color: context.colors.textMuted,
+                    height: 1.5,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 SizedBox(height: 32),
@@ -1097,12 +1113,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
-                      onTap: () =>
-                          MainShell.push(context, const LoginScreen()),
+                      onTap: () => MainShell.push(context, const LoginScreen()),
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 16),
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
                         child: const Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -1143,7 +1160,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 16),
+                          horizontal: 20,
+                          vertical: 16,
+                        ),
                         child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
@@ -1213,10 +1232,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             fit: StackFit.expand,
             children: [
               // Всегда видимая «открытая» кошка
-              Image.asset(
-                'assets/images/cat_avatar.png',
-                fit: BoxFit.contain,
-              ),
+              Image.asset('assets/images/cat_avatar.png', fit: BoxFit.contain),
               // Поверх — «моргающая» кошка (только когда _isBlinking)
               Opacity(
                 opacity: _isBlinking ? 1.0 : 0.0,
@@ -1246,8 +1262,12 @@ class _ProfileScreenState extends State<ProfileScreen>
     });
   }
 
-  Widget _buildHeader(double topPadding, String initials, String name,
-      NotificationProvider notifications) {
+  Widget _buildHeader(
+    double topPadding,
+    String initials,
+    String name,
+    NotificationProvider notifications,
+  ) {
     return Positioned(
       top: 0,
       left: 0,
@@ -1256,8 +1276,9 @@ class _ProfileScreenState extends State<ProfileScreen>
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(24),
-              bottomRight: Radius.circular(24)),
+            bottomLeft: Radius.circular(24),
+            bottomRight: Radius.circular(24),
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -1277,20 +1298,28 @@ class _ProfileScreenState extends State<ProfileScreen>
                 SizedBox(width: 12),
                 Expanded(
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(name.isNotEmpty ? name : 'Пользователь',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w600,
-                                color: context.colors.textPrimary)),
-                        SizedBox(height: 2),
-                        Text('Данные и настройки',
-                            style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.brand)),
-                      ]),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        name.isNotEmpty ? name : 'Пользователь',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 2),
+                      Text(
+                        'Данные и настройки',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.brand,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 GestureDetector(
                   onTap: _openSupport,
@@ -1298,8 +1327,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                        color: context.colors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(12)),
+                      color: context.colors.surfaceAlt,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Center(
                       child: SupportIconWithBadge(
                         size: 20,
@@ -1312,44 +1342,62 @@ class _ProfileScreenState extends State<ProfileScreen>
                 SizedBox(width: 8),
                 GestureDetector(
                   onTap: _openNotifications,
-                  child: Stack(clipBehavior: Clip.none, children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
                           color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(12)),
-                      child: Center(
-                          child: SvgPicture.asset('assets/icons/kolokol.svg',
-                              width: 20,
-                              height: 20,
-                              fit: BoxFit.contain,
-                              colorFilter: ColorFilter.mode(
-                                  context.colors.textPrimary, BlendMode.srcIn))),
-                    ),
-                    if (notifications.unreadCount > 0)
-                      Positioned(
-                        top: -2,
-                        right: -2,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 5, vertical: 2),
-                          decoration: BoxDecoration(
-                              color: context.colors.brand, shape: BoxShape.circle),
-                          constraints: const BoxConstraints(
-                              minWidth: 18, minHeight: 18),
-                          child: Center(
-                              child: Text(
-                                  notifications.unreadCount > 99
-                                      ? '99+'
-                                      : '${notifications.unreadCount}',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700))),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Center(
+                          child: SvgPicture.asset(
+                            'assets/icons/kolokol.svg',
+                            width: 20,
+                            height: 20,
+                            fit: BoxFit.contain,
+                            colorFilter: ColorFilter.mode(
+                              context.colors.textPrimary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
                         ),
                       ),
-                  ]),
+                      if (notifications.unreadCount > 0)
+                        Positioned(
+                          top: -2,
+                          right: -2,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: context.colors.brand,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 18,
+                              minHeight: 18,
+                            ),
+                            child: Center(
+                              child: Text(
+                                notifications.unreadCount > 99
+                                    ? '99+'
+                                    : '${notifications.unreadCount}',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -1367,78 +1415,105 @@ class _ProfileScreenState extends State<ProfileScreen>
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: SizedBox(
         height: 160,
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                final auth = context.read<AuthProvider>();
-                if (!auth.isLoggedIn) {
-                  MainShell.push(context, LoginScreen());
-                  return;
-                }
-                BonusHistoryPopup.show(context);
-              },
-              child: Container(
-                padding: EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () {
+                  final auth = context.read<AuthProvider>();
+                  if (!auth.isLoggedIn) {
+                    MainShell.push(context, LoginScreen());
+                    return;
+                  }
+                  BonusHistoryPopup.show(context);
+                },
+                child: Container(
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [context.colors.brand, context.colors.brandDark]),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
+                      colors: [context.colors.brand, context.colors.brandDark],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
                         color: context.colors.brand.withValues(alpha: 0.3),
                         blurRadius: 12,
-                        offset: const Offset(0, 4))
-                  ],
-                ),
-                child: Column(
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(children: [
-                        Container(
+                      Row(
+                        children: [
+                          Container(
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12)),
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             child: Padding(
-                                padding: const EdgeInsets.all(6),
-                                child: BonusLogoIcon(size: 32))),
-                        const Spacer(),
-                        Container(
+                              padding: const EdgeInsets.all(6),
+                              child: BonusLogoIcon(size: 32),
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(20)),
-                            child: const Text('Бонусы',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600))),
-                      ]),
+                              color: Colors.white.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Text(
+                              'Бонусы',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 12),
-                      Text('${_displayBonus.toInt()}',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              height: 1)),
+                      Text(
+                        '${_displayBonus.toInt()}',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          height: 1,
+                        ),
+                      ),
                       const SizedBox(height: 4),
                       Text(
-                          _pluralize(_displayBonus.toInt(), 'бонус',
-                              'бонуса', 'бонусов'),
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500)),
+                        _pluralize(
+                          _displayBonus.toInt(),
+                          'бонус',
+                          'бонуса',
+                          'бонусов',
+                        ),
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                       Spacer(),
                       if (expiringBatches.isNotEmpty) ...[
                         Container(
                           padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 6),
+                            horizontal: 10,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
@@ -1446,16 +1521,20 @@ class _ProfileScreenState extends State<ProfileScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.local_fire_department,
-                                  size: 14, color: Color(0xFFFF6B00)),
+                              Icon(
+                                Icons.local_fire_department,
+                                size: 14,
+                                color: Color(0xFFFF6B00),
+                              ),
                               SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   '${expiringBatches.first['amount']} сгорят ${_formatExpiryDate(expiringBatches.first['expires_at'] ?? '')}',
                                   style: TextStyle(
-                                      color: context.colors.textPrimary,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w700),
+                                    color: context.colors.textPrimary,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -1464,37 +1543,43 @@ class _ProfileScreenState extends State<ProfileScreen>
                           ),
                         ),
                       ],
-                    ]),
-              ),
-            ),
-          ),
-          SizedBox(width: 10),
-          Expanded(
-            child: GestureDetector(
-              onTap: _openCardPopup,
-              child: Container(
-                key: _cardTileKey,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: context.colors.surface,
-                  borderRadius: BorderRadius.circular(20),
-                  border: _cardStatus == 'Активна'
-                      ? null
-                      : Border.all(
-                          color: _cardStatus == 'Ожидает активации'
-                              ? Color(0xFFFF9800).withValues(alpha: 0.3)
-                              : context.colors.border,
-                          width: 1.5),
-                ),
-                child: Center(
-                  child: _cardStatus == 'Активна'
-                      ? _buildActiveCard()
-                      : _buildInactiveCard(),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ]),
+            SizedBox(width: 10),
+            Expanded(
+              child: GestureDetector(
+                onTap: _openCardPopup,
+                child: Container(
+                  key: _cardTileKey,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: context.colors.surface,
+                    borderRadius: BorderRadius.circular(20),
+                    border: _cardStatus == 'Активна'
+                        ? null
+                        : Border.all(
+                            color: _cardStatus == 'Ожидает активации'
+                                ? Color(0xFFFF9800).withValues(alpha: 0.3)
+                                : context.colors.border,
+                            width: 1.5,
+                          ),
+                  ),
+                  child: Center(
+                    child: _cardStatus == 'Активна'
+                        ? _buildActiveCard()
+                        : _buildInactiveCard(),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1514,10 +1599,13 @@ class _ProfileScreenState extends State<ProfileScreen>
           padding: EdgeInsets.zero,
           backgroundColor: Colors.white,
           eyeStyle: QrEyeStyle(
-              eyeShape: QrEyeShape.square, color: const Color(0xFF1A1A1A)),
+            eyeShape: QrEyeShape.square,
+            color: const Color(0xFF1A1A1A),
+          ),
           dataModuleStyle: QrDataModuleStyle(
-              dataModuleShape: QrDataModuleShape.square,
-              color: const Color(0xFF1A1A1A)),
+            dataModuleShape: QrDataModuleShape.square,
+            color: const Color(0xFF1A1A1A),
+          ),
         ),
       ),
     );
@@ -1545,9 +1633,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
         // Затемнение — «мутный» QR (неактивна)
         Positioned.fill(
-          child: Container(
-            color: Colors.white.withValues(alpha: 0.7),
-          ),
+          child: Container(color: Colors.white.withValues(alpha: 0.7)),
         ),
         // Замок по центру — символ «не активирована»
         Container(
@@ -1570,48 +1656,65 @@ class _ProfileScreenState extends State<ProfileScreen>
   Widget _buildStatsRow(int wishlistCount, int waitlistCount) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12),
-      child: Column(children: [
-        Row(children: [
-          Expanded(
-              child: ProfileTabCard(
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: ProfileTabCard(
                   customIcon: CustomPaint(
-                      size: Size(28, 25), painter: HeartPainter(color: context.colors.brand)),
+                    size: Size(28, 25),
+                    painter: HeartPainter(color: context.colors.brand),
+                  ),
                   count: wishlistCount,
                   label: 'Избранные',
-                  onTap: () =>
-                      _handleRestrictedAction(WishlistScreen()))),
-          SizedBox(width: 8),
-          Expanded(
-              child: ProfileTabCard(
+                  onTap: () => _handleRestrictedAction(WishlistScreen()),
+                ),
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: ProfileTabCard(
                   customIcon: CustomPaint(
-                      size: Size(28, 26), painter: StarPainter(color: context.colors.brand)),
+                    size: Size(28, 26),
+                    painter: StarPainter(color: context.colors.brand),
+                  ),
                   count: _toRateCount,
                   label: 'Ждут оценки',
-                  onTap: () =>
-                      _handleRestrictedAction(ReviewsScreen()))),
-        ]),
-        SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-              child: ProfileTabCard(
+                  onTap: () => _handleRestrictedAction(ReviewsScreen()),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: ProfileTabCard(
                   customIcon: CustomPaint(
-                      size: Size(24, 24),
-                      painter: PurchasesIconPainter(color: context.colors.brand)),
+                    size: Size(24, 24),
+                    painter: PurchasesIconPainter(color: context.colors.brand),
+                  ),
                   count: _purchasesCount,
                   label: 'Куплено',
-                  onTap: () =>
-                      _handleRestrictedAction(PurchasesScreen()))),
-          SizedBox(width: 8),
-          Expanded(
-              child: ProfileTabCard(
-            customIcon: CustomPaint(
-                size: Size(28, 28), painter: WaitlistIconPainter(color: context.colors.brand)),
-            count: waitlistCount,
-            label: 'Лист ожидания',
-            onTap: () => _handleRestrictedAction(const WaitlistScreen()),
-          )),
-        ]),
-      ]),
+                  onTap: () => _handleRestrictedAction(PurchasesScreen()),
+                ),
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: ProfileTabCard(
+                  customIcon: CustomPaint(
+                    size: Size(28, 28),
+                    painter: WaitlistIconPainter(color: context.colors.brand),
+                  ),
+                  count: waitlistCount,
+                  label: 'Лист ожидания',
+                  onTap: () => _handleRestrictedAction(const WaitlistScreen()),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -1630,48 +1733,56 @@ class _ProfileScreenState extends State<ProfileScreen>
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
         decoration: BoxDecoration(
-            color: context.colors.surface, borderRadius: BorderRadius.circular(16)),
-        child: Column(children: [
-          ProfileMenuItem(
+          color: context.colors.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            ProfileMenuItem(
               title: 'Заказы',
-              onTap: () => _handleRestrictedAction(const OrdersScreen())),
-          const ProfileDivider(),
-          ProfileMenuItem(
+              onTap: () => _handleRestrictedAction(const OrdersScreen()),
+            ),
+            const ProfileDivider(),
+            ProfileMenuItem(
               title: 'Офлайн покупки',
               subtitle: 'Покупки в магазине',
               onTap: () =>
-                  _handleRestrictedAction(const OfflinePurchasesScreen())),
-          const ProfileDivider(),
-          ProfileMenuItem(
+                  _handleRestrictedAction(const OfflinePurchasesScreen()),
+            ),
+            const ProfileDivider(),
+            ProfileMenuItem(
               title: 'Купленные товары',
               subtitle: 'Все купленные товары в одном месте',
-              onTap: () => _handleRestrictedAction(const PurchasesScreen())),
-          const ProfileDivider(),
-          ProfileMenuItem(
-            title: 'Избранное',
-            subtitle: '$_wishlistCount ${_pluralItems(_wishlistCount)}',
-            onTap: () => _handleRestrictedAction(const WishlistScreen()),
-          ),
-          const ProfileDivider(),
-          ProfileMenuItem(
-            title: 'Лист ожидания',
-            subtitle: '$_waitlistInStock из $_waitlistCount в наличии',
-            onTap: () => _handleRestrictedAction(const WaitlistScreen()),
-          ),
-          const ProfileDivider(),
-          ProfileMenuItem(
-            title: 'Любимые бренды',
-            subtitle:
-                '$_favoriteBrandsCount ${_pluralizeBrands(_favoriteBrandsCount)}',
-            onTap: () =>
-                _handleRestrictedAction(const FavoriteBrandsScreen()),
-          ),
-          const ProfileDivider(),
-          ProfileMenuItem(
+              onTap: () => _handleRestrictedAction(const PurchasesScreen()),
+            ),
+            const ProfileDivider(),
+            ProfileMenuItem(
+              title: 'Избранное',
+              subtitle: '$_wishlistCount ${_pluralItems(_wishlistCount)}',
+              onTap: () => _handleRestrictedAction(const WishlistScreen()),
+            ),
+            const ProfileDivider(),
+            ProfileMenuItem(
+              title: 'Лист ожидания',
+              subtitle: '$_waitlistInStock из $_waitlistCount в наличии',
+              onTap: () => _handleRestrictedAction(const WaitlistScreen()),
+            ),
+            const ProfileDivider(),
+            ProfileMenuItem(
+              title: 'Любимые бренды',
+              subtitle:
+                  '$_favoriteBrandsCount ${_pluralizeBrands(_favoriteBrandsCount)}',
+              onTap: () =>
+                  _handleRestrictedAction(const FavoriteBrandsScreen()),
+            ),
+            const ProfileDivider(),
+            ProfileMenuItem(
               title: 'Отзывы и вопросы',
               subtitle: 'Делитесь мнением и узнайте о товарах',
-              onTap: () => _handleRestrictedAction(const ReviewsScreen())),
-        ]),
+              onTap: () => _handleRestrictedAction(const ReviewsScreen()),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1709,47 +1820,54 @@ class _ProfileScreenState extends State<ProfileScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Недавно смотрели',
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: context.colors.textPrimary)),
-                  Text('Все ›',
-                      style: TextStyle(
-                          fontSize: 14, color: context.colors.textMuted)),
+                  Text(
+                    'Недавно смотрели',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: context.colors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    'Все ›',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: context.colors.textMuted,
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
-        SizedBox(
-          height: cardWidth * 1.35 + 100,
-          child: GestureDetector(
-            onPanDown: (_) {
-              _viewedUserInteracting = true;
-              _pauseViewedAutoScroll();
-            },
-            child: PageView.builder(
-              controller: _viewedPageController,
-              physics: const ClampingScrollPhysics(),
-              padEnds: false,
-              itemCount: _viewedProducts.length,
-              itemBuilder: (context, index) {
-                final isFirst = index == 0;
-                final isLast = index == _viewedProducts.length - 1;
-                return Padding(
-                  padding: EdgeInsets.only(
-                    left: isFirst ? 0 : 0.5,
-                    right: isLast ? 0 : 0.5,
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: ProductCard(product: _viewedProducts[index]),
-                  ),
-                );
+          SizedBox(
+            height: cardWidth * 1.35 + 100,
+            child: GestureDetector(
+              onPanDown: (_) {
+                _viewedUserInteracting = true;
+                _pauseViewedAutoScroll();
               },
+              child: PageView.builder(
+                controller: _viewedPageController,
+                physics: const ClampingScrollPhysics(),
+                padEnds: false,
+                itemCount: _viewedProducts.length,
+                itemBuilder: (context, index) {
+                  final isFirst = index == 0;
+                  final isLast = index == _viewedProducts.length - 1;
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      left: isFirst ? 0 : 0.5,
+                      right: isLast ? 0 : 0.5,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ProductCard(product: _viewedProducts[index]),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
         ],
       ),
     );
@@ -1770,8 +1888,10 @@ class _ProfileScreenState extends State<ProfileScreen>
               keepRoot: true,
             );
           },
-          child: Text('Выйти',
-              style: TextStyle(color: context.colors.textMuted, fontSize: 17)),
+          child: Text(
+            'Выйти',
+            style: TextStyle(color: context.colors.textMuted, fontSize: 17),
+          ),
         ),
       ),
     );
@@ -1800,8 +1920,11 @@ class _ProfileScreenState extends State<ProfileScreen>
       return Padding(
         padding: EdgeInsets.all(20),
         child: Center(
-            child: Text('Нет рекомендаций',
-                style: TextStyle(color: context.colors.textMuted))),
+          child: Text(
+            'Нет рекомендаций',
+            style: TextStyle(color: context.colors.textMuted),
+          ),
+        ),
       );
     }
     return GridView.builder(

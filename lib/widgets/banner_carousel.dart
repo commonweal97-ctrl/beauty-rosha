@@ -34,10 +34,13 @@ class _BannerCarouselState extends State<BannerCarousel> {
       for (final banner in widget.banners) {
         final url = banner.fullImageUrl;
         if (url.isEmpty) continue;
-        precacheImage(CachedNetworkImageProvider(url), context).catchError((_) {});
+        precacheImage(
+          CachedNetworkImageProvider(url),
+          context,
+        ).catchError((_) {});
       }
     });
-    
+
     if (widget.banners.length > 1) {
       Future.delayed(const Duration(seconds: 3), _autoScroll);
     }
@@ -57,25 +60,27 @@ class _BannerCarouselState extends State<BannerCarousel> {
     }
   }
 
-    void _autoScroll() {
+  void _autoScroll() {
     if (!mounted || !_pageController.hasClients) return;
-    
+
     _currentPage++;
-    
-    _pageController.animateToPage(
-      _currentPage,
-      duration: const Duration(milliseconds: 500),
-      curve: Curves.easeInOut,
-    ).then((_) {
-      // 🔥 Проверяем, что PageController всё ещё прикреплён
-      if (!mounted || !_pageController.hasClients) return;
-      
-      if (_currentPage >= widget.banners.length + 1) {
-        _currentPage = 1;
-        _pageController.jumpToPage(_currentPage);
-      }
-    });
-    
+
+    _pageController
+        .animateToPage(
+          _currentPage,
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.easeInOut,
+        )
+        .then((_) {
+          // 🔥 Проверяем, что PageController всё ещё прикреплён
+          if (!mounted || !_pageController.hasClients) return;
+
+          if (_currentPage >= widget.banners.length + 1) {
+            _currentPage = 1;
+            _pageController.jumpToPage(_currentPage);
+          }
+        });
+
     Future.delayed(const Duration(seconds: 3), _autoScroll);
   }
 
@@ -94,10 +99,13 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (uri == null) return;
 
     final host = uri.host.toLowerCase();
-    final isOurSite = host.contains('бьютироща.рф') || 
-                      host.contains('xn--80abvyjk6cts') ||
-                      host.contains('%d0%b1%d1%8c%d1%8e%d1%82%d0%b8%d1%80%d0%be%d1%89%d0%b0.%d1%80%d1%84') ||
-                      host.isEmpty;
+    final isOurSite =
+        host.contains('бьютироща.рф') ||
+        host.contains('xn--80abvyjk6cts') ||
+        host.contains(
+          '%d0%b1%d1%8c%d1%8e%d1%82%d0%b8%d1%80%d0%be%d1%89%d0%b0.%d1%80%d1%84',
+        ) ||
+        host.isEmpty;
 
     if (!isOurSite) {
       _openExternalLink(linkUrl);
@@ -109,33 +117,29 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
     if (path == '/profile' && fragment.isNotEmpty) {
       Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ProfileScreen(initialTab: fragment),
-        ),
+        MaterialPageRoute(builder: (_) => ProfileScreen(initialTab: fragment)),
       );
       return;
     }
 
     if (path == '/profile') {
-      Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => const ProfileScreen(),
-        ),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
       return;
     }
 
     // /search?q=... — открываем SearchScreen с initialQuery (единый источник: backend link_url)
     if (path == '/search') {
       final q = uri.queryParameters['q'] ?? uri.queryParameters['search'] ?? '';
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => CatalogScreen(searchQuery: q)),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => CatalogScreen(searchQuery: q)));
       return;
     }
 
     final params = uri.queryParameters;
-    
+
     int? categoryId;
     String? sort;
     String? search;
@@ -144,18 +148,18 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (params['category'] != null) {
       categoryId = int.tryParse(params['category']!);
     }
-    
+
     if (params['sort'] != null) {
       sort = params['sort'];
     }
-    
+
     if (params['search'] != null) {
       search = params['search'];
     }
     if (search == null && params['q'] != null) {
-      search = params['q'];  // /catalog?q=... — единый ключ (как /search?q=...)
+      search = params['q']; // /catalog?q=... — единый ключ (как /search?q=...)
     }
-    
+
     if (params['brand'] != null) {
       brand = params['brand'];
     }

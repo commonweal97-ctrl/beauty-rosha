@@ -13,13 +13,12 @@ class DadataService {
     if (query.length < 3) return [];
 
     try {
-      final uri = Uri.parse('${ApiConfig.baseUrl}$_path').replace(
-        queryParameters: {'q': query},
-      );
-      final response = await http.get(
-        uri,
-        headers: {'Accept': 'application/json'},
-      ).timeout(const Duration(seconds: 6));
+      final uri = Uri.parse(
+        '${ApiConfig.baseUrl}$_path',
+      ).replace(queryParameters: {'q': query});
+      final response = await http
+          .get(uri, headers: {'Accept': 'application/json'})
+          .timeout(const Duration(seconds: 6));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

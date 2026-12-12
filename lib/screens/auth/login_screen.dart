@@ -42,14 +42,15 @@ class _LoginScreenState extends State<LoginScreen> {
     if (_isPhone) {
       return _phoneKey.currentState?.isValid ?? false;
     }
-    return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-        .hasMatch(_emailController.text.trim());
+    return RegExp(
+      r'^[^\s@]+@[^\s@]+\.[^\s@]+$',
+    ).hasMatch(_emailController.text.trim());
   }
 
   @override
   void initState() {
     super.initState();
-}
+  }
 
   @override
   void dispose() {
@@ -75,8 +76,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (existsResult.isFailure) {
-        setState(() =>
-            _error = existsResult.errorOrNull?.userMessage ?? 'Ошибка соединения');
+        setState(
+          () => _error =
+              existsResult.errorOrNull?.userMessage ?? 'Ошибка соединения',
+        );
         return;
       }
 
@@ -99,14 +102,18 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (userResult.isFailure) {
-        setState(() =>
-            _error = userResult.errorOrNull?.userMessage ?? 'Ошибка соединения');
+        setState(
+          () => _error =
+              userResult.errorOrNull?.userMessage ?? 'Ошибка соединения',
+        );
         return;
       }
 
       final userData = userResult.valueOrNull?['data'];
       final userEmail = userData is Map ? (userData['user_email'] ?? '') : '';
-      final hasEmail = userData is Map ? (userData['has_email'] ?? false) : false;
+      final hasEmail = userData is Map
+          ? (userData['has_email'] ?? false)
+          : false;
       final userName = userData is Map ? (userData['user_name'] ?? '') : '';
       final methods = userData is Map ? (userData['methods'] ?? {}) : {};
       final hasPin = methods is Map && methods['pin'] == true;
@@ -117,8 +124,9 @@ class _LoginScreenState extends State<LoginScreen> {
       final hasLocalBiometric = biometricEnabled && deviceHasBiometric;
 
       if (hasLocalBiometric) {
-        final bioOk =
-            await AuthService.authenticateWithBiometrics('Войдите в приложение');
+        final bioOk = await AuthService.authenticateWithBiometrics(
+          'Войдите в приложение',
+        );
         if (bioOk && mounted) {
           await _onBiometricLogin(userId, userName, userEmail);
           return;
@@ -148,10 +156,8 @@ class _LoginScreenState extends State<LoginScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => EmailInputScreen(
-                userId: userId,
-                phone: identifier,
-              ),
+              builder: (_) =>
+                  EmailInputScreen(userId: userId, phone: identifier),
             ),
           );
         }
@@ -187,15 +193,10 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Future<void> _onBiometricLogin(
-    int userId,
-    String name,
-    String email,
-  ) async {
-    final result = await ApiService.post(
-      '/api/auth/biometric-login',
-      {'user_id': userId},
-    );
+  Future<void> _onBiometricLogin(int userId, String name, String email) async {
+    final result = await ApiService.post('/api/auth/biometric-login', {
+      'user_id': userId,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -217,12 +218,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (mounted) {
       context.read<AuthProvider>().setLoggedIn(
-            true,
-            userId: userId,
-            name: name,
-            email: email,
-            token: token,
-          );
+        true,
+        userId: userId,
+        name: name,
+        email: email,
+        token: token,
+      );
     }
 
     PushService().syncToken();
@@ -232,17 +233,12 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _onLoginSuccess(
-    int userId,
-    String name,
-    String email,
-  ) async {
+  Future<void> _onLoginSuccess(int userId, String name, String email) async {
     await AuthService.saveLogin(userId: userId, name: name, email: email);
 
-    final result = await ApiService.post(
-      '/api/auth/biometric-login',
-      {'user_id': userId},
-    );
+    final result = await ApiService.post('/api/auth/biometric-login', {
+      'user_id': userId,
+    });
 
     final token = result.isSuccess
         ? ((result.valueOrNull?['remember_token'] as String?) ?? '')
@@ -256,12 +252,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (mounted) {
       context.read<AuthProvider>().setLoggedIn(
-            true,
-            userId: userId,
-            name: name,
-            email: email,
-            token: token,
-          );
+        true,
+        userId: userId,
+        name: name,
+        email: email,
+        token: token,
+      );
     }
 
     PushService().syncToken();
@@ -273,16 +269,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkTheme =
-        Theme.of(context).brightness == Brightness.dark;
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            isDarkTheme ? Brightness.light : Brightness.dark,
-        statusBarBrightness:
-            isDarkTheme ? Brightness.dark : Brightness.light,
+        statusBarIconBrightness: isDarkTheme
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: isDarkTheme ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
         backgroundColor: context.colors.surfaceAlt,
@@ -345,7 +340,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     duration: const Duration(milliseconds: 250),
                                     curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 13),
+                                      vertical: 13,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: _isPhone
                                           ? context.colors.surface
@@ -354,8 +350,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       boxShadow: _isPhone
                                           ? [
                                               BoxShadow(
-                                                color: Colors.black
-                                                    .withValues(alpha: 0.06),
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.06,
+                                                ),
                                                 blurRadius: 8,
                                                 offset: const Offset(0, 2),
                                               ),
@@ -364,7 +361,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     child: Center(
                                       child: AnimatedDefaultTextStyle(
-                                        duration: const Duration(milliseconds: 250),
+                                        duration: const Duration(
+                                          milliseconds: 250,
+                                        ),
                                         curve: Curves.easeOutCubic,
                                         style: TextStyle(
                                           fontSize: 15,
@@ -390,7 +389,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                     duration: const Duration(milliseconds: 250),
                                     curve: Curves.easeOutCubic,
                                     padding: const EdgeInsets.symmetric(
-                                        vertical: 13),
+                                      vertical: 13,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: !_isPhone
                                           ? context.colors.surface
@@ -399,8 +399,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       boxShadow: !_isPhone
                                           ? [
                                               BoxShadow(
-                                                color: Colors.black
-                                                    .withValues(alpha: 0.06),
+                                                color: Colors.black.withValues(
+                                                  alpha: 0.06,
+                                                ),
                                                 blurRadius: 8,
                                                 offset: const Offset(0, 2),
                                               ),
@@ -409,7 +410,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                     child: Center(
                                       child: AnimatedDefaultTextStyle(
-                                        duration: const Duration(milliseconds: 250),
+                                        duration: const Duration(
+                                          milliseconds: 250,
+                                        ),
                                         curve: Curves.easeOutCubic,
                                         style: TextStyle(
                                           fontSize: 15,
@@ -471,10 +474,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(
-                                    horizontal: 16, vertical: 17),
+                                  horizontal: 16,
+                                  vertical: 17,
+                                ),
                               ),
-                              onChanged: (_) =>
-                                  setState(() => _error = null),
+                              onChanged: (_) => setState(() => _error = null),
                             ),
                           ),
                         if (_error != null)
@@ -482,10 +486,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             padding: EdgeInsets.only(top: 8),
                             child: Text(
                               _error!,
-                              style: TextStyle(
-                                color: Colors.red,
-                                fontSize: 13,
-                              ),
+                              style: TextStyle(color: Colors.red, fontSize: 13),
                             ),
                           ),
                         SizedBox(height: 28),
@@ -493,13 +494,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           width: double.infinity,
                           height: 54,
                           child: ElevatedButton(
-                            onPressed:
-                                (_isFormValid && !_isLoading) ? _continue : null,
+                            onPressed: (_isFormValid && !_isLoading)
+                                ? _continue
+                                : null,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: context.colors.brand,
-                              disabledBackgroundColor:
-                                  context.colors.brand
-                                      .withValues(alpha: 0.5),
+                              disabledBackgroundColor: context.colors.brand
+                                  .withValues(alpha: 0.5),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(14),
                               ),
@@ -535,7 +536,9 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                              ),
                               child: Text(
                                 'или',
                                 style: TextStyle(
@@ -613,7 +616,9 @@ class _LoginScreenState extends State<LoginScreen> {
     });
     if (initResp.isFailure) {
       if (!mounted) return;
-      setState(() => _error = 'Не удалось начать вход через сайт. Попробуйте снова.');
+      setState(
+        () => _error = 'Не удалось начать вход через сайт. Попробуйте снова.',
+      );
       return;
     }
     final d = initResp.valueOrNull?['data'] as Map<String, dynamic>?;
@@ -641,7 +646,10 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       try {
-        final pollResp = await ApiService.get('/api/auth/app-poll', queryParams: {'state': state});
+        final pollResp = await ApiService.get(
+          '/api/auth/app-poll',
+          queryParams: {'state': state},
+        );
         if (pollResp.isFailure) continue;
         final pd = pollResp.valueOrNull?['data'] as Map<String, dynamic>?;
         final status = pd?['status'] as String?;
@@ -693,6 +701,8 @@ class _LoginScreenState extends State<LoginScreen> {
         return 'iPhone · ${info.utsname.machine}';
       }
     } catch (_) {}
-    return Platform.isAndroid ? 'Android' : (Platform.isIOS ? 'iPhone' : 'Устройство');
+    return Platform.isAndroid
+        ? 'Android'
+        : (Platform.isIOS ? 'iPhone' : 'Устройство');
   }
 }

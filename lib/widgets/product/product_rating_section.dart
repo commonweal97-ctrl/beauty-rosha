@@ -113,41 +113,45 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
                                 .asMap()
                                 .entries
                                 .map((entry) {
-                              final i = entry.key;
-                              final photo = entry.value;
-                              return Positioned(
-                                left: i * 10.0,
-                                child: Transform.rotate(
-                                  angle: i == 0
-                                      ? -0.08
-                                      : (i == 1 ? 0.05 : -0.03),
-                                  child: Container(
-                                    width: 56,
-                                    height: 70,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: context.colors.surface,
-                                        width: 2,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.1),
-                                          blurRadius: 3,
+                                  final i = entry.key;
+                                  final photo = entry.value;
+                                  return Positioned(
+                                    left: i * 10.0,
+                                    child: Transform.rotate(
+                                      angle: i == 0
+                                          ? -0.08
+                                          : (i == 1 ? 0.05 : -0.03),
+                                      child: Container(
+                                        width: 56,
+                                        height: 70,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            8,
+                                          ),
+                                          border: Border.all(
+                                            color: context.colors.surface,
+                                            width: 2,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.black.withValues(
+                                                alpha: 0.1,
+                                              ),
+                                              blurRadius: 3,
+                                            ),
+                                          ],
+                                          image: DecorationImage(
+                                            image: NetworkImage(
+                                              _imageUrl(photo),
+                                            ),
+                                            fit: BoxFit.cover,
+                                          ),
                                         ),
-                                      ],
-                                      image: DecorationImage(
-                                        image: NetworkImage(
-                                          _imageUrl(photo),
-                                        ),
-                                        fit: BoxFit.cover,
                                       ),
                                     ),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
+                                  );
+                                })
+                                .toList(),
                           ),
                         ),
                     ],
@@ -236,9 +240,9 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: BoxConstraints(
-                minHeight: 132,
-                maxHeight: _expandedReviewIds.isNotEmpty ? 236 : 134,
-              ),
+          minHeight: 132,
+          maxHeight: _expandedReviewIds.isNotEmpty ? 236 : 134,
+        ),
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.zero,

@@ -104,9 +104,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
 
     final result = await WaitlistService.getItems(
       page: _page,
-      search: _searchController.text.isNotEmpty
-          ? _searchController.text
-          : null,
+      search: _searchController.text.isNotEmpty ? _searchController.text : null,
       sort: _sort,
     );
 
@@ -136,9 +134,9 @@ class _WaitlistScreenState extends State<WaitlistScreen>
     final itemsRaw = data['items'];
     final items = itemsRaw is List
         ? itemsRaw
-            .whereType<Map>()
-            .map((i) => Map<String, dynamic>.from(i))
-            .toList()
+              .whereType<Map>()
+              .map((i) => Map<String, dynamic>.from(i))
+              .toList()
         : <Map<String, dynamic>>[];
 
     setState(() {
@@ -198,9 +196,9 @@ class _WaitlistScreenState extends State<WaitlistScreen>
         if (pid > 0 && value is List) {
           _crossSellsMap[pid] = value
               .whereType<Map>()
-              .map((v) => ProductCrossSell.fromJson(
-                    Map<String, dynamic>.from(v),
-                  ))
+              .map(
+                (v) => ProductCrossSell.fromJson(Map<String, dynamic>.from(v)),
+              )
               .toList();
         }
       });
@@ -213,10 +211,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
         _selectedIds.clear();
       } else {
         _selectedIds.addAll(
-          _items
-              .map((i) => i['id'])
-              .whereType<int>()
-              .toList(),
+          _items.map((i) => i['id']).whereType<int>().toList(),
         );
       }
     });
@@ -238,9 +233,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Удалить выбранные?'),
         content: Text(
           '${_selectedIds.length} товаров будет удалено из листа ожидания',
@@ -287,11 +280,13 @@ class _WaitlistScreenState extends State<WaitlistScreen>
     final selected = _items
         .where((i) => _selectedIds.contains(i['id'] as int))
         .toList();
-    final text = selected.map((i) {
-      final name = i['name'] ?? '';
-      final slug = i['slug'] ?? '';
-      return '$name — ${ApiConfig.baseUrl}/product/$slug';
-    }).join('\n');
+    final text = selected
+        .map((i) {
+          final name = i['name'] ?? '';
+          final slug = i['slug'] ?? '';
+          return '$name — ${ApiConfig.baseUrl}/product/$slug';
+        })
+        .join('\n');
     SharePlus.instance.share(ShareParams(text: text));
   }
 
@@ -335,24 +330,118 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                           ),
                         )
                       : _items.isEmpty
-                          ? Column(
-                              children: [
-                                SizedBox(height: 20),
-                                Container(
-                                  width: double.infinity,
-                                  color: context.colors.surface,
-                                  padding: EdgeInsets.fromLTRB(
-                                    16,
-                                    12,
-                                    16,
-                                    12,
+                      ? Column(
+                          children: [
+                            SizedBox(height: 20),
+                            Container(
+                              width: double.infinity,
+                              color: context.colors.surface,
+                              padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                              child: Container(
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: context.colors.surfaceAlt,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: context.colors.surfaceAlt,
                                   ),
+                                ),
+                                child: TextField(
+                                  controller: _searchController,
+                                  onSubmitted: (value) =>
+                                      _loadItems(refresh: true),
+                                  onChanged: (value) {
+                                    if (value.isEmpty) {
+                                      _loadItems(refresh: true);
+                                    }
+                                  },
+                                  style: TextStyle(fontSize: 15),
+                                  decoration: InputDecoration(
+                                    hintText: 'Название, артикул, бренд, цвет',
+                                    hintStyle: TextStyle(
+                                      color: context.colors.textDisabled,
+                                      fontSize: 14,
+                                    ),
+                                    prefixIcon: Icon(
+                                      Icons.search,
+                                      color: context.colors.textMuted,
+                                      size: 22,
+                                    ),
+                                    border: InputBorder.none,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    suffixIcon:
+                                        _searchController.text.isNotEmpty
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              _searchController.clear();
+                                              _loadItems(refresh: true);
+                                            },
+                                            child: Icon(
+                                              Icons.close,
+                                              size: 18,
+                                              color: Color(0xFF999999),
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  padding: EdgeInsets.symmetric(horizontal: 24),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.schedule,
+                                        size: 64,
+                                        color: context.colors.textDisabled,
+                                      ),
+                                      SizedBox(height: 16),
+                                      Text(
+                                        'В листе ожидания пока ничего нет',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: context.colors.textMuted,
+                                        ),
+                                      ),
+                                      SizedBox(height: 8),
+                                      Text(
+                                        'Добавляйте товары, которых нет в наличии,\nчтобы узнать об их поступлении первыми',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          color: context.colors.textDisabled,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : RefreshIndicator(
+                          onRefresh: () => _loadItems(refresh: true),
+                          color: context.colors.brand,
+                          child: CustomScrollView(
+                            controller: _scrollController,
+                            physics: AlwaysScrollableScrollPhysics(),
+                            slivers: [
+                              SliverToBoxAdapter(child: SizedBox(height: 20)),
+                              SliverToBoxAdapter(
+                                child: Container(
+                                  color: context.colors.surface,
+                                  padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
                                   child: Container(
                                     height: 44,
                                     decoration: BoxDecoration(
                                       color: context.colors.surfaceAlt,
-                                      borderRadius:
-                                          BorderRadius.circular(14),
+                                      borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
                                         color: context.colors.surfaceAlt,
                                       ),
@@ -366,9 +455,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                           _loadItems(refresh: true);
                                         }
                                       },
-                                      style: TextStyle(
-                                        fontSize: 15,
-                                      ),
+                                      style: TextStyle(fontSize: 15),
                                       decoration: InputDecoration(
                                         hintText:
                                             'Название, артикул, бренд, цвет',
@@ -384,23 +471,19 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                         border: InputBorder.none,
                                         contentPadding:
                                             const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                        suffixIcon: _searchController
-                                                .text.isNotEmpty
+                                              vertical: 12,
+                                            ),
+                                        suffixIcon:
+                                            _searchController.text.isNotEmpty
                                             ? GestureDetector(
                                                 onTap: () {
                                                   _searchController.clear();
-                                                  _loadItems(
-                                                    refresh: true,
-                                                  );
+                                                  _loadItems(refresh: true);
                                                 },
-                                                child: Icon(
+                                                child: const Icon(
                                                   Icons.close,
                                                   size: 18,
-                                                  color: Color(
-                                                    0xFF999999,
-                                                  ),
+                                                  color: Color(0xFF999999),
                                                 ),
                                               )
                                             : null,
@@ -408,245 +491,115 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                     ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: Center(
-                                    child: SingleChildScrollView(
-                                      padding: EdgeInsets.symmetric(horizontal: 24),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.schedule,
-                                            size: 64,
-                                            color: context.colors.textDisabled,
-                                          ),
-                                          SizedBox(height: 16),
-                                          Text(
-                                            'В листе ожидания пока ничего нет',
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              color: context.colors.textMuted,
+                              ),
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: 10),
+                              ),
+                              SliverToBoxAdapter(
+                                child: Container(
+                                  color: context.colors.surface,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    12,
+                                    16,
+                                    12,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      GestureDetector(
+                                        onTap: _toggleSelectAll,
+                                        child: Row(
+                                          children: [
+                                            SizedBox(
+                                              width: 22,
+                                              height: 22,
+                                              child: Checkbox(
+                                                value: _allSelected,
+                                                onChanged: (_) =>
+                                                    _toggleSelectAll(),
+                                                activeColor:
+                                                    context.colors.brand,
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                          SizedBox(height: 8),
-                                          Text(
-                                            'Добавляйте товары, которых нет в наличии,\nчтобы узнать об их поступлении первыми',
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: context.colors.textDisabled,
+                                            const SizedBox(width: 8),
+                                            const Text(
+                                              'Все',
+                                              style: TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w500,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
+                                      Spacer(),
+                                      if (_selectedIds.isNotEmpty)
+                                        Text(
+                                          '${_selectedIds.length}',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: context.colors.brand,
+                                          ),
+                                        ),
+                                      if (_selectedIds.isNotEmpty)
+                                        SizedBox(width: 12),
+                                      _buildShareBtn(_shareSelected),
+                                      SizedBox(width: 8),
+                                      _buildIconBtn(
+                                        Icons.delete_outline,
+                                        _removeSelected,
+                                        color: context.colors.brand,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ],
-                            )
-                          : RefreshIndicator(
-                              onRefresh: () => _loadItems(refresh: true),
-                              color: context.colors.brand,
-                              child: CustomScrollView(
-                                controller: _scrollController,
-                                physics:
-                                    AlwaysScrollableScrollPhysics(),
-                                slivers: [
-                                  SliverToBoxAdapter(
-                                    child: SizedBox(height: 20),
-                                  ),
-                                  SliverToBoxAdapter(
-                                    child: Container(
-                                      color: context.colors.surface,
-                                      padding: EdgeInsets.fromLTRB(
-                                        16,
-                                        12,
-                                        16,
-                                        12,
-                                      ),
-                                      child: Container(
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: context.colors.surfaceAlt,
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                          border: Border.all(
-                                            color:
-                                                context.colors.surfaceAlt,
-                                          ),
-                                        ),
-                                        child: TextField(
-                                          controller: _searchController,
-                                          onSubmitted: (value) =>
-                                              _loadItems(refresh: true),
-                                          onChanged: (value) {
-                                            if (value.isEmpty) {
-                                              _loadItems(refresh: true);
-                                            }
-                                          },
-                                          style: TextStyle(
-                                            fontSize: 15,
-                                          ),
-                                          decoration: InputDecoration(
-                                            hintText:
-                                                'Название, артикул, бренд, цвет',
-                                            hintStyle: TextStyle(
-                                              color: context.colors.textDisabled,
-                                              fontSize: 14,
-                                            ),
-                                            prefixIcon: Icon(
-                                              Icons.search,
-                                              color: context.colors.textMuted,
-                                              size: 22,
-                                            ),
-                                            border: InputBorder.none,
-                                            contentPadding:
-                                                const EdgeInsets
-                                                    .symmetric(
-                                              vertical: 12,
-                                            ),
-                                            suffixIcon:
-                                                _searchController
-                                                        .text.isNotEmpty
-                                                    ? GestureDetector(
-                                                        onTap: () {
-                                                          _searchController
-                                                              .clear();
-                                                          _loadItems(
-                                                            refresh: true,
-                                                          );
-                                                        },
-                                                        child: const Icon(
-                                                          Icons.close,
-                                                          size: 18,
-                                                          color: Color(
-                                                            0xFF999999,
-                                                          ),
-                                                        ),
-                                                      )
-                                                    : null,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SliverToBoxAdapter(
-                                    child: SizedBox(height: 10),
-                                  ),
-                                  SliverToBoxAdapter(
-                                    child: Container(
-                                      color: context.colors.surface,
-                                      padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        12,
-                                        16,
-                                        12,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          GestureDetector(
-                                            onTap: _toggleSelectAll,
-                                            child: Row(
-                                              children: [
-                                                SizedBox(
-                                                  width: 22,
-                                                  height: 22,
-                                                  child: Checkbox(
-                                                    value: _allSelected,
-                                                    onChanged: (_) =>
-                                                        _toggleSelectAll(),
-                                                    activeColor:
-                                                        context.colors.brand,
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius
-                                                              .circular(6),
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                const Text(
-                                                  'Все',
-                                                  style: TextStyle(
-                                                    fontSize: 15,
-                                                    fontWeight:
-                                                        FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Spacer(),
-                                          if (_selectedIds.isNotEmpty)
-                                            Text(
-                                              '${_selectedIds.length}',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight:
-                                                    FontWeight.w600,
-                                                color:
-                                                    context.colors.brand,
-                                              ),
-                                            ),
-                                          if (_selectedIds.isNotEmpty)
-                                            SizedBox(width: 12),
-                                          _buildShareBtn(_shareSelected),
-                                          SizedBox(width: 8),
-                                          _buildIconBtn(
-                                            Icons.delete_outline,
-                                            _removeSelected,
-                                            color:
-                                                context.colors.brand,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  SliverList(
-                                    delegate: SliverChildBuilderDelegate(
-                                      (context, index) {
-                                        if (index >= _items.length) {
-                                          return Padding(
-                                            padding: EdgeInsets.all(20),
-                                            child: Center(
-                                              child:
-                                                  CircularProgressIndicator(
-                                                color: context.colors.brand,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                        final item = _items[index];
-                                        final pid = item['id'] as int;
-                                        final crossSells =
-                                            _crossSellsMap[pid] ?? [];
-                                        final isSelected =
-                                            _selectedIds.contains(pid);
-                                        return WaitlistItem(
-                                          item: item,
-                                          crossSells: crossSells,
-                                          isSelected: isSelected,
-                                          onToggleSelect: () =>
-                                              _toggleItem(pid),
-                                          onRemove: () =>
-                                              _removeItem(pid),
-                                          onShare: () =>
-                                              _shareItem(item),
-                                        );
-                                      },
-                                      childCount: _items.length +
-                                          (_hasMore ? 1 : 0),
-                                    ),
-                                  ),
-                                  SliverPadding(
-                                    padding: EdgeInsets.only(
-                                      bottom: 100 + bottomPadding,
-                                    ),
-                                  ),
-                                ],
                               ),
-                            ),
+                              SliverList(
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    if (index >= _items.length) {
+                                      return Padding(
+                                        padding: EdgeInsets.all(20),
+                                        child: Center(
+                                          child: CircularProgressIndicator(
+                                            color: context.colors.brand,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    final item = _items[index];
+                                    final pid = item['id'] as int;
+                                    final crossSells =
+                                        _crossSellsMap[pid] ?? [];
+                                    final isSelected = _selectedIds.contains(
+                                      pid,
+                                    );
+                                    return WaitlistItem(
+                                      item: item,
+                                      crossSells: crossSells,
+                                      isSelected: isSelected,
+                                      onToggleSelect: () => _toggleItem(pid),
+                                      onRemove: () => _removeItem(pid),
+                                      onShare: () => _shareItem(item),
+                                    );
+                                  },
+                                  childCount:
+                                      _items.length + (_hasMore ? 1 : 0),
+                                ),
+                              ),
+                              SliverPadding(
+                                padding: EdgeInsets.only(
+                                  bottom: 100 + bottomPadding,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                 ),
               ],
             ),
@@ -656,9 +609,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               child: Container(
                 color: context.colors.surface,
                 child: Padding(
@@ -724,9 +675,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
           Positioned(
             bottom: bottomPadding + 20,
             right: 40,
-            child: ScrollToTopButton(
-              scrollController: _scrollController,
-            ),
+            child: ScrollToTopButton(scrollController: _scrollController),
           ),
         ],
       ),
@@ -739,9 +688,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
       child: Container(
         width: 38,
         height: 38,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(19),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(19)),
         child: Icon(
           icon,
           size: 22,
@@ -759,9 +706,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
       child: Container(
         width: 38,
         height: 38,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(19),
-        ),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(19)),
         child: Padding(
           padding: EdgeInsets.all(9),
           child: SvgPicture.asset(
@@ -807,10 +752,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
             const SizedBox(height: 20),
             const Text(
               'Сортировка',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             SizedBox(height: 16),
             ..._sortOptions.map(
@@ -821,10 +763,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                   _loadItems(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight

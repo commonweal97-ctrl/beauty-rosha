@@ -68,12 +68,14 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
   double _calculateProgress(DateTime now, Duration remaining) {
     // Если есть дата начала — считаем от неё
     if (widget.saleStartDate != null) {
-      final totalDuration = widget.saleEndDate.difference(widget.saleStartDate!);
+      final totalDuration = widget.saleEndDate.difference(
+        widget.saleStartDate!,
+      );
       if (totalDuration.inSeconds > 0) {
         return (remaining.inSeconds / totalDuration.inSeconds).clamp(0.0, 1.0);
       }
     }
-    
+
     // Дефолт: 7 дней (стандартная длительность акции)
     const defaultDuration = Duration(days: 7);
     return (remaining.inSeconds / defaultDuration.inSeconds).clamp(0.0, 1.0);
@@ -165,7 +167,7 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
-              
+
               // Заполненная часть
               AnimatedContainer(
                 duration: const Duration(milliseconds: 500),
@@ -173,13 +175,11 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
                 width: fillWidth.clamp(0.0, maxWidth),
                 height: 6,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: _getGradientColors(),
-                  ),
+                  gradient: LinearGradient(colors: _getGradientColors()),
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
-              
+
               // Огонёк-индикатор
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 500),
@@ -191,7 +191,10 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFDDDDDD), width: 0.5),
+                    border: Border.all(
+                      color: const Color(0xFFDDDDDD),
+                      width: 0.5,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.08),

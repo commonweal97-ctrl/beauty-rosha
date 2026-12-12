@@ -50,7 +50,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         AppLogger.warning(
           _logTag,
           'getSecurityStatus failed: '
-              '${statusResult.errorOrNull?.message}',
+          '${statusResult.errorOrNull?.message}',
         );
       }
 
@@ -63,7 +63,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         AppLogger.warning(
           _logTag,
           'password-status failed: '
-              '${passwordResult.errorOrNull?.message}',
+          '${passwordResult.errorOrNull?.message}',
         );
       }
 
@@ -112,40 +112,34 @@ class _SecurityScreenState extends State<SecurityScreen> {
   }
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: Colors.grey[400]),
-        filled: true,
-        fillColor: context.colors.surfaceAlt,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: context.colors.brand, width: 1.5),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-      );
+    hintText: hint,
+    hintStyle: TextStyle(color: Colors.grey[400]),
+    filled: true,
+    fillColor: context.colors.surfaceAlt,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide.none,
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: context.colors.brand, width: 1.5),
+    ),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+  );
 
   void _showPinSetup() {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => _PinSetupScreen(
           onPinSet: (String pin) async {
-            final result = await ApiService.post(
-              '/api/security/setup-pin',
-              {
-                'pin_code': pin,
-                'confirm_pin': pin,
-              },
-            );
+            final result = await ApiService.post('/api/security/setup-pin', {
+              'pin_code': pin,
+              'confirm_pin': pin,
+            });
             if (result.isFailure) {
               AppLogger.warning(
                 _logTag,
@@ -238,10 +232,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     error!,
-                    style: const TextStyle(
-                      color: Colors.red,
-                      fontSize: 13,
-                    ),
+                    style: const TextStyle(color: Colors.red, fontSize: 13),
                   ),
                 ),
               const SizedBox(height: 24),
@@ -259,22 +250,21 @@ class _SecurityScreenState extends State<SecurityScreen> {
                       return;
                     }
 
-                    final result = await ApiService.post(
-                      '/api/security/change-password',
-                      {
-                        'current_password': currentController.text,
-                        'new_password': newPass,
-                      },
-                    );
+                    final result =
+                        await ApiService.post('/api/security/change-password', {
+                          'current_password': currentController.text,
+                          'new_password': newPass,
+                        });
 
                     if (result.isFailure) {
                       AppLogger.warning(
                         _logTag,
                         'change-password failed: '
-                            '${result.errorOrNull?.message}',
+                        '${result.errorOrNull?.message}',
                       );
                       setSheetState(
-                        () => error = result.errorOrNull?.userMessage ??
+                        () => error =
+                            result.errorOrNull?.userMessage ??
                             'Ошибка соединения',
                       );
                       return;
@@ -312,9 +302,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Удаление пароля'),
         content: Text('Вы уверены, что хотите удалить пароль?'),
         actions: [
@@ -327,10 +315,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Удалить',
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text('Удалить', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -339,10 +324,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     if (confirm != true) return;
     if (!mounted) return;
 
-    final result = await ApiService.post(
-      '/api/security/delete-password',
-      {},
-    );
+    final result = await ApiService.post('/api/security/delete-password', {});
 
     if (!mounted) return;
 
@@ -362,10 +344,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return Scaffold(
       backgroundColor: context.colors.surfaceAlt,
       appBar: AppBar(
-        title: Text(
-          'Безопасный вход',
-          style: TextStyle(color: Colors.white),
-        ),
+        title: Text('Безопасный вход', style: TextStyle(color: Colors.white)),
         backgroundColor: context.colors.brand,
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: Colors.white),
@@ -374,9 +353,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       ),
       body: _isLoading
           ? Center(
-              child: CircularProgressIndicator(
-                color: context.colors.brand,
-              ),
+              child: CircularProgressIndicator(color: context.colors.brand),
             )
           : ListView(
               padding: const EdgeInsets.all(12),
@@ -420,15 +397,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
                           if (v) {
                             _showPinSetup();
                           } else {
-                            ApiService.post(
-                              '/api/security/setup-pin',
-                              {'disable': true},
-                            ).then((result) {
+                            ApiService.post('/api/security/setup-pin', {
+                              'disable': true,
+                            }).then((result) {
                               if (result.isFailure) {
                                 AppLogger.warning(
                                   _logTag,
                                   'disable-pin failed: '
-                                      '${result.errorOrNull?.message}',
+                                  '${result.errorOrNull?.message}',
                                 );
                               }
                             });
@@ -466,8 +442,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
                           ),
                         ),
                         value: _hasBiometric,
-                        onChanged:
-                            _biometricInProgress ? null : _toggleBiometric,
+                        onChanged: _biometricInProgress
+                            ? null
+                            : _toggleBiometric,
                         activeThumbColor: context.colors.brand,
                       ),
                     ],
@@ -494,9 +471,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                         leading: Icon(Icons.lock_outline),
                         title: Text('Пароль'),
                         subtitle: Text(
-                          _hasPassword
-                              ? '✓ Установлен'
-                              : 'Не установлен',
+                          _hasPassword ? '✓ Установлен' : 'Не установлен',
                           style: TextStyle(
                             fontSize: 13,
                             color: _hasPassword
@@ -511,9 +486,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                               onPressed: _showPasswordDialog,
                               child: Text(
                                 _hasPassword ? 'Сменить' : 'Установить',
-                                style: TextStyle(
-                                  color: context.colors.brand,
-                                ),
+                                style: TextStyle(color: context.colors.brand),
                               ),
                             ),
                             if (_hasPassword)
@@ -617,10 +590,7 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
             Spacer(),
             Text(
               _isConfirm ? 'Повторите PIN-код' : 'Придумайте PIN-код',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
             ),
             SizedBox(height: 8),
             Text(
@@ -645,9 +615,7 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < _pin.length
-                        ? (_error != null
-                            ? Colors.red
-                            : context.colors.brand)
+                        ? (_error != null ? Colors.red : context.colors.brand)
                         : context.colors.border,
                   ),
                 ),
@@ -657,10 +625,7 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
             if (_error != null)
               Text(
                 _error!,
-                style: const TextStyle(
-                  color: Colors.red,
-                  fontSize: 14,
-                ),
+                style: const TextStyle(color: Colors.red, fontSize: 14),
               ),
             const Spacer(),
             Padding(
@@ -737,8 +702,7 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
         width: 72,
         height: 72,
         decoration: BoxDecoration(
-          color:
-              _pressed ? context.colors.brand : context.colors.surfaceAlt,
+          color: _pressed ? context.colors.brand : context.colors.surfaceAlt,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
@@ -746,8 +710,7 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
             ? Icon(
                 Icons.backspace_outlined,
                 size: 26,
-                color:
-                    _pressed ? Colors.white : context.colors.textPrimary,
+                color: _pressed ? Colors.white : context.colors.textPrimary,
               )
             : Text(
                 widget.label,

@@ -283,9 +283,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   }
 
   Future<void> _showReviewIfNeeded() async {
-    try {
-
-    } catch (_) {}
+    try {} catch (_) {}
   }
 
   void _checkPaymentSuccess(String url) {
@@ -334,16 +332,16 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
           final raw = json.decode(resp.body);
           if (raw is Map) {
             final nested = raw['data'] is Map ? raw['data'] as Map : const {};
-            final pStatus = (raw['status'] ??
-                    raw['payment_status'] ??
-                    nested['status'] ??
-                    nested['payment_status'] ??
-                    '')
-                .toString();
-            final oStatus = (raw['order_status'] ??
-                    nested['order_status'] ??
-                    '')
-                .toString();
+            final pStatus =
+                (raw['status'] ??
+                        raw['payment_status'] ??
+                        nested['status'] ??
+                        nested['payment_status'] ??
+                        '')
+                    .toString();
+            final oStatus =
+                (raw['order_status'] ?? nested['order_status'] ?? '')
+                    .toString();
             if (pStatus == 'paid' ||
                 pStatus == 'completed' ||
                 pStatus == 'captured' ||
@@ -502,7 +500,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                   if (!_isOpeningBankApp) setState(() => _isLoading = true);
                   // #3: быстрая проверка при возврате (НЕ ждём onLoadStop)
                   final u = url?.toString() ?? '';
-                  final isReturn = u.contains('/checkout') ||
+                  final isReturn =
+                      u.contains('/checkout') ||
                       u.contains('/thank-you') ||
                       u.contains('podeli-success') ||
                       u.contains('modulbank.ru/success') ||
@@ -517,7 +516,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                 onLoadStop: (controller, url) async {
                   if (!_isOpeningBankApp) setState(() => _isLoading = false);
                   // #1: белый фон body (Модульбанк — серый body)
-                  await controller.evaluateJavascript(source: '''
+                  await controller.evaluateJavascript(
+                    source: '''
                     (function() {
                       if (document.body) {
                         document.body.style.backgroundColor = '#FFFFFF';
@@ -526,7 +526,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                         document.documentElement.style.backgroundColor = '#FFFFFF';
                       }
                     })();
-                  ''');
+                  ''',
+                  );
                   _checkPaymentSuccess(url?.toString() ?? '');
                   // #2: авто-проверка после возврата (URL не success, но заказ уже оплачен)
                   if (!_paymentCompleted && !_disposed && mounted) {

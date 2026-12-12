@@ -34,7 +34,7 @@ class AppHeader extends StatefulWidget {
   @override
   State<AppHeader> createState() => _AppHeaderState();
 
-  /// Rect блока города на экране (для spotlight) — 
+  /// Rect блока города на экране (для spotlight) —
   /// берётся из текущего AppHeader (через GlobalKey, переданный снаружи).
   static Rect? get cityRect {
     final ctx = _currentCityKey?.currentContext;
@@ -126,8 +126,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
       _bonusAnimation!.addListener(() {
         if (mounted) {
           setState(() {
-            _displayBonus =
-                (targetBalance * _bonusAnimation!.value).round();
+            _displayBonus = (targetBalance * _bonusAnimation!.value).round();
           });
         }
       });
@@ -171,7 +170,10 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
           const begin = Offset(0.0, 0.05);
           const end = Offset.zero;
           const curve = Curves.easeOutCubic;
-          final tween = Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          final tween = Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: curve));
           final offsetAnimation = animation.drive(tween);
           final fadeAnimation = animation.drive(Tween(begin: 0.0, end: 1.0));
           return SlideTransition(
@@ -205,14 +207,13 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
           const end = Offset.zero;
           const curve = Curves.easeOutCubic;
 
-          final tween =
-              Tween(begin: begin, end: end).chain(CurveTween(curve: curve));
+          final tween = Tween(
+            begin: begin,
+            end: end,
+          ).chain(CurveTween(curve: curve));
           final offsetAnimation = animation.drive(tween);
 
-          return SlideTransition(
-            position: offsetAnimation,
-            child: child,
-          );
+          return SlideTransition(position: offsetAnimation, child: child);
         },
         settings: const RouteSettings(name: '/notifications'),
         fullscreenDialog: true,
@@ -232,24 +233,20 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
     final city = context.watch<CityProvider>().city;
     final isLoggedIn = context.watch<AuthProvider>().isLoggedIn;
 
-    final isDarkTheme =
-        Theme.of(context).brightness == Brightness.dark;
+    final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness:
-            p > 0.5 && !isDarkTheme
-                ? Brightness.dark
-                : Brightness.light,
-        statusBarBrightness:
-            p > 0.5 && !isDarkTheme
-                ? Brightness.light
-                : Brightness.dark,
+        statusBarIconBrightness: p > 0.5 && !isDarkTheme
+            ? Brightness.dark
+            : Brightness.light,
+        statusBarBrightness: p > 0.5 && !isDarkTheme
+            ? Brightness.light
+            : Brightness.dark,
       ),
       child: ClipRRect(
-        borderRadius:
-            const BorderRadius.vertical(bottom: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           child: Container(
@@ -358,8 +355,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                       ),
                                       decoration: BoxDecoration(
                                         color: context.colors.surface,
-                                        borderRadius:
-                                            BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(10),
                                         boxShadow: [
                                           BoxShadow(
                                             color: Colors.black.withValues(
@@ -373,16 +369,14 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                       child: Center(
                                         child: bonusProvider.isLoaded
                                             ? Row(
-                                                mainAxisSize:
-                                                    MainAxisSize.min,
+                                                mainAxisSize: MainAxisSize.min,
                                                 children: [
                                                   BonusLogoIcon(size: 20),
                                                   const SizedBox(width: 5),
                                                   Flexible(
                                                     child: Text(
                                                       '$_displayBonus',
-                                                      style:
-                                                          const TextStyle(
+                                                      style: const TextStyle(
                                                         fontSize: 13,
                                                         fontWeight:
                                                             FontWeight.w800,
@@ -391,8 +385,8 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                                         ),
                                                       ),
                                                       maxLines: 1,
-                                                      overflow: TextOverflow
-                                                          .visible,
+                                                      overflow:
+                                                          TextOverflow.visible,
                                                     ),
                                                   ),
                                                 ],
@@ -402,11 +396,11 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                                 height: 16,
                                                 child:
                                                     CircularProgressIndicator(
-                                                  strokeWidth: 2,
-                                                  color: const Color(
-                                                          0xFFDD1847)
-                                                      .withValues(alpha: 0.5),
-                                                ),
+                                                      strokeWidth: 2,
+                                                      color: const Color(
+                                                        0xFFDD1847,
+                                                      ).withValues(alpha: 0.5),
+                                                    ),
                                               ),
                                       ),
                                     ),
@@ -425,15 +419,16 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                     decoration: BoxDecoration(
                                       color: unreadCount > 0
                                           ? Color.lerp(
-                                              Colors.white
-                                                  .withValues(alpha: 0.25),
-                                              context.colors.brand
-                                                  .withValues(alpha: 0.1),
+                                              Colors.white.withValues(
+                                                alpha: 0.25,
+                                              ),
+                                              context.colors.brand.withValues(
+                                                alpha: 0.1,
+                                              ),
                                               p,
                                             )
                                           : Colors.transparent,
-                                      borderRadius:
-                                          BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Stack(
                                       clipBehavior: Clip.none,
@@ -460,8 +455,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                               width: 16,
                                               height: 16,
                                               decoration: BoxDecoration(
-                                                color:
-                                                    Color(0xFFFF3B30),
+                                                color: Color(0xFFFF3B30),
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
                                                   color: Color.lerp(
@@ -480,8 +474,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                                   style: const TextStyle(
                                                     color: Colors.white,
                                                     fontSize: 9,
-                                                    fontWeight:
-                                                        FontWeight.w700,
+                                                    fontWeight: FontWeight.w700,
                                                   ),
                                                 ),
                                               ),
@@ -513,8 +506,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  Colors.black.withValues(alpha: 0.06),
+                              color: Colors.black.withValues(alpha: 0.06),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),

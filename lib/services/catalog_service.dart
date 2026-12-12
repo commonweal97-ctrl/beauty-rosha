@@ -66,7 +66,14 @@ class CatalogService {
         _logTag,
         'getProducts failed: ${result.errorOrNull?.message}',
       );
-      return CatalogResult(products: [], total: 0, page: 1, pages: 1, minPrice: 0, maxPrice: 0);
+      return CatalogResult(
+        products: [],
+        total: 0,
+        page: 1,
+        pages: 1,
+        minPrice: 0,
+        maxPrice: 0,
+      );
     }
 
     final response = result.valueOrNull;
@@ -74,7 +81,14 @@ class CatalogService {
 
     if (data is! Map) {
       AppLogger.warning(_logTag, 'getProducts: no data');
-      return CatalogResult(products: [], total: 0, page: 1, pages: 1, minPrice: 0, maxPrice: 0);
+      return CatalogResult(
+        products: [],
+        total: 0,
+        page: 1,
+        pages: 1,
+        minPrice: 0,
+        maxPrice: 0,
+      );
     }
 
     final productsJson = (data['products'] as List?) ?? const [];

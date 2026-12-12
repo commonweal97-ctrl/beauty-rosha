@@ -32,8 +32,7 @@ class CallVerificationScreen extends StatefulWidget {
   });
 
   @override
-  State<CallVerificationScreen> createState() =>
-      _CallVerificationScreenState();
+  State<CallVerificationScreen> createState() => _CallVerificationScreenState();
 }
 
 class _CallVerificationScreenState extends State<CallVerificationScreen> {
@@ -52,7 +51,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
   @override
   void initState() {
     super.initState();
-WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _startChecking();
       _startCountdown();
     });
@@ -126,8 +125,8 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         await _performLogin();
       }
     } catch (e) {
-  AppLogger.warning(_logTag, 'checkVerification failed', e);
-} finally {
+      AppLogger.warning(_logTag, 'checkVerification failed', e);
+    } finally {
       _isChecking = false;
     }
   }
@@ -166,10 +165,9 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       final userName = userData['user_name'] ?? '';
       final userEmail = userData['user_email'] ?? widget.email;
 
-      final loginResult = await ApiService.post(
-        '/api/auth/login-by-call',
-        {'phone': widget.phone},
-      );
+      final loginResult = await ApiService.post('/api/auth/login-by-call', {
+        'phone': widget.phone,
+      });
 
       final token = loginResult.isSuccess
           ? ((loginResult.valueOrNull?['remember_token'] as String?) ?? '')
@@ -190,12 +188,12 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
       context.read<AuthProvider>().setLoggedIn(
-            true,
-            userId: userId,
-            name: userName,
-            email: userEmail,
-            token: token,
-          );
+        true,
+        userId: userId,
+        name: userName,
+        email: userEmail,
+        token: token,
+      );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e, st) {
@@ -211,21 +209,19 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
 
   Future<void> _registerByCall() async {
     try {
-      final registerResult = await ApiService.post(
-        '/api/auth/register-by-call',
-        {
-          'phone': widget.phone,
-          'email': widget.email,
-          'first_name': widget.firstName,
-          'last_name': widget.lastName,
-        },
-      );
+      final registerResult =
+          await ApiService.post('/api/auth/register-by-call', {
+            'phone': widget.phone,
+            'email': widget.email,
+            'first_name': widget.firstName,
+            'last_name': widget.lastName,
+          });
 
       if (registerResult.isFailure) {
         if (mounted) {
           setState(() {
-            _error = registerResult.errorOrNull?.userMessage ??
-                'Ошибка регистрации';
+            _error =
+                registerResult.errorOrNull?.userMessage ?? 'Ошибка регистрации';
             _isVerifying = false;
           });
         }
@@ -247,10 +243,11 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
       final userId = data['user_id'] ?? 0;
       final token = response['remember_token'] ?? '';
       final userData = data['user'];
-      final name = (userData is Map ? userData['name'] : null) ??
+      final name =
+          (userData is Map ? userData['name'] : null) ??
           '${widget.firstName} ${widget.lastName}';
-      final email = (userData is Map ? userData['email'] : null) ??
-          widget.email;
+      final email =
+          (userData is Map ? userData['email'] : null) ?? widget.email;
 
       if (token is String && token.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
@@ -258,21 +255,17 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
         await ApiService.setCookie('remember_token=$token');
       }
 
-      await AuthService.saveLogin(
-        userId: userId,
-        name: name,
-        email: email,
-      );
+      await AuthService.saveLogin(userId: userId, name: name, email: email);
 
       if (!mounted || userId <= 0) return;
 
       context.read<AuthProvider>().setLoggedIn(
-            true,
-            userId: userId,
-            name: name,
-            email: email,
-            token: token is String ? token : '',
-          );
+        true,
+        userId: userId,
+        name: name,
+        email: email,
+        token: token is String ? token : '',
+      );
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e, st) {
       AppLogger.error(_logTag, 'registerByCall failed', e, st);
@@ -293,8 +286,7 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
     });
 
     _verifyCountdownTimer?.cancel();
-    _verifyCountdownTimer =
-        Timer.periodic(const Duration(seconds: 1), (timer) {
+    _verifyCountdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
@@ -333,16 +325,14 @@ WidgetsBinding.instance.addPostFrameCallback((_) {
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.light
-                  : Brightness.dark,
-          statusBarBrightness:
-              Theme.of(context).brightness == Brightness.dark
-                  ? Brightness.dark
-                  : Brightness.light,
-        ),
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: Theme.of(context).brightness == Brightness.dark
+            ? Brightness.dark
+            : Brightness.light,
+      ),
       child: Scaffold(
         backgroundColor: context.colors.surfaceAlt,
         appBar: AppBar(

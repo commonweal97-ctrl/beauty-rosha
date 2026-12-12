@@ -28,12 +28,12 @@ class FilterResult {
 
   /// Пустой результат (все фильтры сброшены).
   const FilterResult.empty()
-      : categoryId = null,
-        brand = null,
-        color = null,
-        stock = null,
-        priceFrom = null,
-        priceTo = null;
+    : categoryId = null,
+      brand = null,
+      color = null,
+      stock = null,
+      priceFrom = null,
+      priceTo = null;
 
   /// Есть ли активные фильтры (для UI: счётчик / подсветка кнопки).
   bool get hasAny =>

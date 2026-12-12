@@ -42,8 +42,6 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   final _allowedCities = ['брянск', 'путевка', 'супонево'];
 
-
-
   AnimationController? _carouselAnimController;
   late PageController _pageController;
   int _currentPage = 0;
@@ -178,12 +176,14 @@ class _ServiceScreenState extends State<ServiceScreen>
     if (!mounted) return;
 
     _dates = dates
-        .map((d) => {
-              'value': d['value'] as String,
-              'label': d['display'] as String,
-              'chip_label': d['chip_label'] as String,
-              'slots': List<String>.from(d['slots'] ?? []),
-            })
+        .map(
+          (d) => {
+            'value': d['value'] as String,
+            'label': d['display'] as String,
+            'chip_label': d['chip_label'] as String,
+            'slots': List<String>.from(d['slots'] ?? []),
+          },
+        )
         .toList();
 
     // Выбираем первую дату, где есть слоты

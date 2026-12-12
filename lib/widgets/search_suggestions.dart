@@ -61,13 +61,22 @@ class SearchSuggestions extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     children: [
-                      ...search.history.take(5).map(
+                      ...search.history
+                          .take(5)
+                          .map(
                             (q) => Padding(
                               padding: const EdgeInsets.only(right: 8),
-                              child: _buildChip(context, q, search, isHistory: true),
+                              child: _buildChip(
+                                context,
+                                q,
+                                search,
+                                isHistory: true,
+                              ),
                             ),
                           ),
-                      ...search.popular.take(8).map(
+                      ...search.popular
+                          .take(8)
+                          .map(
                             (p) => Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: _buildChip(
@@ -104,7 +113,10 @@ class SearchSuggestions extends StatelessWidget {
             builder: (context, favProvider, _) {
               return Column(
                 children: search.suggestions
-                    .map((s) => _buildSuggestionItem(context, s, favProvider, search))
+                    .map(
+                      (s) =>
+                          _buildSuggestionItem(context, s, favProvider, search),
+                    )
                     .toList(),
               );
             },
@@ -114,8 +126,13 @@ class SearchSuggestions extends StatelessWidget {
     );
   }
 
-  Widget _buildChip(BuildContext context, String label, SearchProvider search,
-      {bool isHistory = false, bool isPopular = false}) {
+  Widget _buildChip(
+    BuildContext context,
+    String label,
+    SearchProvider search, {
+    bool isHistory = false,
+    bool isPopular = false,
+  }) {
     return GestureDetector(
       onTap: () {
         HapticService.selection();
@@ -143,10 +160,7 @@ class SearchSuggestions extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: TextStyle(
-            fontSize: 13,
-            color: context.colors.textPrimary,
-          ),
+          style: TextStyle(fontSize: 13, color: context.colors.textPrimary),
         ),
       ),
     );
@@ -170,10 +184,12 @@ class SearchSuggestions extends StatelessWidget {
       if (parsed != null && parsed > 0) brandId = parsed;
     }
     final count = s['count'] is int ? s['count'] as int : null;
-    final inStockCount =
-        s['in_stock_count'] is int ? s['in_stock_count'] as int : null;
-    final isFavorite =
-        brandId != null ? favProvider.isFavorite(brandId) : false;
+    final inStockCount = s['in_stock_count'] is int
+        ? s['in_stock_count'] as int
+        : null;
+    final isFavorite = brandId != null
+        ? favProvider.isFavorite(brandId)
+        : false;
 
     if (type == 'brand') {
       return Padding(
@@ -221,7 +237,9 @@ class SearchSuggestions extends StatelessWidget {
                       : Center(
                           child: Text(
                             text.isNotEmpty
-                                ? text.substring(0, min(2, text.length)).toUpperCase()
+                                ? text
+                                      .substring(0, min(2, text.length))
+                                      .toUpperCase()
                                 : '?',
                             style: TextStyle(
                               fontSize: 14,
@@ -287,7 +305,9 @@ class SearchSuggestions extends StatelessWidget {
                               ),
                             )
                           : Icon(
-                              isFavorite ? Icons.favorite : Icons.favorite_border,
+                              isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
                               size: 18,
                               color: isFavorite
                                   ? context.colors.brand
@@ -402,7 +422,9 @@ class SearchSuggestions extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
       child: GestureDetector(
         onTap: () {
-          FocusScope.of(context).unfocus(); // Ozon-fix: убрать фокус, чтобы SearchBar синхронизировался
+          FocusScope.of(
+            context,
+          ).unfocus(); // Ozon-fix: убрать фокус, чтобы SearchBar синхронизировался
           search.performSearch(text);
           onApplySearch();
         },
@@ -428,11 +450,7 @@ class SearchSuggestions extends StatelessWidget {
                   color: context.colors.surfaceAlt,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
-                  icon,
-                  size: 18,
-                  color: context.colors.textMuted,
-                ),
+                child: Icon(icon, size: 18, color: context.colors.textMuted),
               ),
               SizedBox(width: 12),
               Expanded(

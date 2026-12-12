@@ -65,9 +65,11 @@ class CartProvider extends ChangeNotifier {
 
   bool get allChecked {
     final available = _details.keys
-        .where((id) =>
-            !(_details[id]?['unavailable'] == true ||
-                (_details[id]?['stock'] ?? 0) <= 0))
+        .where(
+          (id) =>
+              !(_details[id]?['unavailable'] == true ||
+                  (_details[id]?['stock'] ?? 0) <= 0),
+        )
         .toSet();
     return available.isNotEmpty && _checkedIds.length == available.length;
   }
@@ -105,10 +107,7 @@ class CartProvider extends ChangeNotifier {
         );
 
         final syncItems = _items.entries
-            .map((e) => {
-                  'product_id': e.key,
-                  'quantity': e.value,
-                })
+            .map((e) => {'product_id': e.key, 'quantity': e.value})
             .toList();
 
         final result = await ApiService.post('/api/cart/sync', {
@@ -168,17 +167,21 @@ class CartProvider extends ChangeNotifier {
 
   void _initCheckedIds() {
     _checkedIds = _details.keys
-        .where((id) =>
-            !(_details[id]?['unavailable'] == true ||
-                (_details[id]?['stock'] ?? 0) <= 0))
+        .where(
+          (id) =>
+              !(_details[id]?['unavailable'] == true ||
+                  (_details[id]?['stock'] ?? 0) <= 0),
+        )
         .toSet();
   }
 
   void toggleAll(bool selectAll) {
     final available = _details.keys
-        .where((id) =>
-            !(_details[id]?['unavailable'] == true ||
-                (_details[id]?['stock'] ?? 0) <= 0))
+        .where(
+          (id) =>
+              !(_details[id]?['unavailable'] == true ||
+                  (_details[id]?['stock'] ?? 0) <= 0),
+        )
         .toSet();
     _checkedIds = selectAll ? available : {};
     recalculateLocal(_checkedIds);
@@ -258,16 +261,12 @@ class CartProvider extends ChangeNotifier {
       }
     } else if (_items.isNotEmpty && isAuthenticated) {
       final syncItems = _items.entries
-          .map((e) => {
-                'product_id': e.key,
-                'quantity': e.value,
-              })
+          .map((e) => {'product_id': e.key, 'quantity': e.value})
           .toList();
 
-      final syncResult = await ApiService.post(
-        '/api/cart/sync',
-        {'items': syncItems},
-      );
+      final syncResult = await ApiService.post('/api/cart/sync', {
+        'items': syncItems,
+      });
 
       if (syncResult.isFailure) {
         AppLogger.warning(
@@ -354,16 +353,12 @@ class CartProvider extends ChangeNotifier {
     } else if (_items.isNotEmpty && isAuthenticated) {
       // Защита от рекурсии: сервер пуст, локально есть — синхронизируем 1 раз.
       final syncItems = _items.entries
-          .map((e) => {
-                'product_id': e.key,
-                'quantity': e.value,
-              })
+          .map((e) => {'product_id': e.key, 'quantity': e.value})
           .toList();
 
-      final syncResult = await ApiService.post(
-        '/api/cart/sync',
-        {'items': syncItems},
-      );
+      final syncResult = await ApiService.post('/api/cart/sync', {
+        'items': syncItems,
+      });
 
       if (syncResult.isFailure) {
         AppLogger.warning(
@@ -440,9 +435,11 @@ class CartProvider extends ChangeNotifier {
     }
 
     _checkedIds = _details.keys
-        .where((id) =>
-            !(_details[id]?['unavailable'] == true ||
-                (_details[id]?['stock'] ?? 0) <= 0))
+        .where(
+          (id) =>
+              !(_details[id]?['unavailable'] == true ||
+                  (_details[id]?['stock'] ?? 0) <= 0),
+        )
         .toSet();
 
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
@@ -471,11 +468,12 @@ class CartProvider extends ChangeNotifier {
         'card_price': detail?['card_price'],
         'sale_price': detail?['sale_price'],
         'main_image': detail?['main_image'] ?? '',
-        'main_image_card': detail?['main_image_card'] ??
+        'main_image_card':
+            detail?['main_image_card'] ??
             (detail?['main_image'] ?? '').toString().replaceAll(
-                  'main.webp',
-                  'main_card.webp',
-                ),
+              'main.webp',
+              'main_card.webp',
+            ),
         'stock': detail?['stock'] ?? 0,
         'brand': detail?['brand'] ?? '',
         'slug': detail?['slug'] ?? '',
@@ -546,13 +544,10 @@ class CartProvider extends ChangeNotifier {
       quantities[id.toString()] = _items[id] ?? 1;
     }
 
-    final promoResult = await ApiService.post(
-      '/api/promotions/cart-by-ids',
-      {
-        'product_ids': ids,
-        'quantities': quantities,
-      },
-    );
+    final promoResult = await ApiService.post('/api/promotions/cart-by-ids', {
+      'product_ids': ids,
+      'quantities': quantities,
+    });
 
     if (promoResult.isFailure) {
       AppLogger.warning(
@@ -571,8 +566,7 @@ class CartProvider extends ChangeNotifier {
     _totalPrice = (promoData['total_price'] ?? 0).toDouble();
     _totalOldPrice = (promoData['total_old_price'] ?? 0).toDouble();
     _promoDiscount = (promoData['promo_discount'] ?? 0).toDouble();
-    _firstOrderDiscount =
-        (promoData['first_order_discount'] ?? 0).toDouble();
+    _firstOrderDiscount = (promoData['first_order_discount'] ?? 0).toDouble();
     _firstOrderInfo = promoData['first_order_info'];
     _finalTotal = (promoData['final_total'] ?? 0).toDouble();
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
@@ -606,12 +600,10 @@ class CartProvider extends ChangeNotifier {
         if (pricesRaw.containsKey(pid)) {
           final priceData = pricesRaw[pid];
           if (priceData is Map) {
-            entry.value['price'] =
-                (priceData['price'] ?? entry.value['price']).toDouble();
-            entry.value['sale_price'] =
-                priceData['sale_price']?.toDouble();
-            entry.value['card_price'] =
-                priceData['card_price']?.toDouble();
+            entry.value['price'] = (priceData['price'] ?? entry.value['price'])
+                .toDouble();
+            entry.value['sale_price'] = priceData['sale_price']?.toDouble();
+            entry.value['card_price'] = priceData['card_price']?.toDouble();
             entry.value['free_qty'] = priceData['free_qty'] ?? 0;
             entry.value['paid_qty'] =
                 priceData['paid_qty'] ?? entry.value['quantity'];
@@ -634,8 +626,10 @@ class CartProvider extends ChangeNotifier {
     final pid = productData['product_id'] as int;
     final stock = (productData['stock'] ?? 0) as int;
     final oldQty = _items[pid] ?? 0;
-    final actualQty =
-        (oldQty + quantity).clamp(0, stock > 0 ? stock : oldQty + quantity);
+    final actualQty = (oldQty + quantity).clamp(
+      0,
+      stock > 0 ? stock : oldQty + quantity,
+    );
     _items[pid] = actualQty;
     _details[pid] = Map<String, dynamic>.from(productData);
     _details[pid]!['quantity'] = actualQty;
@@ -730,7 +724,7 @@ class CartProvider extends ChangeNotifier {
         AppLogger.warning(
           _logTag,
           'updateQuantity($productId) failed: '
-              '${result.errorOrNull?.message}',
+          '${result.errorOrNull?.message}',
         );
       }
     });
@@ -758,7 +752,7 @@ class CartProvider extends ChangeNotifier {
         AppLogger.warning(
           _logTag,
           'removeFromCart($productId) failed: '
-              '${result.errorOrNull?.message}',
+          '${result.errorOrNull?.message}',
         );
       }
     });
@@ -799,7 +793,7 @@ class CartProvider extends ChangeNotifier {
       AppLogger.warning(
         _logTag,
         'removeItemSilent($productId) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
     }
   }
@@ -851,7 +845,7 @@ class CartProvider extends ChangeNotifier {
         AppLogger.warning(
           _logTag,
           'removeFromCart($productId) failed: '
-              '${result.errorOrNull?.message}',
+          '${result.errorOrNull?.message}',
         );
       }
     });

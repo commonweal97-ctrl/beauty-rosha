@@ -75,8 +75,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     final result = await WishlistService.getItems(
       page: _page,
-      search:
-          _searchController.text.isNotEmpty ? _searchController.text : null,
+      search: _searchController.text.isNotEmpty ? _searchController.text : null,
       sort: _sort,
       inStock: _inStock,
     );
@@ -110,11 +109,13 @@ class _WishlistScreenState extends State<WishlistScreen> {
         : <Map>[];
 
     final products = items
-        .map((item) => Product.fromJson({
-              ...Map<String, dynamic>.from(item),
-              'brand': item['brand'] ?? '',
-              'gallery': [],
-            }))
+        .map(
+          (item) => Product.fromJson({
+            ...Map<String, dynamic>.from(item),
+            'brand': item['brand'] ?? '',
+            'gallery': [],
+          }),
+        )
         .toList();
 
     setState(() {
@@ -144,12 +145,10 @@ class _WishlistScreenState extends State<WishlistScreen> {
     return 'товаров';
   }
 
-  String _sortLabel() =>
-      _sortOptions
-          .firstWhere(
-            (s) => s['key'] == _sort,
-            orElse: () => _sortOptions[0],
-          )['label']!;
+  String _sortLabel() => _sortOptions.firstWhere(
+    (s) => s['key'] == _sort,
+    orElse: () => _sortOptions[0],
+  )['label']!;
 
   @override
   Widget build(BuildContext context) {
@@ -172,298 +171,259 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           ),
                         )
                       : _products.isEmpty
-                          ? Column(
-                              children: [
-                                SizedBox(height: 20),
-                                Container(
-                                  width: double.infinity,
-                                  color: context.colors.surface,
-                                  padding: EdgeInsets.fromLTRB(
-                                    16,
-                                    12,
-                                    16,
-                                    12,
+                      ? Column(
+                          children: [
+                            SizedBox(height: 20),
+                            Container(
+                              width: double.infinity,
+                              color: context.colors.surface,
+                              padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                              child: Container(
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: context.colors.surfaceAlt,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(
+                                    color: context.colors.surfaceAlt,
                                   ),
-                                  child: Container(
-                                    height: 44,
-                                    decoration: BoxDecoration(
-                                      color: context.colors.surfaceAlt,
-                                      borderRadius:
-                                          BorderRadius.circular(14),
-                                      border: Border.all(
-                                        color: context.colors.surfaceAlt,
-                                      ),
+                                ),
+                                child: TextField(
+                                  controller: _searchController,
+                                  onSubmitted: (value) =>
+                                      _loadItems(refresh: true),
+                                  onChanged: (value) {
+                                    if (value.isEmpty) {
+                                      _loadItems(refresh: true);
+                                    }
+                                  },
+                                  style: TextStyle(fontSize: 15),
+                                  decoration: InputDecoration(
+                                    hintText: 'Название, артикул, бренд, цвет',
+                                    hintStyle: TextStyle(
+                                      color: Colors.grey[400],
+                                      fontSize: 14,
                                     ),
-                                    child: TextField(
-                                      controller: _searchController,
-                                      onSubmitted: (value) =>
-                                          _loadItems(refresh: true),
-                                      onChanged: (value) {
-                                        if (value.isEmpty) {
-                                          _loadItems(refresh: true);
-                                        }
-                                      },
-                                      style: TextStyle(
-                                        fontSize: 15,
+                                    prefixIcon: Icon(
+                                      Icons.search,
+                                      color: context.colors.textMuted,
+                                      size: 22,
+                                    ),
+                                    border: InputBorder.none,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                    ),
+                                    suffixIcon:
+                                        _searchController.text.isNotEmpty
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              _searchController.clear();
+                                              _loadItems(refresh: true);
+                                            },
+                                            child: Icon(
+                                              Icons.close,
+                                              size: 18,
+                                              color: Color(0xFF999999),
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  padding: EdgeInsets.symmetric(horizontal: 24),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.favorite_border,
+                                        size: 64,
+                                        color: context.colors.textDisabled,
                                       ),
-                                      decoration: InputDecoration(
-                                        hintText:
-                                            'Название, артикул, бренд, цвет',
-                                        hintStyle: TextStyle(
-                                          color: Colors.grey[400],
-                                          fontSize: 14,
-                                        ),
-                                        prefixIcon: Icon(
-                                          Icons.search,
+                                      SizedBox(height: 16),
+                                      Text(
+                                        'В избранном пока ничего нет',
+                                        style: TextStyle(
+                                          fontSize: 16,
                                           color: context.colors.textMuted,
-                                          size: 22,
                                         ),
-                                        border: InputBorder.none,
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                          vertical: 12,
-                                        ),
-                                        suffixIcon: _searchController
-                                                .text.isNotEmpty
-                                            ? GestureDetector(
-                                                onTap: () {
-                                                  _searchController.clear();
-                                                  _loadItems(
-                                                    refresh: true,
-                                                  );
-                                                },
-                                                child: Icon(
-                                                  Icons.close,
-                                                  size: 18,
-                                                  color: Color(
-                                                    0xFF999999,
-                                                  ),
-                                                ),
-                                              )
-                                            : null,
                                       ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : CustomScrollView(
+                          controller: _scrollController,
+                          slivers: [
+                            SliverToBoxAdapter(child: SizedBox(height: 20)),
+                            SliverToBoxAdapter(
+                              child: Container(
+                                color: context.colors.surface,
+                                padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                                child: Container(
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: context.colors.surfaceAlt,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: context.colors.surfaceAlt,
+                                    ),
+                                  ),
+                                  child: TextField(
+                                    controller: _searchController,
+                                    onSubmitted: (value) =>
+                                        _loadItems(refresh: true),
+                                    onChanged: (value) {
+                                      if (value.isEmpty) {
+                                        _loadItems(refresh: true);
+                                      }
+                                    },
+                                    style: TextStyle(fontSize: 15),
+                                    decoration: InputDecoration(
+                                      hintText:
+                                          'Название, артикул, бренд, цвет',
+                                      hintStyle: TextStyle(
+                                        color: Colors.grey[400],
+                                        fontSize: 14,
+                                      ),
+                                      prefixIcon: Icon(
+                                        Icons.search,
+                                        color: context.colors.textMuted,
+                                        size: 22,
+                                      ),
+                                      border: InputBorder.none,
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                            vertical: 12,
+                                          ),
+                                      suffixIcon:
+                                          _searchController.text.isNotEmpty
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                _searchController.clear();
+                                                _loadItems(refresh: true);
+                                              },
+                                              child: const Icon(
+                                                Icons.close,
+                                                size: 18,
+                                                color: Color(0xFF999999),
+                                              ),
+                                            )
+                                          : null,
                                     ),
                                   ),
                                 ),
-                                Expanded(
-                                  child: Center(
-                                    child: SingleChildScrollView(
-                                      padding: EdgeInsets.symmetric(horizontal: 24),
-                                      child: Column(
+                              ),
+                            ),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 10),
+                            ),
+                            SliverToBoxAdapter(
+                              child: Container(
+                                color: context.colors.surface,
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  12,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: [
+                                            _buildFilterChip(
+                                              _sortLabel(),
+                                              true,
+                                              _showSortSheet,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    GestureDetector(
+                                      onTap: () {
+                                        setState(() => _inStock = !_inStock);
+                                        _loadItems(refresh: true);
+                                      },
+                                      child: Row(
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Icon(
-                                            Icons.favorite_border,
-                                            size: 64,
-                                            color: context.colors.textDisabled,
+                                          Container(
+                                            width: 20,
+                                            height: 20,
+                                            decoration: BoxDecoration(
+                                              color: _inStock
+                                                  ? const Color(0xFFDD1847)
+                                                  : context.colors.surfaceAlt,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                              border: Border.all(
+                                                color: _inStock
+                                                    ? const Color(0xFFDD1847)
+                                                    : const Color(0xFFCCCCCC),
+                                              ),
+                                            ),
+                                            child: _inStock
+                                                ? Icon(
+                                                    Icons.check,
+                                                    size: 14,
+                                                    color: Colors.white,
+                                                  )
+                                                : null,
                                           ),
-                                          SizedBox(height: 16),
+                                          SizedBox(width: 8),
                                           Text(
-                                            'В избранном пока ничего нет',
+                                            'Снова в наличии',
                                             style: TextStyle(
-                                              fontSize: 16,
-                                              color: context.colors.textMuted,
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500,
+                                              color:
+                                                  context.colors.textSecondary,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                              ],
-                            )
-                          : CustomScrollView(
-                              controller: _scrollController,
-                              slivers: [
-                                SliverToBoxAdapter(
-                                  child: SizedBox(height: 20),
-                                ),
-                                SliverToBoxAdapter(
-                                  child: Container(
-                                    color: context.colors.surface,
-                                    padding: EdgeInsets.fromLTRB(
-                                      16,
-                                      12,
-                                      16,
-                                      12,
-                                    ),
-                                    child: Container(
-                                      height: 44,
-                                      decoration: BoxDecoration(
-                                        color: context.colors.surfaceAlt,
-                                        borderRadius:
-                                            BorderRadius.circular(14),
-                                        border: Border.all(
-                                          color: context.colors.surfaceAlt,
-                                        ),
-                                      ),
-                                      child: TextField(
-                                        controller: _searchController,
-                                        onSubmitted: (value) =>
-                                            _loadItems(refresh: true),
-                                        onChanged: (value) {
-                                          if (value.isEmpty) {
-                                            _loadItems(refresh: true);
-                                          }
-                                        },
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                        ),
-                                        decoration: InputDecoration(
-                                          hintText:
-                                              'Название, артикул, бренд, цвет',
-                                          hintStyle: TextStyle(
-                                            color: Colors.grey[400],
-                                            fontSize: 14,
-                                          ),
-                                          prefixIcon: Icon(
-                                            Icons.search,
-                                            color: context.colors.textMuted,
-                                            size: 22,
-                                          ),
-                                          border: InputBorder.none,
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                          ),
-                                          suffixIcon: _searchController
-                                                  .text.isNotEmpty
-                                              ? GestureDetector(
-                                                  onTap: () {
-                                                    _searchController.clear();
-                                                    _loadItems(
-                                                      refresh: true,
-                                                    );
-                                                  },
-                                                  child: const Icon(
-                                                    Icons.close,
-                                                    size: 18,
-                                                    color: Color(
-                                                      0xFF999999,
-                                                    ),
-                                                  ),
-                                                )
-                                              : null,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SliverToBoxAdapter(
-                                  child: SizedBox(height: 10),
-                                ),
-                                SliverToBoxAdapter(
-                                  child: Container(
-                                    color: context.colors.surface,
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      12,
-                                      16,
-                                      12,
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: SingleChildScrollView(
-                                            scrollDirection: Axis.horizontal,
-                                            child: Row(
-                                              children: [
-                                                _buildFilterChip(
-                                                  _sortLabel(),
-                                                  true,
-                                                  _showSortSheet,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        GestureDetector(
-                                          onTap: () {
-                                            setState(
-                                              () => _inStock = !_inStock,
-                                            );
-                                            _loadItems(refresh: true);
-                                          },
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Container(
-                                                width: 20,
-                                                height: 20,
-                                                decoration: BoxDecoration(
-                                                  color: _inStock
-                                                      ? const Color(
-                                                          0xFFDD1847,
-                                                        )
-                                                      : context.colors.surfaceAlt,
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                    4,
-                                                  ),
-                                                  border: Border.all(
-                                                    color: _inStock
-                                                        ? const Color(
-                                                            0xFFDD1847,
-                                                          )
-                                                        : const Color(
-                                                            0xFFCCCCCC,
-                                                          ),
-                                                  ),
-                                                ),
-                                                child: _inStock
-                                                    ? Icon(
-                                                        Icons.check,
-                                                        size: 14,
-                                                        color: Colors.white,
-                                                      )
-                                                    : null,
-                                              ),
-                                              SizedBox(width: 8),
-                                              Text(
-                                                'Снова в наличии',
-                                                style: TextStyle(
-                                                  fontSize: 13,
-                                                  fontWeight:
-                                                      FontWeight.w500,
-                                                  color: context.colors.textSecondary,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                SliverPadding(
-                                  padding: EdgeInsets.only(
-                                    bottom: 100 + bottomPadding,
-                                  ),
-                                  sliver: SliverGrid(
-                                    gridDelegate:
-                                        const AdaptiveProductGridDelegate(
-                                      crossAxisCount: 2,
-                                      crossAxisSpacing: 1,
-                                      mainAxisSpacing: 1,
-                                      contentHeight: 90,
-                                    ),
-                                    delegate: SliverChildBuilderDelegate(
-                                      (context, index) {
-                                        if (index >= _products.length) {
-                                          return const ProductCardSkeleton();
-                                        }
-                                        return ProductCard(
-                                          product: _products[index],
-                                        );
-                                      },
-                                      childCount: _products.length +
-                                          (_isLoading ? 4 : 0),
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
+                            SliverPadding(
+                              padding: EdgeInsets.only(
+                                bottom: 100 + bottomPadding,
+                              ),
+                              sliver: SliverGrid(
+                                gridDelegate: const AdaptiveProductGridDelegate(
+                                  crossAxisCount: 2,
+                                  crossAxisSpacing: 1,
+                                  mainAxisSpacing: 1,
+                                  contentHeight: 90,
+                                ),
+                                delegate: SliverChildBuilderDelegate(
+                                  (context, index) {
+                                    if (index >= _products.length) {
+                                      return const ProductCardSkeleton();
+                                    }
+                                    return ProductCard(
+                                      product: _products[index],
+                                    );
+                                  },
+                                  childCount:
+                                      _products.length + (_isLoading ? 4 : 0),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ],
             ),
@@ -473,9 +433,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               child: Container(
                 color: context.colors.surface,
                 child: Padding(
@@ -530,32 +488,23 @@ class _WishlistScreenState extends State<WishlistScreen> {
           Positioned(
             bottom: bottomPadding + 20,
             right: 40,
-            child: ScrollToTopButton(
-              scrollController: _scrollController,
-            ),
+            child: ScrollToTopButton(scrollController: _scrollController),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFilterChip(
-    String label,
-    bool isActive,
-    VoidCallback onTap,
-  ) {
+  Widget _buildFilterChip(String label, bool isActive, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color:
-              isActive ? context.colors.brand : context.colors.surfaceAlt,
+          color: isActive ? context.colors.brand : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive
-                ? context.colors.brand
-                : context.colors.border,
+            color: isActive ? context.colors.brand : context.colors.border,
           ),
         ),
         child: Row(
@@ -608,10 +557,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
             const SizedBox(height: 20),
             const Text(
               'Сортировка',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
             SizedBox(height: 16),
             ..._sortOptions.map(
@@ -622,10 +568,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                   _loadItems(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight

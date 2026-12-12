@@ -20,6 +20,7 @@ class FilterScreen extends StatefulWidget {
   final String? stock;
   final String? q;
   final String? color;
+
   /// Ozon-fix: min/max цена (RUB) — из CatalogProvider (CatalogScreen).
   /// FilterScreen не зависит от CatalogProvider, только UI.
   final double minPrice;
@@ -86,8 +87,14 @@ class _FilterScreenState extends State<FilterScreen> {
           icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Все фильтры',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+        title: Text(
+          'Все фильтры',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: context.colors.textPrimary,
+          ),
+        ),
         centerTitle: true,
       ),
       body: Column(
@@ -98,23 +105,44 @@ class _FilterScreenState extends State<FilterScreen> {
               children: [
                 _sectionTitle('Наличие'),
                 const SizedBox(height: 12),
-                Wrap(spacing: 8, runSpacing: 8, children: [
-                  _chip('Все', _stock == 'all', () => setState(() => _stock = 'all')),
-                  _chip('В наличии', _stock == 'in_stock', () => setState(() => _stock = 'in_stock')),
-                  _chip('Нет в наличии', _stock == 'out_of_stock', () => setState(() => _stock = 'out_of_stock')),
-                ]),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _chip(
+                      'Все',
+                      _stock == 'all',
+                      () => setState(() => _stock = 'all'),
+                    ),
+                    _chip(
+                      'В наличии',
+                      _stock == 'in_stock',
+                      () => setState(() => _stock = 'in_stock'),
+                    ),
+                    _chip(
+                      'Нет в наличии',
+                      _stock == 'out_of_stock',
+                      () => setState(() => _stock = 'out_of_stock'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 24),
                 _sectionTitle('Цена'),
                 const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: _priceField('От', _priceFromCtrl, widget.minPrice),
-                  ),
-                  const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: Text('—')),
-                  Expanded(
-                    child: _priceField('До', _priceToCtrl, widget.maxPrice),
-                  ),
-                ]),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _priceField('От', _priceFromCtrl, widget.minPrice),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('—'),
+                    ),
+                    Expanded(
+                      child: _priceField('До', _priceToCtrl, widget.maxPrice),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 24),
                 // Цвет — переход на отдельную страницу
                 InkWell(
@@ -122,16 +150,17 @@ class _FilterScreenState extends State<FilterScreen> {
                     final picked = await MainShell.push<String?>(
                       context,
                       ColorFilterScreen(
-                          selected: _color,
-                          brand: _brand,
-                          categoryId: _categoryId,
-                          priceFrom: _priceFrom,
-                          priceTo: _priceTo,
-                          stock: _stock,
-                        ),
+                        selected: _color,
+                        brand: _brand,
+                        categoryId: _categoryId,
+                        priceFrom: _priceFrom,
+                        priceTo: _priceTo,
+                        stock: _stock,
+                      ),
                       fullscreen: true,
                     );
-                    if (picked != null) setState(() => _color = picked.isEmpty ? null : picked);
+                    if (picked != null)
+                      setState(() => _color = picked.isEmpty ? null : picked);
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
@@ -139,15 +168,25 @@ class _FilterScreenState extends State<FilterScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _sectionTitle('Цвет'),
-                        Row(children: [
-                          if (_color != null && _color!.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Text(_color!,
-                                  style: TextStyle(fontSize: 14, color: context.colors.brand)),
+                        Row(
+                          children: [
+                            if (_color != null && _color!.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Text(
+                                  _color!,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: context.colors.brand,
+                                  ),
+                                ),
+                              ),
+                            Icon(
+                              Icons.chevron_right,
+                              color: context.colors.textMuted,
                             ),
-                          Icon(Icons.chevron_right, color: context.colors.textMuted),
-                        ]),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -177,15 +216,25 @@ class _FilterScreenState extends State<FilterScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _sectionTitle('Бренд'),
-                        Row(children: [
-                          if (_brand != null && _brand!.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: Text(_brand!,
-                                  style: TextStyle(fontSize: 14, color: context.colors.brand)),
+                        Row(
+                          children: [
+                            if (_brand != null && _brand!.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 6),
+                                child: Text(
+                                  _brand!,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    color: context.colors.brand,
+                                  ),
+                                ),
+                              ),
+                            Icon(
+                              Icons.chevron_right,
+                              color: context.colors.textMuted,
                             ),
-                          Icon(Icons.chevron_right, color: context.colors.textMuted),
-                        ]),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -196,72 +245,101 @@ class _FilterScreenState extends State<FilterScreen> {
           ),
           // Фиксированный футер (safe-area)
           Container(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              12 + MediaQuery.of(context).padding.bottom,
+            ),
             decoration: BoxDecoration(
               color: context.colors.surface,
               border: Border(top: BorderSide(color: context.colors.border)),
             ),
-            child: Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {
-                    setState(() {
-                      // Ozon-fix: категория — контекст (CatalogScreen), НЕ фильтр.
-                      // «Сбросить» сбрасывает только brand/color/stock/price.
-                      _brand = null;
-                      _color = null;
-                      _stock = 'all';
-                      _priceFrom = null;
-                      _priceTo = null;
-                    });
-                    _priceFromCtrl.text = '';
-                    _priceToCtrl.text = '';
-                  },
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                    side: BorderSide.none,
-                  ),
-                  child: Text('Сбросить',
-                      style: TextStyle(color: context.colors.textSecondary, fontSize: 16, fontWeight: FontWeight.w600)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    // Ozon-fix: возвращаем результат — CatalogScreen применит к СВОЕМУ catalog.
-                    Navigator.pop(
-                      context,
-                      FilterResult(
-                        categoryId: _categoryId,
-                        brand: _brand,
-                        color: _color,
-                        stock: _stock,
-                        priceFrom: _priceFrom,
-                        priceTo: _priceTo,
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      setState(() {
+                        // Ozon-fix: категория — контекст (CatalogScreen), НЕ фильтр.
+                        // «Сбросить» сбрасывает только brand/color/stock/price.
+                        _brand = null;
+                        _color = null;
+                        _stock = 'all';
+                        _priceFrom = null;
+                        _priceTo = null;
+                      });
+                      _priceFromCtrl.text = '';
+                      _priceToCtrl.text = '';
+                    },
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colors.brand,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      side: BorderSide.none,
+                    ),
+                    child: Text(
+                      'Сбросить',
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                  child: const Text('Применить',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
                 ),
-              ),
-            ]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () {
+                      // Ozon-fix: возвращаем результат — CatalogScreen применит к СВОЕМУ catalog.
+                      Navigator.pop(
+                        context,
+                        FilterResult(
+                          categoryId: _categoryId,
+                          brand: _brand,
+                          color: _color,
+                          stock: _stock,
+                          priceFrom: _priceFrom,
+                          priceTo: _priceTo,
+                        ),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: context.colors.brand,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Применить',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _sectionTitle(String text) => Text(text,
-      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: context.colors.textPrimary));
+  Widget _sectionTitle(String text) => Text(
+    text,
+    style: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: context.colors.textPrimary,
+    ),
+  );
 
   Widget _chip(String label, bool isSelected, VoidCallback onTap) {
     return GestureDetector(
@@ -272,16 +350,23 @@ class _FilterScreenState extends State<FilterScreen> {
           color: isSelected ? context.colors.brand : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Text(label,
-            style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: isSelected ? Colors.white : context.colors.textSecondary)),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: isSelected ? Colors.white : context.colors.textSecondary,
+          ),
+        ),
       ),
     );
   }
 
-  Widget _priceField(String hint, TextEditingController ctrl, [double? priceRub]) {
+  Widget _priceField(
+    String hint,
+    TextEditingController ctrl, [
+    double? priceRub,
+  ]) {
     return Consumer<CurrencyProvider>(
       builder: (context, currency, _) {
         final rate = currency.rate > 0 ? currency.rate : 1.0;
@@ -304,11 +389,20 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ),
             ),
-            prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+            prefixIconConstraints: const BoxConstraints(
+              minWidth: 0,
+              minHeight: 0,
+            ),
             filled: true,
             fillColor: context.colors.surfaceAlt,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
           ),
         );
       },

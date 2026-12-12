@@ -45,11 +45,7 @@ class NetworkError extends ApiError {
 
 /// Таймаут запроса.
 class TimeoutError extends ApiError {
-  const TimeoutError(
-    super.message, {
-    super.cause,
-    super.stackTrace,
-  });
+  const TimeoutError(super.message, {super.cause, super.stackTrace});
 
   @override
   String get userMessage => 'Превышено время ожидания';
@@ -81,11 +77,7 @@ class ServerError extends ApiError {
 
 /// Сервер вернул успешный HTTP-код, но тело невалидное (не JSON).
 class ParseError extends ApiError {
-  const ParseError(
-    super.message, {
-    super.cause,
-    super.stackTrace,
-  });
+  const ParseError(super.message, {super.cause, super.stackTrace});
 
   @override
   String get userMessage => 'Ошибка обработки данных';
@@ -106,7 +98,8 @@ class BusinessError extends ApiError {
   });
 
   @override
-  String get userMessage => message.isNotEmpty ? message : 'Что-то пошло не так';
+  String get userMessage =>
+      message.isNotEmpty ? message : 'Что-то пошло не так';
 
   @override
   bool get isRetryable => false;
@@ -114,11 +107,7 @@ class BusinessError extends ApiError {
 
 /// Неизвестная ошибка.
 class UnknownError extends ApiError {
-  const UnknownError(
-    super.message, {
-    super.cause,
-    super.stackTrace,
-  });
+  const UnknownError(super.message, {super.cause, super.stackTrace});
 
   @override
   String get userMessage => 'Что-то пошло не так';

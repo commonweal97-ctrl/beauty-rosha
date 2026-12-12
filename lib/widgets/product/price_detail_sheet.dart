@@ -37,10 +37,8 @@ class PriceDetailSheet extends StatelessWidget {
     );
   }
 
-
   @override
   Widget build(BuildContext context) {
-
     return GestureDetector(
       onTap: () => Navigator.pop(context),
       child: Container(
@@ -62,7 +60,8 @@ class PriceDetailSheet extends StatelessWidget {
                     Center(
                       child: Container(
                         margin: const EdgeInsets.only(top: 12),
-                        width: 40, height: 4,
+                        width: 40,
+                        height: 4,
                         decoration: BoxDecoration(
                           color: context.colors.border,
                           borderRadius: BorderRadius.circular(2),
@@ -73,14 +72,23 @@ class PriceDetailSheet extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(24, 20, 24, 4),
                       child: Text(
                         'Детализация цены',
-                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.textPrimary),
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: context.colors.textPrimary,
+                        ),
                       ),
                     ),
                     Padding(
                       padding: EdgeInsets.fromLTRB(24, 0, 24, 16),
                       child: Text(
-                        hasCard ? 'Цены указаны с учётом вашей скидки' : 'Цены указаны с учётом скидки Б·Карты',
-                        style: TextStyle(fontSize: 13, color: context.colors.textMuted),
+                        hasCard
+                            ? 'Цены указаны с учётом вашей скидки'
+                            : 'Цены указаны с учётом скидки Б·Карты',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.textMuted,
+                        ),
                       ),
                     ),
                     Padding(
@@ -89,7 +97,10 @@ class PriceDetailSheet extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                              padding: EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: context.colors.brandLight,
                                 borderRadius: BorderRadius.circular(14),
@@ -98,7 +109,8 @@ class PriceDetailSheet extends StatelessWidget {
                                 children: [
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.baseline,
                                     textBaseline: TextBaseline.alphabetic,
                                     children: [
                                       context.formatPrice(
@@ -112,7 +124,11 @@ class PriceDetailSheet extends StatelessWidget {
                                   SizedBox(height: 6),
                                   Text(
                                     'С Б-Картой',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: context.colors.brand),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                      color: context.colors.brand,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -121,7 +137,10 @@ class PriceDetailSheet extends StatelessWidget {
                           SizedBox(width: 12),
                           Expanded(
                             child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                              padding: EdgeInsets.symmetric(
+                                vertical: 16,
+                                horizontal: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: context.colors.surfaceAlt,
                                 borderRadius: BorderRadius.circular(14),
@@ -130,7 +149,8 @@ class PriceDetailSheet extends StatelessWidget {
                                 children: [
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.baseline,
                                     textBaseline: TextBaseline.alphabetic,
                                     children: [
                                       context.formatPrice(
@@ -144,7 +164,11 @@ class PriceDetailSheet extends StatelessWidget {
                                   SizedBox(height: 6),
                                   Text(
                                     'Без Б-Карты',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: context.colors.textPrimary),
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w400,
+                                      color: context.colors.textPrimary,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -163,7 +187,10 @@ class PriceDetailSheet extends StatelessWidget {
                           QrPopup.show(context);
                         },
                         child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
                           decoration: BoxDecoration(
                             color: context.colors.surfaceAlt,
                             borderRadius: BorderRadius.circular(14),

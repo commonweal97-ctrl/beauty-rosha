@@ -31,12 +31,18 @@ class FiltersService {
 
     final result = await ApiService.get(url);
     if (result.isFailure) {
-      AppLogger.warning(_logTag, 'colors() failed: ${result.errorOrNull?.message}');
+      AppLogger.warning(
+        _logTag,
+        'colors() failed: ${result.errorOrNull?.message}',
+      );
       return [];
     }
     final data = result.valueOrNull?['data'];
     if (data is! List) return [];
-    return data.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return data
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 
   /// Бренды: [{name, logo_url, initials}, ...] по текущим фильтрам.
@@ -63,11 +69,17 @@ class FiltersService {
 
     final result = await ApiService.get(url);
     if (result.isFailure) {
-      AppLogger.warning(_logTag, 'brands() failed: ${result.errorOrNull?.message}');
+      AppLogger.warning(
+        _logTag,
+        'brands() failed: ${result.errorOrNull?.message}',
+      );
       return [];
     }
     final data = result.valueOrNull?['data'];
     if (data is! List) return [];
-    return data.whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+    return data
+        .whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList();
   }
 }

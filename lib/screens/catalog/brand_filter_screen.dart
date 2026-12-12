@@ -38,17 +38,24 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
   void initState() {
     super.initState();
     _selected = widget.selected;
-    _future = FiltersService.brands(
-      categoryId: widget.categoryId,
-      priceFrom: widget.priceFrom,
-      priceTo: widget.priceTo,
-      stock: widget.stock,
-      q: widget.q,
-    ).then((list) => list.map((m) => Brand(
-      name: (m['name'] ?? '').toString(),
-      logoUrl: m['logo_url']?.toString(),
-      initials: (m['initials'] ?? '').toString(),
-    )).toList());
+    _future =
+        FiltersService.brands(
+          categoryId: widget.categoryId,
+          priceFrom: widget.priceFrom,
+          priceTo: widget.priceTo,
+          stock: widget.stock,
+          q: widget.q,
+        ).then(
+          (list) => list
+              .map(
+                (m) => Brand(
+                  name: (m['name'] ?? '').toString(),
+                  logoUrl: m['logo_url']?.toString(),
+                  initials: (m['initials'] ?? '').toString(),
+                ),
+              )
+              .toList(),
+        );
   }
 
   @override
@@ -59,14 +66,21 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
         final all = snap.data ?? [];
         final brands = _query.isEmpty
             ? all
-            : all.where((b) => b.name.toLowerCase().contains(_query.toLowerCase())).toList();
+            : all
+                  .where(
+                    (b) => b.name.toLowerCase().contains(_query.toLowerCase()),
+                  )
+                  .toList();
         return _buildScaffold(context, brands, snap.connectionState);
       },
     );
   }
 
-  Widget _buildScaffold(BuildContext context, List<Brand> brands, ConnectionState state) {
-
+  Widget _buildScaffold(
+    BuildContext context,
+    List<Brand> brands,
+    ConnectionState state,
+  ) {
     return Scaffold(
       backgroundColor: context.colors.surface,
       appBar: AppBar(
@@ -76,8 +90,14 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
           icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('Бренд',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: context.colors.textPrimary)),
+        title: Text(
+          'Бренд',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: context.colors.textPrimary,
+          ),
+        ),
         centerTitle: true,
       ),
       body: Column(
@@ -86,13 +106,23 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
             child: Container(
               height: 44,
-              decoration: BoxDecoration(color: context.colors.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: context.colors.surfaceAlt,
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: TextField(
                 onChanged: (v) => setState(() => _query = v),
                 decoration: InputDecoration(
                   hintText: 'Поиск бренда...',
-                  hintStyle: TextStyle(color: context.colors.textDisabled, fontSize: 14),
-                  prefixIcon: Icon(Icons.search, color: context.colors.textDisabled, size: 20),
+                  hintStyle: TextStyle(
+                    color: context.colors.textDisabled,
+                    fontSize: 14,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: context.colors.textDisabled,
+                    size: 20,
+                  ),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
@@ -103,7 +133,12 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
             child: state == ConnectionState.waiting
                 ? const Center(child: CircularProgressIndicator())
                 : brands.isEmpty
-                ? Center(child: Text('Бренды не найдены', style: TextStyle(color: context.colors.textMuted)))
+                ? Center(
+                    child: Text(
+                      'Бренды не найдены',
+                      style: TextStyle(color: context.colors.textMuted),
+                    ),
+                  )
                 : SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                     child: Column(
@@ -115,41 +150,67 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
                             onTap: () => setState(() => _selected = null),
                             child: Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 14,
+                              ),
                               decoration: BoxDecoration(
-                                color: _selected == null ? context.colors.brandLight : context.colors.surfaceAlt,
+                                color: _selected == null
+                                    ? context.colors.brandLight
+                                    : context.colors.surfaceAlt,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                    color: _selected == null ? context.colors.brand : Colors.transparent),
+                                  color: _selected == null
+                                      ? context.colors.brand
+                                      : Colors.transparent,
+                                ),
                               ),
                               child: Row(
                                 children: [
                                   Expanded(
-                                    child: Text('Все бренды',
-                                        style: TextStyle(
-                                            fontSize: 15,
-                                            fontWeight: FontWeight.w700,
-                                            color: _selected == null
-                                                ? context.colors.brand
-                                                : context.colors.textSecondary)),
+                                    child: Text(
+                                      'Все бренды',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w700,
+                                        color: _selected == null
+                                            ? context.colors.brand
+                                            : context.colors.textSecondary,
+                                      ),
+                                    ),
                                   ),
                                   if (_selected == null)
-                                    Icon(Icons.check, size: 18, color: context.colors.brand),
+                                    Icon(
+                                      Icons.check,
+                                      size: 18,
+                                      color: context.colors.brand,
+                                    ),
                                 ],
                               ),
                             ),
                           ),
                         ),
-                        ...brands.map((b) => Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: _brandRow(b, _selected == b.name, () => setState(() => _selected = b.name)),
-                            )),
+                        ...brands.map(
+                          (b) => Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: _brandRow(
+                              b,
+                              _selected == b.name,
+                              () => setState(() => _selected = b.name),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                   ),
           ),
           Container(
-            padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.of(context).padding.bottom),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              12 + MediaQuery.of(context).padding.bottom,
+            ),
             decoration: BoxDecoration(
               color: context.colors.surface,
               border: Border(top: BorderSide(color: context.colors.border)),
@@ -161,11 +222,19 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
                     onPressed: () => setState(() => _selected = null),
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                       side: BorderSide.none,
                     ),
-                    child: Text('Сбросить',
-                        style: TextStyle(color: context.colors.textSecondary, fontSize: 16, fontWeight: FontWeight.w600)),
+                    child: Text(
+                      'Сбросить',
+                      style: TextStyle(
+                        color: context.colors.textSecondary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -180,10 +249,18 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
                       backgroundColor: context.colors.brand,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
-                    child: const Text('Применить',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white)),
+                    child: const Text(
+                      'Применить',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -205,9 +282,13 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? context.colors.brandLight : context.colors.surfaceAlt,
+          color: isSelected
+              ? context.colors.brandLight
+              : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isSelected ? context.colors.brand : Colors.transparent),
+          border: Border.all(
+            color: isSelected ? context.colors.brand : Colors.transparent,
+          ),
         ),
         child: Row(
           children: [
@@ -234,7 +315,9 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
                       child: Text(
                         brand.initials.isNotEmpty
                             ? brand.initials
-                            : brand.name.substring(0, brand.name.length >= 2 ? 2 : 1).toUpperCase(),
+                            : brand.name
+                                  .substring(0, brand.name.length >= 2 ? 2 : 1)
+                                  .toUpperCase(),
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -245,13 +328,19 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(brand.name,
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: isSelected ? context.colors.brand : context.colors.textSecondary)),
+              child: Text(
+                brand.name,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: isSelected
+                      ? context.colors.brand
+                      : context.colors.textSecondary,
+                ),
+              ),
             ),
-            if (isSelected) Icon(Icons.check, size: 18, color: context.colors.brand),
+            if (isSelected)
+              Icon(Icons.check, size: 18, color: context.colors.brand),
           ],
         ),
       ),

@@ -51,8 +51,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
   }
 
   void _onScrollForTopButton() {
-    final show =
-        _scrollController.hasClients && _scrollController.offset > 300;
+    final show = _scrollController.hasClients && _scrollController.offset > 300;
     if (show != _showScrollToTop) {
       setState(() => _showScrollToTop = show);
     }
@@ -89,7 +88,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       AppLogger.warning(
         _logTag,
         'loadBrands(page=$_page) failed: '
-            '${result.errorOrNull?.message}',
+        '${result.errorOrNull?.message}',
       );
       setState(() => _isLoading = false);
       return;
@@ -104,9 +103,9 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
     final itemsRaw = data['items'];
     final items = itemsRaw is List
         ? itemsRaw
-            .whereType<Map>()
-            .map((i) => Map<String, dynamic>.from(i))
-            .toList()
+              .whereType<Map>()
+              .map((i) => Map<String, dynamic>.from(i))
+              .toList()
         : <Map<String, dynamic>>[];
 
     final brandIds = items
@@ -156,9 +155,9 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
     final itemsRaw = data['items'];
     final items = itemsRaw is List
         ? itemsRaw
-            .whereType<Map>()
-            .map((i) => Map<String, dynamic>.from(i))
-            .toList()
+              .whereType<Map>()
+              .map((i) => Map<String, dynamic>.from(i))
+              .toList()
         : <Map<String, dynamic>>[];
 
     setState(() {
@@ -209,9 +208,9 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                             ),
                           )
                         : _brands.isEmpty
-                            ? LayoutBuilder(
-                                builder: (context, constraints) =>
-                                    SingleChildScrollView(
+                        ? LayoutBuilder(
+                            builder: (context, constraints) =>
+                                SingleChildScrollView(
                                   physics:
                                       const AlwaysScrollableScrollPhysics(),
                                   child: ConstrainedBox(
@@ -256,21 +255,15 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                                     ),
                                   ),
                                 ),
-                              )
-                            : ListView.builder(
-                                controller: _scrollController,
-                                physics:
-                                    const AlwaysScrollableScrollPhysics(),
-                                padding: const EdgeInsets.fromLTRB(
-                                  0,
-                                  12,
-                                  0,
-                                  100,
-                                ),
-                                itemCount: _brands.length,
-                                itemBuilder: (context, index) =>
-                                    _buildBrandCard(_brands[index]),
-                              ),
+                          )
+                        : ListView.builder(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(0, 12, 0, 100),
+                            itemCount: _brands.length,
+                            itemBuilder: (context, index) =>
+                                _buildBrandCard(_brands[index]),
+                          ),
                   ),
                 ),
               ],
@@ -281,9 +274,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
@@ -298,10 +289,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
+                      constraints: BoxConstraints(minWidth: 40, minHeight: 40),
                     ),
                     Expanded(
                       child: Text(
@@ -327,8 +315,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
               opacity: _showScrollToTop ? 1.0 : 0.0,
               duration: Duration(milliseconds: 200),
               child: AnimatedSlide(
-                offset:
-                    _showScrollToTop ? Offset.zero : Offset(0, 0.5),
+                offset: _showScrollToTop ? Offset.zero : Offset(0, 0.5),
                 duration: Duration(milliseconds: 200),
                 curve: Curves.easeOut,
                 child: GestureDetector(
@@ -337,13 +324,11 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color:
-                          context.colors.brand.withValues(alpha: 0.9),
+                      color: context.colors.brand.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color:
-                              context.colors.brand.withValues(alpha: 0.3),
+                          color: context.colors.brand.withValues(alpha: 0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -376,9 +361,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (_) => CatalogScreen(initialBrand: name),
-          ),
+          MaterialPageRoute(builder: (_) => CatalogScreen(initialBrand: name)),
         );
       },
       child: Container(
@@ -417,8 +400,8 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                       child: Text(
                         name.isNotEmpty
                             ? name
-                                .substring(0, min(2, name.length))
-                                .toUpperCase()
+                                  .substring(0, min(2, name.length))
+                                  .toUpperCase()
                             : '?',
                         style: TextStyle(
                           fontSize: 16,

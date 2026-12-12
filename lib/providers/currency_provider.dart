@@ -83,10 +83,9 @@ class CurrencyProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('currency', currency);
 
-    final result = await ApiService.post(
-      '/api/currency/set',
-      {'currency': currency},
-    );
+    final result = await ApiService.post('/api/currency/set', {
+      'currency': currency,
+    });
 
     if (result.isFailure) {
       AppLogger.warning(

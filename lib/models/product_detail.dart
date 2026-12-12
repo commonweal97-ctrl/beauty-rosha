@@ -135,7 +135,8 @@ class ProductDetail {
 
     String? variantGroup;
     List<VariantItem> variants = [];
-    if (product['variant_group'] != null && product['variant_group'].toString().isNotEmpty) {
+    if (product['variant_group'] != null &&
+        product['variant_group'].toString().isNotEmpty) {
       variantGroup = product['variant_group'].toString();
     }
     if (product['variants'] is List) {
@@ -153,8 +154,9 @@ class ProductDetail {
 
     List<String> reviewPhotos = [];
     if (json['review_photos'] is List) {
-      reviewPhotos =
-          List<String>.from(json['review_photos'].map((p) => p.toString()));
+      reviewPhotos = List<String>.from(
+        json['review_photos'].map((p) => p.toString()),
+      );
     }
 
     DeliveryEstimate? delivery;
@@ -184,9 +186,7 @@ class ProductDetail {
     if (product['video_url'] != null &&
         product['video_url'].toString().isNotEmpty) {
       final raw = product['video_url'].toString();
-      videoUrl = raw.startsWith('http')
-          ? raw
-          : '${ApiConfig.baseUrl}/$raw';
+      videoUrl = raw.startsWith('http') ? raw : '${ApiConfig.baseUrl}/$raw';
     }
 
     return ProductDetail(
@@ -245,10 +245,7 @@ class ProductDetail {
 
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
-    return videoUrl!.replaceFirst(
-      ApiConfig.cdnUrl,
-      ApiConfig.baseUrl,
-    );
+    return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
   }
 
   double get effectivePrice {
@@ -376,7 +373,9 @@ class VariantItem {
       id: (json['id'] as num).toInt(),
       label: (json['label'] ?? '').toString(),
       price: (json['price'] as num?)?.toDouble() ?? 0,
-      cardPrice: json['card_price'] != null ? (json['card_price'] as num).toDouble() : null,
+      cardPrice: json['card_price'] != null
+          ? (json['card_price'] as num).toDouble()
+          : null,
       stock: (json['stock'] as num?)?.toInt() ?? 0,
       inStock: json['in_stock'] == true,
       slug: (json['slug'] ?? '').toString(),
@@ -426,9 +425,7 @@ class ProductCrossSell {
     String? videoUrl;
     if (json['video_url'] != null && json['video_url'].toString().isNotEmpty) {
       final raw = json['video_url'].toString();
-      videoUrl = raw.startsWith('http')
-          ? raw
-          : '${ApiConfig.baseUrl}/$raw';
+      videoUrl = raw.startsWith('http') ? raw : '${ApiConfig.baseUrl}/$raw';
     }
 
     return ProductCrossSell(
@@ -453,10 +450,7 @@ class ProductCrossSell {
 
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
-    return videoUrl!.replaceFirst(
-      ApiConfig.cdnUrl,
-      ApiConfig.baseUrl,
-    );
+    return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
   }
 
   double get effectivePrice {
@@ -587,7 +581,8 @@ class DeliveryEstimate {
       title: json['title'] ?? '',
       subtitle: json['subtitle'] ?? '',
       city: json['city'] ?? '',
-      providers: (json['providers'] as List<dynamic>?)
+      providers:
+          (json['providers'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],

@@ -54,14 +54,14 @@ class BonusRate {
   }
 
   Map<String, dynamic> toJson() => {
-        'amount': amount,
-        'currency': currency,
-        'decimals': decimals,
-        'symbol': symbol,
-        'formatted': formatted,
-        'label': label,
-        'subunit_label': subunitLabel,
-      };
+    'amount': amount,
+    'currency': currency,
+    'decimals': decimals,
+    'symbol': symbol,
+    'formatted': formatted,
+    'label': label,
+    'subunit_label': subunitLabel,
+  };
 
   /// Fallback, если API не вернул `bonus_rate` (старый бекенд / оффлайн).
   /// Ozon-way: лучше показать «1 бонус = 1 ₽», чем ничего.

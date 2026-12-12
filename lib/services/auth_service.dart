@@ -38,7 +38,12 @@ class AuthService {
   }
 
   // Сохранение состояния входа
-  static Future<void> saveLogin({required int userId, String? name, String? phone, String? email}) async {
+  static Future<void> saveLogin({
+    required int userId,
+    String? name,
+    String? phone,
+    String? email,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('isLoggedIn', true);
     await prefs.setInt('userId', userId);

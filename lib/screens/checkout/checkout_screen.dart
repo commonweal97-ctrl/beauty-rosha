@@ -82,8 +82,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final n = pow(2, zoom).toDouble();
       final tileX = ((center.longitude + 180) / 360 * n).floor();
       final latRad = center.latitude * pi / 180;
-      final tileY =
-          ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n).floor();
+      final tileY = ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n)
+          .floor();
 
       for (int dx = -2; dx <= 2; dx++) {
         for (int dy = -2; dy <= 2; dy++) {
@@ -100,10 +100,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     }
   }
 
-  void _updateDeliveryMethodForCity(
-    CheckoutProvider checkout,
-    String city,
-  ) {
+  void _updateDeliveryMethodForCity(CheckoutProvider checkout, String city) {
     final methods = _getLocalMethods(city);
     if (methods.isEmpty) return;
 
@@ -116,16 +113,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Future<void> _onCitySelected(String city, String country) async {
     final checkout = context.read<CheckoutProvider>();
 
-    final deselectResult = await ApiService.post(
-      '/api/pickup/deselect',
-      {'keep_method': true},
-    );
+    final deselectResult = await ApiService.post('/api/pickup/deselect', {
+      'keep_method': true,
+    });
 
     if (deselectResult.isFailure) {
       AppLogger.warning(
         _logTag,
         'deselect pickup failed: '
-            '${deselectResult.errorOrNull?.message}',
+        '${deselectResult.errorOrNull?.message}',
       );
     }
 
@@ -141,11 +137,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final data = result.valueOrNull?['data'];
       final methodsRaw = data is Map ? data['methods'] : null;
       if (methodsRaw is List) {
-        final methods =
-            methodsRaw.whereType<String>().toList(growable: false);
+        final methods = methodsRaw.whereType<String>().toList(growable: false);
         if (methods.isNotEmpty) {
           HapticService.light();
-      checkout.setDeliveryMethod(methods.first);
+          checkout.setDeliveryMethod(methods.first);
         }
       }
     } else {
@@ -171,9 +166,23 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       return ['pickup-store', 'courier'];
     }
     const oblast = [
-      'почеп', 'погар', 'унеча', 'дятьково', 'сельцо', 'фокино',
-      'клинцы', 'новозыбков', 'стародуб', 'трубчевск', 'карачев',
-      'жуковка', 'сураж', 'мглин', 'суземка', 'комаричи', 'навля',
+      'почеп',
+      'погар',
+      'унеча',
+      'дятьково',
+      'сельцо',
+      'фокино',
+      'клинцы',
+      'новозыбков',
+      'стародуб',
+      'трубчевск',
+      'карачев',
+      'жуковка',
+      'сураж',
+      'мглин',
+      'суземка',
+      'комаричи',
+      'навля',
       'выгоничи',
     ];
     if (oblast.any((c) => lower.contains(c))) {
@@ -263,8 +272,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius:
-                  BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
@@ -336,5 +344,4 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
     );
   }
-
 }

@@ -14,9 +14,7 @@ class BonusLogoIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _BonusLogoPainter(color: c),
-      ),
+      child: CustomPaint(painter: _BonusLogoPainter(color: c)),
     );
   }
 }

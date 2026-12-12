@@ -1087,10 +1087,7 @@ class _MessageBubble extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(18)),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 250),
-          child: AspectRatio(
-            aspectRatio: 3 / 2,
-            child: imageWidget,
-          ),
+          child: AspectRatio(aspectRatio: 3 / 2, child: imageWidget),
         ),
       ),
     );
