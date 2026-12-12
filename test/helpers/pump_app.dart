@@ -348,3 +348,35 @@ Widget pumpSecurity(Widget child, {FakeAuth? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// WishlistScreen: wishlist/cart/auth/currency фейки.
+Widget pumpWishlist(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// WaitlistScreen: waitlist/cart/auth/currency фейки.
+Widget pumpWaitlist(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<WaitlistProvider>.value(value: FakeWaitlist()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+    ],
+    child: pumpApp(child),
+  );
+}

@@ -149,6 +149,11 @@ class FakeWishlist extends WishlistProvider {
   Future<void> toggle(int productId) async {
     wishlistToggles.add(productId);
   }
+  int loadCountCalls = 0;
+  @override
+  Future<void> loadCount() async {
+    loadCountCalls++;
+  }
 }
 
 class FakeNotification extends NotificationProvider {
