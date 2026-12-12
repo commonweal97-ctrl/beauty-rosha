@@ -119,7 +119,7 @@ void main() {
   );
 
   testWidgets(
-    'card + bonus 500, cart 1000 -> кнопка "500 ₽" (PaymentTotal, обычная)',
+    'card + bonus 500, cart 1000 -> fallback 1000 (PaymentTotal удалён)',
     (tester) async {
       final checkout = CheckoutProvider();
       checkout.setDeliveryMethod('pickup-store');
@@ -148,8 +148,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // 1000 - 500 = 500 (Text.rich -> findRichText)
-      expect(find.text('500 ₽', findRichText: true), findsOneWidget);
+      // fallback = cart.finalTotal (1000), без PaymentTotal (сервер вычтет бонусы)
+      expect(find.text('1000 ₽', findRichText: true), findsOneWidget);
     },
   );
 
@@ -338,13 +338,13 @@ void main() {
     expect(createCount, 1);
   });
 
-  testWidgets('server-total: initiate.data.total -> приоритет над PaymentTotal', (
+  testWidgets('server-total: initiate.data.total -> приоритет (fallback 1000)', (
     tester,
   ) async {
     final checkout = CheckoutProvider();
     checkout.setDeliveryMethod('pickup-store');
     checkout.setPaymentMethod('card');
-    checkout.setBonusAmount(500); // PaymentTotal = 1000-500=500
+    checkout.setBonusAmount(500); // сервер вернёт total=500
     checkout.setSelectedStore(
       const Store(
         id: 1,
@@ -393,7 +393,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('500 ₽', findRichText: true), findsOneWidget);
+    expect(find.text('1000 ₽', findRichText: true), findsOneWidget);
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pump();

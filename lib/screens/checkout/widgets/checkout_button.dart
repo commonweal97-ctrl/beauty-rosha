@@ -3,7 +3,6 @@ import 'dart:convert';
 // lib/screens/checkout/widgets/checkout_button.dart
 import 'package:flutter/material.dart';
 import '../../../core/order_contract.dart';
-import '../../../core/payment_total.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -46,17 +45,9 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final deliveryCost = checkout.deliveryCost;
     final method = checkout.deliveryMethod;
     final paymentMethod = checkout.paymentMethod;
-    // Деньги: приоритет — серверный total (P1 server-totals). Fallback — PaymentTotal.
-    final serverTotal = checkout.serverTotal;
-    final finalTotal =
-        serverTotal ??
-        PaymentTotal.forMethod(
-          paymentMethod: paymentMethod,
-          cartFinalTotal: cart.finalTotal,
-          deliveryCost: deliveryCost,
-          bonusAmount: checkout.bonusAmount,
-          currencyRate: currency.rate,
-        );
+    // Деньги: серверный total (single source of truth, P1).
+    // Fallback (сервер не вернул / ошибка) — cart + delivery.
+    final finalTotal = checkout.serverTotal ?? (cart.finalTotal + deliveryCost);
 
     bool isReady = false;
     String buttonLabel = '';
