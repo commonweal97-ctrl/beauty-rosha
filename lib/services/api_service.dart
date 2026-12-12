@@ -108,6 +108,13 @@ class ApiService {
 
   static http.Client _client = _LoggingHttpClient();
 
+  /// Подмена HTTP-клиента для unit-тестов (MockClient).
+  /// В проде не вызывается — только в тестах.
+  @visibleForTesting
+  static void setClient(http.Client client) {
+    _client = client;
+  }
+
   /// 🔥 Глобальный rate-limiter: не больше N параллельных запросов.
   static String? _cookies;
   static DateTime? _lastCookiePersist;
