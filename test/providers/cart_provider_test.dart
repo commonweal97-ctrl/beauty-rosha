@@ -360,4 +360,49 @@ void main() {
     expect(p.finalTotal, 0.0);
     expect(p.checkedIds, isEmpty);
   });
+
+  test(
+    '20. removeMultiple([1, 2]) → items пуст, totalCount 0, seam вызван',
+    () async {
+      final calls = <List<int>>[];
+      final p = makeProvider(
+        multi: (ids) async {
+          calls.add(ids);
+          return _ok();
+        },
+      );
+      p.addItemFull(product(1), 1);
+      p.addItemFull(product(2), 1);
+      await p.removeMultiple([1, 2]);
+      expect(p.items, isEmpty);
+      expect(p.totalCount, 0);
+      expect(calls, [
+        [1, 2],
+      ]);
+    },
+  );
+
+  test('21. removeMultiple([]) → seam НЕ вызван (guard)', () async {
+    final calls = <List<int>>[];
+    final p = makeProvider(
+      multi: (ids) async {
+        calls.add(ids);
+        return _ok();
+      },
+    );
+    await p.removeMultiple([]);
+    expect(calls, isEmpty);
+  });
+
+  test(
+    '22. removeMultiple: failure seam → локально всё равно чистит',
+    () async {
+      final p = makeProvider(multi: (_) async => _fail());
+      p.addItemFull(product(1), 1);
+      p.addItemFull(product(2), 1);
+      await p.removeMultiple([1, 2]);
+      expect(p.items, isEmpty);
+      expect(p.totalCount, 0);
+    },
+  );
 }

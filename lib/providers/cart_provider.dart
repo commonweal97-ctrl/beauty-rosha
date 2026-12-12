@@ -824,6 +824,7 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> removeMultiple(List<int> productIds) async {
+    if (productIds.isEmpty) return; // guard: пустой список — no-op (Bug-2 fix)
     for (final pid in productIds) {
       _items.remove(pid);
       _details.remove(pid);
