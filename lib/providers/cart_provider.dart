@@ -10,6 +10,7 @@ import '../services/api_service.dart';
 import '../services/cart_service.dart';
 import 'cart/cart_local_storage.dart';
 import 'cart/cart_card_status.dart';
+import 'cart/cart_promotions.dart';
 import '../services/crashlytics_service.dart';
 import '../services/promotion_service.dart';
 import 'auth_provider.dart';
@@ -528,21 +529,8 @@ class CartProvider extends ChangeNotifier {
       quantities[id.toString()] = _items[id] ?? 1;
     }
 
-    final promoResult = await ApiService.post('/api/promotions/cart-by-ids', {
-      'product_ids': ids,
-      'quantities': quantities,
-    });
-
-    if (promoResult.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadPromotions failed: ${promoResult.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final promoData = promoResult.valueOrNull?['data'];
-    if (promoData is! Map) return;
+    final promoData = await CartPromotions.load(ids, quantities);
+    if (promoData == null) return;
 
     final pricesRaw = promoData['prices'];
     final bool isGuest = promoData['is_guest'] ?? false;
