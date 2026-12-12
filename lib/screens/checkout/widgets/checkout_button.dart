@@ -2,6 +2,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 // lib/screens/checkout/widgets/checkout_button.dart
 import 'package:flutter/material.dart';
+import '../../../core/order_contract.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -326,12 +327,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final rawMap = result.valueOrNull is Map
         ? result.valueOrNull as Map
         : const <String, dynamic>{};
-    final nestedData = rawMap['data'] is Map ? rawMap['data'] as Map : null;
-
-    final rawOrderId = nestedData?['order_id'] ?? rawMap['order_id'];
-    final orderId = rawOrderId is int
-        ? rawOrderId
-        : int.tryParse(rawOrderId?.toString() ?? '');
+    final orderId = extractOrderId(rawMap);
     if (orderId == null) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(
@@ -340,10 +336,8 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       return;
     }
 
-    final rawTotal = nestedData?['total'] ?? rawMap['total'];
-    final total = rawTotal is num
-        ? rawTotal.toDouble()
-        : (double.tryParse(rawTotal?.toString() ?? '') ?? 0.0);
+    final total = extractTotal(rawMap) ?? 0.0;
+
 
     await prefs.remove('cached_orders_data');
     await prefs.remove('cached_orders_timestamp');
