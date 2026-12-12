@@ -1,5 +1,6 @@
 // lib/screens/checkout/widgets/payment_methods_block.dart
 import 'package:flutter/material.dart';
+import '../../../core/payment_total.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/checkout_provider.dart';
@@ -139,11 +140,13 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
 
     if (methods.isEmpty) return SizedBox();
 
-    final rawTotal =
-        cart.finalTotal +
-        checkout.deliveryCost -
-        (checkout.bonusAmount * currency.rate);
-    final total = rawTotal < 0 ? 0.0 : rawTotal;
+    final total = PaymentTotal.forMethod(
+      paymentMethod: checkout.paymentMethod,
+      cartFinalTotal: cart.finalTotal,
+      deliveryCost: checkout.deliveryCost,
+      bonusAmount: checkout.bonusAmount,
+      currencyRate: currency.rate,
+    );
     final installments = _calculateInstallments(total);
     final dates = _getPaymentDates();
 
