@@ -1398,14 +1398,14 @@ class _ProfileScreenState extends State<ProfileScreen>
                     children: [
                       Row(children: [
                         Container(
-                            width: 32,
-                            height: 32,
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
                                 color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(10)),
+                                borderRadius: BorderRadius.circular(12)),
                             child: Padding(
-                                padding: const EdgeInsets.all(7),
-                                child: BonusLogoIcon(size: 36))),
+                                padding: const EdgeInsets.all(6),
+                                child: BonusLogoIcon(size: 32))),
                         const Spacer(),
                         Container(
                             padding: const EdgeInsets.symmetric(
