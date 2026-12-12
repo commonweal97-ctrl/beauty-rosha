@@ -109,15 +109,24 @@ void main() async {
     _logTag,
     '[TIMING] ApiService.init: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
   );
+  debugPrint(
+    '[TIMING] T1 после ApiService.init: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
 
   AppLogger.info(
     _logTag,
     '[TIMING] перед appInit: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
   );
+  debugPrint(
+    '[TIMING] T1.5 после AppLogger перед appInit: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
 
   // Не блокируем UI на appInit. Запускаем его в фоне, а runApp
   // вызываем сразу. UI сам дозапросит данные, если init не успел.
   final initCompleter = Completer<Map<String, dynamic>?>();
+  debugPrint(
+    '[TIMING] T1.6 после Completer: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
 
   unawaited(() async {
     try {
@@ -141,9 +150,15 @@ void main() async {
       if (!initCompleter.isCompleted) initCompleter.complete(null);
     }
   }());
+  debugPrint(
+    '[TIMING] T1.7 после unawaited(appInit): ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
 
   // A-3 perf (App Hang): НЕ ждём 1s appInit. 1 микротаск (~0ms) — если
   // appInit уже готов (кэш/быстро) — используем; иначе null → дефолты.
+  debugPrint(
+    '[TIMING] T2 перед initPayload/Completer: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
   Map<String, dynamic>? initPayload;
   try {
     initPayload = await initCompleter.future.timeout(Duration.zero);
@@ -151,12 +166,18 @@ void main() async {
     initPayload = null;
   }
 
+  debugPrint(
+    '[TIMING] T3 после initPayload: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
   final currencyProvider = CurrencyProvider();
 
   // 🔥 Prefetch рекомендаций — стартуем ДО runApp, чтобы данные были готовы
   // к моменту открытия главного экрана.
   final homeRecommendationProvider = HomeRecommendationProvider();
   unawaited(homeRecommendationProvider.loadRecommendations());
+  debugPrint(
+    '[TIMING] T4 после HomeRecommendationProvider+load: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
 
   if (initPayload != null &&
       initPayload['success'] == true &&
@@ -168,6 +189,9 @@ void main() async {
     unawaited(currencyProvider.init());
   }
 
+  debugPrint(
+    '[TIMING] T5 перед Готово: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
+  );
   AppLogger.info(
     _logTag,
     'Готово к запуску '
