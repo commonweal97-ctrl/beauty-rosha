@@ -57,15 +57,19 @@ void main() {
 
   test('4. original_cost_rub -> original_cost -> delivery_cost_rub', () {
     final p1 = PickupPoint.fromJson(<String, dynamic>{
-      'id': 1, 'original_cost_rub': 500, 'original_cost': 999,
+      'id': 1,
+      'original_cost_rub': 500,
+      'original_cost': 999,
     });
     expect(p1.originalCost, 500.0);
     final p2 = PickupPoint.fromJson(<String, dynamic>{
-      'id': 1, 'original_cost': 700,
+      'id': 1,
+      'original_cost': 700,
     });
     expect(p2.originalCost, 700.0);
     final p3 = PickupPoint.fromJson(<String, dynamic>{
-      'id': 1, 'delivery_cost_rub': 250,
+      'id': 1,
+      'delivery_cost_rub': 250,
     });
     expect(p3.originalCost, 250.0);
   });
@@ -84,7 +88,9 @@ void main() {
 
   test('7. free_threshold_rub приоритетнее free_threshold', () {
     final p = PickupPoint.fromJson(<String, dynamic>{
-      'id': 1, 'free_threshold_rub': 3000, 'free_threshold': 9999,
+      'id': 1,
+      'free_threshold_rub': 3000,
+      'free_threshold': 9999,
     });
     expect(p.freeThreshold, 3000.0);
   });
@@ -96,7 +102,9 @@ void main() {
 
   test('9. lat/lng строкой -> double', () {
     final p = PickupPoint.fromJson(<String, dynamic>{
-      'id': 1, 'lat': '53.5', 'lng': '34.5',
+      'id': 1,
+      'lat': '53.5',
+      'lng': '34.5',
     });
     expect(p.lat, 53.5);
     expect(p.lng, 34.5);

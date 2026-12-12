@@ -58,7 +58,9 @@ class PickupPoint {
       provider: (json['provider'] ?? '').toString(),
       lat: parseDouble(json['lat']),
       lng: parseDouble(json['lng']),
-      deliveryCost: parseDouble(json['delivery_cost_rub'] ?? json['delivery_cost']),
+      deliveryCost: parseDouble(
+        json['delivery_cost_rub'] ?? json['delivery_cost'],
+      ),
       originalCost: parseDouble(
         json['original_cost_rub'] ??
             json['original_cost'] ??
@@ -72,8 +74,8 @@ class PickupPoint {
       freeThreshold: json['free_threshold_rub'] != null
           ? parseDouble(json['free_threshold_rub'])
           : (json['free_threshold'] != null
-              ? parseDouble(json['free_threshold'])
-              : 5000),
+                ? parseDouble(json['free_threshold'])
+                : 5000),
     );
   }
 }

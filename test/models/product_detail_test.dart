@@ -42,7 +42,13 @@ void main() {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{'id': 1, 'price': 100, 'stock': 1},
       'cross_sells': <dynamic>[
-        <String, dynamic>{'id': 10, 'name': 'A', 'slug': 'a', 'price': 200, 'stock': 2},
+        <String, dynamic>{
+          'id': 10,
+          'name': 'A',
+          'slug': 'a',
+          'price': 200,
+          'stock': 2,
+        },
       ],
     });
     expect(d.crossSells.length, 1);
@@ -53,7 +59,13 @@ void main() {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{'id': 1, 'price': 100, 'stock': 1},
       'upsells': <dynamic>[
-        <String, dynamic>{'id': 20, 'name': 'U', 'slug': 'u', 'price': 50, 'stock': 1},
+        <String, dynamic>{
+          'id': 20,
+          'name': 'U',
+          'slug': 'u',
+          'price': 50,
+          'stock': 1,
+        },
       ],
     });
     expect(d.upsells.length, 1);
@@ -63,10 +75,19 @@ void main() {
   test('5. variants + variant_group из product', () {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{
-        'id': 1, 'price': 100, 'stock': 1,
+        'id': 1,
+        'price': 100,
+        'stock': 1,
         'variant_group': 'color',
         'variants': <dynamic>[
-          <String, dynamic>{'id': 2, 'label': 'Red', 'price': 100, 'stock': 1, 'slug': 'red', 'name': 'Red'},
+          <String, dynamic>{
+            'id': 2,
+            'label': 'Red',
+            'price': 100,
+            'stock': 1,
+            'slug': 'red',
+            'name': 'Red',
+          },
         ],
       },
     });
@@ -79,7 +100,12 @@ void main() {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{'id': 1, 'price': 100, 'stock': 1},
       'reviews': <dynamic>[
-        <String, dynamic>{'id': 5, 'rating': 5, 'user_name': 'Иван', 'created_at': '2026-12-01'},
+        <String, dynamic>{
+          'id': 5,
+          'rating': 5,
+          'user_name': 'Иван',
+          'created_at': '2026-12-01',
+        },
       ],
     });
     expect(d.reviews.length, 1);
@@ -101,7 +127,12 @@ void main() {
   test('8. delivery из data', () {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{'id': 1, 'price': 100, 'stock': 1},
-      'delivery': <String, dynamic>{'title': 'Курьер', 'subtitle': '1-2 дня', 'city': 'Москва', 'providers': <dynamic>['cdek']},
+      'delivery': <String, dynamic>{
+        'title': 'Курьер',
+        'subtitle': '1-2 дня',
+        'city': 'Москва',
+        'providers': <dynamic>['cdek'],
+      },
     });
     expect(d.delivery, isNotNull);
     expect(d.delivery?.title, 'Курьер');
@@ -112,7 +143,9 @@ void main() {
   test('9. gallery JSON-строкой -> List', () {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{
-        'id': 1, 'price': 100, 'stock': 1,
+        'id': 1,
+        'price': 100,
+        'stock': 1,
         'gallery': '["a.webp","b.webp"]',
       },
     });
@@ -121,7 +154,12 @@ void main() {
 
   test('10. video_url относительный -> baseUrl + path', () {
     final d = ProductDetail.fromJson(<String, dynamic>{
-      'product': <String, dynamic>{'id': 1, 'price': 100, 'stock': 1, 'video_url': 'v.mp4'},
+      'product': <String, dynamic>{
+        'id': 1,
+        'price': 100,
+        'stock': 1,
+        'video_url': 'v.mp4',
+      },
     });
     expect(d.videoUrl, '${ApiConfig.baseUrl}/v.mp4');
   });
@@ -140,7 +178,12 @@ void main() {
 
   test('12. hasSale/effectivePrice/salePercent', () {
     final d = ProductDetail.fromJson(<String, dynamic>{
-      'product': <String, dynamic>{'id': 1, 'price': 1000, 'sale_price': 800, 'stock': 1},
+      'product': <String, dynamic>{
+        'id': 1,
+        'price': 1000,
+        'sale_price': 800,
+        'stock': 1,
+      },
     });
     expect(d.hasSale, isTrue);
     expect(d.effectivePrice, 800);

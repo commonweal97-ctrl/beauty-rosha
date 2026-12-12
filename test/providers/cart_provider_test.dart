@@ -293,14 +293,16 @@ void main() {
   // ===== F-3h: _loadPromotions (деньги: total/promo/card/free) =====
 
   test('16. recalculateLocal: promotion total/promoDiscount', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/promotions/cart-by-ids') {
-        return jsonResp(
-          '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1200,"promo_discount":200,"first_order_discount":0,"final_total":1000,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
-        );
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          return jsonResp(
+            '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1200,"promo_discount":200,"first_order_discount":0,"final_total":1000,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     p.addItemFull(product(1, stock: 10), 2);
     p.recalculateLocal({1});
@@ -312,14 +314,16 @@ void main() {
   });
 
   test('17. recalculateLocal: has_card + card_discount', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/promotions/cart-by-ids') {
-        return jsonResp(
-          '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1000,"promo_discount":0,"first_order_discount":0,"final_total":900,"has_card":true,"card_discount":100,"free_items":[],"promo_products":[]}}',
-        );
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          return jsonResp(
+            '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1000,"promo_discount":0,"first_order_discount":0,"final_total":900,"has_card":true,"card_discount":100,"free_items":[],"promo_products":[]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     p.addItemFull(product(1, stock: 10), 1);
     p.recalculateLocal({1});
@@ -329,14 +333,16 @@ void main() {
   });
 
   test('18. recalculateLocal: free_items -> freeItemsMap', () async {
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/promotions/cart-by-ids') {
-        return jsonResp(
-          '{"data":{"prices":{},"is_guest":false,"total_price":0,"total_old_price":0,"promo_discount":0,"first_order_discount":0,"final_total":0,"has_card":false,"card_discount":0,"free_items":[{"product_id":5},{"product_id":5},{"product_id":6}],"promo_products":[]}}',
-        );
-      }
-      return jsonResp('{"success":true,"data":{}}');
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          return jsonResp(
+            '{"data":{"prices":{},"is_guest":false,"total_price":0,"total_old_price":0,"promo_discount":0,"first_order_discount":0,"final_total":0,"has_card":false,"card_discount":0,"free_items":[{"product_id":5},{"product_id":5},{"product_id":6}],"promo_products":[]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
     final p = makeProvider();
     p.addItemFull(product(1, stock: 10), 1);
     p.recalculateLocal({1});
