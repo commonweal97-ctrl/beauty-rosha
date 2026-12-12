@@ -8,6 +8,8 @@ import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/providers/rateable_provider.dart';
 
 /// Фейк CartProvider для widget-тестов (деньги: детерминированный finalTotal).
 class FakeCart extends CartProvider {
@@ -147,4 +149,13 @@ class FakeCity extends CityProvider {
   /// no-op: loadDeliveryInfo не должен ходить в сеть.
   @override
   Future<void> loadDeliveryInfo() async {}
+}
+
+/// Фейк SearchProvider для CatalogScreen (без сети/prefs).
+class FakeSearch extends SearchProvider {}
+
+/// Фейк RateableProvider (ProductCard читает через Consumer2): без сети.
+class FakeRateable extends RateableProvider {
+  @override
+  bool canRate(int productId) => false;
 }

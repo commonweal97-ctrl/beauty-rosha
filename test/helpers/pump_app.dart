@@ -1,6 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'fakes.dart';
 
 /// Прод-тема приложения (ThemeExtension AppColors) — как в main.dart.
 /// Виджеты читают context.colors.* через Theme.of(context).extension-AppColors-!,
@@ -18,5 +33,43 @@ Widget pumpApp(Widget child, {AppColors colors = AppColors.light}) {
   return MaterialApp(
     theme: testTheme(colors: colors),
     home: Scaffold(body: child),
+  );
+}
+
+/// CatalogScreen: реальный CatalogProvider + фейки остальных.
+Widget pumpCatalog(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CatalogProvider>(
+        create: (_) => CatalogProvider(),
+      ),
+      ChangeNotifierProvider<SearchProvider>.value(value: FakeSearch()),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<FavoriteBrandsProvider>.value(
+        value: FakeFavoriteBrands(),
+      ),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<HomeRecommendationProvider>(
+        create: (_) => HomeRecommendationProvider(),
+      ),
+      ChangeNotifierProvider<CartProvider>.value(
+        value: FakeCart(0),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
+      ChangeNotifierProvider<NotificationProvider>.value(
+        value: FakeNotification(),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(
+        value: FakeRateable(),
+      ),
+    ],
+    child: pumpApp(child),
   );
 }
