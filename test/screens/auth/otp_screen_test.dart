@@ -29,7 +29,7 @@ http.Client _mock({int verifyStatus = 200, void Function(Uri)? onRequest}) {
     final p = req.url.path;
     if (p == '/api/auth/verify-otp') {
       if (verifyStatus != 200) {
-        return _json({'success': false, 'message': 'Неверный код'}, 200);
+        return _json({'success': false, 'message': 'Неверный код'});
       }
       return _json({
         'success': true,

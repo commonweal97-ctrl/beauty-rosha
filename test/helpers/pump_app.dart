@@ -227,3 +227,15 @@ Widget pumpOtp(Widget child, {FakeAuth? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// RegisterScreen: AuthProvider (нужен для перехода на OtpScreen).
+Widget pumpRegister(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
