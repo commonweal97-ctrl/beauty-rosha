@@ -14,6 +14,7 @@ import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
 
 /// Фейк CartProvider для widget-тестов (деньги: детерминированный finalTotal).
 class FakeCart extends CartProvider {
@@ -211,5 +212,41 @@ class FakeOrderRefresh extends OrderRefreshProvider {
   void notifyOrderChanged() {
     notified++;
     super.notifyOrderChanged();
+  }
+}
+
+/// Фейк CheckoutProvider (без сети; все геттеры с дефолтами).
+class FakeCheckout extends CheckoutProvider {
+  String _dm = 'courier';
+  String _pm = 'card';
+  double _dt = 0;
+  double? _st;
+  int initCalls = 0;
+  final List<double> cartTotals = [];
+  @override
+  void init(int orderId) {
+    initCalls++;
+  }
+  @override
+  String get deliveryMethod => _dm;
+  @override
+  String get paymentMethod => _pm;
+  @override
+  double get deliveryCost => _dt;
+  @override
+  double? get serverTotal => _st;
+  @override
+  void setDeliveryMethod(String method) {
+    _dm = method;
+    notifyListeners();
+  }
+  @override
+  void setPaymentMethod(String method) {
+    _pm = method;
+    notifyListeners();
+  }
+  @override
+  void updateCartTotal(double cartTotal) {
+    cartTotals.add(cartTotal);
   }
 }

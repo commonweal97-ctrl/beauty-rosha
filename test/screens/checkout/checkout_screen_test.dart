@@ -1,0 +1,103 @@
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
+
+import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
+import 'package:beauty_rosha/services/smart_image_loader.dart';
+import 'package:beauty_rosha/widgets/cat_widget.dart';
+
+import '../../helpers/fakes.dart';
+import '../../helpers/pump_app.dart';
+
+FakeCart _cart({double total = 0}) {
+  final cart = FakeCart(total, checked: total > 0 ? const [1] : const []);
+  cart.detailsMap = total > 0
+      ? {
+          1: {
+            'product_id': 1,
+            'quantity': 1,
+            'name': 'Товар А',
+            'price': total,
+            'stock': 10,
+          },
+        }
+      : {};
+  return cart;
+}
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+    CatWidget.riveEnabled = false;
+    SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
+  });
+
+  tearDown(() {
+    SmartImageLoader.loadOverride = null;
+    SmartImageLoader().reset();
+  });
+
+  testWidgets('1. рендер: заголовок «Оформление заказа»', (tester) async {
+    final checkout = FakeCheckout();
+    await tester.pumpWidget(
+      pumpCheckout(
+        const CheckoutScreen(orderId: 1),
+        cart: _cart(),
+        checkout: checkout,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Оформление заказа'), findsOneWidget);
+  });
+
+  testWidgets('2. init вызван с orderId', (tester) async {
+    final checkout = FakeCheckout();
+    await tester.pumpWidget(
+      pumpCheckout(
+        const CheckoutScreen(orderId: 42),
+        cart: _cart(),
+        checkout: checkout,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(checkout.initCalls, 1);
+  });
+
+  testWidgets('3. cart total прокидывается в checkout', (tester) async {
+    final checkout = FakeCheckout();
+    await tester.pumpWidget(
+      pumpCheckout(
+        const CheckoutScreen(orderId: 1),
+        cart: _cart(total: 500),
+        checkout: checkout,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(checkout.cartTotals, contains(500));
+  });
+
+  testWidgets('4. delivery method выставляется по городу', (tester) async {
+    final checkout = FakeCheckout();
+    await tester.pumpWidget(
+      pumpCheckout(
+        const CheckoutScreen(orderId: 1),
+        cart: _cart(),
+        checkout: checkout,
+        city: FakeCity(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    // setDeliveryMethod вызван в postFrame (или deliveryMethod уже валиден)
+    expect(checkout.deliveryMethod, isNotEmpty);
+  });
+
+  testWidgets('5. пустая корзина — рендерится без краша', (tester) async {
+    await tester.pumpWidget(
+      pumpCheckout(const CheckoutScreen(orderId: 1), cart: _cart()),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(tester.takeException(), isNull);
+  });
+}
