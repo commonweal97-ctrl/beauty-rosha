@@ -3,6 +3,7 @@ import 'dart:convert';
 // lib/screens/checkout/widgets/checkout_button.dart
 import 'package:flutter/material.dart';
 import '../../../core/order_contract.dart';
+import '../../../core/payment_total.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,9 +44,17 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final currency = context.watch<CurrencyProvider>();
 
     final deliveryCost = checkout.deliveryCost;
-    final finalTotal = cart.finalTotal + deliveryCost - checkout.bonusAmount;
     final method = checkout.deliveryMethod;
     final paymentMethod = checkout.paymentMethod;
+    // Деньги: кредитные продукты (Сплит/Подели) НЕ принимают бонусы.
+    // Единая точка — PaymentTotal.forMethod (как payment_methods_block:143).
+    final finalTotal = PaymentTotal.forMethod(
+      paymentMethod: paymentMethod,
+      cartFinalTotal: cart.finalTotal,
+      deliveryCost: deliveryCost,
+      bonusAmount: checkout.bonusAmount,
+      currencyRate: currency.rate,
+    );
 
     bool isReady = false;
     String buttonLabel = '';

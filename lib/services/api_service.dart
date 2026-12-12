@@ -115,6 +115,9 @@ class ApiService {
     _client = client;
   }
 
+  /// Сброс клиента к дефолтному (тесты: tearDown после setClient(MockClient)).
+  static void resetClient() => _client = _LoggingHttpClient();
+
   /// 🔥 Глобальный rate-limiter: не больше N параллельных запросов.
   static String? _cookies;
   static DateTime? _lastCookiePersist;
