@@ -380,3 +380,37 @@ Widget pumpWaitlist(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// PurchasesScreen: cart/auth/currency/wishlist/bonus фейки.
+Widget pumpPurchases(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// ReviewsScreen: cart/auth/currency/wishlist/bonus фейки.
+Widget pumpReviews(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+    ],
+    child: pumpApp(child),
+  );
+}
