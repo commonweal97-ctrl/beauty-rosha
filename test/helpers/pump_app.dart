@@ -336,3 +336,15 @@ Widget pumpCourier(
     child: pumpApp(child),
   );
 }
+
+/// SecurityScreen: только pumpApp + auth (нет провайдеров в build).
+Widget pumpSecurity(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(isLoggedIn: true),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
