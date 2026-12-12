@@ -5,11 +5,27 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/app_logger.dart';
+import '../core/result.dart';
 import '../services/api_service.dart';
 import '../services/cart_service.dart';
 import '../services/crashlytics_service.dart';
 import '../services/promotion_service.dart';
 import 'auth_provider.dart';
+
+typedef CartFnAdd = Future<Result<Map<String, dynamic>>> Function(
+  int productId, {
+  int quantity,
+});
+typedef CartFnUpdate = Future<Result<Map<String, dynamic>>> Function(
+  int productId,
+  int quantity,
+);
+typedef CartFnRemove = Future<Result<Map<String, dynamic>>> Function(
+  int productId,
+);
+typedef CartFnRemoveMulti = Future<Result<Map<String, dynamic>>> Function(
+  List<int> ids,
+);
 
 class CartProvider extends ChangeNotifier {
   static const _logTag = 'CartProvider';
@@ -20,6 +36,10 @@ class CartProvider extends ChangeNotifier {
   bool _fullyLoaded = false;
   bool _disposed = false;
   bool _authListenerAdded = false;
+  final CartFnAdd _addToCartFn;
+  final CartFnUpdate _updateQuantityFn;
+  final CartFnRemove _removeFromCartFn;
+  final CartFnRemoveMulti _removeMultipleFn;
 
   double _totalPrice = 0;
   double _totalOldPrice = 0;
@@ -76,7 +96,15 @@ class CartProvider extends ChangeNotifier {
 
   static const String _localCartKey = 'guest_cart_items';
 
-  CartProvider() {
+  CartProvider({
+    CartFnAdd? addToCartFn,
+    CartFnUpdate? updateQuantityFn,
+    CartFnRemove? removeFromCartFn,
+    CartFnRemoveMulti? removeMultipleFn,
+  })  : _addToCartFn = addToCartFn ?? CartService.addToCart,
+        _updateQuantityFn = updateQuantityFn ?? CartService.updateQuantity,
+        _removeFromCartFn = removeFromCartFn ?? CartService.removeFromCart,
+        _removeMultipleFn = removeMultipleFn ?? CartService.removeMultiple {
     _loadLocalCartSync();
   }
 
@@ -649,7 +677,7 @@ class CartProvider extends ChangeNotifier {
 
     CrashlyticsService.log('Added to cart: product $pid, qty $quantity');
 
-    CartService.addToCart(pid, quantity: quantity).then((result) {
+    _addToCartFn(pid, quantity: quantity).then((result) {
       if (result.isFailure) {
         AppLogger.warning(
           _logTag,
@@ -719,7 +747,7 @@ class CartProvider extends ChangeNotifier {
     await _saveToCache();
     notifyListeners();
 
-    CartService.updateQuantity(productId, newQty).then((result) {
+    _updateQuantityFn(productId, newQty).then((result) {
       if (result.isFailure) {
         AppLogger.warning(
           _logTag,
@@ -747,7 +775,7 @@ class CartProvider extends ChangeNotifier {
 
     CrashlyticsService.log('Removed from cart: product $productId');
 
-    CartService.removeFromCart(productId).then((result) {
+    _removeFromCartFn(productId).then((result) {
       if (result.isFailure) {
         AppLogger.warning(
           _logTag,
@@ -787,7 +815,7 @@ class CartProvider extends ChangeNotifier {
     AppLogger.info(_logTag, 'removeItemSilent: $productId');
     notifyListeners();
 
-    final result = await CartService.removeFromCart(productId);
+    final result = await _removeFromCartFn(productId);
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -807,7 +835,7 @@ class CartProvider extends ChangeNotifier {
     await _saveToCache();
     notifyListeners();
 
-    final result = await CartService.removeMultiple(productIds);
+    final result = await _removeMultipleFn(productIds);
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -840,7 +868,7 @@ class CartProvider extends ChangeNotifier {
 
     CrashlyticsService.log('Removed from cart: product $productId');
 
-    CartService.removeFromCart(productId).then((result) {
+    _removeFromCartFn(productId).then((result) {
       if (result.isFailure) {
         AppLogger.warning(
           _logTag,
