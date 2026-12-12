@@ -111,7 +111,6 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
 
     await ApiService.loadCookies();
     if (!mounted) return;
-
     await context.read<BonusProvider>().loadBalance();
     if (!mounted) return;
 

@@ -1,3 +1,6 @@
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
@@ -39,6 +42,30 @@ class FakeCart extends CartProvider {
     _items.remove(productId);
     notifyListeners();
   }
+}
+
+class FakeAuth extends AuthProvider {
+  FakeAuth({this.isLoggedIn = false});
+  @override
+  final bool isLoggedIn;
+}
+
+class FakeBonus extends BonusProvider {
+  FakeBonus({this.balanceValue = 0});
+  final int balanceValue;
+  @override
+  int get balance => balanceValue;
+  @override
+  bool get isLoaded => true;
+  @override
+  Future<void> loadBalance({bool forceRefresh = false}) async {}
+}
+
+class FakeNotification extends NotificationProvider {
+  @override
+  Future<void> loadUnreadCount({bool forceRefresh = false}) async {}
+  @override
+  int get unreadCount => 0;
 }
 
 /// Фейк CurrencyProvider (без prefs/сети): currency/rate/convert.
