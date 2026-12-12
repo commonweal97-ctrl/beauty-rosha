@@ -14,6 +14,7 @@ import '../main_shell.dart';
 import '../product/product_detail_screen.dart';
 import '../../core/app_colors.dart';
 import '../../config/api_config.dart';
+import '../../widgets/bonus_logo_icon.dart';
 
 class ReviewsScreen extends StatefulWidget {
   final int initialTab;
@@ -425,11 +426,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Image.asset(
-                                    'assets/icons/bonus-logo.png',
-                                    width: 14,
-                                    height: 14,
-                                  ),
+                                  BonusLogoIcon(size: 28),
                                   SizedBox(width: 4),
                                   Text(
                                     '+$bonusAmount',
@@ -701,11 +698,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Image.asset(
-                                'assets/icons/bonus-logo.png',
-                                width: 16,
-                                height: 16,
-                              ),
+                              BonusLogoIcon(size: 32),
                               SizedBox(width: 6),
                               Text(
                                 '$maxBonus',

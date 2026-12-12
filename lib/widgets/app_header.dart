@@ -20,6 +20,7 @@ import '../services/api_service.dart';
 import 'bonus_history_popup.dart';
 import 'city_picker.dart';
 import '../core/app_colors.dart';
+import 'bonus_logo_icon.dart';
 
 class AppHeader extends StatefulWidget {
   final double scrollOffset;
@@ -375,14 +376,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                                 mainAxisSize:
                                                     MainAxisSize.min,
                                                 children: [
-                                                  Transform.rotate(
-                                                    angle: -0.15,
-                                                    child: Image.asset(
-                                                      'assets/icons/bonus-logo.png',
-                                                      width: 16,
-                                                      height: 16,
-                                                    ),
-                                                  ),
+                                                  BonusLogoIcon(size: 32),
                                                   const SizedBox(width: 5),
                                                   Flexible(
                                                     child: Text(

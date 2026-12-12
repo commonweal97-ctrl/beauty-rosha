@@ -13,6 +13,7 @@ import '../services/camera_service.dart';
 import '../core/app_colors.dart';
 import '../widgets/common/apple_snackbar.dart';
 import '../config/api_config.dart';
+import 'bonus_logo_icon.dart';
 
 class RateProductSheet extends StatefulWidget {
   final Map<String, dynamic> item;
@@ -609,11 +610,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(
-            'assets/icons/bonus-logo.png',
-            width: 14,
-            height: 14,
-          ),
+          BonusLogoIcon(size: 28),
           SizedBox(width: 4),
           Text(
             '+$bonus бонусов',

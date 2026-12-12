@@ -52,6 +52,7 @@ import 'viewed_products_screen.dart';
 import 'waitlist_screen.dart';
 import 'wishlist_screen.dart';
 import '../../core/app_colors.dart';
+import '../../widgets/bonus_logo_icon.dart';
 
 /// Общий таймаут на всю операцию загрузки профиля.
 const Duration _kProfileLoadTimeout = Duration(seconds: 15);
@@ -1404,10 +1405,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                                 borderRadius: BorderRadius.circular(10)),
                             child: Padding(
                                 padding: const EdgeInsets.all(7),
-                                child: Image.asset(
-                                    'assets/icons/bonus-logo.png',
-                                    width: 18,
-                                    height: 18))),
+                                child: BonusLogoIcon(size: 36))),
                         const Spacer(),
                         Container(
                             padding: const EdgeInsets.symmetric(

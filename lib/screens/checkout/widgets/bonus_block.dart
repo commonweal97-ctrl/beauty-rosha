@@ -10,6 +10,7 @@ import '../../../providers/currency_provider.dart';
 import '../../../core/bonus_rate.dart';
 import '../../../services/api_service.dart';
 import '../../../core/app_colors.dart';
+import '../../../widgets/bonus_logo_icon.dart';
 
 class BonusBlock extends StatefulWidget {
   const BonusBlock({super.key});
@@ -478,14 +479,7 @@ class _BonusBlockState extends State<BonusBlock> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  Transform.rotate(
-                    angle: -0.15,
-                    child: Image.asset(
-                      'assets/icons/bonus-logo.png',
-                      width: 20,
-                      height: 20,
-                    ),
-                  ),
+                  BonusLogoIcon(size: 40),
                   SizedBox(width: 10),
                   Expanded(
                     child: Column(
