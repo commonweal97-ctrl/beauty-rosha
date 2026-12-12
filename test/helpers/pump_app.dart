@@ -44,9 +44,7 @@ Widget pumpApp(Widget child, {AppColors colors = AppColors.light}) {
 Widget pumpCatalog(Widget child) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<CatalogProvider>(
-        create: (_) => CatalogProvider(),
-      ),
+      ChangeNotifierProvider<CatalogProvider>(create: (_) => CatalogProvider()),
       ChangeNotifierProvider<SearchProvider>.value(value: FakeSearch()),
       ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
       ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
@@ -60,9 +58,7 @@ Widget pumpCatalog(Widget child) {
       ChangeNotifierProvider<HomeRecommendationProvider>(
         create: (_) => HomeRecommendationProvider(),
       ),
-      ChangeNotifierProvider<CartProvider>.value(
-        value: FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
       ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
       ChangeNotifierProvider<SupportBadgeProvider>.value(
         value: FakeSupportBadge(),
@@ -70,9 +66,7 @@ Widget pumpCatalog(Widget child) {
       ChangeNotifierProvider<NotificationProvider>.value(
         value: FakeNotification(),
       ),
-      ChangeNotifierProvider<RateableProvider>.value(
-        value: FakeRateable(),
-      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
     ],
     child: pumpApp(child),
   );
@@ -87,17 +81,31 @@ Widget pumpProfile(Widget child, {AuthProvider? auth}) {
       ),
       ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
       ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
-      ChangeNotifierProvider<FavoriteBrandsProvider>.value(value: FakeFavoriteBrands()),
-      ChangeNotifierProvider<NotificationProvider>.value(value: FakeNotification()),
-      ChangeNotifierProvider<SupportBadgeProvider>.value(value: FakeSupportBadge()),
+      ChangeNotifierProvider<FavoriteBrandsProvider>.value(
+        value: FakeFavoriteBrands(),
+      ),
+      ChangeNotifierProvider<NotificationProvider>.value(
+        value: FakeNotification(),
+      ),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
       ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
-      ChangeNotifierProvider<CurrencyProvider>.value(value: FakeCurrency('RUB', 1)),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
       ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
       ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
-      ChangeNotifierProvider<ProfileRefreshProvider>.value(value: FakeProfileRefresh()),
-      ChangeNotifierProvider<ProfileRecommendationProvider>.value(value: FakeProfileRecommendation()),
+      ChangeNotifierProvider<ProfileRefreshProvider>.value(
+        value: FakeProfileRefresh(),
+      ),
+      ChangeNotifierProvider<ProfileRecommendationProvider>.value(
+        value: FakeProfileRecommendation(),
+      ),
       ChangeNotifierProvider<WaitlistProvider>.value(value: FakeWaitlist()),
-      ChangeNotifierProvider<OrderRefreshProvider>.value(value: FakeOrderRefresh()),
+      ChangeNotifierProvider<OrderRefreshProvider>.value(
+        value: FakeOrderRefresh(),
+      ),
     ],
     child: pumpApp(child),
   );
@@ -118,9 +126,7 @@ Widget pumpProductCard(
       ChangeNotifierProvider<WishlistProvider>.value(
         value: wishlist ?? FakeWishlist(),
       ),
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
       ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
       ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
       ChangeNotifierProvider<CurrencyProvider>.value(
@@ -132,19 +138,11 @@ Widget pumpProductCard(
 }
 
 /// CartScreen: cart/city/currency/auth/wishlist фейки.
-Widget pumpCartScreen(
-  Widget child, {
-  FakeCart? cart,
-  FakeCity? city,
-}) {
+Widget pumpCartScreen(Widget child, {FakeCart? cart, FakeCity? city}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
-      ChangeNotifierProvider<CityProvider>.value(
-        value: city ?? FakeCity(),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
+      ChangeNotifierProvider<CityProvider>.value(value: city ?? FakeCity()),
       ChangeNotifierProvider<AuthProvider>.value(
         value: FakeAuth(isLoggedIn: true),
       ),
@@ -168,15 +166,11 @@ Widget pumpCheckout(
 }) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<CartProvider>.value(
-        value: cart ?? FakeCart(0),
-      ),
+      ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
       ChangeNotifierProvider<CheckoutProvider>.value(
         value: checkout ?? FakeCheckout(),
       ),
-      ChangeNotifierProvider<CityProvider>.value(
-        value: city ?? FakeCity(),
-      ),
+      ChangeNotifierProvider<CityProvider>.value(value: city ?? FakeCity()),
       ChangeNotifierProvider<CurrencyProvider>.value(
         value: FakeCurrency('RUB', 1),
       ),
@@ -186,7 +180,9 @@ Widget pumpCheckout(
       ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
       ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
       ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
-      ChangeNotifierProvider<OrderRefreshProvider>.value(value: FakeOrderRefresh()),
+      ChangeNotifierProvider<OrderRefreshProvider>.value(
+        value: FakeOrderRefresh(),
+      ),
     ],
     child: pumpApp(child),
   );
@@ -208,9 +204,7 @@ Widget pumpOrders(Widget child, {FakeOrderRefresh? orderRefresh}) {
 Widget pumpLogin(Widget child, {FakeAuth? auth}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? FakeAuth(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? FakeAuth()),
     ],
     child: pumpApp(child),
   );
@@ -220,9 +214,7 @@ Widget pumpLogin(Widget child, {FakeAuth? auth}) {
 Widget pumpOtp(Widget child, {FakeAuth? auth}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? FakeAuth(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? FakeAuth()),
     ],
     child: pumpApp(child),
   );
@@ -232,9 +224,7 @@ Widget pumpOtp(Widget child, {FakeAuth? auth}) {
 Widget pumpRegister(Widget child, {FakeAuth? auth}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? FakeAuth(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? FakeAuth()),
     ],
     child: pumpApp(child),
   );

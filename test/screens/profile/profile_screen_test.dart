@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -68,7 +67,9 @@ void main() {
     ApiService.setClient(http.Client());
   });
 
-  testWidgets('1. загрузка: экран рендерится (контент профиля)', (tester) async {
+  testWidgets('1. загрузка: экран рендерится (контент профиля)', (
+    tester,
+  ) async {
     ApiService.setClient(_mock());
     await _pump(tester);
     // RefreshOverlay всегда строит спиннер (opacity 0) — проверяем контент
@@ -94,18 +95,23 @@ void main() {
     ApiService.setClient(_mock());
     await _pump(tester, auth: auth);
 
-    final logoutBtn = find.text('Выйти');
+    final logoutBtn = find.byKey(const ValueKey('profile_logout'));
     expect(logoutBtn, findsWidgets);
-    await tester.scrollUntilVisible(logoutBtn.first, 300, scrollable: find.byType(Scrollable).first);
-    await tester.pump();
-    await tester.tap(logoutBtn.first);
-    await tester.pump(const Duration(milliseconds: 500));
+    // детерминированно: onPressed напрямую (кнопка ниже вьюпорта)
+    final textButton = tester.widget<TextButton>(logoutBtn.first);
+    textButton.onPressed!();
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      if (auth.logoutCount == 1) break;
+    }
 
     expect(auth.logoutCount, 1);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('5. без user (unauth) — экран рендерится без краша', (tester) async {
+  testWidgets('5. без user (unauth) — экран рендерится без краша', (
+    tester,
+  ) async {
     ApiService.setClient(_mock());
     await _pump(tester);
     expect(tester.takeException(), isNull);

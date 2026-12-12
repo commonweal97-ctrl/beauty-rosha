@@ -1879,6 +1879,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       child: SizedBox(
         width: double.infinity,
         child: TextButton(
+          key: const ValueKey('profile_logout'),
           onPressed: () async {
             await context.read<AuthProvider>().logout();
             if (!mounted) return;

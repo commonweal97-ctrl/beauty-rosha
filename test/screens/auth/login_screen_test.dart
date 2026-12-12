@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -82,9 +81,9 @@ void main() {
     // local_auth плагин: в тестах отвечаем false (иначе hasBiometrics висит)
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/local_auth'),
-      (call) async => false,
-    );
+          const MethodChannel('plugins.flutter.io/local_auth'),
+          (call) async => false,
+        );
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
     CatWidget.riveEnabled = false;
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
@@ -108,7 +107,9 @@ void main() {
     ApiService.setClient(_mock());
     await _pump(tester);
     await _switchToEmail(tester);
-    final btn = tester.widget<ElevatedButton>(find.byType(ElevatedButton).first);
+    final btn = tester.widget<ElevatedButton>(
+      find.byType(ElevatedButton).first,
+    );
     expect(btn.onPressed, isNull);
   });
 
@@ -136,41 +137,41 @@ void main() {
 
   testWidgets('5. exists=true -> sendOtp -> OtpScreen', (tester) async {
     var otpSent = false;
-    ApiService.setClient(MockClient((req) async {
-      final p = req.url.path;
-      if (p == '/api/auth/check-user') {
-        return _json({
-          'success': true,
-          'data': {'exists': true, 'user_id': 1},
-        });
-      }
-      if (p == '/api/auth/check') {
-        return _json({
-          'success': true,
-          'data': {
-            'user_email': 'test@mail.ru',
-            'has_email': true,
-            'user_name': 'Test',
-            'methods': {'pin': false},
-          },
-        });
-      }
-      if (p == '/api/auth/send-otp') {
-        otpSent = true;
-        return _json({
-          'success': true,
-          'data': {'ok': true},
-        });
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        final p = req.url.path;
+        if (p == '/api/auth/check-user') {
+          return _json({
+            'success': true,
+            'data': {'exists': true, 'user_id': 1},
+          });
+        }
+        if (p == '/api/auth/check') {
+          return _json({
+            'success': true,
+            'data': {
+              'user_email': 'test@mail.ru',
+              'has_email': true,
+              'user_name': 'Test',
+              'methods': {'pin': false},
+            },
+          });
+        }
+        if (p == '/api/auth/send-otp') {
+          otpSent = true;
+          return _json({
+            'success': true,
+            'data': {'ok': true},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await _pump(tester);
     await _switchToEmail(tester);
     await _enterEmail(tester, 'test@mail.ru');
     await tester.pump(const Duration(milliseconds: 200));
-    final btn = tester.widget<ElevatedButton>(
-      find.byType(ElevatedButton).last,
-    );
+    final btn = tester.widget<ElevatedButton>(find.byType(ElevatedButton).last);
     expect(btn.onPressed, isNotNull, reason: 'кнопка должна быть активна');
     await tester.tap(find.byType(ElevatedButton).last);
     for (var i = 0; i < 10; i++) {

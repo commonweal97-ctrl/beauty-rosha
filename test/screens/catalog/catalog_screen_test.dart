@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -54,16 +53,10 @@ http.Client _mock({
       });
     }
     if (p.contains('/api/categories')) {
-      return _json({
-        'success': true,
-        'data': <dynamic>[],
-      });
+      return _json({'success': true, 'data': <dynamic>[]});
     }
     if (p.contains('/api/brands')) {
-      return _json({
-        'success': true,
-        'data': <dynamic>[],
-      });
+      return _json({'success': true, 'data': <dynamic>[]});
     }
     // прочее (recommendations и т.п.) — пустой успех
     return _json({'success': true, 'data': <dynamic>[]});
@@ -83,10 +76,11 @@ void main() {
   });
 
   testWidgets('1. загрузка: спиннер -> товары', (tester) async {
-    ApiService.setClient(_mock(products: [
-      _product(1, 'Товар А', 100),
-      _product(2, 'Товар Б', 200),
-    ]));
+    ApiService.setClient(
+      _mock(
+        products: [_product(1, 'Товар А', 100), _product(2, 'Товар Б', 200)],
+      ),
+    );
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
     await tester.pump(const Duration(milliseconds: 100));
@@ -97,10 +91,11 @@ void main() {
   });
 
   testWidgets('2. товары рендерятся (имена)', (tester) async {
-    ApiService.setClient(_mock(products: [
-      _product(1, 'Товар А', 100),
-      _product(2, 'Товар Б', 200),
-    ]));
+    ApiService.setClient(
+      _mock(
+        products: [_product(1, 'Товар А', 100), _product(2, 'Товар Б', 200)],
+      ),
+    );
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
     await tester.pump(const Duration(milliseconds: 100));
@@ -136,15 +131,17 @@ void main() {
     tester,
   ) async {
     final sorts = <String>[];
-    ApiService.setClient(_mock(
-      products: [_product(1, 'Товар А', 100)],
-      onRequest: (url) {
-        if (url.path.contains('/api/products')) {
-          final s = url.queryParameters['sort'];
-          if (s != null) sorts.add(s);
-        }
-      },
-    ));
+    ApiService.setClient(
+      _mock(
+        products: [_product(1, 'Товар А', 100)],
+        onRequest: (url) {
+          if (url.path.contains('/api/products')) {
+            final s = url.queryParameters['sort'];
+            if (s != null) sorts.add(s);
+          }
+        },
+      ),
+    );
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
     await tester.pump(const Duration(milliseconds: 100));

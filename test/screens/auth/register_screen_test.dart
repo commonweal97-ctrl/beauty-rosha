@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -37,11 +36,12 @@ http.Client _mock({int registerStatus = 200, void Function(Uri)? onRequest}) {
   });
 }
 
-Future<void> _pump(WidgetTester tester, {String identifier = '+79001234567'}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  String identifier = '+79001234567',
+}) async {
   await tester.pumpWidget(
-    pumpRegister(
-      RegisterScreen(identifier: identifier, type: 'phone'),
-    ),
+    pumpRegister(RegisterScreen(identifier: identifier, type: 'phone')),
   );
   await tester.pump(const Duration(milliseconds: 100));
 }
@@ -67,9 +67,9 @@ void main() {
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/local_auth'),
-      (call) async => false,
-    );
+          const MethodChannel('plugins.flutter.io/local_auth'),
+          (call) async => false,
+        );
     ApiService.clearCache();
   });
 
@@ -129,8 +129,8 @@ void main() {
     );
     if (btn.onPressed != null) {
       await tester.ensureVisible(find.text('Зарегистрироваться').first);
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.tap(find.text('Зарегистрироваться').first);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('Зарегистрироваться').first);
       for (var i = 0; i < 10; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }

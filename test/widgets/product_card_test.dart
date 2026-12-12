@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,9 +44,7 @@ void main() {
   });
 
   testWidgets('1. рендер: название + цена', (tester) async {
-    await tester.pumpWidget(
-      pumpProductCard(_card(_product())),
-    );
+    await tester.pumpWidget(pumpProductCard(_card(_product())));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Товар А'), findsOneWidget);
     expect(find.textContaining('100'), findsWidgets);
@@ -55,9 +52,7 @@ void main() {
 
   testWidgets('2. addToCart -> addItemFull', (tester) async {
     final cart = FakeCart(0);
-    await tester.pumpWidget(
-      pumpProductCard(_card(_product()), cart: cart),
-    );
+    await tester.pumpWidget(pumpProductCard(_card(_product()), cart: cart));
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('pc_cart_1')));
     await tester.pump(const Duration(milliseconds: 100));
@@ -67,10 +62,7 @@ void main() {
   testWidgets('3. out-of-stock -> addToCart no-op', (tester) async {
     final cart = FakeCart(0);
     await tester.pumpWidget(
-      pumpProductCard(
-        _card(_product(stock: 0)),
-        cart: cart,
-      ),
+      pumpProductCard(_card(_product(stock: 0)), cart: cart),
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(cart.addedFull, isEmpty);
@@ -79,10 +71,7 @@ void main() {
   testWidgets('4. вишлист-тап -> toggle', (tester) async {
     final wishlist = FakeWishlist();
     await tester.pumpWidget(
-      pumpProductCard(
-        _card(_product()),
-        wishlist: wishlist,
-      ),
+      pumpProductCard(_card(_product()), wishlist: wishlist),
     );
     await tester.pump(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('pc_wishlist_1')));
@@ -92,9 +81,7 @@ void main() {
 
   testWidgets('5. скидка: зачёркнутая цена', (tester) async {
     await tester.pumpWidget(
-      pumpProductCard(
-        _card(_product(price: 200, salePrice: 150)),
-      ),
+      pumpProductCard(_card(_product(price: 200, salePrice: 150))),
     );
     await tester.pump(const Duration(milliseconds: 100));
     // есть текст с 150 (sale) и 200 (regular, зачёркнут)

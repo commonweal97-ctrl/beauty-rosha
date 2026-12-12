@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -52,10 +51,7 @@ http.Client _mock({int verifyStatus = 200, void Function(Uri)? onRequest}) {
 
 Future<void> _pump(WidgetTester tester, {FakeAuth? auth}) async {
   await tester.pumpWidget(
-    pumpOtp(
-      const OtpScreen(userId: 1, email: 'test@mail.ru'),
-      auth: auth,
-    ),
+    pumpOtp(const OtpScreen(userId: 1, email: 'test@mail.ru'), auth: auth),
   );
   await tester.pump(const Duration(milliseconds: 100));
 }
@@ -76,9 +72,9 @@ void main() {
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/local_auth'),
-      (call) async => false,
-    );
+          const MethodChannel('plugins.flutter.io/local_auth'),
+          (call) async => false,
+        );
     ApiService.clearCache();
   });
 

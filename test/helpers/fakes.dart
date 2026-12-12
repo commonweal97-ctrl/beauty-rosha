@@ -42,7 +42,8 @@ class FakeCart extends CartProvider {
   @override
   bool get loaded => loadedValue;
   @override
-  bool isItemChecked(int productId) => (checked ?? const [1]).contains(productId);
+  bool isItemChecked(int productId) =>
+      (checked ?? const [1]).contains(productId);
   @override
   double get finalTotal => _total;
   @override
@@ -78,6 +79,7 @@ class FakeAuth extends AuthProvider {
   Future<void> logout() async {
     logoutCount++;
   }
+
   @override
   void setLoggedIn(
     bool value, {
@@ -247,6 +249,7 @@ class FakeCheckout extends CheckoutProvider {
   void init(int orderId) {
     initCalls++;
   }
+
   @override
   String get deliveryMethod => _dm;
   @override
@@ -260,11 +263,13 @@ class FakeCheckout extends CheckoutProvider {
     _dm = method;
     notifyListeners();
   }
+
   @override
   void setPaymentMethod(String method) {
     _pm = method;
     notifyListeners();
   }
+
   @override
   void updateCartTotal(double cartTotal) {
     cartTotals.add(cartTotal);
