@@ -1,5 +1,6 @@
 // lib/screens/checkout/widgets/delivery_method_selector.dart
 import 'package:flutter/material.dart';
+import '../../../models/pickup_point.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import '../../../providers/checkout_provider.dart';

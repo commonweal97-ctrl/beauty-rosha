@@ -1,9 +1,9 @@
 // lib/providers/checkout_provider.dart
 import 'package:flutter/material.dart';
+import '../models/pickup_point.dart';
 
 import '../core/app_logger.dart';
 import '../models/store.dart';
-import '../screens/checkout/pickup_map_screen.dart';
 import '../services/api_service.dart';
 import '../services/crashlytics_service.dart';
 

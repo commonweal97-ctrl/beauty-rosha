@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_logger.dart';
+import '../../models/pickup_point.dart';
 import '../../services/geolocation_service.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/city_provider.dart';
@@ -24,67 +25,6 @@ import '../../widgets/common/apple_snackbar.dart';
 // ============================================================
 // МОДЕЛИ
 // ============================================================
-
-class PickupPoint {
-  final String id;
-  final String pointId;
-  final String name;
-  final String address;
-  final String provider;
-  final double lat;
-  final double lng;
-  final double deliveryCost;
-  final double originalCost;
-  final String deliveryDays;
-  final bool isFree;
-  final String schedule;
-  final String phone;
-  final double freeThreshold;
-
-  PickupPoint({
-    required this.id,
-    required this.pointId,
-    required this.name,
-    required this.address,
-    required this.provider,
-    required this.lat,
-    required this.lng,
-    required this.deliveryCost,
-    required this.originalCost,
-    required this.deliveryDays,
-    required this.isFree,
-    this.schedule = '',
-    this.phone = '',
-    this.freeThreshold = 5000,
-  });
-
-  factory PickupPoint.fromJson(Map<String, dynamic> json) {
-    return PickupPoint(
-      id: json['id']?.toString() ?? json['point_id']?.toString() ?? '',
-      pointId: json['point_id']?.toString() ?? json['id']?.toString() ?? '',
-      name: json['name'] ?? json['point_name'] ?? '',
-      address: json['address'] ?? json['point_address'] ?? '',
-      provider: json['provider'] ?? '',
-      lat: (json['lat'] ?? 0).toDouble(),
-      lng: (json['lng'] ?? 0).toDouble(),
-      deliveryCost: (json['delivery_cost_rub'] ?? json['delivery_cost'] ?? 0)
-          .toDouble(),
-      originalCost:
-          (json['original_cost_rub'] ??
-                  json['original_cost'] ??
-                  json['delivery_cost_rub'] ??
-                  0)
-              .toDouble(),
-      deliveryDays: json['delivery_days'] ?? '',
-      isFree: json['is_free'] ?? false,
-      schedule: json['schedule'] ?? '',
-      phone: json['phone'] ?? '',
-      freeThreshold:
-          (json['free_threshold_rub'] ?? json['free_threshold'] ?? 5000)
-              .toDouble(),
-    );
-  }
-}
 
 class PickupCluster {
   final double lat;
