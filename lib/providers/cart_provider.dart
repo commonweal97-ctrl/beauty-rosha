@@ -497,9 +497,8 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> _saveToCache() async {
-    final prefs = await SharedPreferences.getInstance();
     final count = _items.values.fold(0, (sum, qty) => sum + qty);
-    await prefs.setInt('cached_cart_count', count);
+    await CartLocalStorage.saveCount('cached_cart_count', count);
     await _saveLocalCart();
   }
 

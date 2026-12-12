@@ -47,4 +47,9 @@ class CartLocalStorage {
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
   }
+
+  static Future<void> saveCount(String key, int count) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(key, count);
+  }
 }
