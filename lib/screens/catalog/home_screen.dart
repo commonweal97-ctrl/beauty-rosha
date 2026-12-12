@@ -190,8 +190,9 @@ class _HomeScreenState extends State<HomeScreen>
                                       rec.products.length +
                                       (rec.hasMore ? 4 : 0),
                                   itemBuilder: (context, index) {
-                                    if (index >= rec.products.length)
+                                    if (index >= rec.products.length) {
                                       return const ProductCardSkeleton();
+                                    }
                                     return ProductCard(
                                       product: rec.products[index],
                                     );

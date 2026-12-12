@@ -1,0 +1,48 @@
+name: flutter
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+
+      - name: flutter pub get
+        run: flutter pub get
+
+      - name: flutter analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: dart format check
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: flutter test (coverage)
+        run: flutter test --coverage
+
+      - name: coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/lcov.info ]; then
+            echo "=== coverage (lines) ==="
+            awk -F: '/^LF:/{lf+=$2} /^LH:/{lh+=$2} END{if(lf>0) printf "%.1f%% (%d/%d lines)\n", 100*lh/lf, lh, lf; else print "no data"}' coverage/lcov.info
+          fi
+
+      - name: upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/lcov.info
+          if-no-files-found: ignore

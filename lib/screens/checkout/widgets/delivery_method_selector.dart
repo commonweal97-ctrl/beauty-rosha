@@ -90,8 +90,9 @@ class DeliveryMethodSelector extends StatelessWidget {
     if (days % 10 == 1 && days % 100 != 11) return '$days день';
     if (days % 10 >= 2 &&
         days % 10 <= 4 &&
-        (days % 100 < 10 || days % 100 >= 20))
+        (days % 100 < 10 || days % 100 >= 20)) {
       return '$days дня';
+    }
     return '$days дней';
   }
 

@@ -159,8 +159,9 @@ class _FilterScreenState extends State<FilterScreen> {
                       ),
                       fullscreen: true,
                     );
-                    if (picked != null)
+                    if (picked != null) {
                       setState(() => _color = picked.isEmpty ? null : picked);
+                    }
                   },
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),

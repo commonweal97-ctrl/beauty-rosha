@@ -173,22 +173,27 @@ class PhoneInputState extends State<PhoneInput> {
       final d = digits;
       final parts = <String>[];
       parts.add('(${d.substring(0, d.length > 2 ? 2 : d.length)}');
-      if (d.length > 2)
+      if (d.length > 2) {
         parts.add(') ${d.substring(2, d.length > 4 ? 4 : d.length)}');
-      if (d.length > 4)
+      }
+      if (d.length > 4) {
         parts.add('-${d.substring(4, d.length > 6 ? 6 : d.length)}');
-      if (d.length > 6)
+      }
+      if (d.length > 6) {
         parts.add('-${d.substring(6, d.length > 8 ? 8 : d.length)}');
+      }
       if (d.length > 8) parts.add('-${d.substring(8)}');
       return parts.join();
     } else {
       final d = digits;
       final parts = <String>[];
       parts.add('(${d.substring(0, d.length > 3 ? 3 : d.length)}');
-      if (d.length > 3)
+      if (d.length > 3) {
         parts.add(') ${d.substring(3, d.length > 6 ? 6 : d.length)}');
-      if (d.length > 6)
+      }
+      if (d.length > 6) {
         parts.add('-${d.substring(6, d.length > 8 ? 8 : d.length)}');
+      }
       if (d.length > 8) parts.add('-${d.substring(8)}');
       return parts.join();
     }

@@ -509,8 +509,9 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
     final mod10 = count % 10;
     final mod100 = count % 100;
     if (mod10 == 1 && mod100 != 11) return 'оценка';
-    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100))
+    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100)) {
       return 'оценки';
+    }
     return 'оценок';
   }
 
@@ -518,8 +519,9 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
     final mod10 = count % 10;
     final mod100 = count % 100;
     if (mod10 == 1 && mod100 != 11) return 'вопрос';
-    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100))
+    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100)) {
       return 'вопроса';
+    }
     return 'вопросов';
   }
 }

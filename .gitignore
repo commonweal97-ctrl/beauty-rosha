@@ -120,3 +120,4 @@ tests/e2e/
 flutter_01.png
 flutter_*.png
 macos/**/swiftpm/
+coverage/

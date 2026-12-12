@@ -430,13 +430,14 @@ class _MobileMenuState extends State<MobileMenu> {
   }
 
   Widget _buildCategoriesView(double screenWidth, double bottomPadding) {
-    if (_currentCategories.isEmpty)
+    if (_currentCategories.isEmpty) {
       return Center(
         child: Text(
           'Нет категорий',
           style: TextStyle(color: context.colors.textMuted),
         ),
       );
+    }
     final itemWidth = (screenWidth - 32 - 4) / 3;
     final bottomNavHeight = 80.0 + bottomPadding;
 

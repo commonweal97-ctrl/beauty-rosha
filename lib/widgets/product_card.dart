@@ -181,8 +181,9 @@ class _ProductCardState extends State<ProductCard> {
     final mod10 = count % 10;
     final mod100 = count % 100;
     if (mod10 == 1 && mod100 != 11) return 'оценка';
-    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100))
+    if ([2, 3, 4].contains(mod10) && ![12, 13, 14].contains(mod100)) {
       return 'оценки';
+    }
     return 'оценок';
   }
 
@@ -289,8 +290,9 @@ class _ProductCardState extends State<ProductCard> {
                       child: Consumer2<AuthProvider, RateableProvider>(
                         builder: (context, auth, rateable, _) {
                           if (!auth.isLoggedIn) return const SizedBox.shrink();
-                          if (!rateable.canRate(product.id))
+                          if (!rateable.canRate(product.id)) {
                             return const SizedBox.shrink();
+                          }
 
                           return _RateOverlay(
                             product: product,

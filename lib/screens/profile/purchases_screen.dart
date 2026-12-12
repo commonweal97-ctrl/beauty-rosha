@@ -98,19 +98,21 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         _initialLoad = false;
       });
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _isLoading = false;
           _initialLoad = false;
         });
+      }
     }
   }
 
   String _pluralItems(int n) {
     final m10 = n % 10, m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100))
+    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';
+    }
     return 'товаров';
   }
 
@@ -340,8 +342,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                 ),
                                 delegate: SliverChildBuilderDelegate(
                                   (context, index) {
-                                    if (index >= _items.length)
+                                    if (index >= _items.length) {
                                       return const ProductCardSkeleton();
+                                    }
                                     final item = _items[index];
                                     return GestureDetector(
                                       onTap: () => MainShell.push(
