@@ -376,7 +376,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                                 mainAxisSize:
                                                     MainAxisSize.min,
                                                 children: [
-                                                  BonusLogoIcon(size: 32),
+                                                  BonusLogoIcon(size: 20),
                                                   const SizedBox(width: 5),
                                                   Flexible(
                                                     child: Text(
