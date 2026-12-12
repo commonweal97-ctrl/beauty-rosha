@@ -404,8 +404,10 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     context.read<OrderRefreshProvider>().notifyOrderChanged();
 
     if (isPaid) {
-      for (final id in cart.checkedIds.toList()) {
-        cart.removeFromCart(id);
+      // Bug-2: чистим ВСЮ корзину (не только checkedIds) — после оплаты
+      final allIds = cart.items.keys.toList();
+      if (allIds.isNotEmpty) {
+        cart.removeMultiple(allIds);
       }
       Navigator.of(context).popUntil((route) => route.isFirst);
       AppReviewService.recordOrderPlaced();
