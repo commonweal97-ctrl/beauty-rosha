@@ -287,3 +287,29 @@ Widget pumpDelivery(
     child: pumpApp(child),
   );
 }
+
+/// BonusBlock: auth/cart/checkout/currency фейки.
+Widget pumpBonus(
+  Widget child, {
+  FakeAuth? auth,
+  FakeCart? cart,
+  FakeCheckout? checkout,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(isLoggedIn: true),
+      ),
+      ChangeNotifierProvider<CartProvider>.value(
+        value: cart ?? FakeCart(0),
+      ),
+      ChangeNotifierProvider<CheckoutProvider>.value(
+        value: checkout ?? FakeCheckout(),
+      ),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}

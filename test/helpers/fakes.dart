@@ -285,6 +285,12 @@ class FakeCheckout extends CheckoutProvider {
     notifyListeners();
   }
 
+  final List<double> bonusAmounts = [];
+  @override
+  void setBonusAmount(double amount) {
+    bonusAmounts.add(amount);
+    super.setBonusAmount(amount);
+  }
   @override
   void updateCartTotal(double cartTotal) {
     cartTotals.add(cartTotal);
