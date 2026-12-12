@@ -129,3 +129,31 @@ Widget pumpProductCard(
     child: pumpApp(child),
   );
 }
+
+/// CartScreen: cart/city/currency/auth/wishlist фейки.
+Widget pumpCartScreen(
+  Widget child, {
+  FakeCart? cart,
+  FakeCity? city,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CartProvider>.value(
+        value: cart ?? FakeCart(0),
+      ),
+      ChangeNotifierProvider<CityProvider>.value(
+        value: city ?? FakeCity(),
+      ),
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: FakeAuth(isLoggedIn: true),
+      ),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+    ],
+    child: pumpApp(child),
+  );
+}

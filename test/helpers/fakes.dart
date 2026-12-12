@@ -32,16 +32,22 @@ class FakeCart extends CartProvider {
   final Map<int, int> _items;
   final List<int> removed = [];
 
+  Map<int, Map<String, dynamic>> detailsMap = {};
+  bool loadedValue = true;
   @override
   Map<int, int> get items => _items;
+  @override
+  Map<int, Map<String, dynamic>> get details => detailsMap;
+  @override
+  bool get loaded => loadedValue;
+  @override
+  bool isItemChecked(int productId) => (checked ?? const [1]).contains(productId);
   @override
   double get finalTotal => _total;
   @override
   Set<int> get checkedIds => (checked ?? const [1]).toSet();
   @override
   int getQuantity(int productId) => qtys[productId] ?? 0;
-  @override
-  bool get loaded => true;
   @override
   bool get isFullyLoaded => true;
 

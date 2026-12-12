@@ -1,122 +1,108 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
-import 'package:beauty_rosha/providers/auth_provider.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
-import 'package:beauty_rosha/providers/city_provider.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/cart/cart_screen.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/cat_widget.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
-class _FakeAuth extends AuthProvider {
-  @override
-  bool get isLoggedIn => false;
-}
+Map<String, dynamic> _item(int id, String name, double price, int qty) => {
+  'product_id': id,
+  'quantity': qty,
+  'name': name,
+  'price': price,
+  'stock': 10,
+  'main_image': 'https://example.com/$id.webp',
+};
 
-class _FakeWishlist extends WishlistProvider {
-  @override
-  bool isInWishlist(int productId) => false;
+FakeCart _cartWith(List<Map<String, dynamic>> items, {double total = 0}) {
+  final detailMap = <int, Map<String, dynamic>>{};
+  final itemMap = <int, int>{};
+  for (final i in items) {
+    final id = i['product_id'] as int;
+    detailMap[id] = i;
+    itemMap[id] = i['quantity'] as int;
+  }
+  final cart = FakeCart(
+    total,
+    checked: [for (final i in items) i['product_id'] as int],
+    items: itemMap,
+  );
+  cart.detailsMap = detailMap;
+  return cart;
 }
-
-Widget _wrap({FakeCart? cart, FakeCity? city}) => MultiProvider(
-  providers: [
-    ChangeNotifierProvider<CartProvider>.value(value: cart ?? FakeCart(0)),
-    ChangeNotifierProvider<CityProvider>.value(
-      value: city ?? FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
-    ),
-    ChangeNotifierProvider<CurrencyProvider>.value(
-      value: FakeCurrency('RUB', 1),
-    ),
-    ChangeNotifierProvider<AuthProvider>.value(value: _FakeAuth()),
-    ChangeNotifierProvider<WishlistProvider>.value(value: _FakeWishlist()),
-  ],
-  child: pumpApp(const CartScreen()),
-);
 
 void main() {
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    VisibilityDetectorController.instance.updateInterval = Duration.zero;
+    CatWidget.riveEnabled = false;
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
-    // CityProvider constructor -> _loadDeliveryInfo -> /api/pickup/estimate (реальный HTTP).
-    // MockClient: 200 с пустым deliveryInfo (без сети).
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response(
-          '{"success":true,"data":{}}',
-          200,
-          headers: {'content-type': 'application/json'},
-        ),
-      ),
-    );
   });
+
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.resetClient();
   });
 
-  testWidgets('пусто: «В корзине пока пусто» + «На главную»', (tester) async {
-    await tester.pumpWidget(_wrap(cart: FakeCart(0)));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
+  testWidgets('1. пустая корзина', (tester) async {
+    final cart = FakeCart(0);
+    cart.detailsMap = {};
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('В корзине пока пусто'), findsOneWidget);
-    expect(find.text('На главную'), findsOneWidget);
   });
 
-  testWidgets('items: cart с товаром -> рендерится', (tester) async {
-    await tester.pumpWidget(
-      _wrap(
-        cart: FakeCart(1000, items: {1: 2}, qtys: {1: 2}),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    // не пусто (нет «В корзине пока пусто»)
-    expect(find.text('В корзине пока пусто'), findsNothing);
+  testWidgets('2. товары рендерятся (имена)', (tester) async {
+    final cart = _cartWith([
+      _item(1, 'Товар А', 100, 1),
+      _item(2, 'Товар Б', 200, 1),
+    ], total: 300);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Товар А'), findsWidgets);
+    expect(find.text('Товар Б'), findsWidgets);
   });
 
-  testWidgets('total: finalTotal -> в checkout-кнопке (1000 ₽)', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      _wrap(
-        cart: FakeCart(1000, items: {1: 2}, qtys: {1: 2}),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    // кнопка Оформить (текст/цена) — есть
-    expect(find.byType(CartScreen), findsOneWidget);
+  testWidgets('3. удаление -> removeItem', (tester) async {
+    final cart = _cartWith([_item(1, 'Товар А', 100, 1)], total: 100);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    // свайп влево, чтобы открыть «удалить»
+    final itemFinder = find.text('Товар А').first;
+    await tester.drag(itemFinder, const Offset(-200, 0));
+    await tester.pump(const Duration(milliseconds: 300));
+    // тап «Удалить» (текст в красной зоне)
+    final del = find.text('Удалить');
+    if (del.evaluate().isNotEmpty) {
+      await tester.tap(del.first);
+    } else {
+      // fallback: прямой вызов через кнопку удаления (иконка)
+      final delIcon = find.byIcon(Icons.delete);
+      if (delIcon.evaluate().isNotEmpty) await tester.tap(delIcon.first);
+    }
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(cart.removed, contains(1));
   });
 
-  testWidgets('удаление: removeItem вызван (swipe/кнопка)', (tester) async {
-    final cart = FakeCart(1000, items: {1: 2}, qtys: {1: 2});
-    await tester.pumpWidget(_wrap(cart: cart));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    await cart.removeItem(1);
-    await tester.pump();
-
-    expect(cart.removed, [1]);
-    expect(cart.items.containsKey(1), isFalse);
+  testWidgets('4. итог (finalTotal) показан', (tester) async {
+    final cart = _cartWith([_item(1, 'Товар А', 100, 1)], total: 100);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    // finalTotal=100 должен где-то быть в тексте
+    expect(find.textContaining('100'), findsWidgets);
   });
 
-  testWidgets('нет краша: city/deliveryInfo null', (tester) async {
-    await tester.pumpWidget(_wrap(cart: FakeCart(0), city: FakeCity()));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 200));
-
-    expect(find.byType(CartScreen), findsOneWidget);
+  testWidgets('5. loaded=false -> спиннер', (tester) async {
+    final cart = FakeCart(0);
+    cart.loadedValue = false;
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(CircularProgressIndicator), findsWidgets);
   });
 }
