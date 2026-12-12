@@ -37,6 +37,7 @@ import 'providers/bonus_provider.dart';
 import 'providers/theme_provider.dart';
 import 'services/api_service.dart';
 import 'services/flutter_error_service.dart';
+import 'services/rum_service.dart';
 import 'services/image_memory_cache.dart';
 import 'services/cdn_service.dart';
 import 'services/deep_link_handler.dart';
@@ -258,6 +259,12 @@ void main() async {
       options.release = 'beauty_rosha@1.1.76+6210';
     },
     appRunner: () {
+      // G-1 RUM: cold start (до runApp, после первого кадра)
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final elapsed = DateTime.now().difference(appStartTime).inMilliseconds;
+        debugPrint('[RUM] cold_start=${elapsed}ms');
+        RumService.reportStartup(coldStartMs: elapsed);
+      });
       runApp(
         MultiProvider(
           providers: [
