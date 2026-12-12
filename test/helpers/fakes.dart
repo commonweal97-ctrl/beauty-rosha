@@ -10,6 +10,10 @@ import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 
 /// Фейк CartProvider для widget-тестов (деньги: детерминированный finalTotal).
 class FakeCart extends CartProvider {
@@ -61,6 +65,11 @@ class FakeAuth extends AuthProvider {
   FakeAuth({this.isLoggedIn = false});
   @override
   final bool isLoggedIn;
+  int logoutCount = 0;
+  @override
+  Future<void> logout() async {
+    logoutCount++;
+  }
 }
 
 class FakeBonus extends BonusProvider {
@@ -158,4 +167,38 @@ class FakeSearch extends SearchProvider {}
 class FakeRateable extends RateableProvider {
   @override
   bool canRate(int productId) => false;
+}
+
+/// Фейк ProfileRefreshProvider (profile_screen: read().refresh ставит флаг).
+class FakeProfileRefresh extends ProfileRefreshProvider {
+  int refreshCount = 0;
+  @override
+  void requestRefresh() {
+    refreshCount++;
+    super.requestRefresh();
+  }
+}
+
+/// Фейк ProfileRecommendationProvider (без сети).
+class FakeProfileRecommendation extends ProfileRecommendationProvider {
+  @override
+  Future<void> refresh() async {}
+}
+
+/// Фейк WaitlistProvider (без сети).
+class FakeWaitlist extends WaitlistProvider {
+  @override
+  int get count => 0;
+  @override
+  Future<void> loadCount() async {}
+}
+
+/// Фейк OrderRefreshProvider (OrderPreview читает: notifyOrderChanged).
+class FakeOrderRefresh extends OrderRefreshProvider {
+  int notified = 0;
+  @override
+  void notifyOrderChanged() {
+    notified++;
+    super.notifyOrderChanged();
+  }
 }

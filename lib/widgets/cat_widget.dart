@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' as rive;
 
 class CatWidget extends StatefulWidget {
+  /// Rive (нативная FFI) не работает в unit-тестах — тесты ставят false.
+  static bool riveEnabled = true;
   final double size;
   final VoidCallback? onTap;
 
@@ -23,6 +25,7 @@ class _CatWidgetState extends State<CatWidget> {
   }
 
   Future<void> _initRive() async {
+    if (!CatWidget.riveEnabled) return;
     try {
       final file = await rive.File.asset(
         'assets/rive/cat.riv',

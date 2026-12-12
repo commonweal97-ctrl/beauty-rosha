@@ -15,6 +15,9 @@ import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/support_badge_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'fakes.dart';
 
 /// Прод-тема приложения (ThemeExtension AppColors) — как в main.dart.
@@ -69,6 +72,31 @@ Widget pumpCatalog(Widget child) {
       ChangeNotifierProvider<RateableProvider>.value(
         value: FakeRateable(),
       ),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// ProfileScreen: фейки всех провайдеров (без сети/prefs).
+Widget pumpProfile(Widget child, {AuthProvider? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(isLoggedIn: true),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<FavoriteBrandsProvider>.value(value: FakeFavoriteBrands()),
+      ChangeNotifierProvider<NotificationProvider>.value(value: FakeNotification()),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(value: FakeSupportBadge()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<CurrencyProvider>.value(value: FakeCurrency('RUB', 1)),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+      ChangeNotifierProvider<ProfileRefreshProvider>.value(value: FakeProfileRefresh()),
+      ChangeNotifierProvider<ProfileRecommendationProvider>.value(value: FakeProfileRecommendation()),
+      ChangeNotifierProvider<WaitlistProvider>.value(value: FakeWaitlist()),
+      ChangeNotifierProvider<OrderRefreshProvider>.value(value: FakeOrderRefresh()),
     ],
     child: pumpApp(child),
   );
