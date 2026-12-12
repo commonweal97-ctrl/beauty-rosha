@@ -215,3 +215,15 @@ Widget pumpLogin(Widget child, {FakeAuth? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// OtpScreen: auth фейк (проверка setLoggedIn).
+Widget pumpOtp(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}

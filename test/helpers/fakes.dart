@@ -73,9 +73,29 @@ class FakeAuth extends AuthProvider {
   @override
   final bool isLoggedIn;
   int logoutCount = 0;
+  int setLoggedInCount = 0;
   @override
   Future<void> logout() async {
     logoutCount++;
+  }
+  @override
+  void setLoggedIn(
+    bool value, {
+    int? userId,
+    String? name,
+    String? phone,
+    String? email,
+    String? token,
+  }) {
+    setLoggedInCount++;
+    super.setLoggedIn(
+      value,
+      userId: userId,
+      name: name,
+      phone: phone,
+      email: email,
+      token: token,
+    );
   }
 }
 
