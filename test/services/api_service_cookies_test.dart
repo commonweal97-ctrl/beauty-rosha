@@ -32,12 +32,15 @@ void main() {
     expect(ApiService.cookies, '', reason: 'join на пустом map = ""');
   });
 
-  test('loadCookies: saved_cookies "a=1; b=2" → cookies содержит оба', () async {
-    SharedPreferences.setMockInitialValues({'saved_cookies': 'a=1; b=2'});
-    await ApiService.loadCookies();
-    expect(ApiService.cookies, contains('a=1'));
-    expect(ApiService.cookies, contains('b=2'));
-  });
+  test(
+    'loadCookies: saved_cookies "a=1; b=2" → cookies содержит оба',
+    () async {
+      SharedPreferences.setMockInitialValues({'saved_cookies': 'a=1; b=2'});
+      await ApiService.loadCookies();
+      expect(ApiService.cookies, contains('a=1'));
+      expect(ApiService.cookies, contains('b=2'));
+    },
+  );
 
   test('loadCookies: remember_token добавляется в cookies', () async {
     SharedPreferences.setMockInitialValues({'remember_token': 'tok-xyz'});
@@ -61,14 +64,20 @@ void main() {
     expect(ApiService.cookies, contains('csrf_token=abc'));
 
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('saved_cookies'), contains('csrf_token=abc'),
-        reason: 'setCookie → _persistCookies(force:true)');
+    expect(
+      prefs.getString('saved_cookies'),
+      contains('csrf_token=abc'),
+      reason: 'setCookie → _persistCookies(force:true)',
+    );
   });
 
-  test('setCookie: value с "=" внутри (token=abc.def==) сохраняется целиком', () async {
-    await ApiService.setCookie('jwt=abc.def==');
-    expect(ApiService.cookies, contains('jwt=abc.def=='));
-  });
+  test(
+    'setCookie: value с "=" внутри (token=abc.def==) сохраняется целиком',
+    () async {
+      await ApiService.setCookie('jwt=abc.def==');
+      expect(ApiService.cookies, contains('jwt=abc.def=='));
+    },
+  );
 
   test('setCookie: без "=" → no-op (parts.length < 2)', () async {
     await ApiService.setCookie('badcookie');
@@ -77,17 +86,22 @@ void main() {
 
   // ── _saveCookies через _request (set-cookie header) ──────
   test('ответ с set-cookie → cookies обновлён (_saveCookies)', () async {
-    ApiService.setClient(MockClient((_) async {
-      return http.Response.bytes(
-        utf8.encode(jsonEncode({'success': true, 'data': {}})),
-        200,
-        headers: {'set-cookie': 'session_id=s1; Path=/; HttpOnly'},
-      );
-    }));
+    ApiService.setClient(
+      MockClient((_) async {
+        return http.Response.bytes(
+          utf8.encode(jsonEncode({'success': true, 'data': {}})),
+          200,
+          headers: {'set-cookie': 'session_id=s1; Path=/; HttpOnly'},
+        );
+      }),
+    );
 
     await ApiService.get('/api/test/setcookie');
-    expect(ApiService.cookies, contains('session_id=s1'),
-        reason: '_saveCookies парсит set-cookie header');
+    expect(
+      ApiService.cookies,
+      contains('session_id=s1'),
+      reason: '_saveCookies парсит set-cookie header',
+    );
   });
 
   // ── clearSession ─────────────────────────────────────────
@@ -111,8 +125,15 @@ void main() {
     expect(ApiService.cookies, isNull, reason: 'clearSession → _cookies=null');
     final prefs = await SharedPreferences.getInstance();
     for (final k in const [
-      'saved_cookies', 'remember_token', 'isLoggedIn', 'userId',
-      'userName', 'userPhone', 'userEmail', 'fcm_token', 'cached_qr_card',
+      'saved_cookies',
+      'remember_token',
+      'isLoggedIn',
+      'userId',
+      'userName',
+      'userPhone',
+      'userEmail',
+      'fcm_token',
+      'cached_qr_card',
     ]) {
       expect(prefs.getString(k), isNull, reason: 'prefs "$k" удалён');
     }
