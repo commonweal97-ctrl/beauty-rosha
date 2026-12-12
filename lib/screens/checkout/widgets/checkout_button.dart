@@ -201,6 +201,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final checkedIds = cart.checkedIds.toList();
     final initiateResult = await ApiService.post('/api/orders/initiate', {
       'product_ids': checkedIds,
+      'payment_method': checkout.paymentMethod,
     });
 
     if (!mounted) return;
@@ -305,6 +306,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
         final reinitResult = await ApiService.post('/api/orders/initiate', {
           'product_ids': cart.checkedIds.toList(),
           'force_recalc': true,
+          'payment_method': checkout.paymentMethod,
         });
 
         if (!mounted) return;
