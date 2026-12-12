@@ -8,28 +8,9 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/payment_methods_block.dart';
 
 import '../../helpers/pump_app.dart';
+import '../../helpers/fakes.dart';
 
 
-// --- Fakes (деньги: детерминированные значения, без сети/prefs) ---
-
-class _FakeCart extends CartProvider {
-  _FakeCart(this._total);
-  final double _total;
-  @override
-  double get finalTotal => _total;
-}
-
-class _FakeCurrency extends CurrencyProvider {
-  _FakeCurrency(this._code, this._rate);
-  final String _code;
-  final double _rate;
-  @override
-  String get currency => _code;
-  @override
-  double get rate => _rate;
-  @override
-  double convert(double rubAmount) => rubAmount * _rate;
-}
 
 Widget _wrap({
   required CheckoutProvider checkout,
@@ -64,8 +45,8 @@ void main() {
   testWidgets('RUB: card всегда, cod при free delivery', (tester) async {
     await tester.pumpWidget(_wrap(
       checkout: _checkout(deliveryCost: 0),
-      cart: _FakeCart(1000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(1000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
 
@@ -76,8 +57,8 @@ void main() {
   testWidgets('RUB: cod НЕТ при платной доставке', (tester) async {
     await tester.pumpWidget(_wrap(
       checkout: _checkout(deliveryCost: 300),
-      cart: _FakeCart(1000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(1000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
 
@@ -89,8 +70,8 @@ void main() {
     // 30000 — на границе, есть
     await tester.pumpWidget(_wrap(
       checkout: _checkout(deliveryCost: 0),
-      cart: _FakeCart(30000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(30000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Подели'), findsOneWidget);
@@ -98,8 +79,8 @@ void main() {
     // 30001 — нет
     await tester.pumpWidget(_wrap(
       checkout: _checkout(deliveryCost: 0),
-      cart: _FakeCart(30001),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(30001),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Подели'), findsNothing);
@@ -108,16 +89,16 @@ void main() {
   testWidgets('RUB: Сплит есть при total <= 50000, нет при > 50000', (tester) async {
     await tester.pumpWidget(_wrap(
       checkout: _checkout(deliveryCost: 0),
-      cart: _FakeCart(50000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(50000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Сплит'), findsOneWidget);
 
     await tester.pumpWidget(_wrap(
       checkout: _checkout(deliveryCost: 0),
-      cart: _FakeCart(50001),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(50001),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
     expect(find.text('Сплит'), findsNothing);
@@ -126,8 +107,8 @@ void main() {
   testWidgets('BYN: только invoice, нет RUB-методов', (tester) async {
     await tester.pumpWidget(_wrap(
       checkout: _checkout(),
-      cart: _FakeCart(1000),
-      currency: _FakeCurrency('BYN', 3.2),
+      cart: FakeCart(1000),
+      currency: FakeCurrency('BYN', 3.2),
     ));
     await tester.pumpAndSettle();
 
@@ -141,8 +122,8 @@ void main() {
   testWidgets('KZT: только invoice', (tester) async {
     await tester.pumpWidget(_wrap(
       checkout: _checkout(),
-      cart: _FakeCart(1000),
-      currency: _FakeCurrency('KZT', 5.5),
+      cart: FakeCart(1000),
+      currency: FakeCurrency('KZT', 5.5),
     ));
     await tester.pumpAndSettle();
 
@@ -154,8 +135,8 @@ void main() {
     final checkout = _checkout(deliveryCost: 0);
     await tester.pumpWidget(_wrap(
       checkout: checkout,
-      cart: _FakeCart(10000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(10000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
 
@@ -173,8 +154,8 @@ void main() {
     final checkout = _checkout(deliveryCost: 0);
     await tester.pumpWidget(_wrap(
       checkout: checkout,
-      cart: _FakeCart(10000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(10000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
 
@@ -192,8 +173,8 @@ void main() {
     );
     await tester.pumpWidget(_wrap(
       checkout: checkout,
-      cart: _FakeCart(40000),
-      currency: _FakeCurrency('RUB', 1.0),
+      cart: FakeCart(40000),
+      currency: FakeCurrency('RUB', 1.0),
     ));
     await tester.pumpAndSettle();
 
