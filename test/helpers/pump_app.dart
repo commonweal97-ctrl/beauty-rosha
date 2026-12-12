@@ -203,3 +203,15 @@ Widget pumpOrders(Widget child, {FakeOrderRefresh? orderRefresh}) {
     child: pumpApp(child),
   );
 }
+
+/// LoginScreen: auth фейк (без сети/prefs).
+Widget pumpLogin(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
