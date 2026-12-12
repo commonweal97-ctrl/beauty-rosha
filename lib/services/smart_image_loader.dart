@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import '../core/app_logger.dart';
@@ -12,6 +13,24 @@ class SmartImageLoader {
   static final SmartImageLoader _instance = SmartImageLoader._internal();
   factory SmartImageLoader() => _instance;
   SmartImageLoader._internal();
+
+  /// DI seam для тестов: если задан — load() использует его вместо сети/кэша.
+  /// @visibleForTesting
+  @visibleForTesting
+  static Future<void> Function(String url, {int priority})? loadOverride;
+
+  /// Сброс состояния синглтона (тесты): очередь, таймер, completer'ы.
+  @visibleForTesting
+  void reset() {
+    _queueTimer?.cancel();
+    _queueTimer = null;
+    _isProcessing = false;
+    _activeLoads = 0;
+    _queue.clear();
+    _loading.clear();
+    _loaded.clear();
+    _completers.clear();
+  }
 
   // Очередь загрузки с приоритетами
   final List<_ImageTask> _queue = [];
@@ -33,6 +52,10 @@ class SmartImageLoader {
 
   /// Загрузить изображение с приоритетом (0 — высокий, 100 — низкий).
   Future<void> load(String url, {int priority = 50}) async {
+    final override = loadOverride;
+    if (override != null) {
+      return override(url, priority: priority);
+    }
     if (_loaded.contains(url)) return;
 
     final existingCompleter = _completers[url];
@@ -68,7 +91,10 @@ class SmartImageLoader {
       return;
     }
 
-    if (_activeLoads >= maxConcurrent) return;
+    if (_activeLoads >= maxConcurrent) {
+      _queueTimer?.cancel();
+      return;
+    }
 
     final task = _queue.removeAt(0);
     if (_loading.contains(task.url) || _loaded.contains(task.url)) {
@@ -97,6 +123,7 @@ class SmartImageLoader {
       _loading.remove(task.url);
       _activeLoads--;
       _completers.remove(task.url);
+      if (_queue.isNotEmpty) _processQueue();
     }
   }
 

@@ -1,4 +1,6 @@
 // lib/widgets/banner_carousel.dart
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -21,6 +23,7 @@ class BannerCarousel extends StatefulWidget {
 class _BannerCarouselState extends State<BannerCarousel> {
   late PageController _pageController;
   int _currentPage = 0;
+  Timer? _autoScrollTimer;
 
   @override
   void initState() {
@@ -28,21 +31,25 @@ class _BannerCarouselState extends State<BannerCarousel> {
     _pageController = PageController(initialPage: 1);
     _currentPage = 1;
 
-    // 🔥 Предзагрузка всех баннеров (чтобы не мигало при возврате)
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      for (final banner in widget.banners) {
-        final url = banner.fullImageUrl;
-        if (url.isEmpty) continue;
-        precacheImage(
-          CachedNetworkImageProvider(url),
-          context,
-        ).catchError((_) {});
-      }
-    });
+    // 🔥 Предзагрузка баннеров (чтобы не мигало при возврате).
+    // Для 1 баннера не нужна: единственный слайд не «возвращается»,
+    // а precacheImage держит pending image stream (лишняя работа + мешает тестам).
+    if (widget.banners.length > 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final banner in widget.banners) {
+          final url = banner.fullImageUrl;
+          if (url.isEmpty) continue;
+          precacheImage(
+            CachedNetworkImageProvider(url),
+            context,
+          ).catchError((_) {});
+        }
+      });
+    }
 
     if (widget.banners.length > 1) {
-      Future.delayed(const Duration(seconds: 3), _autoScroll);
+      _scheduleAutoScroll();
     }
   }
 
@@ -54,8 +61,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
       _currentPage = 1;
       _pageController.dispose();
       _pageController = PageController(initialPage: 1);
+      _autoScrollTimer?.cancel();
       if (widget.banners.length > 1) {
-        Future.delayed(const Duration(seconds: 3), _autoScroll);
+        _scheduleAutoScroll();
       }
     }
   }
@@ -81,7 +89,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
           }
         });
 
-    Future.delayed(const Duration(seconds: 3), _autoScroll);
+    _scheduleAutoScroll();
+  }
+
+  void _scheduleAutoScroll() {
+    _autoScrollTimer?.cancel();
+    _autoScrollTimer = Timer(const Duration(seconds: 3), _autoScroll);
   }
 
   int _getRealIndex(int pageIndex) {
@@ -196,6 +209,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
   @override
   void dispose() {
+    _autoScrollTimer?.cancel();
     _pageController.dispose();
     super.dispose();
   }
