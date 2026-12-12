@@ -289,4 +289,69 @@ void main() {
     // local qty приоритет (2), не серверный (5)
     expect(p.getQuantity(1), 2);
   });
+
+  // ===== F-3h: _loadPromotions (деньги: total/promo/card/free) =====
+
+  test('16. recalculateLocal: promotion total/promoDiscount', () async {
+    ApiService.setClient(MockClient((req) async {
+      if (req.url.path == '/api/promotions/cart-by-ids') {
+        return jsonResp(
+          '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1200,"promo_discount":200,"first_order_discount":0,"final_total":1000,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+        );
+      }
+      return jsonResp('{"success":true,"data":{}}');
+    }));
+    final p = makeProvider();
+    p.addItemFull(product(1, stock: 10), 2);
+    p.recalculateLocal({1});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(p.totalPrice, 1000.0);
+    expect(p.totalOldPrice, 1200.0);
+    expect(p.promoDiscount, 200.0);
+    expect(p.finalTotal, 1000.0);
+  });
+
+  test('17. recalculateLocal: has_card + card_discount', () async {
+    ApiService.setClient(MockClient((req) async {
+      if (req.url.path == '/api/promotions/cart-by-ids') {
+        return jsonResp(
+          '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1000,"promo_discount":0,"first_order_discount":0,"final_total":900,"has_card":true,"card_discount":100,"free_items":[],"promo_products":[]}}',
+        );
+      }
+      return jsonResp('{"success":true,"data":{}}');
+    }));
+    final p = makeProvider();
+    p.addItemFull(product(1, stock: 10), 1);
+    p.recalculateLocal({1});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(p.hasCard, isTrue);
+    expect(p.cardDiscount, 100.0);
+  });
+
+  test('18. recalculateLocal: free_items -> freeItemsMap', () async {
+    ApiService.setClient(MockClient((req) async {
+      if (req.url.path == '/api/promotions/cart-by-ids') {
+        return jsonResp(
+          '{"data":{"prices":{},"is_guest":false,"total_price":0,"total_old_price":0,"promo_discount":0,"first_order_discount":0,"final_total":0,"has_card":false,"card_discount":0,"free_items":[{"product_id":5},{"product_id":5},{"product_id":6}],"promo_products":[]}}',
+        );
+      }
+      return jsonResp('{"success":true,"data":{}}');
+    }));
+    final p = makeProvider();
+    p.addItemFull(product(1, stock: 10), 1);
+    p.recalculateLocal({1});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(p.freeItemsMap[5], 2);
+    expect(p.freeItemsMap[6], 1);
+  });
+
+  test('19. recalculateLocal({}) -> сброс сумм в 0 (без сети)', () async {
+    final p = makeProvider();
+    p.addItemFull(product(1, stock: 10), 2);
+    p.recalculateLocal({});
+    expect(p.totalPrice, 0.0);
+    expect(p.promoDiscount, 0.0);
+    expect(p.finalTotal, 0.0);
+    expect(p.checkedIds, isEmpty);
+  });
 }
