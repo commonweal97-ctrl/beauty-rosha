@@ -142,15 +142,12 @@ void main() async {
     }
   }());
 
-  // Ждём appInit максимум 1 секунду — иначе стартуем с дефолтами.
-  // Данные дозагрузятся параллельно (banners, recommendations).
+  // A-3 perf (App Hang): НЕ ждём 1s appInit. 1 микротаск (~0ms) — если
+  // appInit уже готов (кэш/быстро) — используем; иначе null → дефолты.
   Map<String, dynamic>? initPayload;
   try {
-    initPayload = await initCompleter.future.timeout(
-      const Duration(seconds: 1),
-    );
+    initPayload = await initCompleter.future.timeout(Duration.zero);
   } catch (_) {
-    AppLogger.warning(_logTag, 'appInit timeout (1s), стартуем с дефолтами');
     initPayload = null;
   }
 
@@ -245,7 +242,8 @@ void main() async {
   // 🔥 Гидратация UserProvider из кэша ДО runApp —
   // телефон в ЛК/Настройках не мигает (запрос /api/user/info идёт в фоне).
   final userProvider = UserProvider();
-  await userProvider.hydrateFromCache();
+  // A-3 perf: гидратация не блокирует первый кадр (ЛК мигнёт, если есть кэш)
+  unawaited(userProvider.hydrateFromCache());
 
   await SentryFlutter.init(
     (options) {
