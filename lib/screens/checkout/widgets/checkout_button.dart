@@ -22,6 +22,7 @@ import '../../../widgets/common/gradient_button.dart';
 import '../../../widgets/common/apple_snackbar.dart';
 import '../../../config/api_config.dart';
 import 'dart:async';
+import '../../../core/cart_cleanup.dart';
 
 class CheckoutButton extends StatefulWidget {
   const CheckoutButton({super.key});
@@ -398,17 +399,18 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     return false;
   }
 
-  void _completeOrderNavigation({required int orderId, required bool isPaid}) {
+  Future<void> _completeOrderNavigation({
+    required int orderId,
+    required bool isPaid,
+  }) async {
     if (!mounted) return;
     final cart = context.read<CartProvider>();
     context.read<OrderRefreshProvider>().notifyOrderChanged();
 
     if (isPaid) {
-      // Bug-2: чистим ВСЮ корзину (не только checkedIds) — после оплаты
-      final allIds = cart.items.keys.toList();
-      if (allIds.isNotEmpty) {
-        cart.removeMultiple(allIds);
-      }
+      // Bug-2: чистим ВСЮ корзину (вынесено в clearCartAfterPayment, тестируемо)
+      await clearCartAfterPayment(cart);
+      if (!mounted) return; // async gap guard
       Navigator.of(context).popUntil((route) => route.isFirst);
       AppReviewService.recordOrderPlaced();
       MainShell.push(context, ThankYouScreen(orderId: orderId));
