@@ -10,18 +10,35 @@ class FakeCart extends CartProvider {
     this.checked,
     this.hasCard = false,
     this.qtys = const {},
-  });
+    Map<int, int>? items,
+  }) : _items = items ?? {};
   final double _total;
   final List<int>? checked;
   @override
   final bool hasCard;
   final Map<int, int> qtys;
+  final Map<int, int> _items;
+  final List<int> removed = [];
+
+  @override
+  Map<int, int> get items => _items;
   @override
   double get finalTotal => _total;
   @override
   Set<int> get checkedIds => (checked ?? const [1]).toSet();
   @override
   int getQuantity(int productId) => qtys[productId] ?? 0;
+  @override
+  bool get loaded => true;
+  @override
+  bool get isFullyLoaded => true;
+
+  @override
+  Future<void> removeItem(int productId) async {
+    removed.add(productId);
+    _items.remove(productId);
+    notifyListeners();
+  }
 }
 
 /// Фейк CurrencyProvider (без prefs/сети): currency/rate/convert.
