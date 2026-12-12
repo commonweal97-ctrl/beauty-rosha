@@ -10,8 +10,8 @@ import 'package:beauty_rosha/services/orders_api.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  setUp(() => ApiService.clearCache());
-  tearDown(() => ApiService.clearCache());
+  setUp(ApiService.clearCache);
+  tearDown(ApiService.clearCache);
 
   test('cancelPreview: GET + ?order_id + total из data (§2.4)', () async {
     var method = '';

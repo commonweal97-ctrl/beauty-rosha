@@ -33,6 +33,7 @@ void main() {
 
     final result = await ApiService.get('/api/test/ok', forceRefresh: true);
     expect(result.isSuccess, isTrue, reason: 'error=${result.errorOrNull}');
+    // ignore: avoid_dynamic_calls — JSON response (dynamic by nature)
     expect(result.valueOrNull?['data']?['x'], 1);
     expect(calls, 1);
   });

@@ -74,12 +74,12 @@ void main() {
     test('цепочка: map → onSuccess → onFailure', () {
       var ok = 0;
       var fail = 0;
-      const Result<int> good = Result.success(7);
+      const good = Result<int>.success(7);
       good.map((v) => v * 2).onSuccess((v) => ok = v).onFailure((_) => fail++);
       expect(ok, 14);
       expect(fail, 0);
 
-      const Result<int> bad = Result.failure(ParseError('json'));
+      const bad = Result<int>.failure(ParseError('json'));
       bad.map((v) => v * 2).onSuccess((_) => ok++).onFailure((_) => fail++);
       expect(fail, 1);
     });

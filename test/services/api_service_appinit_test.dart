@@ -15,7 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   test('appInit(forceRefresh: true): GET /api/app/init -> success', () async {
     String? path;
@@ -24,7 +24,7 @@ void main() {
         path = req.url.path;
         return _json({
           'success': true,
-          'data': {'categories': []},
+          'data': {'categories': <dynamic>[]},
         });
       }),
     );

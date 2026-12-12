@@ -86,7 +86,9 @@ void main() {
     ApiService.setClient(
       MockClient((_) async {
         return http.Response.bytes(
-          utf8.encode(jsonEncode({'success': true, 'data': {}})),
+          utf8.encode(
+            jsonEncode({'success': true, 'data': <String, dynamic>{}}),
+          ),
           200,
           headers: {'set-cookie': 'session_id=s1; Path=/; HttpOnly'},
         );

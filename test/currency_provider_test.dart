@@ -39,13 +39,13 @@ void main() {
 
     test('convert: RUB — 1:1', () {
       c.setFromInit('RUB');
-      expect(c.convert(1999.0), 1999.0);
+      expect(c.convert(1999), 1999.0);
       expect(c.convert(0), 0);
     });
 
     test('convert: BYN — rate защита (rate<=0 → 1:1)', () {
       c.setFromInit('BYN');
-      expect(c.convert(1999.0), 1999.0);
+      expect(c.convert(1999), 1999.0);
     });
 
     test('formatConverted: целые, копейки, 0, отрицательные', () {

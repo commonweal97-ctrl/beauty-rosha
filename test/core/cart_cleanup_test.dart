@@ -5,7 +5,7 @@ import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Result<Map<String, dynamic>> _ok() => Result.success(<String, dynamic>{});
+Result<Map<String, dynamic>> _ok() => const Result.success(<String, dynamic>{});
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

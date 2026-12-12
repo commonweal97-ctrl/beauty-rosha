@@ -12,7 +12,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   test('clearSession: removes 9 auth keys from prefs', () async {
     SharedPreferences.setMockInitialValues({

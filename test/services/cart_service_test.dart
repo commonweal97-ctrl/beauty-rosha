@@ -16,7 +16,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   test(
     'addToCart: POST /api/cart/add + body + лог действия (2 запроса)',
@@ -28,7 +28,7 @@ void main() {
           calls.add(req.url.path);
           if (req.url.path.endsWith('/api/cart/add')) {
             addBody = jsonDecode(req.body) as Map<String, dynamic>;
-            return _json({'success': true, 'data': {}});
+            return _json({'success': true, 'data': <String, dynamic>{}});
           }
           // /api/log/action — fire-and-forget
           return _json({'success': true});

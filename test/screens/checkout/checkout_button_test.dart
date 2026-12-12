@@ -98,7 +98,7 @@ void main() {
     ApiService.clearCache();
     ApiService.resetCookiesLoading();
   });
-  tearDown(() => ApiService.resetClient());
+  tearDown(ApiService.resetClient);
 
   testWidgets(
     'pickup-store без selectedStore -> disabled, "Магазин не выбран"',
@@ -109,7 +109,7 @@ void main() {
         _wrap(
           checkout: checkout,
           cart: FakeCart(1000),
-          currency: FakeCurrency('RUB', 1.0),
+          currency: FakeCurrency('RUB', 1),
         ),
       );
       await tester.pumpAndSettle();
@@ -143,7 +143,7 @@ void main() {
         _wrap(
           checkout: checkout,
           cart: FakeCart(1000),
-          currency: FakeCurrency('RUB', 1.0),
+          currency: FakeCurrency('RUB', 1),
         ),
       );
       await tester.pumpAndSettle();
@@ -178,7 +178,7 @@ void main() {
         _wrap(
           checkout: checkout,
           cart: FakeCart(1000),
-          currency: FakeCurrency('RUB', 1.0),
+          currency: FakeCurrency('RUB', 1),
         ),
       );
       await tester.pumpAndSettle();
@@ -221,7 +221,7 @@ void main() {
         _wrap(
           checkout: checkout,
           cart: FakeCart(1000),
-          currency: FakeCurrency('RUB', 1.0),
+          currency: FakeCurrency('RUB', 1),
         ),
       );
       await tester.pumpAndSettle();
@@ -272,7 +272,7 @@ void main() {
       _wrap(
         checkout: checkout,
         cart: FakeCart(1000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -323,7 +323,7 @@ void main() {
       _wrap(
         checkout: checkout,
         cart: FakeCart(1000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -388,7 +388,7 @@ void main() {
       _wrap(
         checkout: checkout,
         cart: FakeCart(1000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -452,7 +452,7 @@ void main() {
       _wrap(
         checkout: checkout,
         cart: FakeCart(1000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();

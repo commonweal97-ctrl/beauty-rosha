@@ -15,7 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   // ── 5xx → retry (maxAttempts=2, _maxRetries=1) ────────────
   test('GET 500 → ровно 2 попытки (retry 1 раз)', () async {
@@ -84,7 +84,7 @@ void main() {
         calls++;
         return calls == 1
             ? _json({'success': false, 'message': 'rate'}, 429)
-            : _json({'success': true, 'data': {}});
+            : _json({'success': true, 'data': <String, dynamic>{}});
       }),
     );
 
@@ -117,7 +117,7 @@ void main() {
     ApiService.setClient(
       MockClient((_) async {
         calls++;
-        return _json({'success': true, 'data': {}});
+        return _json({'success': true, 'data': <String, dynamic>{}});
       }),
     );
 
@@ -132,7 +132,7 @@ void main() {
     ApiService.setClient(
       MockClient((req) async {
         uri = req.url.toString();
-        return _json({'success': true, 'data': {}});
+        return _json({'success': true, 'data': <String, dynamic>{}});
       }),
     );
 

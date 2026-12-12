@@ -15,7 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   test('checkApiAvailability: 200 -> true', () async {
     ApiService.setClient(MockClient((req) async => _json({'ok': true})));
@@ -54,6 +54,7 @@ void main() {
 
   test('listener: remove -> no notify', () async {
     final events = <bool>[];
+    // ignore: avoid_positional_boolean_parameters — сигнатура API сервиса фиксирована
     void listener(bool available, bool blocking) {
       events.add(available);
     }

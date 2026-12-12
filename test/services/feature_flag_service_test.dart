@@ -15,7 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     FeatureFlagService.reset();
   });
-  tearDown(() => FeatureFlagService.reset());
+  tearDown(FeatureFlagService.reset);
 
   test('load: 200 -> флаги доступны через isEnabled', () async {
     FeatureFlagService.setClient(
@@ -78,7 +78,7 @@ void main() {
     FeatureFlagService.setClient(
       MockClient((req) async {
         uri = req.url.toString();
-        return _json({'success': true, 'flags': {}});
+        return _json({'success': true, 'flags': <String, dynamic>{}});
       }),
     );
     await FeatureFlagService.load();

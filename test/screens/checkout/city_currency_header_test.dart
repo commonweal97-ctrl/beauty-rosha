@@ -39,7 +39,7 @@ void main() {
         onTap: () {},
         cart: FakeCart(1000),
         cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -54,7 +54,7 @@ void main() {
         onTap: () {},
         cart: FakeCart(1000),
         cityProvider: FakeCity(ozonThreshold: 2000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -70,7 +70,7 @@ void main() {
         onTap: () => taps++,
         cart: FakeCart(1000),
         cityProvider: FakeCity(ozonThreshold: 2000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -88,13 +88,13 @@ void main() {
         onTap: () {},
         cart: FakeCart(1000),
         cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000)
-          ..deliveryInfoOverride = DeliveryEstimate(
+          ..info = DeliveryEstimate(
             title: '',
             subtitle: '',
             city: 'Москва',
             providers: const ['yandex', 'ozon'],
           ),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -111,7 +111,7 @@ void main() {
         onTap: () {},
         cart: FakeCart(1000),
         cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
@@ -126,7 +126,7 @@ void main() {
         onTap: () {},
         cart: FakeCart(500),
         cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
-        currency: FakeCurrency('RUB', 1.0),
+        currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();

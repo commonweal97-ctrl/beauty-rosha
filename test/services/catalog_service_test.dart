@@ -22,7 +22,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   test('success: badges as List (else if branch)', () async {
     ApiService.setClient(
@@ -96,7 +96,7 @@ void main() {
         url = req.url.toString();
         return _json({
           'success': true,
-          'data': {'products': [], 'total': 0, 'page': 1, 'pages': 1},
+          'data': {'products': <dynamic>[], 'total': 0, 'page': 1, 'pages': 1},
         });
       }),
     );
@@ -104,8 +104,8 @@ void main() {
     await CatalogService.getProducts(
       categoryId: 42,
       sort: 'price_asc',
-      priceFrom: 100.0,
-      priceTo: 500.0,
+      priceFrom: 100,
+      priceTo: 500,
       brand: 'Murena',
       stock: 'in_stock',
       color: 'red',
@@ -127,7 +127,7 @@ void main() {
         url = req.url.toString();
         return _json({
           'success': true,
-          'data': {'products': [], 'total': 0, 'page': 1, 'pages': 1},
+          'data': {'products': <dynamic>[], 'total': 0, 'page': 1, 'pages': 1},
         });
       }),
     );
@@ -190,7 +190,7 @@ void main() {
       ApiService.setClient(
         MockClient((req) async {
           url = req.url.toString();
-          return _json({'success': true, 'data': []});
+          return _json({'success': true, 'data': <dynamic>[]});
         }),
       );
 
@@ -268,7 +268,9 @@ void main() {
 
     test('data not List -> []', () async {
       ApiService.setClient(
-        MockClient((req) async => _json({'success': true, 'data': {}})),
+        MockClient(
+          (req) async => _json({'success': true, 'data': <String, dynamic>{}}),
+        ),
       );
       final r = await CatalogService.getCategories();
       expect(r, isEmpty);
@@ -279,7 +281,7 @@ void main() {
       ApiService.setClient(
         MockClient((req) async {
           url = req.url.toString();
-          return _json({'success': true, 'data': []});
+          return _json({'success': true, 'data': <dynamic>[]});
         }),
       );
 
@@ -320,7 +322,9 @@ void main() {
 
     test('data not Map -> []', () async {
       ApiService.setClient(
-        MockClient((req) async => _json({'success': true, 'data': []})),
+        MockClient(
+          (req) async => _json({'success': true, 'data': <dynamic>[]}),
+        ),
       );
       final r = await CatalogService.getSubcategories(5);
       expect(r, isEmpty);
@@ -328,7 +332,9 @@ void main() {
 
     test('subcategories null -> []', () async {
       ApiService.setClient(
-        MockClient((req) async => _json({'success': true, 'data': {}})),
+        MockClient(
+          (req) async => _json({'success': true, 'data': <String, dynamic>{}}),
+        ),
       );
       final r = await CatalogService.getSubcategories(5);
       expect(r, isEmpty);

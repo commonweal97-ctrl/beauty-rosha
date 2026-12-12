@@ -8,9 +8,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
-Result<Map<String, dynamic>> _ok() => Result.success(<String, dynamic>{});
+Result<Map<String, dynamic>> _ok() => const Result.success(<String, dynamic>{});
 Result<Map<String, dynamic>> _fail() =>
-    Result.failure(const ServerError('fake failure'));
+    const Result.failure(ServerError('fake failure'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -304,7 +304,7 @@ void main() {
       }),
     );
     final p = makeProvider();
-    p.addItemFull(product(1, stock: 10), 2);
+    p.addItemFull(product(1), 2);
     p.recalculateLocal({1});
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(p.totalPrice, 1000.0);
@@ -325,7 +325,7 @@ void main() {
       }),
     );
     final p = makeProvider();
-    p.addItemFull(product(1, stock: 10), 1);
+    p.addItemFull(product(1), 1);
     p.recalculateLocal({1});
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(p.hasCard, isTrue);
@@ -344,7 +344,7 @@ void main() {
       }),
     );
     final p = makeProvider();
-    p.addItemFull(product(1, stock: 10), 1);
+    p.addItemFull(product(1), 1);
     p.recalculateLocal({1});
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(p.freeItemsMap[5], 2);
@@ -353,7 +353,7 @@ void main() {
 
   test('19. recalculateLocal({}) -> сброс сумм в 0 (без сети)', () async {
     final p = makeProvider();
-    p.addItemFull(product(1, stock: 10), 2);
+    p.addItemFull(product(1), 2);
     p.recalculateLocal({});
     expect(p.totalPrice, 0.0);
     expect(p.promoDiscount, 0.0);

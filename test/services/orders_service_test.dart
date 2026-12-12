@@ -23,7 +23,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   group('loadOrders', () {
     test('cache miss -> server success -> isFromCache=false', () async {
@@ -39,7 +39,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -68,7 +68,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -99,7 +99,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -125,7 +125,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -145,7 +145,7 @@ void main() {
           if (req.url.path.endsWith('/api/orders/history')) {
             return _json({'success': false, 'message': 'x'}, 500);
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -161,7 +161,7 @@ void main() {
         ),
       );
 
-      expect(() => OrdersService.loadOrders(), throwsA(isA<Exception>()));
+      expect(OrdersService.loadOrders, throwsA(isA<Exception>()));
     });
   });
 
@@ -197,13 +197,13 @@ void main() {
           if (req.url.path.endsWith('/api/orders/history')) {
             return _json({
               'success': true,
-              'data': {'orders': []},
+              'data': {'orders': <dynamic>[]},
             });
           }
           if (req.url.path.endsWith('/api/orders/batch-details')) {
             batchCalls++;
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -229,7 +229,7 @@ void main() {
           if (req.url.path.endsWith('/api/orders/batch-details')) {
             batchCalls++;
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -252,7 +252,7 @@ void main() {
           if (req.url.path.endsWith('/api/orders/batch-details')) {
             return _json({'success': false, 'message': 'batch down'}, 500);
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -282,7 +282,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -314,7 +314,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -346,7 +346,7 @@ void main() {
               },
             });
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 
@@ -366,9 +366,9 @@ void main() {
             });
           }
           if (req.url.path.endsWith('/api/orders/batch-details')) {
-            return _json({'success': true, 'data': []});
+            return _json({'success': true, 'data': <dynamic>[]});
           }
-          return _json({'success': true, 'data': {}});
+          return _json({'success': true, 'data': <String, dynamic>{}});
         }),
       );
 

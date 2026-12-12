@@ -35,15 +35,14 @@ class FakeCity extends CityProvider {
 
   final int _ozon;
   final int _other;
-  DeliveryEstimate? _info;
 
-  /// Setter для deliveryInfo (без конструктора — prefer_initializing_formals).
-  set deliveryInfoOverride(DeliveryEstimate? v) => _info = v;
+  /// Публичное поле info (вместо getter/setter-обёртки); deliveryInfo — override.
+  DeliveryEstimate? info;
 
   @override
   int get ozonThreshold => _ozon;
   @override
   int get otherThreshold => _other;
   @override
-  DeliveryEstimate? get deliveryInfo => _info;
+  DeliveryEstimate? get deliveryInfo => info;
 }

@@ -13,7 +13,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   // ── getItems: query-параметры ─────────────────────────────
   test(
@@ -27,7 +27,7 @@ void main() {
             utf8.encode(
               jsonEncode({
                 'success': true,
-                'data': {'items': [], 'stats': {}},
+                'data': {'items': <dynamic>[], 'stats': <String, dynamic>{}},
               }),
             ),
             200,
@@ -65,7 +65,7 @@ void main() {
           utf8.encode(
             jsonEncode({
               'success': true,
-              'data': {'items': [], 'stats': {}},
+              'data': {'items': <dynamic>[], 'stats': <String, dynamic>{}},
             }),
           ),
           200,
@@ -117,7 +117,7 @@ void main() {
               'success': true,
               'data': {
                 'items': items,
-                'stats': {},
+                'stats': <String, dynamic>{},
                 'total': 2,
                 'has_more': false,
               },
@@ -138,7 +138,9 @@ void main() {
     ApiService.setClient(
       MockClient(
         (_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'success': true, 'data': {}})),
+          utf8.encode(
+            jsonEncode({'success': true, 'data': <String, dynamic>{}}),
+          ),
           200,
         ),
       ),
@@ -211,7 +213,7 @@ void main() {
       );
 
       final r = await PurchaseService.getBrandsWithLogos();
-      expect(r, isA<List>());
+      expect(r, isA<List<dynamic>>());
       expect(
         called.where((p) => p.endsWith('/api/purchases/brands')).length,
         1,
@@ -238,7 +240,7 @@ void main() {
             );
           }
           return http.Response.bytes(
-            utf8.encode(jsonEncode({'success': true, 'data': []})),
+            utf8.encode(jsonEncode({'success': true, 'data': <dynamic>[]})),
             200,
           );
         }),

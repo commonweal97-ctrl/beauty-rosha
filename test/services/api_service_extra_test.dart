@@ -15,7 +15,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
   });
-  tearDown(() => ApiService.clearCache());
+  tearDown(ApiService.clearCache);
 
   test('checkUser: POST /api/auth/check + body', () async {
     String? path;

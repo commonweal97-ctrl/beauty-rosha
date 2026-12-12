@@ -1,0 +1,24 @@
+# Level 9 для тестов: very_good_analysis (строже flutter_lints).
+# lib/ — flutter_lints (старый код, baseline). Новые тесты — строго.
+#
+# Override (осознанно, для ТЕСТОВ):
+# - public_member_api_docs / type_annotate_public_apis / always_declare_return_types —
+#   fake-классы (noSuchMethod) и тестовые хелперы не публичный API.
+# - directives_ordering — порядок импортов не критичен.
+# - avoid_print — в тестах print допустим (диагностика).
+# - cascade_invocations — в тестах последовательные setup-вызовы читаемее без cascade.
+# - lines_longer_than_80_chars — URL/JSON в тестах длиннее 80 (норма).
+# Остальное (prefer_const, unused_*, dead_code, avoid_dynamic_calls,
+# inference_failure_on_collection_literal, strict_raw_type, prefer_int_literals,
+# unnecessary_lambdas, avoid_positional_boolean_parameters) — СТРОГО.
+include: package:very_good_analysis/analysis_options.yaml
+
+linter:
+  rules:
+    public_member_api_docs: false
+    type_annotate_public_apis: false
+    always_declare_return_types: false
+    directives_ordering: false
+    avoid_print: false
+    cascade_invocations: false
+    lines_longer_than_80_chars: false
