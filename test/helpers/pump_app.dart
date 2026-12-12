@@ -229,3 +229,25 @@ Widget pumpRegister(Widget child, {FakeAuth? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// OrderSummaryBlock: cart/currency/checkout фейки.
+Widget pumpSummary(
+  Widget child, {
+  FakeCart? cart,
+  FakeCheckout? checkout,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CartProvider>.value(
+        value: cart ?? FakeCart(0),
+      ),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<CheckoutProvider>.value(
+        value: checkout ?? FakeCheckout(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}

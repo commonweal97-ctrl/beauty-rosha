@@ -34,6 +34,21 @@ class FakeCart extends CartProvider {
   final List<int> removed = [];
 
   Map<int, Map<String, dynamic>> detailsMap = {};
+  double totalOldPriceValue = 0;
+  double totalPriceValue = 0;
+  double cardDiscountValue = 0;
+  double promoDiscountValue = 0;
+  double firstOrderDiscountValue = 0;
+  @override
+  double get totalOldPrice => totalOldPriceValue;
+  @override
+  double get totalPrice => totalPriceValue;
+  @override
+  double get cardDiscount => cardDiscountValue;
+  @override
+  double get promoDiscount => promoDiscountValue;
+  @override
+  double get firstOrderDiscount => firstOrderDiscountValue;
   bool loadedValue = true;
   @override
   Map<int, int> get items => _items;
