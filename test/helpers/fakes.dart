@@ -99,4 +99,22 @@ class FakeCity extends CityProvider {
   int get otherThreshold => _other;
   @override
   DeliveryEstimate? get deliveryInfo => info;
+
+  /// Город (override, default 'Брянск').
+  String cityOverride = 'Брянск';
+  @override
+  String get city => cityOverride;
+
+  /// Записи вызовов setCity (для тестов CityPicker).
+  final List<({String city, String country})> citySelections = [];
+  @override
+  Future<void> setCity(String city, String country) async {
+    citySelections.add((city: city, country: country));
+    cityOverride = city;
+    notifyListeners();
+  }
+
+  /// no-op: loadDeliveryInfo не должен ходить в сеть.
+  @override
+  Future<void> loadDeliveryInfo() async {}
 }
