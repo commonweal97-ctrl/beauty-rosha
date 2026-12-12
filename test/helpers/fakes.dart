@@ -219,7 +219,7 @@ class FakeOrderRefresh extends OrderRefreshProvider {
 class FakeCheckout extends CheckoutProvider {
   String _dm = 'courier';
   String _pm = 'card';
-  double _dt = 0;
+  final double _dt = 0;
   double? _st;
   int initCalls = 0;
   final List<double> cartTotals = [];

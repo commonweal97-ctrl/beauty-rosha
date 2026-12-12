@@ -191,3 +191,15 @@ Widget pumpCheckout(
     child: pumpApp(child),
   );
 }
+
+/// OrdersScreen: orderRefresh фейк.
+Widget pumpOrders(Widget child, {FakeOrderRefresh? orderRefresh}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<OrderRefreshProvider>.value(
+        value: orderRefresh ?? FakeOrderRefresh(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
