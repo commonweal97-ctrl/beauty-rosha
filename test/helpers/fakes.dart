@@ -286,6 +286,33 @@ class FakeCheckout extends CheckoutProvider {
   }
 
   final List<double> bonusAmounts = [];
+  Map<String, String> courierDataValue = {};
+  String courierAddressValue = '';
+  bool courierReadyValue = false;
+  final List<double> deliveryCosts = [];
+  @override
+  Map<String, String> get courierData => courierDataValue;
+  @override
+  String get courierAddress => courierAddressValue;
+  @override
+  bool get courierReady => courierReadyValue;
+  @override
+  void setCourierData(Map<String, String> data) {
+    courierDataValue = data;
+  }
+  @override
+  void setCourierAddress(String address) {
+    courierAddressValue = address;
+  }
+  @override
+  void setCourierReady(bool ready) {
+    courierReadyValue = ready;
+  }
+  @override
+  void setDeliveryCost(double cost) {
+    deliveryCosts.add(cost);
+    super.setDeliveryCost(cost);
+  }
   @override
   void setBonusAmount(double amount) {
     bonusAmounts.add(amount);

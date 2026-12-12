@@ -313,3 +313,26 @@ Widget pumpBonus(
     child: pumpApp(child),
   );
 }
+
+/// CourierDeliveryForm: checkout/cart/city фейки.
+Widget pumpCourier(
+  Widget child, {
+  FakeCheckout? checkout,
+  FakeCart? cart,
+}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CheckoutProvider>.value(
+        value: checkout ?? FakeCheckout(),
+      ),
+      ChangeNotifierProvider<CartProvider>.value(
+        value: cart ?? FakeCart(0),
+      ),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
