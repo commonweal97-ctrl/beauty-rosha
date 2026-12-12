@@ -4,10 +4,33 @@ import 'package:beauty_rosha/services/rum_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:beauty_rosha/services/feature_flag_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() => RumService.reset());
-  tearDown(() => RumService.reset());
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    RumService.reset();
+    FeatureFlagService.reset();
+    FeatureFlagService.setClient(
+      MockClient(
+        (_) async => http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'flags': {'rum_enabled': true},
+            }),
+          ),
+          200,
+        ),
+      ),
+    );
+    await FeatureFlagService.load();
+  });
+  tearDown(() {
+    RumService.reset();
+    FeatureFlagService.reset();
+  });
 
   test('1. reportStartup: POST /api/metrics/rum с platform=flutter', () async {
     final calls = <http.Request>[];
@@ -47,5 +70,33 @@ void main() {
     RumService.reportStartup(coldStartMs: 100);
     await Future<void>.delayed(const Duration(milliseconds: 100));
     // не должно бросать (timeout 3s, но fire-and-forget)
+  });
+
+  test('4. reportStartup: rum_enabled=false -> НЕ шлёт POST', () async {
+    final calls = <http.Request>[];
+    FeatureFlagService.reset();
+    FeatureFlagService.setClient(
+      MockClient(
+        (_) async => http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'flags': {'rum_enabled': false},
+            }),
+          ),
+          200,
+        ),
+      ),
+    );
+    await FeatureFlagService.load();
+    RumService.setClient(
+      MockClient((req) async {
+        calls.add(req);
+        return http.Response('{"success":true}', 200);
+      }),
+    );
+    RumService.reportStartup(coldStartMs: 100);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    expect(calls.length, 0, reason: 'флаг выключен -> guard -> return');
   });
 }
