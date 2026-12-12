@@ -43,7 +43,8 @@ class OrderPreviewState extends State<OrderPreview> {
   }
 
   void _onOrderChanged() {
-    _loadLastOrder();
+    // P1: refresh() инвалидирует кэш /api/orders/ (иначе cache hit -> stale order).
+    refresh();
   }
 
   Future<void> refresh() async {
