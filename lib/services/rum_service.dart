@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../config/api_config.dart';
+import 'feature_flag_service.dart';
 
 /// G-1 RUM: startup-метрики Flutter → POST /api/metrics/rum (fire-and-forget).
 /// Backend: e94e3879 (cron/rum_aggregate → /admin/health).
@@ -24,6 +25,7 @@ class RumService {
     int? ttfbMs,
     int? firstFrameMs,
   }) {
+    if (!FeatureFlagService.isEnabled('rum_enabled')) return;
     final payload = <String, dynamic>{
       'platform': 'flutter',
       'metric': 'startup',
