@@ -1,6 +1,7 @@
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/providers/support_badge_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -69,6 +70,11 @@ class FakeBonus extends BonusProvider {
   bool get isLoaded => true;
   @override
   Future<void> loadBalance({bool forceRefresh = false}) async {}
+}
+
+class FakeFavoriteBrands extends FavoriteBrandsProvider {
+  @override
+  Future<void> checkBatch(List<int> brandIds) async {}
 }
 
 class FakeSupportBadge extends SupportBadgeProvider {
