@@ -66,7 +66,7 @@ void main() {
 
   testWidgets('1. не залогинен -> нет «Списать бонусы»', (tester) async {
     ApiService.setClient(_mock());
-    await _pump(tester, auth: FakeAuth(isLoggedIn: false));
+    await _pump(tester, auth: FakeAuth());
     expect(find.textContaining('Списать бонусы'), findsNothing);
   });
 
