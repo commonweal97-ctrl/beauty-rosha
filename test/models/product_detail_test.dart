@@ -123,7 +123,7 @@ void main() {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{'id': 1, 'price': 100, 'stock': 1, 'video_url': 'v.mp4'},
     });
-    expect(d.videoUrl, ApiConfig.baseUrl + '/v.mp4');
+    expect(d.videoUrl, '${ApiConfig.baseUrl}/v.mp4');
   });
 
   test('11. purchased/already_rated/question_count из data', () {
