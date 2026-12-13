@@ -315,7 +315,9 @@ class PurchaseService {
     var purchasedBrandNames = <String>[];
 
     if (brandsResult.isSuccess) {
-      final brands = brandsResult.valueOrNull?['data']?['brands'];
+      final brands =
+          (brandsResult.valueOrNull?['data']
+              as Map<String, dynamic>?)?['brands'];
       if (brands is List) {
         purchasedBrandNames = brands
             .map((b) => b?.toString() ?? '')

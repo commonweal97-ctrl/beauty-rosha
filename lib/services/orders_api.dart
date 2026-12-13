@@ -38,7 +38,7 @@ class OrdersApi {
       return Result.success(
         CancellationInfo.fromJson(Map<String, dynamic>.from(data)),
       );
-    } catch (e, st) {
+    } on Object catch (e, st) {
       return Result.failure(
         UnknownError('Ошибка парсинга', cause: e, stackTrace: st),
       );

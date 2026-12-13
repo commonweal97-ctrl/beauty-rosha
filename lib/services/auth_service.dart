@@ -26,7 +26,7 @@ class AuthService {
     try {
       final canCheck = await _localAuth.canCheckBiometrics;
       return canCheck;
-    } catch (e) {
+    } on Exception {
       return false;
     }
   }
@@ -35,7 +35,7 @@ class AuthService {
   static Future<List<BiometricType>> getBiometricTypes() async {
     try {
       return await _localAuth.getAvailableBiometrics();
-    } catch (e) {
+    } on Exception {
       return [];
     }
   }

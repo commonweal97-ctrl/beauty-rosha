@@ -64,7 +64,7 @@ class OrdersService {
           .toList();
 
       return CachedOrders(orders: orders, timestamp: cacheTime);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed', e);
       return null;
     }
@@ -79,7 +79,7 @@ class OrdersService {
         _cacheTimestampKey,
         DateTime.now().millisecondsSinceEpoch,
       );
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'saveToCache failed', e);
     }
   }
@@ -89,7 +89,7 @@ class OrdersService {
     try {
       final orders = await _fetchFromServer();
       await _saveToCache(orders);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'refreshInBackground failed', e);
     }
   }
@@ -152,7 +152,8 @@ class OrdersService {
 
       for (final item in items) {
         if (item is! Map) continue;
-        // 🔥 Используем thumb-размер (3 KB вместо 72 KB) — чётче + меньше трафика
+        // 🔥 Используем thumb-размер (3 KB вместо 72 KB) —
+        // чётче + меньше трафика
         final img =
             item['main_image_card']?.toString() ??
             item['main_image']?.toString() ??

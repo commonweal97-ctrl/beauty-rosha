@@ -79,7 +79,7 @@ class CartService {
         'entity_id': ?entityId,
         'payload': ?payload,
       });
-    } catch (_) {
+    } on Exception catch (_) {
       // silent: лог не должен ломать UX
     }
   }
