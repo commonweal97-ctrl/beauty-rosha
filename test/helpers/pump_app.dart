@@ -591,3 +591,19 @@ Widget pumpHome(Widget child, {FakeHomeRec? rec, FakeBanner? banner}) {
     child: pumpApp(child),
   );
 }
+
+/// PickupMapScreen: city/cart/checkout/currency/auth фейки.
+Widget pumpPickupMap(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<CheckoutProvider>.value(value: FakeCheckout()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+    ],
+    child: pumpApp(child),
+  );
+}
