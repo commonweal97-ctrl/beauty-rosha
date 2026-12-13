@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/cart/cart_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -134,13 +135,13 @@ class _CartScreenState extends State<CartScreen> {
     final cart = context.read<CartProvider>();
     final items = cart.details.values.toList();
     final selectedItems = items
-        .where((i) => cart.isItemChecked(i['product_id']))
+        .where((i) => cart.isItemChecked(asInt(i['product_id']) ?? 0))
         .toList();
     final currency = context.read<CurrencyProvider>();
     final text = selectedItems.isNotEmpty
         ? 'Моя корзина в Б•Роща:\n'
               '${selectedItems.map((i) => '${i['name']} — '
-                  '${_formatPricePlain((i['card_price'] ?? i['price']).toDouble())} '
+                  '${_formatPricePlain(asDouble(i['card_price']) ?? asDouble(i['price']) ?? 0)} '
                   '${currency.symbol}').join('\n')}'
         : 'Моя корзина в Б•Роща — '
               '${ApiConfig.baseUrl}/cart';
@@ -469,7 +470,7 @@ class _CartScreenState extends State<CartScreen> {
                       ...items.asMap().entries.map((entry) {
                         final index = entry.key;
                         final item = entry.value;
-                        final pid = item['product_id'] as int;
+                        final pid = asInt(item['product_id']) ?? 0;
                         final isLast = index == items.length - 1;
                         return Column(
                           key: ValueKey('cart_item_$pid'),
@@ -523,7 +524,8 @@ class _CartScreenState extends State<CartScreen> {
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => cart.toggleAll(!cart.allChecked),
+                        onTap: () =>
+                            cart.toggleAll(selectAll: !cart.allChecked),
                         child: Container(
                           height: 38,
                           decoration: BoxDecoration(
@@ -536,7 +538,8 @@ class _CartScreenState extends State<CartScreen> {
                                 height: 22,
                                 child: Checkbox(
                                   value: cart.allChecked,
-                                  onChanged: (v) => cart.toggleAll(v ?? false),
+                                  onChanged: (v) =>
+                                      cart.toggleAll(selectAll: v ?? false),
                                   activeColor: context.colors.brand,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(6),
@@ -579,7 +582,7 @@ class _CartScreenState extends State<CartScreen> {
                               return;
                             }
                             for (final id in ids) {
-                              wishlist.setInWishlist(id, true);
+                              wishlist.setInWishlist(id, value: true);
                             }
                           });
                         },
@@ -711,27 +714,24 @@ class _CartScreenState extends State<CartScreen> {
     final auth = context.read<AuthProvider>();
     final cartProvider = context.read<CartProvider>();
     final pid = item['product_id'] as int;
-    final qty = item['quantity'] as int;
-    final name = item['name'] as String? ?? '';
-    final brand = item['brand'] as String? ?? '';
-    final price = (item['price'] ?? 0).toDouble();
-    final cardPriceRaw = item['card_price'];
-    final cardPrice = cardPriceRaw != null
-        ? (cardPriceRaw as num).toDouble()
-        : price;
-    final salePrice = item['sale_price']?.toDouble();
+    final qty = asInt(item['quantity']) ?? 0;
+    final name = asString(item['name']) ?? '';
+    final brand = asString(item['brand']) ?? '';
+    final price = asDouble(item['price']) ?? 0;
+    final cardPrice = asDouble(item['card_price']) ?? price;
+    final salePrice = asDouble(item['sale_price']);
     final imageRaw =
-        (item['main_image_detail'] ??
-                item['main_image_card'] ??
-                item['main_image'])
-            as String? ??
+        asString(item['main_image_detail']) ??
+        asString(item['main_image_card']) ??
+        asString(item['main_image']) ??
         '';
     final image = imageRaw.replaceAll('main.webp', 'main_detail.webp');
-    final stock = item['stock'] as int? ?? 0;
-    final isUnavailable = item['unavailable'] == true || stock <= 0;
+    final stock = asInt(item['stock']) ?? 0;
+    final isUnavailable = asBool(item['unavailable']) == true || stock <= 0;
     final isChecked = cart.isItemChecked(pid);
-    final freeQty = item['free_qty'] ?? cart.freeItemsMap[pid] ?? 0;
-    final paidQty = (item['paid_qty'] ?? qty - freeQty).clamp(0, qty);
+    final freeQty =
+        asInt(item['free_qty']) ?? asInt(cart.freeItemsMap[pid]) ?? 0;
+    final paidQty = asInt(item['paid_qty']) ?? (qty - freeQty).clamp(0, qty);
     final isAllFree = freeQty >= qty;
     final currency = context.read<CurrencyProvider>();
     final isRemoving = _removingItems.contains(pid);
@@ -766,7 +766,7 @@ class _CartScreenState extends State<CartScreen> {
             );
             return;
           }
-          wishlist.setInWishlist(pid, false);
+          wishlist.setInWishlist(pid, value: false);
         });
       } else {
         ApiService.post('/api/wishlist/add-batch', {
@@ -779,7 +779,7 @@ class _CartScreenState extends State<CartScreen> {
             );
             return;
           }
-          wishlist.setInWishlist(pid, true);
+          wishlist.setInWishlist(pid, value: true);
         });
       }
     }
