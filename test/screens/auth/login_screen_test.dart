@@ -34,7 +34,7 @@ http.Client _mock({
       if (checkUserStatus != 200) return _json({}, checkUserStatus);
       return _json({
         'success': true,
-        'data': {'exists': exists, 'user_id': 1},
+        'data': {'exists': exists, 'user_id': 1, 'has_email': true},
       });
     }
     if (p == '/api/auth/check') {
@@ -82,7 +82,17 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/local_auth'),
-          (call) async => false,
+          (call) async {
+            switch (call.method) {
+              case 'canCheckBiometrics':
+                return false;
+              case 'getAvailableBiometrics':
+              case 'deviceSupportsBiometrics':
+                return <String>[];
+              default:
+                return null;
+            }
+          },
         );
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
     CatWidget.riveEnabled = false;
@@ -143,7 +153,7 @@ void main() {
         if (p == '/api/auth/check-user') {
           return _json({
             'success': true,
-            'data': {'exists': true, 'user_id': 1},
+            'data': {'exists': true, 'user_id': 1, 'has_email': true},
           });
         }
         if (p == '/api/auth/check') {

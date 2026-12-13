@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
 
       await _sendOtp(userId, userEmail, hasEmail: hasEmail);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'continue failed', e, st);
       if (mounted) setState(() => _error = 'Ошибка соединения');
     } finally {
@@ -532,7 +532,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const SizedBox(height: 24),
-                        // ── Авторизация через сайт (fallback, если приложение не может) ──
+                        // ── Авторизация через сайт (fallback) ──
                         Row(
                           children: [
                             Expanded(
@@ -674,7 +674,7 @@ class _LoginScreenState extends State<LoginScreen> {
           setState(() => _error = 'Ссылка истекла. Попробуйте снова.');
           return;
         }
-      } catch (_) {
+      } on Exception catch (_) {
         // тихо — следующий poll
       }
     }
@@ -706,7 +706,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final info = await plugin.iosInfo;
         return 'iPhone · ${info.utsname.machine}';
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
     return Platform.isAndroid
         ? 'Android'
         : (Platform.isIOS ? 'iPhone' : 'Устройство');
