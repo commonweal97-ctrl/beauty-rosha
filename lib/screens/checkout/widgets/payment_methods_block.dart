@@ -20,7 +20,8 @@ class PaymentMethodsBlock extends StatefulWidget {
 class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
   bool _showInstallments = false;
 
-  /// P1: превращает серверный список id в карточки методов (fallback — _getAvailableMethods).
+  /// P1: превращает серверный список id в карточки методов
+  /// (fallback — _getAvailableMethods).
   List<Map<String, dynamic>> _methodsFromIds(List<String> ids) {
     const meta = <String, Map<String, String>>{
       'cod': {
@@ -167,7 +168,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     final currency = context.watch<CurrencyProvider>();
     final cart = context.watch<CartProvider>();
 
-    // P1 server-totals: методы из сервера (приоритет), fallback — локальный фильтр.
+    // P1 server-totals: методы из сервера (приоритет),
+    // fallback — локальный фильтр.
     final serverMethods = checkout.methodsAvailable;
     final methods = (serverMethods != null && serverMethods.isNotEmpty)
         ? _methodsFromIds(serverMethods)
@@ -188,7 +190,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
 
     if (methods.isEmpty) return const SizedBox();
 
-    // Деньги: серверный total (single source of truth). Fallback — cart + delivery.
+    // Деньги: серверный total (single source of truth).
+    // Fallback — cart + delivery.
     final total =
         checkout.serverTotal ?? (cart.finalTotal + checkout.deliveryCost);
     final installments = _calculateInstallments(total);
@@ -242,7 +245,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                 ),
                 child: Row(
                   children: [
-                    // PNG-логотипы (Подели, Сплит, Тинькофф) — без фоновой плашки,
+                    // PNG-логотипы (Подели, Сплит, Тинькофф) —
+                    // без фоновой плашки,
                     // чтобы прозрачный PNG не «сливался» с цветом плашки.
                     // SVG/иконки — с плашкой (у них colorFilter).
                     Container(
@@ -499,7 +503,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                         ),
                         TextSpan(
                           text:
-                              ' для согласования оплаты. Может взиматься комиссия.',
+                              ' для согласования оплаты. '
+                              'Может взиматься комиссия.',
                         ),
                       ],
                     ),

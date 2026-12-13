@@ -316,6 +316,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
       final url =
           '/api/pickup/points'
+          // reason: URL query string, ломать нельзя
+          // ignore: lines_longer_than_80_chars
           '?city=${context.read<CityProvider>().city}&limit=$_pageSize&offset=0&cart_total=$checkedTotal$searchSuffix';
 
       // Retry: 1 попытка при Timeout
@@ -399,6 +401,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         : '';
     final url =
         '/api/pickup/points'
+        // reason: URL query string, ломать нельзя
+        // ignore: lines_longer_than_80_chars
         '?city=${context.read<CityProvider>().city}&limit=$_pageSize&offset=$_offset&cart_total=$checkedTotal$searchSuffix';
 
     final result = await ApiService.get(url);

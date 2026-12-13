@@ -221,6 +221,8 @@ class _BonusBlockState extends State<BonusBlock> {
                           : (1.0 / (cur.rate == 0 ? 1 : cur.rate));
                       final availableConv = _bonusAvailable * rate;
                       final maxConv = _maxBonusRub * rate;
+                      final availableStr = availableConv.toStringAsFixed(2);
+                      final maxStr = maxConv.toStringAsFixed(2);
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -239,7 +241,8 @@ class _BonusBlockState extends State<BonusBlock> {
                                 children: [
                                   TextSpan(
                                     text:
-                                        'Доступно: $_bonusAvailable бонусов (≈ ${availableConv.toStringAsFixed(2)} ',
+                                        'Доступно: $_bonusAvailable бонусов '
+                                        '(≈ $availableStr ',
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.w500,
@@ -269,7 +272,8 @@ class _BonusBlockState extends State<BonusBlock> {
                           const SizedBox(height: 2),
                           if (isRub)
                             Text(
-                              '${bonusRate.displayLabel} · не более $_maxBonusRub',
+                              '${bonusRate.displayLabel} · '
+                              'не более $_maxBonusRub',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: context.colors.textMuted,
@@ -281,7 +285,8 @@ class _BonusBlockState extends State<BonusBlock> {
                                 children: [
                                   TextSpan(
                                     text:
-                                        '${bonusRate.displayLabel} · не более ${maxConv.toStringAsFixed(2)} ',
+                                        '${bonusRate.displayLabel} · '
+                                        'не более $maxStr ',
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: context.colors.textMuted,

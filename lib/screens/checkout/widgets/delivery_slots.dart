@@ -28,7 +28,8 @@ class DeliverySlots extends StatefulWidget {
 }
 
 class _DeliverySlotsState extends State<DeliverySlots> {
-  // Готовое расписание с сервера: [{value, display, chip_label, full_label, is_today, slots:[...]}]
+  // Готовое расписание с сервера:
+  // [{value, display, chip_label, full_label, is_today, slots:[...]}]
   List<Map<String, dynamic>> _dates = [];
   List<String> _availableTimes = [];
   String? _selectedDate;

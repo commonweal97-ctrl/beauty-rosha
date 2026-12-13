@@ -161,7 +161,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
       await _checkOrderStatus();
 
       // 🔥 После закрытия Safari НЕ закрываем экран.
-      // Polling (в _checkStatus) сам проверит статус и перекинет на ThankYouScreen,
+      // Polling (в _checkStatus) сам проверит статус и перекинет
+      // на ThankYouScreen,
       // если оплата прошла.
     } on Exception catch (_) {
       _safariOpened = false;
@@ -242,7 +243,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         final data =
             (json.decode(response.body) as Map<String, dynamic>?) ??
             <String, dynamic>{};
-        // Наш API yandex-pay-check-status возвращает {"success": true, "status": "paid"}
+        // Наш API yandex-pay-check-status возвращает
+        // {"success": true, "status": "paid"}
         // а /api/orders/status может возвращать payment_status
         final paymentStatus = data['status'] ?? data['payment_status'] ?? '';
         final orderStatus = data['order_status'] ?? '';
@@ -480,7 +482,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
             else
               InAppWebView(
                 initialUrlRequest: URLRequest(url: WebUri(widget.paymentUrl)),
-                // #1: белый фон body (Модульбанк — серый body, inject ДО отрисовки)
+                // #1: белый фон body (Модульбанк — серый body,
+                // inject ДО отрисовки)
                 initialUserScripts: UnmodifiableListView<UserScript>([
                   UserScript(
                     source: '''
@@ -538,7 +541,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                   ''',
                   );
                   _checkPaymentSuccess(url?.toString() ?? '');
-                  // #2: авто-проверка после возврата (URL не success, но заказ уже оплачен)
+                  // #2: авто-проверка после возврата
+                  // (URL не success, но заказ уже оплачен)
                   if (!_paymentCompleted && !_disposed && mounted) {
                     final paid = await _verifyPaidBeforeExit();
                     if (paid && mounted && !_disposed && !_paymentCompleted) {

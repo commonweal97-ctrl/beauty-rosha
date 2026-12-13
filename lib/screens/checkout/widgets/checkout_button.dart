@@ -254,6 +254,8 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       'errType=${result.errorOrNull.runtimeType} '
       'errMsg=${result.errorOrNull?.message} '
       'userMsg=${result.errorOrNull?.userMessage} '
+      // reason: лог-сообщение, длинная строка
+      // ignore: lines_longer_than_80_chars
       'payload=${result.errorOrNull is BusinessError ? (result.errorOrNull! as BusinessError).payload : null} '
       'rawValue=${result.valueOrNull}',
     );
@@ -384,7 +386,8 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     context.read<OrderRefreshProvider>().notifyOrderChanged();
 
     if (isPaid) {
-      // Bug-2: чистим ВСЮ корзину (вынесено в clearCartAfterPayment, тестируемо)
+      // Bug-2: чистим ВСЮ корзину
+      // (вынесено в clearCartAfterPayment, тестируемо)
       await clearCartAfterPayment(cart);
       if (!mounted) return; // async gap guard
       Navigator.of(context).popUntil((route) => route.isFirst);
