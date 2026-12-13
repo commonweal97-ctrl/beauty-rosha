@@ -522,3 +522,27 @@ Widget pumpCallVerification(Widget child, {FakeAuth? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// ProductReviewsScreen: auth/currency/rateable фейки.
+Widget pumpProductReviews(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// ProductQuestionsScreen: auth фейк.
+Widget pumpProductQuestions(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+    ],
+    child: pumpApp(child),
+  );
+}
