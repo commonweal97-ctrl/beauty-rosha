@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +28,10 @@ Map<String, dynamic> _purchase(int id, String shop) => {
   'items': <dynamic>[],
 };
 
-http.Client _mock({List<Map<String, dynamic>> purchases = const [], int status = 200}) {
+http.Client _mock({
+  List<Map<String, dynamic>> purchases = const [],
+  int status = 200,
+}) {
   return MockClient((req) async {
     if (req.url.path.contains('/api/offline-purchases/my-list')) {
       if (status != 200) return _json({}, status);
@@ -84,7 +86,9 @@ void main() {
   });
 
   testWidgets('4. две покупки', (tester) async {
-    ApiService.setClient(_mock(purchases: [_purchase(1, 'Магазин А'), _purchase(2, 'Магазин Б')]));
+    ApiService.setClient(
+      _mock(purchases: [_purchase(1, 'Магазин А'), _purchase(2, 'Магазин Б')]),
+    );
     await _pump(tester);
     expect(find.textContaining('Магазин А'), findsWidgets);
     expect(find.textContaining('Магазин Б'), findsWidgets);
@@ -92,13 +96,15 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/offline-purchases/my-list')) calls++;
-      return _json({
-        'success': true,
-        'data': {'purchases': <dynamic>[], 'pages': 1},
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/offline-purchases/my-list')) calls++;
+        return _json({
+          'success': true,
+          'data': {'purchases': <dynamic>[], 'pages': 1},
+        });
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

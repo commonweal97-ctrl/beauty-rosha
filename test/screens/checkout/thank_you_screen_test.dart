@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -93,57 +92,57 @@ void main() {
 
   testWidgets('3. order detail вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/orders/detail')) calls++;
-      return _json({
-        'success': true,
-        'data': <dynamic>[],
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/orders/detail')) calls++;
+        return _json({'success': true, 'data': <dynamic>[]});
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });
 
   testWidgets('4. upsells вызван (при товарах)', (tester) async {
     var upsellCalls = 0;
-    ApiService.setClient(MockClient((req) async {
-      final p = req.url.path;
-      if (p.contains('/api/orders/detail')) {
-        return _json({
-          'success': true,
-          'data': [
-            {
-              'id': 1,
-              'order_id': 1,
-              'status': 'completed',
-              'payment_status': 'paid',
-              'total': 1000,
-              'product_id': 10,
-              'quantity': 1,
-            },
-          ],
-        });
-      }
-      if (p.contains('/api/products/upsells')) {
-        upsellCalls++;
-        return _json({
-          'success': true,
-          'data': {'products': <dynamic>[]},
-        });
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        final p = req.url.path;
+        if (p.contains('/api/orders/detail')) {
+          return _json({
+            'success': true,
+            'data': [
+              {
+                'id': 1,
+                'order_id': 1,
+                'status': 'completed',
+                'payment_status': 'paid',
+                'total': 1000,
+                'product_id': 10,
+                'quantity': 1,
+              },
+            ],
+          });
+        }
+        if (p.contains('/api/products/upsells')) {
+          upsellCalls++;
+          return _json({
+            'success': true,
+            'data': {'products': <dynamic>[]},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await _pump(tester);
     expect(upsellCalls, greaterThanOrEqualTo(1));
   });
 
   testWidgets('5. пусто order data -> не крашится', (tester) async {
-    ApiService.setClient(MockClient((req) async {
-      return _json({
-        'success': true,
-        'data': <dynamic>[],
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        return _json({'success': true, 'data': <dynamic>[]});
+      }),
+    );
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });

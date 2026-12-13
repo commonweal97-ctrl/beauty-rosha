@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +27,10 @@ Map<String, dynamic> _ticket(int id, String subject) => {
   'created_at': '2026-12-01',
 };
 
-http.Client _mock({List<Map<String, dynamic>> tickets = const [], int status = 200}) {
+http.Client _mock({
+  List<Map<String, dynamic>> tickets = const [],
+  int status = 200,
+}) {
   return MockClient((req) async {
     if (req.url.path.contains('/api/support/my-tickets')) {
       if (status != 200) return _json({}, status);
@@ -83,7 +85,9 @@ void main() {
   });
 
   testWidgets('4. два тикета', (tester) async {
-    ApiService.setClient(_mock(tickets: [_ticket(1, 'Первый'), _ticket(2, 'Второй')]));
+    ApiService.setClient(
+      _mock(tickets: [_ticket(1, 'Первый'), _ticket(2, 'Второй')]),
+    );
     await _pump(tester);
     expect(find.textContaining('Первый'), findsWidgets);
     expect(find.textContaining('Второй'), findsWidgets);
@@ -91,13 +95,15 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/support/my-tickets')) calls++;
-      return _json({
-        'success': true,
-        'data': {'tickets': <dynamic>[]},
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/support/my-tickets')) calls++;
+        return _json({
+          'success': true,
+          'data': {'tickets': <dynamic>[]},
+        });
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

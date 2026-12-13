@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -87,10 +86,15 @@ void main() {
 
   testWidgets('4. sendOtp вызван -> запрос', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/auth/send-otp')) calls++;
-      return _json({'success': true, 'data': {'ok': true}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/auth/send-otp')) calls++;
+        return _json({
+          'success': true,
+          'data': {'ok': true},
+        });
+      }),
+    );
     await _pump(tester);
     await tester.enterText(find.byType(TextField).first, 'test@mail.ru');
     await tester.pump(const Duration(milliseconds: 100));

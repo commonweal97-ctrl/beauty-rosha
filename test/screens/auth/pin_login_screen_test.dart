@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -44,10 +43,7 @@ http.Client _mock({int verifyStatus = 200}) {
 
 Future<void> _pump(WidgetTester tester, {FakeAuth? auth}) async {
   await tester.pumpWidget(
-    pumpPin(
-      PinLoginScreen(userId: 1, onForgotPin: () {}),
-      auth: auth,
-    ),
+    pumpPin(PinLoginScreen(userId: 1, onForgotPin: () {}), auth: auth),
   );
   await tester.pump(const Duration(milliseconds: 100));
 }
@@ -84,16 +80,18 @@ void main() {
 
   testWidgets('2. 4 цифры -> verifyPin вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/security/verify-pin')) calls++;
-      return _json({
-        'success': true,
-        'data': {
-          'user_id': 1,
-          'user': {'name': 'Test', 'email': 'test@mail.ru'},
-        },
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/security/verify-pin')) calls++;
+        return _json({
+          'success': true,
+          'data': {
+            'user_id': 1,
+            'user': {'name': 'Test', 'email': 'test@mail.ru'},
+          },
+        });
+      }),
+    );
     await _pump(tester);
     await _enterPin(tester, '1234');
     for (var i = 0; i < 10; i++) {

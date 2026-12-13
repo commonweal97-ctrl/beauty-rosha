@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -28,15 +27,16 @@ Map<String, dynamic> _store(int id, String name) => {
   'lng': 34.32,
 };
 
-http.Client _mock({List<Map<String, dynamic>> stores = const [], int status = 200, void Function(Uri)? onRequest}) {
+http.Client _mock({
+  List<Map<String, dynamic>> stores = const [],
+  int status = 200,
+  void Function(Uri)? onRequest,
+}) {
   return MockClient((req) async {
     onRequest?.call(req.url);
     if (req.url.path == '/api/stores') {
       if (status != 200) return _json({}, status);
-      return _json({
-        'success': true,
-        'stores': stores,
-      });
+      return _json({'success': true, 'stores': stores});
     }
     if (req.url.path.contains('/api/stores/default')) {
       return _json({'success': true, 'data': <String, dynamic>{}});
@@ -74,7 +74,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('2. 500 -> getStores глотает -> пусто/не крашится', (tester) async {
+  testWidgets('2. 500 -> getStores глотает -> пусто/не крашится', (
+    tester,
+  ) async {
     ApiService.setClient(_mock(status: 500));
     await _pump(tester);
     expect(tester.takeException(), isNull);
@@ -94,13 +96,12 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path == '/api/stores') calls++;
-      return _json({
-        'success': true,
-        'stores': <dynamic>[],
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/stores') calls++;
+        return _json({'success': true, 'stores': <dynamic>[]});
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

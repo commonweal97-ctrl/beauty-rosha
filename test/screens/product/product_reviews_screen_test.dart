@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +30,11 @@ Map<String, dynamic> _review(int id, String text) => {
   'created_at': '2026-12-01',
 };
 
-http.Client _mock({List<Map<String, dynamic>> reviews = const [], int status = 200, void Function(Uri)? onRequest}) {
+http.Client _mock({
+  List<Map<String, dynamic>> reviews = const [],
+  int status = 200,
+  void Function(Uri)? onRequest,
+}) {
   return MockClient((req) async {
     onRequest?.call(req.url);
     if (req.url.path.contains('/api/reviews/product')) {
@@ -46,9 +49,11 @@ http.Client _mock({List<Map<String, dynamic>> reviews = const [], int status = 2
 }
 
 Future<void> _pump(WidgetTester tester) async {
-  await tester.pumpWidget(pumpProductReviews(
-    const ProductReviewsScreen(productName: 'Товар', productId: 1),
-  ));
+  await tester.pumpWidget(
+    pumpProductReviews(
+      const ProductReviewsScreen(productName: 'Товар', productId: 1),
+    ),
+  );
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -90,20 +95,24 @@ void main() {
   });
 
   testWidgets('4. два отзыва', (tester) async {
-    ApiService.setClient(_mock(reviews: [_review(1, 'Первый'), _review(2, 'Второй')]));
+    ApiService.setClient(
+      _mock(reviews: [_review(1, 'Первый'), _review(2, 'Второй')]),
+    );
     await _pump(tester);
     expect(find.textContaining('2'), findsWidgets);
   });
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/reviews/product')) calls++;
-      return _json({
-        'success': true,
-        'data': {'reviews': <dynamic>[], 'total': 0},
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/reviews/product')) calls++;
+        return _json({
+          'success': true,
+          'data': {'reviews': <dynamic>[], 'total': 0},
+        });
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

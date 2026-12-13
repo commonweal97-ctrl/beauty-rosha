@@ -454,9 +454,7 @@ Widget pumpOffline(Widget child) {
 Widget pumpEmail(Widget child, {FakeAuth? auth}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? FakeAuth(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? FakeAuth()),
     ],
     child: pumpApp(child),
   );
@@ -466,9 +464,7 @@ Widget pumpEmail(Widget child, {FakeAuth? auth}) {
 Widget pumpPin(Widget child, {FakeAuth? auth}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? FakeAuth(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? FakeAuth()),
     ],
     child: pumpApp(child),
   );
@@ -477,9 +473,7 @@ Widget pumpPin(Widget child, {FakeAuth? auth}) {
 /// StoreMapScreen: city фейк (flutter_map — без провайдеров обычно).
 Widget pumpStoreMap(Widget child) {
   return MultiProvider(
-    providers: [
-      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
-    ],
+    providers: [ChangeNotifierProvider<CityProvider>.value(value: FakeCity())],
     child: pumpApp(child),
   );
 }
@@ -515,9 +509,7 @@ Widget pumpCountrySelect(Widget child) => pumpApp(child);
 Widget pumpCallVerification(Widget child, {FakeAuth? auth}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<AuthProvider>.value(
-        value: auth ?? FakeAuth(),
-      ),
+      ChangeNotifierProvider<AuthProvider>.value(value: auth ?? FakeAuth()),
     ],
     child: pumpApp(child),
   );
@@ -540,9 +532,7 @@ Widget pumpProductReviews(Widget child) {
 /// ProductQuestionsScreen: auth фейк.
 Widget pumpProductQuestions(Widget child) {
   return MultiProvider(
-    providers: [
-      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
-    ],
+    providers: [ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth())],
     child: pumpApp(child),
   );
 }

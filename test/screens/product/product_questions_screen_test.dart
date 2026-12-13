@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +27,11 @@ Map<String, dynamic> _question(int id, String text) => {
   'created_at': '2026-12-01',
 };
 
-http.Client _mock({List<Map<String, dynamic>> questions = const [], int status = 200, void Function(Uri)? onRequest}) {
+http.Client _mock({
+  List<Map<String, dynamic>> questions = const [],
+  int status = 200,
+  void Function(Uri)? onRequest,
+}) {
   return MockClient((req) async {
     onRequest?.call(req.url);
     if (req.url.path.contains('/api/questions/product')) {
@@ -43,9 +46,11 @@ http.Client _mock({List<Map<String, dynamic>> questions = const [], int status =
 }
 
 Future<void> _pump(WidgetTester tester) async {
-  await tester.pumpWidget(pumpProductQuestions(
-    const ProductQuestionsScreen(productId: 1, productName: 'Товар'),
-  ));
+  await tester.pumpWidget(
+    pumpProductQuestions(
+      const ProductQuestionsScreen(productId: 1, productName: 'Товар'),
+    ),
+  );
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
@@ -86,7 +91,9 @@ void main() {
   });
 
   testWidgets('4. два вопроса', (tester) async {
-    ApiService.setClient(_mock(questions: [_question(1, 'Первый?'), _question(2, 'Второй?')]));
+    ApiService.setClient(
+      _mock(questions: [_question(1, 'Первый?'), _question(2, 'Второй?')]),
+    );
     await _pump(tester);
     expect(find.textContaining('Первый'), findsWidgets);
     expect(find.textContaining('Второй'), findsWidgets);
@@ -94,13 +101,15 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/questions/product')) calls++;
-      return _json({
-        'success': true,
-        'data': {'questions': <dynamic>[], 'total': 0},
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/questions/product')) calls++;
+        return _json({
+          'success': true,
+          'data': {'questions': <dynamic>[], 'total': 0},
+        });
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

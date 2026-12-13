@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -29,7 +28,10 @@ Map<String, dynamic> _product(int id, String name) => {
   'main_image': '',
 };
 
-http.Client _mock({List<Map<String, dynamic>> products = const [], int status = 200}) {
+http.Client _mock({
+  List<Map<String, dynamic>> products = const [],
+  int status = 200,
+}) {
   return MockClient((req) async {
     if (req.url.path.contains('/api/products/viewed')) {
       if (status != 200) return _json({}, status);
@@ -92,13 +94,15 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/products/viewed')) calls++;
-      return _json({
-        'success': true,
-        'data': {'products': <dynamic>[], 'has_more': false},
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/products/viewed')) calls++;
+        return _json({
+          'success': true,
+          'data': {'products': <dynamic>[], 'has_more': false},
+        });
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

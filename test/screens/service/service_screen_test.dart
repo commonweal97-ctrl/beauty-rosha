@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -38,10 +37,7 @@ http.Client _mock({int status = 200, void Function(Uri)? onRequest}) {
       });
     }
     if (p.contains('/api/delivery/courier-slots')) {
-      return _json({
-        'success': true,
-        'data': <dynamic>[],
-      });
+      return _json({'success': true, 'data': <dynamic>[]});
     }
     return _json({'success': true, 'data': <String, dynamic>{}});
   });
@@ -88,13 +84,15 @@ void main() {
 
   testWidgets('3. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/service/prices') ||
-          req.url.path.contains('/api/delivery/courier-slots')) {
-        calls++;
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/service/prices') ||
+            req.url.path.contains('/api/delivery/courier-slots')) {
+          calls++;
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
     await tester.pumpWidget(const SizedBox());

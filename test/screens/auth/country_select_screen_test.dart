@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -55,10 +54,12 @@ void main() {
 
   testWidgets('2. /api/currency/set доступен (контракт)', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/currency/set')) calls++;
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/currency/set')) calls++;
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
     await ApiService.post('/api/currency/set', {'currency': 'BYN'});
     expect(calls, 1);
   });

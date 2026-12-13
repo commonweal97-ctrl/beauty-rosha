@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -32,8 +31,11 @@ void main() {
     await tester.pumpWidget(pumpUpdateRequired(const UpdateRequiredScreen()));
     await tester.pump(const Duration(milliseconds: 100));
     // есть хотя бы одна кнопка (Обновить/Позже)
-    expect(find.byType(ElevatedButton).evaluate().length +
-        find.byType(TextButton).evaluate().length, greaterThan(0));
+    expect(
+      find.byType(ElevatedButton).evaluate().length +
+          find.byType(TextButton).evaluate().length,
+      greaterThan(0),
+    );
   });
 
   testWidgets('3. «Позже»/«Обновить» тексты', (tester) async {
