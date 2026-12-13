@@ -432,13 +432,15 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
     if (refreshResult.isSuccess) {
       final refreshData = refreshResult.valueOrNull;
+      final nested = refreshData?['data'];
+      final nestedMap = nested is Map<String, dynamic> ? nested : null;
       final newToken =
-          refreshData?['remember_token'] ??
-          refreshData?['token'] ??
-          refreshData?['data']?['remember_token'] ??
-          refreshData?['data']?['token'] ??
+          refreshData?['remember_token'] as String? ??
+          refreshData?['token'] as String? ??
+          nestedMap?['remember_token'] as String? ??
+          nestedMap?['token'] as String? ??
           '';
-      if (newToken is String && newToken.isNotEmpty) {
+      if (newToken.isNotEmpty) {
         token = newToken;
         await prefs.setString('remember_token', token);
       }
