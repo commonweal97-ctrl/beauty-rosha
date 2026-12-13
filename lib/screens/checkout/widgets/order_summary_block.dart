@@ -7,7 +7,9 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Итоги заказа (checkout): суммы, доставка, скидки.
 class OrderSummaryBlock extends StatelessWidget {
+  /// Создаёт блок.
   const OrderSummaryBlock({super.key});
 
   @override

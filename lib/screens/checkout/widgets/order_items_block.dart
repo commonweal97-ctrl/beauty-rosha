@@ -6,7 +6,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Список товаров в заказе (checkout).
 class OrderItemsBlock extends StatelessWidget {
+  /// Создаёт блок.
   const OrderItemsBlock({super.key});
 
   @override

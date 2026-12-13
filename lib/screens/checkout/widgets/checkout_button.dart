@@ -24,7 +24,9 @@ import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Кнопка «Оформить заказ» (initiate → create, деньги).
 class CheckoutButton extends StatefulWidget {
+  /// Создаёт кнопку.
   const CheckoutButton({super.key});
 
   @override

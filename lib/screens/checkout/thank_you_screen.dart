@@ -16,8 +16,12 @@ import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Экран «Спасибо за заказ» (после оплаты).
 class ThankYouScreen extends StatefulWidget {
+  /// Создаёт экран.
   const ThankYouScreen({required this.orderId, super.key});
+
+  /// ID оплаченного заказа.
   final int orderId;
 
   @override

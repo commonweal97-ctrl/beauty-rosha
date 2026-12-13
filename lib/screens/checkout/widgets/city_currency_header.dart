@@ -5,15 +5,23 @@ import 'package:beauty_rosha/widgets/cart/free_delivery_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Заголовок корзины: город + валюта + прогресс бесплатной доставки.
 class CityCurrencyHeader extends StatelessWidget {
+  /// Создаёт заголовок.
   const CityCurrencyHeader({
     required this.city,
     required this.onCityTap,
     super.key,
     this.cartTotal = 0,
   });
+
+  /// Город.
   final String city;
+
+  /// Сумма корзины (для прогресса доставки).
   final double cartTotal;
+
+  /// Колбэк выбора города.
   final VoidCallback onCityTap;
 
   @override

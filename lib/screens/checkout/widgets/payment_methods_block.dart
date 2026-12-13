@@ -8,7 +8,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+/// Способы оплаты (checkout): карта, Сплит, Подели, СБП.
 class PaymentMethodsBlock extends StatefulWidget {
+  /// Создаёт блок.
   const PaymentMethodsBlock({super.key});
 
   @override

@@ -7,8 +7,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+/// Экран выбора магазина на карте.
 class StoreMapScreen extends StatefulWidget {
+  /// Создаёт экран.
   const StoreMapScreen({super.key, this.selectedStore});
+
+  /// Предвыбранный магазин (если открыт из деталей заказа).
   final Store? selectedStore;
 
   @override
