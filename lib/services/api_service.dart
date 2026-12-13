@@ -44,9 +44,10 @@ class _LoggingHttpClient extends http.BaseClient {
           e,
           stackTrace: st,
           withScope: (scope) {
-            scope.setTag('http.method', method);
-            scope.setTag('http.url', url);
-            scope.setTag('http.error', 'network');
+            scope
+              ..setTag('http.method', method)
+              ..setTag('http.url', url)
+              ..setTag('http.error', 'network');
           },
         ),
       );
@@ -115,6 +116,8 @@ class ApiService {
   /// Подмена HTTP-клиента для unit-тестов (MockClient).
   /// В проде не вызывается — только в тестах.
   @visibleForTesting
+  // reason: @visibleForTesting, DI для тестов (static setter невозможен)
+  // ignore: use_setters_to_change_properties
   static void setClient(http.Client client) {
     _client = client;
   }
@@ -141,11 +144,15 @@ class ApiService {
   static Timer? _healthCheckTimer;
   static bool _healthCheckActive = false;
 
+  // reason: публичная сигнатура callback, named — breaking change
+  // ignore: avoid_positional_boolean_parameters
   static final List<void Function(bool isAvailable, bool isBlocking)>
   _availabilityListeners = [];
 
   /// Подписка на изменение доступности API.
   static void addAvailabilityListener(
+    // reason: публичная сигнатура callback, named — breaking change
+    // ignore: avoid_positional_boolean_parameters
     void Function(bool isAvailable, bool isBlocking) listener,
   ) {
     _availabilityListeners.add(listener);
@@ -153,6 +160,8 @@ class ApiService {
 
   /// Отписка от изменения доступности.
   static void removeAvailabilityListener(
+    // reason: публичная сигнатура callback, named — breaking change
+    // ignore: avoid_positional_boolean_parameters
     void Function(bool isAvailable, bool isBlocking) listener,
   ) {
     _availabilityListeners.remove(listener);
@@ -177,7 +186,7 @@ class ApiService {
     for (final l in List.of(_availabilityListeners)) {
       try {
         l(isAvailable, isBlocking);
-      } catch (e, st) {
+      } on Exception catch (e, st) {
         AppLogger.error(_logTag, 'availability listener failed', e, st);
       }
     }
@@ -255,7 +264,7 @@ class ApiService {
 
       _cookies = cookieMap.entries.map((e) => '${e.key}=${e.value}').join('; ');
       AppLogger.info(_logTag, 'Cookies loaded (${cookieMap.length} entries)');
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadCookies failed', e, st);
       _cookiesLoadingFuture = null;
     }
@@ -291,7 +300,7 @@ class ApiService {
       if (token != null && token.isNotEmpty) {
         await prefs.setString('remember_token', token);
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'persistCookies failed', e, st);
     }
   }
@@ -401,7 +410,7 @@ class ApiService {
       _scheduleNextHealthCheck();
 
       return ok;
-    } catch (e) {
+    } on Exception catch (e) {
       final isBlocking = isBlockingError(e);
       _notifyAvailability(false, isBlocking);
 
@@ -507,20 +516,22 @@ class ApiService {
   }) async {
     // cookies не должны блокировать запрос (F-2, правило 67):
     // loadCookies вызывается в AppInit/main один раз; здесь — только используем.
+    var fullPath = path;
     if (queryParams != null && queryParams.isNotEmpty) {
       final filtered = queryParams.entries
           .where((e) => e.value != null)
           .map(
             (e) =>
-                '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value.toString())}',
+                '${Uri.encodeComponent(e.key)}='
+                '${Uri.encodeComponent(e.value.toString())}',
           )
           .join('&');
       if (filtered.isNotEmpty) {
-        path = '$path${path.contains('?') ? '&' : '?'}$filtered';
+        fullPath = '$path${path.contains('?') ? '&' : '?'}$filtered';
       }
     }
 
-    final uri = Uri.parse('$baseUrl$path');
+    final uri = Uri.parse('$baseUrl$fullPath');
     final requestTimeout = timeout ?? _requestTimeout;
     final maxAttempts = retry ? _maxRetries + 1 : 1;
 
@@ -613,7 +624,7 @@ class ApiService {
             );
           }
           decoded = raw;
-        } catch (e, st) {
+        } on FormatException catch (e, st) {
           return Result.failure(
             ParseError('Invalid JSON from $path: $e', cause: e, stackTrace: st),
           );
@@ -629,7 +640,7 @@ class ApiService {
         }
 
         return Result.success(decoded);
-      } catch (e, st) {
+      } on Exception catch (e, st) {
         final mapped = _mapException(e, st, path);
         lastError = mapped;
 
@@ -726,7 +737,8 @@ class ApiService {
     final qs = sorted
         .map(
           (e) =>
-              '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value.toString())}',
+              '${Uri.encodeComponent(e.key)}='
+              '${Uri.encodeComponent(e.value.toString())}',
         )
         .join('&');
     return '$path?$qs';
@@ -803,7 +815,7 @@ class ApiService {
             );
           }
           return Result.success(decoded);
-        } catch (e, st) {
+        } on FormatException catch (e, st) {
           return Result.failure(
             ParseError(
               'Invalid JSON from upload $path: $e',
@@ -812,7 +824,7 @@ class ApiService {
             ),
           );
         }
-      } catch (e, st) {
+      } on Exception catch (e, st) {
         lastError = _mapException(e, st, path);
         AppLogger.warning(
           _logTag,
@@ -914,7 +926,7 @@ class ApiService {
             );
           }
           return Result.success(decoded);
-        } catch (e, st) {
+        } on FormatException catch (e, st) {
           return Result.failure(
             ParseError(
               'Invalid JSON from multi-upload $path: $e',
@@ -923,7 +935,7 @@ class ApiService {
             ),
           );
         }
-      } catch (e, st) {
+      } on Exception catch (e, st) {
         lastError = _mapException(e, st, path);
         AppLogger.warning(
           _logTag,
@@ -1030,7 +1042,7 @@ class ApiService {
             );
           }
         }
-      } catch (_) {}
+      } on Exception catch (_) {}
     });
   }
 
@@ -1132,7 +1144,9 @@ class ApiService {
   static Future<int> getFavoriteBrandsCount() async {
     final result = await get('/api/favorite-brands/count');
     if (result.isSuccess) {
-      return (result.valueOrNull?['data']?['count'] as int?) ?? 0;
+      return ((result.valueOrNull?['data'] as Map<String, dynamic>?)?['count']
+              as int?) ??
+          0;
     }
     return 0;
   }
