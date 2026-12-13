@@ -449,3 +449,27 @@ Widget pumpOffline(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// EmailInputScreen: auth фейк.
+Widget pumpEmail(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// PinLoginScreen: auth фейк.
+Widget pumpPin(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
