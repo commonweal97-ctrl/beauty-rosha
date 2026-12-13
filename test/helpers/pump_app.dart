@@ -18,6 +18,7 @@ import 'package:beauty_rosha/providers/rateable_provider.dart';
 import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
 import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/providers/menu_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'fakes.dart';
 
@@ -417,6 +418,33 @@ Widget pumpViewed(Widget child) {
       ),
       ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
       ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// SupportScreen: supportBadge/menu/auth фейки.
+Widget pumpSupport(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
+      ChangeNotifierProvider<MenuProvider>.value(value: FakeMenu()),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// OfflinePurchasesScreen: cart/auth/currency фейки.
+Widget pumpOffline(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
     ],
     child: pumpApp(child),
   );

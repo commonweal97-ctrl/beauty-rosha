@@ -14,6 +14,7 @@ import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/providers/menu_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 
 /// Фейк CartProvider для widget-тестов (деньги: детерминированный finalTotal).
@@ -137,6 +138,8 @@ class FakeSupportBadge extends SupportBadgeProvider {
   final int countValue;
   @override
   int get unreadCount => countValue;
+  @override
+  Future<void> markAsRead() async {}
 }
 
 class FakeWishlist extends WishlistProvider {
@@ -335,4 +338,10 @@ class FakeCheckout extends CheckoutProvider {
   void updateCartTotal(double cartTotal) {
     cartTotals.add(cartTotal);
   }
+}
+
+/// Фейк MenuProvider (SupportScreen: close).
+class FakeMenu extends MenuProvider {
+  @override
+  void close() {}
 }
