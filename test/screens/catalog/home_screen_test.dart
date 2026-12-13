@@ -1,4 +1,3 @@
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -41,19 +40,20 @@ void main() {
   });
 
   testWidgets('2. загрузка -> скелетон/«Подобрали для вас»', (tester) async {
-    await tester.pumpWidget(pumpHome(
-      const HomeScreen(),
-      rec: FakeHomeRec(loading: true),
-    ));
+    await tester.pumpWidget(
+      pumpHome(const HomeScreen(), rec: FakeHomeRec(loading: true)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('Подобрали'), findsWidgets);
   });
 
   testWidgets('3. товары -> ProductCard', (tester) async {
-    await tester.pumpWidget(pumpHome(
-      const HomeScreen(),
-      rec: FakeHomeRec(items: [_product(1, 'Товар А')]),
-    ));
+    await tester.pumpWidget(
+      pumpHome(
+        const HomeScreen(),
+        rec: FakeHomeRec(items: [_product(1, 'Товар А')]),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Товар А'), findsWidgets);
   });
@@ -65,10 +65,12 @@ void main() {
   });
 
   testWidgets('5. два товара', (tester) async {
-    await tester.pumpWidget(pumpHome(
-      const HomeScreen(),
-      rec: FakeHomeRec(items: [_product(1, 'А'), _product(2, 'Б')]),
-    ));
+    await tester.pumpWidget(
+      pumpHome(
+        const HomeScreen(),
+        rec: FakeHomeRec(items: [_product(1, 'А'), _product(2, 'Б')]),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('А'), findsWidgets);
     expect(find.text('Б'), findsWidgets);

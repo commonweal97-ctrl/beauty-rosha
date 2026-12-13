@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,17 +34,17 @@ void main() {
   });
 
   testWidgets('3. с предзаполненными фильтрами', (tester) async {
-    await tester.pumpWidget(pumpFilter(
-      const FilterScreen(priceFrom: 100, priceTo: 1000, stock: 'in_stock'),
-    ));
+    await tester.pumpWidget(
+      pumpFilter(
+        const FilterScreen(priceFrom: 100, priceTo: 1000, stock: 'in_stock'),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. minPrice/maxPrice', (tester) async {
-    await tester.pumpWidget(pumpFilter(
-      const FilterScreen(maxPrice: 9999),
-    ));
+    await tester.pumpWidget(pumpFilter(const FilterScreen(maxPrice: 9999)));
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });

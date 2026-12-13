@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -29,17 +28,17 @@ void main() {
   });
 
   testWidgets('2. с selected', (tester) async {
-    await tester.pumpWidget(pumpColorFilter(
-      const ColorFilterScreen(selected: 'red'),
-    ));
+    await tester.pumpWidget(
+      pumpColorFilter(const ColorFilterScreen(selected: 'red')),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('3. с brand', (tester) async {
-    await tester.pumpWidget(pumpColorFilter(
-      const ColorFilterScreen(brand: 'Nike'),
-    ));
+    await tester.pumpWidget(
+      pumpColorFilter(const ColorFilterScreen(brand: 'Nike')),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });

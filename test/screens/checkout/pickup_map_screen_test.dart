@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +29,11 @@ Map<String, dynamic> _point(int id, String name) => {
   'city': 'Брянск',
 };
 
-http.Client _mock({List<Map<String, dynamic>> points = const [], int status = 200, void Function(Uri)? onRequest}) {
+http.Client _mock({
+  List<Map<String, dynamic>> points = const [],
+  int status = 200,
+  void Function(Uri)? onRequest,
+}) {
   return MockClient((req) async {
     onRequest?.call(req.url);
     final p = req.url.path;
@@ -91,13 +94,15 @@ void main() {
 
   testWidgets('4. /api/pickup/points вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(MockClient((req) async {
-      if (req.url.path.contains('/api/pickup/points')) calls++;
-      return _json({
-        'success': true,
-        'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
-      });
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path.contains('/api/pickup/points')) calls++;
+        return _json({
+          'success': true,
+          'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
+        });
+      }),
+    );
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

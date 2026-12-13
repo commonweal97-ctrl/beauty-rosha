@@ -633,3 +633,39 @@ Widget pumpColorFilter(Widget child) => _filtersProviders(child);
 
 /// PhotoViewScreen.
 Widget pumpPhotoView(Widget child) => pumpApp(child);
+
+/// MainShell: все провайдеры (вкладки/навигация).
+Widget pumpMainShell(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<MenuProvider>.value(value: FakeMenu()),
+      ChangeNotifierProvider<HomeRecommendationProvider>.value(
+        value: FakeHomeRec(),
+      ),
+      ChangeNotifierProvider<BannerProvider>.value(value: FakeBanner()),
+      ChangeNotifierProvider<NotificationProvider>.value(
+        value: FakeNotification(),
+      ),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<FavoriteBrandsProvider>.value(
+        value: FakeFavoriteBrands(),
+      ),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+      ChangeNotifierProvider<OrderRefreshProvider>.value(
+        value: FakeOrderRefresh(),
+      ),
+      ChangeNotifierProvider<CheckoutProvider>.value(value: FakeCheckout()),
+    ],
+    child: pumpApp(child),
+  );
+}
