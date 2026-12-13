@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/auth/otp_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -157,10 +158,10 @@ class _OtpScreenState extends State<OtpScreen> {
       }
 
       final response = result.valueOrNull ?? const {};
-      final data = response['data'];
+      final data = asMap(response['data']);
 
-      final newUserId = (data is Map ? data['user_id'] : null) ?? widget.userId;
-      final token = (response['remember_token'] as String?) ?? '';
+      final newUserId = asInt(data?['user_id']) ?? widget.userId;
+      final token = asString(response['remember_token']) ?? '';
 
       if (token.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
@@ -169,11 +170,10 @@ class _OtpScreenState extends State<OtpScreen> {
         await AuthService.saveRememberToken(token);
       }
 
-      final userData = data is Map ? data['user'] : null;
-      final userName = (userData is Map ? userData['name'] : null) ?? '';
-      final userEmail =
-          (userData is Map ? userData['email'] : null) ?? widget.email;
-      final userPhone = (userData is Map ? userData['phone'] : null) ?? '';
+      final userData = asMap(data?['user']);
+      final userName = asString(userData?['name']) ?? '';
+      final userEmail = asString(userData?['email']) ?? widget.email;
+      final userPhone = asString(userData?['phone']) ?? '';
 
       await AuthService.saveLogin(
         userId: newUserId,
@@ -184,7 +184,7 @@ class _OtpScreenState extends State<OtpScreen> {
       if (!mounted) return;
 
       context.read<AuthProvider>().setLoggedIn(
-        true,
+        isLoggedIn: true,
         userId: newUserId,
         name: userName,
         phone: userPhone,

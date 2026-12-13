@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/auth/call_verification_screen.dart
 import 'dart:async';
 
@@ -180,18 +181,18 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
       }
 
       await AuthService.saveLogin(
-        userId: userId,
-        name: userName,
-        email: userEmail,
+        userId: asInt(userId) ?? 0,
+        name: asString(userName) ?? '',
+        email: asString(userEmail),
       );
 
       if (!mounted) return;
 
       context.read<AuthProvider>().setLoggedIn(
-        true,
-        userId: userId,
-        name: userName,
-        email: userEmail,
+        isLoggedIn: true,
+        userId: asInt(userId) ?? 0,
+        name: asString(userName) ?? '',
+        email: asString(userEmail),
         token: token,
       );
 
@@ -229,8 +230,8 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
       }
 
       final response = registerResult.valueOrNull ?? const {};
-      final data = response['data'];
-      if (data is! Map) {
+      final data = asMap(response['data']);
+      if (data == null) {
         if (mounted) {
           setState(() {
             _error = 'Ошибка регистрации';
@@ -240,14 +241,13 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
         return;
       }
 
-      final userId = data['user_id'] ?? 0;
-      final token = response['remember_token'] ?? '';
-      final userData = data['user'];
+      final userId = asInt(data['user_id']) ?? 0;
+      final token = asString(response['remember_token']) ?? '';
+      final userData = asMap(data['user']);
       final name =
-          (userData is Map ? userData['name'] : null) ??
+          asString(userData?['name']) ??
           '${widget.firstName} ${widget.lastName}';
-      final email =
-          (userData is Map ? userData['email'] : null) ?? widget.email;
+      final email = asString(userData?['email']) ?? widget.email;
 
       if (token is String && token.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
@@ -260,7 +260,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
       if (!mounted || userId <= 0) return;
 
       context.read<AuthProvider>().setLoggedIn(
-        true,
+        isLoggedIn: true,
         userId: userId,
         name: name,
         email: email,

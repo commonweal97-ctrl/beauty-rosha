@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/auth/login_screen.dart
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -83,8 +84,9 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      final existsData = existsResult.valueOrNull?['data'];
-      final userExists = existsData is Map && existsData['exists'] == true;
+      final existsData = asMap(existsResult.valueOrNull?['data']);
+      final userExists =
+          existsData != null && asBool(existsData['exists']) == true;
 
       if (!userExists) {
         Navigator.push(
@@ -96,7 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      final userId = existsData['user_id'];
+      final userId = asInt(existsData?['user_id']) ?? 0;
 
       final userResult = await ApiService.checkUser(identifier, type);
       if (!mounted) return;
@@ -109,13 +111,11 @@ class _LoginScreenState extends State<LoginScreen> {
         return;
       }
 
-      final userData = userResult.valueOrNull?['data'];
-      final userEmail = userData is Map ? (userData['user_email'] ?? '') : '';
-      final hasEmail = userData is Map
-          ? (userData['has_email'] ?? false)
-          : false;
-      final userName = userData is Map ? (userData['user_name'] ?? '') : '';
-      final methods = userData is Map ? (userData['methods'] ?? {}) : {};
+      final userData = asMap(userResult.valueOrNull?['data']);
+      final userEmail = asString(userData?['user_email']) ?? '';
+      final hasEmail = asBool(userData?['has_email']) ?? false;
+      final userName = asString(userData?['user_name']) ?? '';
+      final methods = asMap(userData?['methods']) ?? {};
       final hasPin = methods is Map && methods['pin'] == true;
 
       final prefs = await SharedPreferences.getInstance();
@@ -218,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (mounted) {
       context.read<AuthProvider>().setLoggedIn(
-        true,
+        isLoggedIn: true,
         userId: userId,
         name: name,
         email: email,
@@ -252,7 +252,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (mounted) {
       context.read<AuthProvider>().setLoggedIn(
-        true,
+        isLoggedIn: true,
         userId: userId,
         name: name,
         email: email,
@@ -621,9 +621,9 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       return;
     }
-    final d = initResp.valueOrNull?['data'] as Map<String, dynamic>?;
-    final state = d?['state'] as String?;
-    final confirmUrl = d?['confirm_url'] as String?;
+    final d = asMap(initResp.valueOrNull?['data']);
+    final state = asString(d?['state']);
+    final confirmUrl = asString(d?['confirm_url']);
     if (state == null || confirmUrl == null) {
       if (!mounted) return;
       setState(() => _error = 'Сервер не вернул ссылку. Попробуйте снова.');
@@ -651,11 +651,11 @@ class _LoginScreenState extends State<LoginScreen> {
           queryParams: {'state': state},
         );
         if (pollResp.isFailure) continue;
-        final pd = pollResp.valueOrNull?['data'] as Map<String, dynamic>?;
-        final status = pd?['status'] as String?;
+        final pd = asMap(pollResp.valueOrNull?['data']);
+        final status = asString(pd?['status']);
 
         if (status == 'confirmed') {
-          final token = pd?['remember_token'] as String?;
+          final token = asString(pd?['remember_token']);
           if (token != null && token.isNotEmpty) {
             // Polling получил токен — но навигацию делает DeepLinkHandler
             // (deep link beautyrosha://auth?token=...). Здесь только сохраняем.

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/auth/pin_login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -84,30 +85,30 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
       }
 
       final response = result.valueOrNull ?? const {};
-      final token = response['remember_token'];
+      final token = asString(response['remember_token']);
 
       if (token is String && token.isNotEmpty) {
         await AuthService.saveRememberToken(token);
         await ApiService.init();
       }
 
-      final data = response['data'];
-      final userData = data is Map ? data['user'] : null;
+      final data = asMap(response['data']);
+      final userData = asMap(data?['user']);
 
       await AuthService.saveLogin(
         userId: widget.userId,
-        name: (userData is Map ? userData['name'] : null) ?? '',
-        email: (userData is Map ? userData['email'] : null) ?? '',
+        name: asString(userData?['name']) ?? '',
+        email: asString(userData?['email']) ?? '',
       );
 
       if (!mounted) return;
 
       context.read<AuthProvider>().setLoggedIn(
-        true,
+        isLoggedIn: true,
         userId: widget.userId,
-        name: (userData is Map ? userData['name'] : null) ?? '',
-        phone: (userData is Map ? userData['phone'] : null) ?? '',
-        email: (userData is Map ? userData['email'] : null) ?? '',
+        name: asString(userData?['name']) ?? '',
+        phone: asString(userData?['phone']) ?? '',
+        email: asString(userData?['email']),
       );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
