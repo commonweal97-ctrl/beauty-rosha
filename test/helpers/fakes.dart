@@ -149,6 +149,8 @@ class FakeWishlist extends WishlistProvider {
   Future<void> toggle(int productId) async {
     wishlistToggles.add(productId);
   }
+  @override
+  Future<void> checkBatch(List<int> productIds) async {}
 
   int loadCountCalls = 0;
   @override

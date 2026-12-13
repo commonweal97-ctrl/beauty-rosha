@@ -392,3 +392,32 @@ Widget pumpReviews(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// FavoriteBrandsScreen: favoriteBrands фейк.
+Widget pumpFavoriteBrands(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<FavoriteBrandsProvider>.value(
+        value: FakeFavoriteBrands(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// ViewedProductsScreen: wishlist/cart/auth/currency фейки.
+Widget pumpViewed(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+    ],
+    child: pumpApp(child),
+  );
+}
