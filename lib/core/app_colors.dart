@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 /// Единая палитра приложения.
 /// Использование: context.colors.brand
 class AppColors extends ThemeExtension<AppColors> {
+  /// Создаёт палитру.
   const AppColors({
     required this.brand,
     required this.brandLight,
@@ -20,27 +21,52 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.warning,
   });
   // Бренд
+  /// Брендовый цвет (основной).
   final Color brand;
+
+  /// Брендовый светлый.
   final Color brandLight;
+
+  /// Брендовый тёмный.
   final Color brandDark;
 
   // Текст
+  /// Основной текст.
   final Color textPrimary;
+
+  /// Вторичный текст.
   final Color textSecondary;
+
+  /// Приглушённый текст.
   final Color textMuted;
+
+  /// Отключённый текст.
   final Color textDisabled;
 
   // Фон
+  /// Фон.
   final Color background;
+
+  /// Поверхность (карточки).
   final Color surface;
+
+  /// Альтернативная поверхность.
   final Color surfaceAlt;
+
+  /// Границы.
   final Color border;
 
   // Статусы
+  /// Успех.
   final Color success;
+
+  /// Ошибка.
   final Color error;
+
+  /// Предупреждение.
   final Color warning;
 
+  /// Светлая тема.
   static const light = AppColors(
     brand: Color(0xFFDD1847),
     brandLight: Color(0xFFFDF2F5),
@@ -58,6 +84,7 @@ class AppColors extends ThemeExtension<AppColors> {
     warning: Color(0xFFFF9800),
   );
 
+  /// Тёмная тема.
   static const dark = AppColors(
     brand: Color(0xFFDD1847),
     brandLight: Color(0xFF3A1A22),
@@ -134,5 +161,6 @@ class AppColors extends ThemeExtension<AppColors> {
 
 /// Удобный доступ: context.colors.brand
 extension AppColorsContext on BuildContext {
+  /// Доступ к палитре из [BuildContext] (`context.colors`).
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
 }

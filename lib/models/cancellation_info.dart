@@ -1,5 +1,6 @@
 /// Информация об отмене заказа (из /api/orders/cancel-preview)
 class CancellationInfo {
+  /// Создаёт информацию об отмене.
   const CancellationInfo({
     required this.canCancel,
     required this.fee,
@@ -15,6 +16,7 @@ class CancellationInfo {
     this.deliveryProvider,
   });
 
+  /// Парсит из JSON (§2.4: `total` в корне, `fee`/`refund`).
   factory CancellationInfo.fromJson(Map<String, dynamic> json) {
     return CancellationInfo(
       canCancel: json['can_cancel'] == true,
@@ -31,19 +33,44 @@ class CancellationInfo {
       deliveryProvider: json['delivery_provider'] as String?,
     );
   }
+
+  /// Можно ли отменить.
   final bool canCancel;
+
+  /// Причина (если нельзя).
   final String? reason;
+
+  /// Удержание, RUB.
   final double fee;
+
+  /// Возврат, RUB.
   final double refund;
+
+  /// Сумма заказа (§2.4, в корне).
   final double total;
+
+  /// Валюта.
   final String currency;
+
+  /// Бесплатная отмена.
   final bool isFree;
+
+  /// Заказ оплачен.
   final bool isPaid;
+
+  /// Статус оплаты.
   final String? paymentStatus;
+
+  /// Способ оплаты.
   final String? paymentMethod;
+
+  /// Способ доставки.
   final String? deliveryMethod;
+
+  /// Провайдер доставки.
   final String? deliveryProvider;
 
+  /// Форматирует сумму (`1 234 ₽`).
   String formatMoney(double amount) {
     final symbol = currency == 'RUB'
         ? '₽'

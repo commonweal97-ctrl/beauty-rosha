@@ -2,7 +2,9 @@
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 
+/// Данные мобильного меню (`GET /api/mobile-menu`): категории + баннеры.
 class MobileMenuData {
+  /// Создаёт данные меню.
   MobileMenuData({
     required this.categories,
     required this.banners,
@@ -10,6 +12,7 @@ class MobileMenuData {
     required this.city,
   });
 
+  /// Парсит из JSON (`categories[]`, `banners[]`, `city`).
   factory MobileMenuData.fromJson(Map<String, dynamic> json) {
     return MobileMenuData(
       categories: (asList<Map<String, dynamic>>(json['categories']) ?? [])
@@ -22,13 +25,23 @@ class MobileMenuData {
       city: asString(json['city']) ?? ApiConfig.defaultCity,
     );
   }
+
+  /// Категории каталога.
   final List<MenuCategory> categories;
+
+  /// Баннеры в меню (featured/medium).
   final List<MenuBanner> banners;
+
+  /// Непрочитанные уведомления.
   final int unreadNotifications;
+
+  /// Город (для заголовка).
   final String city;
 }
 
+/// Категория мобильного меню.
 class MenuCategory {
+  /// Создаёт категорию.
   MenuCategory({
     required this.id,
     required this.name,
@@ -38,6 +51,7 @@ class MenuCategory {
     this.subCount = 0,
   });
 
+  /// Парсит из JSON (`id`, `name`, `slug`, `image_url`, `icon_url`).
   factory MenuCategory.fromJson(Map<String, dynamic> json) {
     return MenuCategory(
       id: asInt(json['id']) ?? 0,
@@ -48,15 +62,29 @@ class MenuCategory {
       subCount: asInt(json['sub_count']) ?? 0,
     );
   }
+
+  /// ID категории.
   final int id;
+
+  /// Название.
   final String name;
+
+  /// Slug (URL).
   final String slug;
+
+  /// Картинка категории (WebP).
   final String? imageUrl;
+
+  /// Иконка категории.
   final String? iconUrl;
+
+  /// Количество подкатегорий.
   final int subCount;
 }
 
+/// Баннер мобильного меню (захардкожен в `MobileMenuController`, `?v=N`).
 class MenuBanner {
+  /// Создаёт баннер.
   MenuBanner({
     required this.id,
     required this.title,
@@ -66,6 +94,7 @@ class MenuBanner {
     required this.sortOrder,
   });
 
+  /// Парсит из JSON (`image_url`, `link_url`, `banner_type`).
   factory MenuBanner.fromJson(Map<String, dynamic> json) {
     return MenuBanner(
       id: asInt(json['id']) ?? 0,
@@ -77,10 +106,22 @@ class MenuBanner {
       sortOrder: asInt(json['sort_order']) ?? 0,
     );
   }
+
+  /// ID баннера.
   final int id;
+
+  /// Заголовок (обязателен для medium).
   final String title;
+
+  /// URL картинки (WebP, 16:9 или 1:1).
   final String imageUrl;
+
+  /// Дедлинк.
   final String linkUrl;
+
+  /// Тип (`featured` 16:9, `medium` 1:1).
   final String bannerType;
+
+  /// Порядок сортировки.
   final int sortOrder;
 }

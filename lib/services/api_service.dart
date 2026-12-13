@@ -85,10 +85,15 @@ class _LoggingHttpClient extends http.BaseClient {
   }
 }
 
+/// HTTP-клиент приложения: `get`/`post`/`upload` с retry, таймаутом,
+/// кэшем GET и cookies. Все методы возвращают [Result].
 class ApiService {
   ApiService._();
 
+  /// Базовый URL API (см. ApiConfig).
   static const String baseUrl = ApiConfig.baseUrl;
+
+  /// IP-адрес API (резервный хост).
   static const String baseUrlIp = 'https://185.19.206.67';
 
   static const Duration _requestTimeout = Duration(seconds: 20);
@@ -125,6 +130,8 @@ class ApiService {
   static final Map<String, _CachedResponse> _cache = {};
 
   static bool _isAvailable = true;
+
+  /// Доступен ли API (по health-check).
   static bool get isAvailable => _isAvailable;
 
   /// 🔥 Порог: показываем баннер только после N подряд неудач health-check.
@@ -137,12 +144,14 @@ class ApiService {
   static final List<void Function(bool isAvailable, bool isBlocking)>
   _availabilityListeners = [];
 
+  /// Подписка на изменение доступности API.
   static void addAvailabilityListener(
     void Function(bool isAvailable, bool isBlocking) listener,
   ) {
     _availabilityListeners.add(listener);
   }
 
+  /// Отписка от изменения доступности.
   static void removeAvailabilityListener(
     void Function(bool isAvailable, bool isBlocking) listener,
   ) {
@@ -178,8 +187,10 @@ class ApiService {
   //  CACHE
   // ============================================================
 
+  /// Очищает кэш GET-ответов.
   static void clearCache() => _cache.clear();
 
+  /// Инвалидирует кэш по URL или префиксу.
   static void invalidateCache({String? url, String? prefix}) {
     if (url != null) _cache.remove(url);
     if (prefix != null) {
@@ -187,17 +198,20 @@ class ApiService {
     }
   }
 
+  /// Текущие cookies (сессия).
   static String? get cookies => _cookies;
 
   // ============================================================
   //  INIT
   // ============================================================
 
+  /// Инициализация сервиса (загрузка cookies).
   static Future<void> init() async {
     await loadCookies();
     startHealthCheck();
   }
 
+  /// Загружает cookies из SharedPreferences (idempotent, дебаунс).
   static Future<void> loadCookies() {
     // Не блокировать запросы вечно: prefs может зависнуть (platform channel).
     return _cookiesLoadingFuture ??= _doLoadCookies().timeout(
@@ -337,6 +351,7 @@ class ApiService {
     return headers;
   }
 
+  /// Устанавливает cookie (после логина/сессии).
   static Future<void> setCookie(String cookie) async {
     final parts = cookie.split('=');
     if (parts.length < 2) return;
@@ -365,6 +380,7 @@ class ApiService {
   //  HEALTH CHECK — адаптивный
   // ============================================================
 
+  /// Проверяет доступность API (health-check).
   static Future<bool> checkApiAvailability() async {
     try {
       final uri = Uri.parse('$baseUrl/api/health');
@@ -394,6 +410,7 @@ class ApiService {
     }
   }
 
+  /// Запускает периодический health-check.
   static void startHealthCheck() {
     _healthCheckActive = true;
     _healthCheckTimer?.cancel();
@@ -411,6 +428,7 @@ class ApiService {
     _healthCheckTimer = Timer(interval, checkApiAvailability);
   }
 
+  /// Останавливает health-check.
   static void stopHealthCheck() {
     _healthCheckActive = false;
     _healthCheckTimer?.cancel();
@@ -421,6 +439,7 @@ class ApiService {
   //  ERROR MAPPING
   // ============================================================
 
+  /// Является ли ошибка блокирующей (offline/timeout).
   static bool isBlockingError(Object error) {
     if (error is SocketException) {
       final message = error.message.toLowerCase();
@@ -655,6 +674,7 @@ class ApiService {
   //  PUBLIC API
   // ============================================================
 
+  /// GET с retry, таймаутом и кэшем (60с). Возвращает [Result].
   static Future<Result<Map<String, dynamic>>> get(
     String path, {
     bool forceRefresh = false,
@@ -683,6 +703,7 @@ class ApiService {
     return result;
   }
 
+  /// POST с retry, таймаутом (без кэша). Возвращает [Result].
   static Future<Result<Map<String, dynamic>>> post(
     String path,
     Map<String, dynamic> body, {
@@ -715,6 +736,7 @@ class ApiService {
   //  UPLOAD
   // ============================================================
 
+  /// Загрузка одного файла (multipart, таймаут 30с).
   static Future<Result<Map<String, dynamic>>> uploadFile(
     String path, {
     required String filePath,
@@ -810,6 +832,7 @@ class ApiService {
     );
   }
 
+  /// Загрузка нескольких файлов (multipart, таймаут 60с).
   static Future<Result<Map<String, dynamic>>> uploadMultipleFiles(
     String path, {
     required List<String> filePaths,
@@ -924,6 +947,7 @@ class ApiService {
   //  SESSION
   // ============================================================
 
+  /// Очищает сессию (cookies + кэш + SharedPreferences).
   static Future<void> clearSession() async {
     _cookies = null;
     _cookiesLoadingFuture = null;
@@ -1010,16 +1034,19 @@ class ApiService {
     });
   }
 
+  /// Проверка пользователя (`/api/auth/check-user`).
   static Future<Result<Map<String, dynamic>>> checkUser(
     String identifier,
     String type,
   ) => post('/api/auth/check', {'identifier': identifier, 'type': type});
 
+  /// Существует ли пользователь (упрощённая проверка).
   static Future<Result<Map<String, dynamic>>> checkUserExists(
     String identifier,
     String type,
   ) => post('/api/auth/check-user', {'identifier': identifier, 'type': type});
 
+  /// Отправка OTP (`/api/auth/send-otp`).
   static Future<Result<Map<String, dynamic>>> sendOtp(
     int userId, {
     String? email,
@@ -1029,6 +1056,7 @@ class ApiService {
     return post('/api/auth/send-otp', body);
   }
 
+  /// Проверка OTP (`/api/auth/verify-otp`).
   static Future<Result<Map<String, dynamic>>> verifyOtp(
     int userId,
     String code,
@@ -1038,6 +1066,7 @@ class ApiService {
     'remember': true,
   });
 
+  /// Регистрация пользователя (`/api/auth/register`).
   static Future<Result<Map<String, dynamic>>> register({
     required String phone,
     required String email,
@@ -1055,34 +1084,42 @@ class ApiService {
     'terms_accepted': termsAccepted,
   });
 
+  /// Проверка PIN (`/api/auth/verify-pin`).
   static Future<Result<Map<String, dynamic>>> verifyPin(
     int userId,
     String pin,
   ) => post('/api/security/verify-pin', {'user_id': userId, 'pin_code': pin});
 
+  /// Статус безопасности (PIN/биометрия).
   static Future<Result<Map<String, dynamic>>> getSecurityStatus() =>
       get('/api/security/status', forceRefresh: true);
 
+  /// Выход (`/api/auth/logout`).
   static Future<Result<Map<String, dynamic>>> logout() async {
     final result = await post('/api/auth/logout', {});
     await clearSession();
     return result;
   }
 
+  /// Проверка сессии (`/api/auth/check`).
   static Future<Result<Map<String, dynamic>>> checkSession() =>
       get('/api/auth/check', forceRefresh: true);
 
+  /// Добавить/убрать бренд из избранного (toggle).
   static Future<Result<Map<String, dynamic>>> toggleFavoriteBrand(
     int brandId,
   ) => post('/api/favorite-brands/toggle', {'brand_id': brandId});
 
+  /// Проверить, в избранном ли бренд.
   static Future<Result<Map<String, dynamic>>> checkFavoriteBrand(int brandId) =>
       get('/api/favorite-brands/check', queryParams: {'brand_id': brandId});
 
+  /// Пакетная проверка избранных брендов.
   static Future<Result<Map<String, dynamic>>> checkFavoriteBrandsBatch(
     List<int> brandIds,
   ) => post('/api/favorite-brands/check-batch', {'brand_ids': brandIds});
 
+  /// Список избранных брендов (с пагинацией).
   static Future<Result<Map<String, dynamic>>> getFavoriteBrands({
     int page = 1,
     int limit = 20,
@@ -1091,6 +1128,7 @@ class ApiService {
     queryParams: {'page': page, 'limit': limit},
   );
 
+  /// Количество избранных брендов.
   static Future<int> getFavoriteBrandsCount() async {
     final result = await get('/api/favorite-brands/count');
     if (result.isSuccess) {
@@ -1099,9 +1137,11 @@ class ApiService {
     return 0;
   }
 
+  /// Запрос звонка для верификации (`/api/auth/call-verification`).
   static Future<Result<Map<String, dynamic>>> callVerification(String phone) =>
       post('/api/auth/call-verification', {'phone': phone});
 
+  /// Проверка верификации по звонку.
   static Future<Result<Map<String, dynamic>>> checkCallVerification(
     String phone,
   ) => get(

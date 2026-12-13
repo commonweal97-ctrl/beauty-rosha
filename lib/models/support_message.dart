@@ -2,7 +2,9 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 
 // lib/models/support_message.dart
+/// Сообщение чата поддержки (серверное или локальное — оптимистичное).
 class SupportMessage {
+  /// Создаёт сообщение.
   SupportMessage({
     required this.id,
     required this.createdAt,
@@ -17,6 +19,7 @@ class SupportMessage {
     this.tempId,
   });
 
+  /// Парсит из JSON (`id`, `message`, `attachment_url`, `created_at`).
   factory SupportMessage.fromJson(Map<String, dynamic> json) {
     final rawMessage = asString(json['message']) ?? '';
 
@@ -61,18 +64,41 @@ class SupportMessage {
       isSent: true,
     );
   }
+
+  /// ID сообщения (0 — локальное).
   final int id;
+
+  /// ID пользователя.
   final int? userId;
+
+  /// Текст.
   final String? message;
+
+  /// URL вложения.
   final String? attachmentUrl;
+
+  /// Имя вложения.
   final String? attachmentName;
+
+  /// Дата создания.
   final String createdAt;
+
+  /// Моё ли сообщение (`isMine`).
   final bool isMine;
+
+  /// Отправляется (оптимистично).
   final bool isPending;
+
+  /// Ошибка отправки.
   final bool isFailed;
+
+  /// Отправлено (сервер).
   final bool isSent;
+
+  /// Временный ID (для сопоставления локального с серверным).
   final String? tempId;
 
+  /// Копия с изменёнными полями (immutable).
   SupportMessage copyWith({
     int? id,
     int? userId,
@@ -101,12 +127,14 @@ class SupportMessage {
     );
   }
 
+  /// Вложение — файл.
   bool get isFile =>
       attachmentUrl != null &&
       attachmentName != null &&
       attachmentUrl!.isNotEmpty &&
       attachmentName!.isNotEmpty;
 
+  /// Вложение — изображение.
   bool get isImage =>
       isFile &&
       RegExp(
@@ -114,6 +142,7 @@ class SupportMessage {
         caseSensitive: false,
       ).hasMatch(attachmentName!);
 
+  /// URL для отображения (CDN/локальный).
   String get displayUrl {
     if (attachmentUrl == null || attachmentUrl!.isEmpty) return '';
 

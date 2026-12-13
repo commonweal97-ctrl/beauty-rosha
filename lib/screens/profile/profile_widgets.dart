@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 // ВСПОМОГАТЕЛЬНЫЕ ВИДЖЕТЫ
 // ========================================================================
 
+/// Горизонтальный разделитель (отступ) в профиле.
 class ProfileDivider extends StatelessWidget {
+  /// Создаёт разделитель.
   const ProfileDivider({super.key});
   @override
   Widget build(BuildContext context) => Divider(
@@ -18,7 +20,9 @@ class ProfileDivider extends StatelessWidget {
   );
 }
 
+/// Карточка-вкладка профиля (иконка + счётчик + подпись).
 class ProfileTabCard extends StatelessWidget {
+  /// Создаёт вкладку.
   const ProfileTabCard({
     required this.customIcon,
     required this.count,
@@ -26,9 +30,17 @@ class ProfileTabCard extends StatelessWidget {
     required this.onTap,
     super.key,
   });
+
+  /// Кастомная иконка.
   final Widget customIcon;
+
+  /// Счётчик (бейдж).
   final int count;
+
+  /// Подпись.
   final String label;
+
+  /// Тап.
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => GestureDetector(
@@ -68,16 +80,26 @@ class ProfileTabCard extends StatelessWidget {
   );
 }
 
+/// Пункт меню профиля (заголовок + подзаголовок + trailing).
 class ProfileMenuItem extends StatelessWidget {
+  /// Создаёт пункт.
   const ProfileMenuItem({
     required this.title,
     required this.onTap,
     super.key,
     this.subtitle,
   }) : trailing = null;
+
+  /// Заголовок.
   final String title;
+
+  /// Подзаголовок (опционально).
   final String? subtitle;
+
+  /// Виджет справа (стрелка/переключатель).
   final Widget? trailing;
+
+  /// Тап.
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => InkWell(
@@ -128,8 +150,12 @@ class ProfileMenuItem extends StatelessWidget {
 // КАСТОМНЫЕ ИКОНКИ
 // ========================================================================
 
+/// Painter иконки сердца (избранное).
 class HeartPainter extends CustomPainter {
+  /// Создаёт painter.
   HeartPainter({required this.color});
+
+  /// Цвет.
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {
@@ -201,8 +227,12 @@ class HeartPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// Painter иконки звезды (оценка).
 class StarPainter extends CustomPainter {
+  /// Создаёт painter.
   StarPainter({required this.color});
+
+  /// Цвет.
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {
@@ -234,8 +264,12 @@ class StarPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// Painter иконки покупок.
 class PurchasesIconPainter extends CustomPainter {
+  /// Создаёт painter.
   PurchasesIconPainter({required this.color});
+
+  /// Цвет.
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {
@@ -273,8 +307,12 @@ class PurchasesIconPainter extends CustomPainter {
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
+/// Painter иконки листа ожидания.
 class WaitlistIconPainter extends CustomPainter {
+  /// Создаёт painter.
   WaitlistIconPainter({required this.color});
+
+  /// Цвет.
   final Color color;
   @override
   void paint(Canvas canvas, Size size) {

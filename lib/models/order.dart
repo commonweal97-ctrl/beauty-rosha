@@ -5,7 +5,12 @@
 // Map<String, dynamic> в orders_screen / thank_you_screen / checkout_button.
 import 'dart:convert';
 
+/// Заказ (история, детали, оплата).
+///
+/// Контракт: `POST /api/orders/create` — `order_id` в КОРНЕ (FLUTTER.md 2.1,
+/// правило 92). `GET /api/orders/detail` — то же.
 class Order {
+  /// Создаёт заказ.
   const Order({
     this.id,
     this.status = '',
@@ -18,6 +23,7 @@ class Order {
     this.firstImage,
   });
 
+  /// Парсит заказ из JSON (`order_id` в корне, fallback `id`).
   factory Order.fromJson(Map<String, dynamic> json) {
     // id: order_id (корень, правило 92) ?? id
     final rawId = json['order_id'] ?? json['id'];
@@ -25,6 +31,8 @@ class Order {
 
     // total: num | String
     final totalRaw = json['total'];
+
+    /// Итоговая сумма заказа, RUB.
     final double total;
     if (totalRaw is num) {
       total = totalRaw.toDouble();
@@ -58,7 +66,7 @@ class Order {
         if (decoded is Map) {
           deliveryData = Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } on FormatException catch (_) {}
     }
 
     return Order(
@@ -73,13 +81,31 @@ class Order {
       firstImage: json['_first_image']?.toString(),
     );
   }
+
+  /// ID заказа (корень ответа — §2.1, правило 92).
   final int? id;
+
+  /// Статус заказа (`new`, `processing`, `shipped`, `delivered`, `cancelled`).
   final String status;
+
+  /// Способ доставки (`courier`, `pickup`, `post`, …).
   final String deliveryMethod;
+
+  /// Статус оплаты (`pending`, `paid`, `refunded`, …).
   final String paymentStatus;
+
+  /// Итоговая сумма заказа, RUB.
   final double total;
+
+  /// Дата создания (`created_at`).
   final DateTime? createdAt;
+
+  /// Позиции заказа (`items[]`, JSON).
   final List<Map<String, dynamic>> items;
+
+  /// Данные доставки (`delivery_data`: Map или JSON-строка).
   final Map<String, dynamic>? deliveryData;
+
+  /// Первое изображение (`_first_image`) для превью.
   final String? firstImage;
 }

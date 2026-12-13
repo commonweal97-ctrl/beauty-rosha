@@ -6,7 +6,10 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 
+/// Детальная карточка товара (§2.2: `data.product`).
+/// Поля: цены, галерея, варианты, отзывы, доставка, кросс-сейлы.
 class ProductDetail {
+  /// Создаёт карточку товара.
   ProductDetail({
     required this.id,
     required this.name,
@@ -47,6 +50,7 @@ class ProductDetail {
     this.saleDateTo,
   });
 
+  /// Парсит `data.product` (обёртка `data` — контракт §2.2).
   factory ProductDetail.fromJson(Map<String, dynamic> json) {
     final product = asMap(json['product']) ?? json;
 
@@ -196,69 +200,154 @@ class ProductDetail {
   }
   static const _logTag = 'ProductDetail';
 
+  /// ID товара.
   final int id;
+
+  /// Название.
   final String name;
+
+  /// Slug (URL).
   final String slug;
+
+  /// SKU (артикул).
   final String? sku;
+
+  /// Артикул производителя.
   final String? article;
+
+  /// Базовая цена, RUB.
   final double price;
+
+  /// Цена со скидкой, RUB (если акция).
   final double? salePrice;
+
+  /// Цена по Б-карте, RUB.
   final double? cardPrice;
+
+  /// Остаток на складе.
   final int stock;
+
+  /// Главное изображение (original).
   final String? mainImage;
+
+  /// Главное изображение (card, 500×500).
   final String? mainImageCard;
+
+  /// Главное изображение (detail).
   final String? mainImageDetail;
+
+  /// Главное изображение (thumb).
   final String? mainImageThumb;
+
+  /// Главное изображение (original, без сжатия).
   final String? mainImageOriginal;
+
+  /// Галерея (URL).
   final List<String> gallery;
+
+  /// Бренд.
   final String? brand;
+
+  /// Slug бренда.
   final String? brandSlug;
+
+  /// Описание (HTML).
   final String? description;
+
+  /// Средний рейтинг (0–5).
   final double averageRating;
+
+  /// Количество отзывов.
   final int reviewCount;
+
+  /// Атрибуты (характеристики, JSON).
   final Map<String, dynamic>? attributes;
+
+  /// Кросс-сейлы (P1-9: deprecated до 27.05.2027, §2.2).
   final List<ProductCrossSell> crossSells;
+
+  /// Апсейлы (рекомендации).
   final List<ProductCrossSell> upsells;
+
+  /// Группа вариантов (цвет/объём).
   final String? variantGroup;
+
+  /// Варианты товара.
   final List<VariantItem> variants;
+
+  /// Отзывы (первые N).
   final List<ProductReview> reviews;
+
+  /// Фото из отзывов.
   final List<String> reviewPhotos;
+
+  /// Количество вопросов.
   final int questionCount;
+
+  /// Оценка доставки.
   final DeliveryEstimate? delivery;
+
+  /// Бейдж (метка `new`/`sale`/…).
   final String? badge;
+
+  /// Цвет бейджа.
   final String? badgeColor;
+
+  /// Куплен ли пользователем.
   final bool purchased;
+
+  /// Уже оценён ли.
   final bool alreadyRated;
+
+  /// Данные покупки (для оценки).
   final Map<String, dynamic>? purchaseItem;
+
+  /// URL видео.
   final String? videoUrl;
+
+  /// Дата начала акции.
   final DateTime? saleDateFrom;
+
+  /// Дата окончания акции.
   final DateTime? saleDateTo;
 
+  /// Есть ли скидка (`salePrice < price`).
   bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
+
+  /// В наличии ли.
   bool get inStock => stock > 0;
+
+  /// Есть ли видео.
   bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
 
   // 🔥 Есть ли действующая акция со сроком
+  /// Активна ли дата акции (сейчас в диапазоне).
   bool get hasActiveSaleDate =>
       hasSale && saleDateTo != null && saleDateTo!.isAfter(DateTime.now());
+
+  /// Дата окончания акции.
   DateTime? get saleEndDate => saleDateTo;
 
+  /// URL видео для воспроизведения (mp4/HLS).
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
     return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
   }
 
+  /// Итоговая цена: cardPrice < salePrice < price.
   double get effectivePrice {
     if (hasSale) return salePrice!;
     if (cardPrice != null && cardPrice! < price) return cardPrice!;
     return price;
   }
 
+  /// Процент скидки (0–100).
   int get salePercent {
     if (!hasSale) return 0;
     return ((1 - salePrice! / price) * 100).round();
   }
 
+  /// Все изображения (главное + галерея, без дублей).
   List<String> get allImages {
     final images = <String>[];
     if (mainImage != null && mainImage!.isNotEmpty) images.add(mainImage!);
@@ -286,6 +375,7 @@ class ProductDetail {
     return images;
   }
 
+  /// URL главного изображения.
   String get imageUrl {
     if (mainImage != null && mainImage!.isNotEmpty) {
       return CdnService.imageUrl(mainImage);
@@ -329,6 +419,7 @@ class ProductDetail {
     return '';
   }
 
+  /// Данные для корзины (`cart_items`: id, qty).
   Map<String, dynamic> toCartItem({int quantity = 1}) {
     return {
       'product_id': id,
@@ -347,7 +438,9 @@ class ProductDetail {
   }
 }
 
+/// Вариант товара (цвет/объём).
 class VariantItem {
+  /// Создаёт вариант.
   VariantItem({
     required this.id,
     required this.label,
@@ -359,6 +452,7 @@ class VariantItem {
     this.cardPrice,
   });
 
+  /// Парсит вариант из JSON.
   factory VariantItem.fromJson(Map<String, dynamic> json) {
     return VariantItem(
       id: (json['id'] as num).toInt(),
@@ -373,17 +467,35 @@ class VariantItem {
       name: (json['name'] ?? '').toString(),
     );
   }
+
+  /// ID варианта.
   final int id;
+
+  /// Подпись (например, «Красный»).
   final String label;
+
+  /// Цена, RUB.
   final double price;
+
+  /// Цена по Б-карте, RUB.
   final double? cardPrice;
+
+  /// Остаток.
   final int stock;
+
+  /// В наличии.
   final bool inStock;
+
+  /// Slug варианта.
   final String slug;
+
+  /// Название варианта.
   final String name;
 }
 
+/// Кросс-сейл (рекомендация §2.2, P1-9).
 class ProductCrossSell {
+  /// Создаёт кросс-сейл.
   ProductCrossSell({
     required this.id,
     required this.name,
@@ -400,6 +512,7 @@ class ProductCrossSell {
     this.videoUrl,
   });
 
+  /// Парсит кросс-сейл из JSON.
   factory ProductCrossSell.fromJson(Map<String, dynamic> json) {
     var gallery = <String>[];
     final gal = json['gallery'];
@@ -429,39 +542,72 @@ class ProductCrossSell {
       videoUrl: videoUrl,
     );
   }
+
+  /// ID товара.
   final int id;
+
+  /// Название.
   final String name;
+
+  /// Slug.
   final String slug;
+
+  /// Цена, RUB.
   final double price;
+
+  /// Цена со скидкой, RUB.
   final double? salePrice;
+
+  /// Цена по Б-карте, RUB.
   final double? cardPrice;
+
+  /// Главное изображение (original).
   final String? mainImage;
+
+  /// Изображение (card).
   final String? mainImageCard;
+
+  /// Изображение (detail).
   final String? mainImageDetail;
+
+  /// Изображение (thumb).
   final String? mainImageThumb;
+
+  /// Галерея.
   final List<String> gallery;
+
+  /// Остаток.
   final int stock;
+
+  /// URL видео.
   final String? videoUrl;
 
+  /// Есть ли скидка.
   bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
+
+  /// Есть ли видео.
   bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
 
+  /// URL видео для воспроизведения.
   String? get videoUrlForPlayback {
     if (videoUrl == null) return null;
     return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
   }
 
+  /// Итоговая цена: cardPrice < salePrice < price.
   double get effectivePrice {
     if (hasSale) return salePrice!;
     if (cardPrice != null && cardPrice! < price) return cardPrice!;
     return price;
   }
 
+  /// Процент скидки.
   int get salePercent {
     if (!hasSale) return 0;
     return ((1 - salePrice! / price) * 100).round();
   }
 
+  /// Все изображения.
   List<String> get allImages {
     final images = <String>[];
     if (mainImage != null && mainImage!.isNotEmpty) images.add(mainImage!);
@@ -471,6 +617,7 @@ class ProductCrossSell {
     return images;
   }
 
+  /// URL главного изображения.
   String get imageUrl {
     if (mainImage != null && mainImage!.isNotEmpty) {
       return CdnService.imageUrl(mainImage);
@@ -478,6 +625,7 @@ class ProductCrossSell {
     return '';
   }
 
+  /// Данные для корзины.
   Map<String, dynamic> toCartItem({int quantity = 1}) {
     return {
       'product_id': id,
@@ -496,7 +644,9 @@ class ProductCrossSell {
   }
 }
 
+/// Отзыв на товар.
 class ProductReview {
+  /// Создаёт отзыв.
   ProductReview({
     required this.id,
     required this.userId,
@@ -513,6 +663,7 @@ class ProductReview {
     this.pinnedAt,
   });
 
+  /// Парсит отзыв из JSON.
   factory ProductReview.fromJson(Map<String, dynamic> json) {
     var photos = <String>[];
     final p = json['photos'] ?? json['images'];
@@ -543,24 +694,53 @@ class ProductReview {
       createdAt: asString(json['created_at']) ?? '',
     );
   }
+
+  /// ID отзыва.
   final int id;
+
+  /// ID пользователя.
   final int userId;
+
+  /// Имя пользователя.
   final String userName;
+
+  /// Оценка (1–5).
   final int rating;
+
+  /// Текст отзыва.
   final String? text;
+
+  /// Плюсы.
   final String? pros;
+
+  /// Минусы.
   final String? cons;
+
+  /// Видео (URL, .mp4).
   final String? video;
+
+  /// Превью видео.
   final String? videoPreview;
+
+  /// Фото (URL).
   final List<String> photos;
+
+  /// Закреплён ли.
   final bool isPinned;
+
+  /// Когда закреплён.
   final String? pinnedAt;
+
+  /// Дата создания.
   final String createdAt;
 
+  /// Имя (первое слово).
   String get firstName => userName.split(' ').first;
 }
 
+/// Оценка доставки (город, сроки, провайдеры).
 class DeliveryEstimate {
+  /// Создаёт оценку.
   DeliveryEstimate({
     required this.title,
     required this.subtitle,
@@ -568,6 +748,7 @@ class DeliveryEstimate {
     this.providers = const [],
   });
 
+  /// Парсит из JSON.
   factory DeliveryEstimate.fromJson(Map<String, dynamic> json) {
     return DeliveryEstimate(
       title: asString(json['title']) ?? '',
@@ -580,8 +761,16 @@ class DeliveryEstimate {
           [],
     );
   }
+
+  /// Заголовок («Доставка»).
   final String title;
+
+  /// Подзаголовок (срок).
   final String subtitle;
+
+  /// Город.
   final String city;
+
+  /// Провайдеры (FivePost, СДЭК, …).
   final List<String> providers;
 }

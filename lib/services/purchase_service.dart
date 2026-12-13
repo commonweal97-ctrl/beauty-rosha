@@ -5,22 +5,42 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Купленный товар: товар + данные покупки (история).
+/// Купленный товар: товар + данные покупки (история).
+/// Создаёт купленный товар.
 class PurchasedProduct {
+  /// Создаёт купленный товар.
+  /// Парсит товар из JSON (`product` + `purchase_info`).
   PurchasedProduct({required this.product, required this.purchaseInfo});
 
+  /// Парсит товар из JSON (`product` + `purchase_info`).
   factory PurchasedProduct.fromJson(Map<String, dynamic> json) {
     return PurchasedProduct(
       product: Product.fromJson(asMap(json['product']) ?? {}),
+
+      /// Товар.
       purchaseInfo: PurchaseInfo.fromJson(asMap(json['purchase_info']) ?? {}),
+
+      /// Данные покупки (заказ, цена, оценка).
     );
   }
+
+  /// Данные покупки товара (история заказов).
+  /// Товар.
+  /// Создаёт данные покупки.
   final Product product;
+
+  /// Данные покупки (заказ, цена, оценка).
   final PurchaseInfo purchaseInfo;
 }
 
+/// Данные покупки товара (история заказов).
 class PurchaseInfo {
+  /// Создаёт данные покупки.
   PurchaseInfo({
     required this.orderId,
+
+    /// Парсит из JSON (`order_id` §2.1, `price_paid`, `can_rate`).
     required this.orderDate,
     required this.quantity,
     required this.pricePaid,
@@ -30,35 +50,81 @@ class PurchaseInfo {
     this.reviewId,
   });
 
+  /// Парсит из JSON (`order_id` §2.1, `price_paid`, `can_rate`).
   factory PurchaseInfo.fromJson(Map<String, dynamic> json) {
     return PurchaseInfo(
+      /// ID заказа (§2.1, `order_id` в корне).
       orderId: asInt(json['order_id']) ?? 0,
+
+      /// Дата заказа (`order_date`).
       orderDate: asString(json['order_date']) ?? '',
+
+      /// Количество единиц товара.
       quantity: asInt(json['quantity']) ?? 1,
+
+      /// Оплаченная цена, RUB (`price_paid`).
       pricePaid: asDouble(json['price_paid']) ?? 0,
+
+      /// Покупка офлайн (`is_offline`, чек).
       isOffline: asBool(json['is_offline']) ?? false,
+
+      /// Можно ли оценить (`can_rate`).
       canRate: asBool(json['can_rate']) ?? false,
+
+      /// Оценка пользователя, если уже оценил (`user_rating`).
       userRating: asDouble(json['user_rating']),
+
+      /// ID отзыва, если есть (`review_id`).
       reviewId: asInt(json['review_id']),
     );
   }
+
+  /// Агрегаты оценок покупок (профиль).
+
+  /// Создаёт агрегаты.
+  /// ID заказа (§2.1, `order_id` в корне).
   final int orderId;
+
+  /// Дата заказа (`order_date`).
   final String orderDate;
+
+  /// Парсит из JSON (`total_items`, `rated_count`, `unrated_count`).
+  /// Количество единиц товара.
   final int quantity;
+
+  /// Оплаченная цена, RUB (`price_paid`).
   final double pricePaid;
+
+  /// Покупка офлайн (`is_offline`, чек).
+  /// Всего покупок.
   final bool isOffline;
+
+  /// Оценено.
+
+  /// Не оценено (можно оценить).
+  /// Можно ли оценить (`can_rate`).
   final bool canRate;
+
+  /// Ответ истории покупок (`items`, `total`, `has_more`, `stats`).
+  /// Оценка пользователя, если уже оценил (`user_rating`).
+  /// Создаёт ответ.
   final double? userRating;
+
+  /// ID отзыва, если есть (`review_id`).
   final int? reviewId;
 }
 
+/// Агрегаты оценок покупок (профиль).
 class PurchaseStats {
+  /// Парсит из JSON (`items[]`, `total`, `has_more`, `stats`, `badges`).
+  /// Создаёт агрегаты.
   PurchaseStats({
     required this.totalItems,
     required this.ratedCount,
     required this.unratedCount,
   });
 
+  /// Парсит из JSON (`total_items`, `rated_count`, `unrated_count`).
   factory PurchaseStats.fromJson(Map<String, dynamic> json) {
     return PurchaseStats(
       totalItems: asInt(json['total_items']) ?? 0,
@@ -66,20 +132,39 @@ class PurchaseStats {
       unratedCount: asInt(json['unrated_count']) ?? 0,
     );
   }
+
+  /// Всего покупок.
   final int totalItems;
+
+  /// Оценено.
   final int ratedCount;
+
+  /// Не оценено (можно оценить).
   final int unratedCount;
 }
 
+/// Ответ истории покупок (`items`, `total`, `has_more`, `stats`).
 class PurchasesResponse {
+  /// Создаёт ответ.
+  /// Позиции (купленные товары).
   PurchasesResponse({
+    /// Всего покупок.
     required this.items,
+
+    /// Есть ли следующая страница (`has_more`).
     required this.total,
+
+    /// Агрегаты оценок.
     required this.hasMore,
+
+    /// Бейджи товаров (метки `new`, `sale`, …).
     required this.stats,
     this.badges,
   });
 
+  /// Сервис истории покупок (`GET /api/purchases/*`).
+
+  /// Парсит из JSON (`items[]`, `total`, `has_more`, `stats`, `badges`).
   factory PurchasesResponse.fromJson(Map<String, dynamic> json) {
     final itemsList = json['items'] as List<dynamic>?;
     final items =
@@ -109,13 +194,24 @@ class PurchasesResponse {
       badges: asMap(json['badges']) ?? {},
     );
   }
+
+  /// Позиции (купленные товары).
   final List<PurchasedProduct> items;
+
+  /// Всего покупок.
   final int total;
+
+  /// Есть ли следующая страница (`has_more`).
   final bool hasMore;
+
+  /// Агрегаты оценок.
   final PurchaseStats stats;
+
+  /// Бейджи товаров (метки `new`, `sale`, …).
   final Map<String, dynamic>? badges;
 }
 
+/// Сервис истории покупок (`GET /api/purchases/*`).
 class PurchaseService {
   static const _logTag = 'PurchaseService';
 

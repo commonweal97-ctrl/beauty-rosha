@@ -26,7 +26,9 @@ import 'package:provider/provider.dart';
 // МОДЕЛИ
 // ============================================================
 
+/// Кластер точек на карте (группа ПВЗ).
 class PickupCluster {
+  /// Создаёт кластер.
   PickupCluster({
     required this.lat,
     required this.lng,
@@ -35,6 +37,7 @@ class PickupCluster {
     this.bounds,
   });
 
+  /// Парсит из JSON (`lat`, `lng`, `count`, `provider`, `bounds`).
   factory PickupCluster.fromJson(Map<String, dynamic> j) {
     Map<String, double>? bounds;
     if (j['bounds'] != null) {
@@ -54,21 +57,39 @@ class PickupCluster {
       bounds: bounds,
     );
   }
+
+  /// Широта.
   final double lat;
+
+  /// Долгота.
   final double lng;
+
+  /// Количество точек.
   final int count;
+
+  /// Провайдер.
   final String provider;
+
+  /// Границы (bbox) для зума.
   final Map<String, double>? bounds;
 }
 
+/// Метаданные провайдера (название, цвет, логотип).
 class ProviderMeta {
+  /// Создаёт метаданные.
   const ProviderMeta({
     required this.name,
     required this.color,
     required this.logoAsset,
   });
+
+  /// Название.
   final String name;
+
+  /// Цвет маркера.
   final Color color;
+
+  /// Ассет логотипа.
   final String logoAsset;
 }
 
@@ -76,7 +97,9 @@ class ProviderMeta {
 // ЭКРАН
 // ============================================================
 
+/// Экран выбора ПВЗ на карте (`GET /api/pickup/points`, §2.3).
 class PickupMapScreen extends StatefulWidget {
+  /// Создаёт экран.
   const PickupMapScreen({super.key});
 
   @override

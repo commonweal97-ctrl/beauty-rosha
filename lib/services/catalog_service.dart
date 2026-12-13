@@ -6,7 +6,9 @@ import 'package:beauty_rosha/models/category.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Результат каталога (`products`, `total`, `min/maxPrice`, `page(s)`, `badges`).
 class CatalogResult {
+  /// Создаёт результат.
   CatalogResult({
     required this.products,
     required this.total,
@@ -16,18 +18,34 @@ class CatalogResult {
     this.maxPrice = 0,
     this.badges = const [],
   });
+
+  /// Товары.
   final List<Product> products;
+
+  /// Всего.
   final int total;
+
+  /// Мин. цена.
   final double minPrice;
+
+  /// Макс. цена.
   final double maxPrice;
+
+  /// Текущая страница.
   final int page;
+
+  /// Всего страниц.
   final int pages;
+
+  /// Бейджи (метки `new`/`sale`/…).
   final List<Map<String, dynamic>> badges;
 }
 
+/// Сервис каталога (`GET /api/products`, `/brands`, `/categories`).
 class CatalogService {
   static const _logTag = 'CatalogService';
 
+  /// Товары с фильтрами и пагинацией.
   static Future<CatalogResult> getProducts({
     int page = 1,
     int limit = 24,
@@ -121,6 +139,7 @@ class CatalogService {
     );
   }
 
+  /// Бренды (строки slug).
   static Future<List<String>> getBrands({int? categoryId}) async {
     final params = categoryId != null ? '?category_id=$categoryId' : '';
     final result = await ApiService.get('/api/brands$params');
@@ -136,6 +155,7 @@ class CatalogService {
         .toList();
   }
 
+  /// Бренды (модели [Brand]).
   static Future<List<Brand>> getBrandsList({int? categoryId}) async {
     final params = categoryId != null ? '?category_id=$categoryId' : '';
     final result = await ApiService.get('/api/brands$params');
@@ -148,6 +168,7 @@ class CatalogService {
     return data.whereType<Map<String, dynamic>>().map(Brand.fromJson).toList();
   }
 
+  /// Категории (по бренду/всем).
   static Future<List<Category>> getCategories({String? brand}) async {
     final params = (brand != null && brand.isNotEmpty)
         ? '?brand=${Uri.encodeComponent(brand)}'
@@ -165,6 +186,7 @@ class CatalogService {
         .toList();
   }
 
+  /// Подкатегории (по parentId).
   static Future<List<Category>> getSubcategories(int parentId) async {
     final result = await ApiService.get(
       '/api/mobile-menu/subcategories?parent_id=$parentId',

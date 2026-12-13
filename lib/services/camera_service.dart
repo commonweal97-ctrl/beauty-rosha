@@ -2,7 +2,9 @@
 import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 
+/// Камера: снимок/галерея с лимитом размера (10 МБ).
 class CameraService {
+  /// Создаёт сервис (DI: `picker` для тестов).
   CameraService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
   final ImagePicker _picker;
 
@@ -25,6 +27,7 @@ class CameraService {
     return true;
   }
 
+  /// Снимок или выбор из галереи (`source`). Возвращает [FileWithMeta] или null.
   Future<FileWithMeta?> pickImage(
     ImageSource source, {
     int imageQuality = 80,
@@ -64,30 +67,50 @@ class CameraService {
   }
 }
 
+/// Файл с метаданными (имя, размер).
 class FileWithMeta {
+  /// Создаёт файл.
   const FileWithMeta({
     required this.file,
     required this.name,
     required this.sizeInBytes,
   });
+
+  /// Файл.
   final File file;
+
+  /// Имя (с расширением).
   final String name;
+
+  /// Размер, байт.
   final int sizeInBytes;
 
+  /// Максимальный размер (10 МБ).
   static const maxSizeBytes = 10 * 1024 * 1024;
+
+  /// Превышен ли лимит.
   bool get isTooLarge => sizeInBytes > maxSizeBytes;
 }
 
+/// Ошибка камеры (с человекочитаемым сообщением).
 class CameraException implements Exception {
+  /// Создаёт ошибку.
   const CameraException({
     required this.code,
     required this.message,
     this.originalError,
   });
+
+  /// Код ошибки.
   final CameraErrorCode code;
+
+  /// Сообщение.
   final String message;
+
+  /// Исходная ошибка (для логов).
   final Object? originalError;
 
+  /// Сообщение для пользователя.
   String get userFriendlyMessage {
     switch (code) {
       case CameraErrorCode.unavailable:
@@ -104,10 +127,20 @@ class CameraException implements Exception {
   }
 }
 
+/// Код ошибки камеры.
 enum CameraErrorCode {
+  /// Камера недоступна.
   unavailable,
+
+  /// Нет разрешения.
   permissionDenied,
+
+  /// Файл не найден.
   fileNotFound,
+
+  /// Слишком большой.
   tooLarge,
+
+  /// Неизвестная.
   unknown,
 }

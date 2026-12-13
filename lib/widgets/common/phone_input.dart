@@ -5,7 +5,9 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Страна для телефонного ввода (код, префикс, флаг, макс. цифр).
 class PhoneCountry {
+  /// Создаёт страну.
   const PhoneCountry({
     required this.code,
     required this.dial,
@@ -13,13 +15,24 @@ class PhoneCountry {
     required this.name,
     required this.maxDigits,
   });
+
+  /// ISO-код (`RU`, `BY`, …).
   final String code;
+
+  /// Телефонный префикс (`+7`, `+375`).
   final String dial;
+
+  /// Флаг (эмодзи).
   final String flag;
+
+  /// Название.
   final String name;
+
+  /// Максимум цифр в номере.
   final int maxDigits;
 }
 
+/// Список поддерживаемых стран (RU, BY, KZ, …).
 const kPhoneCountries = <PhoneCountry>[
   PhoneCountry(
     code: 'ru',
@@ -44,7 +57,9 @@ const kPhoneCountries = <PhoneCountry>[
   ),
 ];
 
+/// Поле ввода телефона (маска, выбор страны, валидация).
 class PhoneInput extends StatefulWidget {
+  /// Создаёт поле.
   const PhoneInput({
     required this.controller,
     super.key,
@@ -56,22 +71,40 @@ class PhoneInput extends StatefulWidget {
     this.hintText,
     this.focusNode,
   });
+
+  /// Контроллер текста.
   final TextEditingController controller;
+
+  /// Колбэк смены страны.
   final ValueChanged<String>? onCountryChanged;
+
+  /// Колбэк изменения номера.
   final ValueChanged<String>? onPhoneChanged;
+
+  /// Стартовая страна.
   final PhoneCountry? initialCountry;
+
+  /// Показать ошибку.
   final bool hasError;
+
+  /// Автофокус.
   final bool autofocus;
+
+  /// Подсказка (hint).
   final String? hintText;
+
+  /// FocusNode (внешний).
   final FocusNode? focusNode;
 
   @override
   State<PhoneInput> createState() => PhoneInputState();
 }
 
+/// Состояние поля телефона.
 class PhoneInputState extends State<PhoneInput> {
   late PhoneCountry _country;
 
+  /// Текущая страна.
   PhoneCountry get country => _country;
 
   String get _digits => widget.controller.text.replaceAll(RegExp(r'\D'), '');
@@ -82,6 +115,7 @@ class PhoneInputState extends State<PhoneInput> {
   /// Только цифры (для API): 79991234567
   String get digitsOnly => '${_country.dial}$_digits';
 
+  /// Номер валиден (достигнут `maxDigits`).
   bool get isValid => _digits.length == _country.maxDigits;
 
   @override

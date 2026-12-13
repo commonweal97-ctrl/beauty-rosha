@@ -7,7 +7,9 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+/// Элемент полноэкранной галереи (фото/видео отзыва).
 class FullscreenMediaItem {
+  /// Создаёт элемент.
   FullscreenMediaItem({
     required this.mediaUrl,
     required this.isVideo,
@@ -22,27 +24,57 @@ class FullscreenMediaItem {
     this.productSalePrice,
     this.productCardPrice,
   });
+
+  /// URL медиа (фото или видео).
   final String mediaUrl;
+
+  /// Это видео?
   final bool isVideo;
+
+  /// Превью видео.
   final String? videoPreview;
+
+  /// Имя автора отзыва.
   final String userName;
+
+  /// Аватар автора.
   final String? userAvatar;
+
+  /// Комментарий.
   final String? comment;
+
+  /// Оценка (1–5).
   final int rating;
+
+  /// Изображение товара.
   final String? productImage;
+
+  /// Название товара.
   final String? productName;
+
+  /// Цена, RUB.
   final double? productPrice;
+
+  /// Цена со скидкой, RUB.
   final double? productSalePrice;
+
+  /// Цена по Б-карте, RUB.
   final double? productCardPrice;
 }
 
+/// Полноэкранная галерея фото/видео (отзывы).
 class FullscreenMediaViewer extends StatefulWidget {
+  /// Создаёт галерею.
   const FullscreenMediaViewer({
     required this.items,
     super.key,
     this.initialIndex = 0,
   });
+
+  /// Элементы.
   final List<FullscreenMediaItem> items;
+
+  /// Начальный индекс.
   final int initialIndex;
 
   @override
