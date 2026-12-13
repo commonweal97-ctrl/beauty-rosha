@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/catalog/catalog_screen.dart
 import 'dart:math';
 
@@ -249,7 +250,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         } else {
           final data = result.valueOrNull?['data'];
           final productsJson = _extractProductList(data);
-          hasMoreFromApi = data is Map && data['has_more'] == true;
+          hasMoreFromApi = asBool(asMap(data)?['has_more']) == true;
 
           final allProducts = productsJson
               .whereType<Map>()
@@ -288,7 +289,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   List<dynamic> _extractProductList(dynamic data) {
     if (data is Map) {
-      final raw = data['products'];
+      final raw = asMap(data)?['products'];
       if (raw is List) return raw;
       return const [];
     }
@@ -2156,7 +2157,8 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
       return;
     }
 
-    final subJson = data['subcategories'];
+    final subJson =
+        asList<Map<String, dynamic>>(asMap(data)?['subcategories']) ?? [];
     if (subJson is! List) {
       setState(() => _loadingSubcategories[parentId] = false);
       return;

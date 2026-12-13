@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/catalog/search_screen.dart
 import 'dart:async';
 import 'dart:math';
@@ -58,7 +59,7 @@ class _SearchScreenState extends State<SearchScreen> {
   List<Product> _products = [];
   int _total = 0;
 
-  List<dynamic> _suggestions = [];
+  List<Map<String, dynamic>> _suggestions = [];
   List<String> _history = [];
   List<dynamic> _popular = [];
 
@@ -97,8 +98,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final data = await SearchService.getSuggestions('', brand: _brand);
     if (!mounted) return;
     setState(() {
-      _popular = data['popular'] ?? [];
-      _history = List<String>.from(data['history'] ?? []);
+      _popular = asList<Map<String, dynamic>>(data?['popular']) ?? [];
+      _history = asList<String>(data?['history']) ?? [];
     });
   }
 
@@ -157,9 +158,9 @@ class _SearchScreenState extends State<SearchScreen> {
       if (_searchController.text != value) return;
       setState(() {
         _isSearching = false; // Ozon-fix: при вводе — подсказки, не результаты
-        _suggestions = data['suggestions'] ?? [];
-        _history = List<String>.from(data['history'] ?? []);
-        _popular = data['popular'] ?? [];
+        _suggestions = asList<Map<String, dynamic>>(data?['suggestions']) ?? [];
+        _history = asList<String>(data?['history']) ?? [];
+        _popular = asList<Map<String, dynamic>>(data?['popular']) ?? [];
       });
       _checkFavoriteBrands(data);
     });
@@ -271,7 +272,7 @@ class _SearchScreenState extends State<SearchScreen> {
         } else {
           _products.addAll(products);
         }
-        _total = data['total'] ?? 0;
+        _total = asInt(data?['total']) ?? 0;
         _hasMore = _products.length < _total && _total > 0;
         _isLoading = false;
         if (_hasMore) _page++;
@@ -1157,7 +1158,9 @@ class _SearchScreenState extends State<SearchScreen> {
                             (p) => Padding(
                               padding: const EdgeInsets.only(right: 8),
                               child: _buildChip(
-                                p is String ? p : p['query'] ?? '',
+                                p is String
+                                    ? p
+                                    : asString(asMap(p)?['query']) ?? '',
                                 isPopular: true,
                               ),
                             ),
@@ -1188,7 +1191,10 @@ class _SearchScreenState extends State<SearchScreen> {
             builder: (context, favProvider, _) {
               return Column(
                 children: _suggestions
-                    .map((s) => _buildSuggestionItem(s, favProvider))
+                    .map<Widget>(
+                      (Map<String, dynamic> s) =>
+                          _buildSuggestionItem(s, favProvider),
+                    )
                     .toList(),
               );
             },
@@ -1198,10 +1204,13 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildSuggestionItem(dynamic s, FavoriteBrandsProvider favProvider) {
-    final text = s['text'] ?? '';
-    final type = s['type'] ?? '';
-    final logo = s['logo'] ?? '';
+  Widget _buildSuggestionItem(
+    Map<String, dynamic> s,
+    FavoriteBrandsProvider favProvider,
+  ) {
+    final text = asString(s['text']) ?? '';
+    final type = asString(s['type']) ?? '';
+    final logo = asString(s['logo']) ?? '';
     int? brandId;
     final rawBrandId = s['brand_id'];
     if (rawBrandId is int && rawBrandId > 0) {
@@ -1210,10 +1219,8 @@ class _SearchScreenState extends State<SearchScreen> {
       final parsed = int.tryParse(rawBrandId);
       if (parsed != null && parsed > 0) brandId = parsed;
     }
-    final count = s['count'] is int ? s['count'] as int : null;
-    final inStockCount = s['in_stock_count'] is int
-        ? s['in_stock_count'] as int
-        : null;
+    final count = asInt(s['count']);
+    final inStockCount = asInt(s['in_stock_count']);
     final isFavorite = brandId != null
         ? favProvider.isFavorite(brandId)
         : false;
@@ -1543,7 +1550,9 @@ class _SearchScreenState extends State<SearchScreen> {
                               (p) => Padding(
                                 padding: const EdgeInsets.only(right: 8),
                                 child: _buildChip(
-                                  p is String ? p : p['query'] ?? '',
+                                  p is String
+                                      ? p
+                                      : asString(asMap(p)?['query']) ?? '',
                                   isPopular: true,
                                 ),
                               ),
