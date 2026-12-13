@@ -40,7 +40,11 @@ class PaymentWebViewScreen extends StatefulWidget {
 }
 
 class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
+  // reason: nullable до onWebViewCreated / если WebView не создался
+  // ignore: use_late_for_private_fields_and_variables
   InAppWebViewController? _controller;
+  // reason: nullable, создаётся в _openSafari (null до открытия)
+  // ignore: use_late_for_private_fields_and_variables
   ChromeSafariBrowser? _safariBrowser;
   bool _isLoading = true;
   bool _paymentCompleted = false;
@@ -159,7 +163,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
       // 🔥 После закрытия Safari НЕ закрываем экран.
       // Polling (в _checkStatus) сам проверит статус и перекинет на ThankYouScreen,
       // если оплата прошла.
-    } catch (e) {
+    } on Exception catch (_) {
       _safariOpened = false;
       if (mounted && !_disposed) {
         setState(() => _useSafariBrowser = false);
@@ -178,7 +182,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
       if (await canLaunchUrl(uri)) {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
-    } catch (_) {
+    } on Exception catch (e) {
+      debugPrint('[PAY] openExternalApp failed: $e');
     } finally {
       _isOpeningBankApp = false;
     }
@@ -234,7 +239,9 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
           .timeout(const Duration(seconds: 5));
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+        final data =
+            (json.decode(response.body) as Map<String, dynamic>?) ??
+            <String, dynamic>{};
         // Наш API yandex-pay-check-status возвращает {"success": true, "status": "paid"}
         // а /api/orders/status может возвращать payment_status
         final paymentStatus = data['status'] ?? data['payment_status'] ?? '';
@@ -255,7 +262,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
           return;
         }
       }
-    } catch (e) {
+    } on Exception catch (e) {
+      debugPrint('[PAY] checkOrderStatus failed: $e');
       // Используем print, чтобы лог точно появился в терминале
     }
   }
@@ -265,8 +273,6 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     _paymentCompleted = true;
     _waitingForBankReturn = false;
     _stopStatusCheck();
-
-    try {} catch (_) {}
 
     _showReviewIfNeeded();
 
@@ -283,8 +289,6 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     _waitingForBankReturn = false;
     _stopStatusCheck();
 
-    try {} catch (_) {}
-
     if (mounted && !_disposed) {
       Future<void>.delayed(const Duration(seconds: 1), () {
         if (mounted && !_disposed) Navigator.of(context).pop(false);
@@ -292,9 +296,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     }
   }
 
-  Future<void> _showReviewIfNeeded() async {
-    try {} catch (_) {}
-  }
+  Future<void> _showReviewIfNeeded() async {}
 
   void _checkPaymentSuccess(String url) {
     if (_paymentCompleted) return;
@@ -339,33 +341,32 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
             .get(uri, headers: headers)
             .timeout(const Duration(seconds: 3));
         if (resp.statusCode == 200) {
-          final raw = json.decode(resp.body);
-          if (raw is Map) {
-            final nested = raw['data'] is Map
-                ? raw['data'] as Map
-                : const <String, dynamic>{};
-            final pStatus =
-                (raw['status'] ??
-                        raw['payment_status'] ??
-                        nested['status'] ??
-                        nested['payment_status'] ??
-                        '')
-                    .toString();
-            final oStatus =
-                (raw['order_status'] ?? nested['order_status'] ?? '')
-                    .toString();
-            if (pStatus == 'paid' ||
-                pStatus == 'completed' ||
-                pStatus == 'captured' ||
-                pStatus == 'processing' ||
-                oStatus == 'processing' ||
-                oStatus == 'completed') {
-              return true;
-            }
+          final raw =
+              (json.decode(resp.body) as Map<String, dynamic>?) ??
+              <String, dynamic>{};
+          final nested = raw['data'] is Map
+              ? raw['data'] as Map
+              : const <String, dynamic>{};
+          final pStatus =
+              (raw['status'] ??
+                      raw['payment_status'] ??
+                      nested['status'] ??
+                      nested['payment_status'] ??
+                      '')
+                  .toString();
+          final oStatus = (raw['order_status'] ?? nested['order_status'] ?? '')
+              .toString();
+          if (pStatus == 'paid' ||
+              pStatus == 'completed' ||
+              pStatus == 'captured' ||
+              pStatus == 'processing' ||
+              oStatus == 'processing' ||
+              oStatus == 'completed') {
+            return true;
           }
         }
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
     return false;
   }
 
