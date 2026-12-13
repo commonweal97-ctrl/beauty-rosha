@@ -1,13 +1,20 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'dart:convert';
 import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
+import '../../helpers/fake_http.dart';
 
 FakeCart _cart({double total = 0}) {
   final cart = FakeCart(total, checked: total > 0 ? const [1] : const []);
@@ -31,11 +38,34 @@ void main() {
     VisibilityDetectorController.instance.updateInterval = Duration.zero;
     CatWidget.riveEnabled = false;
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
+    // ApiService: тесты не должны ходить в сеть (правило 114).
+    ApiService.clearCache();
+    HttpOverrides.global = FakeHttpOverrides();
+    ApiService.setClient(
+      MockClient((req) async {
+        final body = <String, dynamic>{'success': true, 'data': {}};
+        if (req.url.path == '/api/bonus/balance') {
+          body['data'] = {'points': 100, 'bonus_rate': {}};
+        } else if (req.url.path == '/api/bonus/check') {
+          body['data'] = {
+            'max_spend_rub': 100,
+            'max_spend': 100,
+            'currency': 'RUB',
+          };
+        }
+        return http.Response(
+          jsonEncode(body),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }),
+    );
   });
 
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
+    HttpOverrides.global = null;
   });
 
   testWidgets('1. рендер: заголовок «Оформление заказа»', (tester) async {

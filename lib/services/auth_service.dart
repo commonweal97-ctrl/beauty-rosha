@@ -28,9 +28,9 @@ class AuthService {
       return canCheck;
     } on Exception {
       return false;
-    // local_auth platform channel может бросать Error (type mismatch
-    // на некоторых устройствах) — внешний плагин, биометрия не критична.
-    // ignore: avoid_catches_without_on_clauses
+      // local_auth platform channel может бросать Error (type mismatch
+      // на некоторых устройствах) — внешний плагин, биометрия не критична.
+      // ignore: avoid_catches_without_on_clauses
     } catch (_) {
       return false;
     }

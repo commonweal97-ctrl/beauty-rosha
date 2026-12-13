@@ -40,6 +40,8 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
+  bool _preloadStarted = false;
+
   static const _logTag = 'CheckoutScreen';
 
   @override
@@ -47,7 +49,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.initState();
     AnalyticsService.logScreen('checkout_${widget.orderId ?? 'new'}');
 
-    _preloadMapTiles();
+    // precacheImage требует MediaQuery (InheritedWidget) — нельзя в initState.
+    // Правило 67: откладываем на post-frame, чтобы контекст был готов.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _preloadStarted) return;
+      _preloadStarted = true;
+      _preloadMapTiles();
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final checkout = context.read<CheckoutProvider>();
