@@ -1,9 +1,9 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../services/api_service.dart';
-import '../../screens/main_shell.dart';
-import '../../core/app_colors.dart';
 
 class CountrySelectScreen extends StatelessWidget {
   const CountrySelectScreen({super.key});
@@ -22,7 +22,7 @@ class CountrySelectScreen extends StatelessWidget {
         child: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(24.0),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -108,12 +108,6 @@ class CountrySelectScreen extends StatelessWidget {
 }
 
 class _CountryTile extends StatelessWidget {
-  final String flag;
-  final String name;
-  final String currency;
-  final bool useNbrb;
-  final VoidCallback onTap;
-
   const _CountryTile({
     required this.flag,
     required this.name,
@@ -121,6 +115,11 @@ class _CountryTile extends StatelessWidget {
     required this.useNbrb,
     required this.onTap,
   });
+  final String flag;
+  final String name;
+  final String currency;
+  final bool useNbrb;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {

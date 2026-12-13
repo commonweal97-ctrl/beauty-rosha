@@ -3,24 +3,23 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:http/http.dart' as http;
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/app_init_cache.dart';
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import '../core/api_error.dart';
-import '../core/app_logger.dart';
-import 'app_init_cache.dart';
-import '../core/result.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import '../config/api_config.dart';
+import 'package:http/http.dart' as http;
 import 'package:sentry_flutter/sentry_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _LoggingHttpClient extends http.BaseClient {
   final http.Client _inner = http.Client();
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    final logEnabled = kDebugMode;
+    const logEnabled = kDebugMode;
     final method = request.method;
     final url = request.url.toString();
     final isOrders = url.contains('/api/orders/');
@@ -409,9 +408,7 @@ class ApiService {
 
     final interval = _isAvailable ? _healthOkInterval : _healthFailInterval;
 
-    _healthCheckTimer = Timer(interval, () {
-      checkApiAvailability();
-    });
+    _healthCheckTimer = Timer(interval, checkApiAvailability);
   }
 
   static void stopHealthCheck() {
@@ -510,7 +507,7 @@ class ApiService {
 
     ApiError? lastError;
 
-    for (int attempt = 0; attempt < maxAttempts; attempt++) {
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
       try {
         http.Response response;
 
@@ -730,7 +727,7 @@ class ApiService {
     final uri = Uri.parse('$baseUrl$path');
     ApiError? lastError;
 
-    for (int attempt = 0; attempt <= _maxRetries; attempt++) {
+    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
       try {
         final request = http.MultipartRequest('POST', uri);
         request.headers['User-Agent'] = 'BeautyRosha/1.0 (Flutter; Dart)';
@@ -809,7 +806,7 @@ class ApiService {
     }
 
     return Result.failure(
-      lastError ?? UnknownError('Upload failed after retries'),
+      lastError ?? const UnknownError('Upload failed after retries'),
     );
   }
 
@@ -825,7 +822,7 @@ class ApiService {
     final uri = Uri.parse('$baseUrl$path');
     ApiError? lastError;
 
-    for (int attempt = 0; attempt <= _maxRetries; attempt++) {
+    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
       try {
         final request = http.MultipartRequest('POST', uri);
         request.headers['User-Agent'] = 'BeautyRosha/1.0 (Flutter; Dart)';
@@ -919,7 +916,7 @@ class ApiService {
     }
 
     return Result.failure(
-      lastError ?? UnknownError('Multi-upload failed after retries'),
+      lastError ?? const UnknownError('Multi-upload failed after retries'),
     );
   }
 
@@ -1001,10 +998,12 @@ class ApiService {
           if (item is! Map) continue;
           final iconUrl = item['icon_url'] ?? item['image_url'] ?? '';
           if (iconUrl is String && iconUrl.isNotEmpty) {
-            cacheManager
-                .downloadFile(iconUrl)
-                .then<void>((_) {})
-                .catchError((_) {});
+            unawaited(
+              cacheManager
+                  .downloadFile(iconUrl)
+                  .then<void>((_) {})
+                  .catchError((_) {}),
+            );
           }
         }
       } catch (_) {}
@@ -1113,10 +1112,9 @@ class ApiService {
 }
 
 class _CachedResponse {
+  _CachedResponse(this.data) : timestamp = DateTime.now();
   final Map<String, dynamic> data;
   final DateTime timestamp;
-
-  _CachedResponse(this.data) : timestamp = DateTime.now();
 
   bool get isExpired =>
       DateTime.now().difference(timestamp) > ApiService._cacheDuration;

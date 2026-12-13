@@ -1,28 +1,16 @@
+import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import '../config/api_config.dart';
 
 // lib/models/support_message.dart
 class SupportMessage {
-  final int id;
-  final int? userId;
-  final String? message;
-  final String? attachmentUrl;
-  final String? attachmentName;
-  final String createdAt;
-  final bool isMine;
-  final bool isPending;
-  final bool isFailed;
-  final bool isSent;
-  final String? tempId;
-
   SupportMessage({
     required this.id,
+    required this.createdAt,
+    required this.isMine,
     this.userId,
     this.message,
     this.attachmentUrl,
     this.attachmentName,
-    required this.createdAt,
-    required this.isMine,
     this.isPending = false,
     this.isFailed = false,
     this.isSent = false,
@@ -34,7 +22,7 @@ class SupportMessage {
 
     String? attachmentUrl;
     String? attachmentName;
-    String cleanMessage = rawMessage;
+    var cleanMessage = rawMessage;
 
     final regex = RegExp(r'\[Файл:\s*(.+?)\]\((.+?)\)');
     final match = regex.firstMatch(rawMessage);
@@ -70,11 +58,20 @@ class SupportMessage {
       createdAt:
           asString(json['created_at']) ?? DateTime.now().toIso8601String(),
       isMine: json['user_id'] != null,
-      isPending: false,
-      isFailed: false,
       isSent: true,
     );
   }
+  final int id;
+  final int? userId;
+  final String? message;
+  final String? attachmentUrl;
+  final String? attachmentName;
+  final String createdAt;
+  final bool isMine;
+  final bool isPending;
+  final bool isFailed;
+  final bool isSent;
+  final String? tempId;
 
   SupportMessage copyWith({
     int? id,
@@ -130,7 +127,7 @@ class SupportMessage {
       return attachmentUrl!;
     }
 
-    String fileParam = attachmentUrl!;
+    var fileParam = attachmentUrl!;
     if (fileParam.startsWith('/')) {
       fileParam = fileParam.substring(1);
     }

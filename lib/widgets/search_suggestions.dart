@@ -1,4 +1,12 @@
+import 'dart:math';
+
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 // lib/widgets/search_suggestions.dart
 //
 // SearchSuggestions — список подсказок (Ozon-уровень).
@@ -13,23 +21,14 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/app_colors.dart';
-import '../providers/search_provider.dart';
-import '../providers/favorite_brands_provider.dart';
-import 'dart:math';
-import 'image_loader.dart';
-import '../services/haptic_service.dart';
-import '../screens/catalog/catalog_screen.dart';
-
 class SearchSuggestions extends StatelessWidget {
-  final void Function(String url) onOpenPage;
-  final VoidCallback onApplySearch;
-
   const SearchSuggestions({
-    super.key,
     required this.onOpenPage,
     required this.onApplySearch,
+    super.key,
   });
+  final void Function(String url) onOpenPage;
+  final VoidCallback onApplySearch;
 
   @override
   Widget build(BuildContext context) {
@@ -188,13 +187,11 @@ class SearchSuggestions extends StatelessWidget {
     final inStockCount = s['in_stock_count'] is int
         ? s['in_stock_count'] as int
         : null;
-    final isFavorite = brandId != null
-        ? favProvider.isFavorite(brandId)
-        : false;
+    final isFavorite = brandId != null && favProvider.isFavorite(brandId);
 
     if (type == 'brand') {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: GestureDetector(
           onTap: () {
             Navigator.push(
@@ -316,7 +313,7 @@ class SearchSuggestions extends StatelessWidget {
                             ),
                     ),
                   ),
-                SizedBox(width: 4),
+                const SizedBox(width: 4),
                 Icon(
                   Icons.chevron_right,
                   size: 22,
@@ -333,7 +330,7 @@ class SearchSuggestions extends StatelessWidget {
       final url = s['url']?.toString() ?? '';
       final desc = s['desc']?.toString() ?? '';
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: GestureDetector(
           onTap: () {
             HapticService.selection();
@@ -414,13 +411,12 @@ class SearchSuggestions extends StatelessWidget {
     switch (type) {
       case 'product':
         icon = Icons.inventory_2_outlined;
-        break;
       default:
         icon = Icons.search;
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: GestureDetector(
         onTap: () {
           FocusScope.of(
@@ -453,7 +449,7 @@ class SearchSuggestions extends StatelessWidget {
                 ),
                 child: Icon(icon, size: 18, color: context.colors.textMuted),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   text,
@@ -477,7 +473,8 @@ class SearchSuggestions extends StatelessWidget {
   }
 
   String _pluralItems(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';

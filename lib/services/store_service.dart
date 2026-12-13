@@ -1,6 +1,6 @@
 import 'package:beauty_rosha/core/json_utils.dart';
-import '../models/store.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/models/store.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class StoreService {
   static Store? _cachedStore;
@@ -49,7 +49,7 @@ class StoreService {
 
       if (response.valueOrNull?['success'] == true &&
           response.valueOrNull?['stores'] != null) {
-        final list = (response.valueOrNull?['stores'] as List);
+        final list = response.valueOrNull?['stores'] as List;
         final result = <Store>[];
         for (final json in list) {
           try {

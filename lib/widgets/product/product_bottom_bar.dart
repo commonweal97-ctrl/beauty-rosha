@@ -1,24 +1,23 @@
 // lib/widgets/product/product_bottom_bar.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../models/product_detail.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/waitlist_provider.dart';
-import '../../services/haptic_service.dart';
-import '../../screens/auth/login_screen.dart';
-import '../../screens/main_shell.dart';
-import '../../core/app_colors.dart';
 
 class ProductBottomBar extends StatefulWidget {
-  final ProductDetail product;
-  final VoidCallback onBuyNow;
-
   const ProductBottomBar({
-    super.key,
     required this.product,
     required this.onBuyNow,
+    super.key,
   });
+  final ProductDetail product;
+  final VoidCallback onBuyNow;
 
   @override
   State<ProductBottomBar> createState() => _ProductBottomBarState();
@@ -52,7 +51,7 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
               ),
             ],
           ),
-          padding: EdgeInsets.all(6),
+          padding: const EdgeInsets.all(6),
           child: Row(
             children: [
               // Счётчик количества
@@ -83,7 +82,7 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                         color: context.colors.textSecondary,
                       ),
                     ),
-                    SizedBox(width: 16),
+                    const SizedBox(width: 16),
                     Text(
                       '$cartQty',
                       style: TextStyle(
@@ -117,8 +116,11 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                 child: GestureDetector(
                   onTap: () {},
                   child: AnimatedContainer(
-                    duration: Duration(milliseconds: 200),
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 2,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -184,8 +186,11 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                     widget.onBuyNow();
                   },
                   child: AnimatedContainer(
-                    duration: Duration(milliseconds: 200),
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: context.colors.surfaceAlt,
                       border: Border.all(color: context.colors.border),
@@ -217,8 +222,11 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                     cart.addItemFull(widget.product.toCartItem(), 1);
                   },
                   child: AnimatedContainer(
-                    duration: Duration(milliseconds: 200),
-                    padding: EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 2,
+                    ),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
@@ -267,7 +275,7 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                       );
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           vertical: 14,
                           horizontal: 2,
                         ),

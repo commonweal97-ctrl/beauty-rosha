@@ -7,9 +7,9 @@
 import 'package:flutter/foundation.dart';
 
 class ImageMemoryCache {
-  static final ImageMemoryCache _instance = ImageMemoryCache._internal();
   factory ImageMemoryCache() => _instance;
   ImageMemoryCache._internal();
+  static final ImageMemoryCache _instance = ImageMemoryCache._internal();
 
   // Максимальный размер кэша (50 МБ — достаточно для ~500 картинок 100 КБ).
   static const int _maxSizeBytes = 50 * 1024 * 1024;

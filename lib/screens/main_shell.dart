@@ -1,48 +1,47 @@
 // lib/screens/main_shell.dart
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:async';
 import 'dart:io';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/navigation.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/menu_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
+import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/screens/cart/cart_screen.dart';
+import 'package:beauty_rosha/screens/catalog/home_screen.dart';
+import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
+import 'package:beauty_rosha/screens/profile/profile_screen.dart';
+import 'package:beauty_rosha/screens/update/update_required_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/app_popup_service.dart';
+import 'package:beauty_rosha/services/app_review_service.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/services/connectivity_service.dart';
+import 'package:beauty_rosha/services/deep_link_handler.dart';
+import 'package:beauty_rosha/services/deep_link_service.dart';
+import 'package:beauty_rosha/services/image_memory_cache.dart';
+import 'package:beauty_rosha/services/mobile_menu_service.dart';
+import 'package:beauty_rosha/services/push_permission_service.dart';
+import 'package:beauty_rosha/services/push_service.dart';
+import 'package:beauty_rosha/widgets/app_header.dart';
+import 'package:beauty_rosha/widgets/bottom_nav.dart';
+import 'package:beauty_rosha/widgets/common/cat_city_hint.dart';
+import 'package:beauty_rosha/widgets/mobile_menu.dart';
+import 'package:beauty_rosha/widgets/network_error_banner.dart';
+import 'package:beauty_rosha/widgets/push_permission_dialog.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import '../services/image_memory_cache.dart';
-import '../services/mobile_menu_service.dart';
-import '../services/cdn_service.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-
-import '../core/app_logger.dart';
-import '../core/navigation.dart';
-import '../providers/auth_provider.dart';
-import '../providers/cart_provider.dart';
-import '../providers/catalog_provider.dart';
-import '../providers/menu_provider.dart';
-import '../providers/profile_refresh_provider.dart';
-import '../providers/notification_provider.dart';
-import '../providers/rateable_provider.dart';
-import '../providers/recommendation_provider.dart';
-import '../services/api_service.dart';
-import '../services/app_popup_service.dart';
-import '../services/connectivity_service.dart';
-import '../services/deep_link_handler.dart';
-import '../services/deep_link_service.dart';
-import '../services/push_permission_service.dart';
-import '../services/push_service.dart';
-import '../services/app_review_service.dart';
-import '../widgets/bottom_nav.dart';
-import '../widgets/mobile_menu.dart';
-import '../widgets/common/cat_city_hint.dart';
-import '../widgets/app_header.dart';
-import '../widgets/network_error_banner.dart';
-import '../widgets/push_permission_dialog.dart';
-import 'cart/cart_screen.dart';
-import 'catalog/home_screen.dart';
-import 'notifications/notifications_screen.dart';
-import 'profile/profile_screen.dart';
-import 'update/update_required_screen.dart';
-import '../../core/app_colors.dart';
-import '../config/api_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Маркер для экранов, которые должны открываться НАД BottomNav
 /// (полноэкранно, как ProductDetail, Checkout и т.п.).
@@ -95,7 +94,7 @@ class MainShell extends StatefulWidget {
       return rootNav.push<T>(MaterialPageRoute<T>(builder: (_) => page));
     }
 
-    return Future<T?>.value(null);
+    return Future<T?>.value();
   }
 
   /// Alias для [push] — оставлен для совместимости со старым кодом.
@@ -180,7 +179,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         NetworkErrorBanner.show(
           context,
           isBlocking: isBlocking,
-          onRetry: () => _fullReload(),
+          onRetry: _fullReload,
         );
       });
     }
@@ -242,12 +241,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      isDismissible: true,
-      enableDrag: true,
       builder: (ctx) => _ReviewPromptSheet(),
     );
 
-    if (result == true) {
+    if (result ?? false) {
       // «Оценить» → системный диалог App Store / Google Play
       final shown = await AppReviewService.showSystemReview();
       if (shown) {
@@ -267,13 +264,13 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   /// Подсветка блока города при первом заходе на «Главную».
   /// Без флага — показываем каждый раз (для теста).
-  void _maybeShowCityHint({int attempt = 0}) async {
+  Future<void> _maybeShowCityHint({int attempt = 0}) async {
     if (_currentIndex != 0) return;
     if (attempt > 10) return;
 
     // Проверяем флаг — кошка уже показана?
     final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(CatCityHint.prefsKey) == true) return;
+    if (prefs.getBool(CatCityHint.prefsKey) ?? false) return;
 
     Future<void>.delayed(const Duration(milliseconds: 700), () {
       if (!mounted) return;
@@ -390,7 +387,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           NetworkErrorBanner.show(
             context,
             isBlocking: true,
-            onRetry: () => _fullReload(),
+            onRetry: _fullReload,
           );
         });
         setState(() => _isInitialAuth = false);
@@ -399,7 +396,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
       // Параллельная инициализация — все операции одновременно
       await Future.wait([
-        _safeRun(() => ApiService.loadCookies(), tag: 'loadCookies'),
+        _safeRun(ApiService.loadCookies, tag: 'loadCookies'),
         _safeRun(
           () => context.read<AuthProvider>().checkAuth(),
           tag: 'checkAuth',
@@ -435,12 +432,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         NetworkErrorBanner.show(
           context,
           isBlocking: isBlocking,
-          onRetry: () => _fullReload(),
+          onRetry: _fullReload,
         );
       });
 
-      _safeRun(() => context.read<AuthProvider>().checkAuth());
-      _safeRun(() => context.read<CartProvider>().loadCartCount());
+      unawaited(_safeRun(() => context.read<AuthProvider>().checkAuth()));
+      unawaited(_safeRun(() => context.read<CartProvider>().loadCartCount()));
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
@@ -522,7 +519,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!mounted) return;
     await showGeneralDialog<bool>(
       context: context,
-      barrierDismissible: false,
       barrierLabel: 'UpdateRequired',
       barrierColor: Colors.transparent,
       transitionDuration: Duration.zero,
@@ -581,7 +577,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           .map((e) => int.tryParse(e) ?? 0)
           .toList();
 
-      for (int i = 0; i < 3; i++) {
+      for (var i = 0; i < 3; i++) {
         final c = i < currentParts.length ? currentParts[i] : 0;
         final m = i < minParts.length ? minParts[i] : 0;
         if (c < m) return true;
@@ -602,7 +598,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
         final result = await showGeneralDialog<PushDialogResult>(
           context: context,
-          barrierDismissible: false,
           barrierLabel: 'PushPermissionDialog',
           barrierColor: Colors.transparent,
           transitionDuration: Duration.zero,
@@ -625,7 +620,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
     );
     if (mounted) {
-      context.read<NotificationProvider>().loadUnreadCount();
+      unawaited(context.read<NotificationProvider>().loadUnreadCount());
     }
   }
 
@@ -678,26 +673,22 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         if (catalog.categoryId != null || catalog.brand != null) {
           catalog.resetFilters();
         }
-        break;
       case 1:
         // 🔥 Загружаем меню только если данных нет (или устарело)
         if (menu.data == null) {
           menu.loadMenu();
         }
-        break;
       case 2:
         menu.close();
         final cart = context.read<CartProvider>();
         if (!cart.isFullyLoaded && cart.items.isNotEmpty) {
           cart.loadFullCart();
         }
-        break;
       case 3:
         menu.close();
         // Профиль: запрашиваем перезагрузку статистики
         // (для активации карты / pull-to-refresh / возврата на вкладку)
         context.read<ProfileRefreshProvider>().requestRefresh();
-        break;
     }
   }
 
@@ -720,7 +711,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     return Consumer<MenuProvider>(
       builder: (context, menu, _) {
         if (menu.isLoading || !menu.isMenuReady) {
-          return Container(
+          return ColoredBox(
             color: context.colors.surface,
             child: Center(
               child: CircularProgressIndicator(color: context.colors.brand),
@@ -731,7 +722,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             menu.loadMenu();
           });
-          return Container(
+          return ColoredBox(
             color: context.colors.surface,
             child: Center(
               child: Text(

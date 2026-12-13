@@ -1,24 +1,25 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/auth/login_screen.dart
+import 'dart:async';
 import 'dart:io';
+
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/screens/auth/email_input_screen.dart';
+import 'package:beauty_rosha/screens/auth/otp_screen.dart';
+import 'package:beauty_rosha/screens/auth/pin_login_screen.dart';
+import 'package:beauty_rosha/screens/auth/register_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
+import 'package:beauty_rosha/services/push_service.dart';
+import 'package:beauty_rosha/widgets/common/phone_input.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_logger.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/auth_service.dart';
-import '../../services/push_service.dart';
-import 'email_input_screen.dart';
-import 'otp_screen.dart';
-import 'pin_login_screen.dart';
-import 'register_screen.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/common/phone_input.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -86,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
       final existsData = asMap(existsResult.valueOrNull?['data']);
       final userExists =
-          existsData != null && asBool(existsData['exists']) == true;
+          existsData != null && (asBool(existsData['exists']) ?? false);
 
       if (!userExists) {
         Navigator.push(
@@ -226,7 +227,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
 
-    PushService().syncToken();
+    unawaited(PushService().syncToken());
 
     if (mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -260,7 +261,7 @@ class _LoginScreenState extends State<LoginScreen> {
       );
     }
 
-    PushService().syncToken();
+    unawaited(PushService().syncToken());
 
     if (mounted) {
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -298,12 +299,12 @@ class _LoginScreenState extends State<LoginScreen> {
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
-                    padding: EdgeInsets.symmetric(horizontal: 28),
+                    padding: const EdgeInsets.symmetric(horizontal: 28),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Image.asset('assets/images/logo.png', height: 80),
-                        SizedBox(height: 32),
+                        const SizedBox(height: 32),
                         Text(
                           'Вход в магазин',
                           style: TextStyle(
@@ -458,7 +459,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: TextField(
                               controller: _emailController,
                               keyboardType: TextInputType.emailAddress,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -473,7 +474,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 border: InputBorder.none,
                                 enabledBorder: InputBorder.none,
                                 focusedBorder: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 17,
                                 ),
@@ -483,13 +484,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         if (_error != null)
                           Padding(
-                            padding: EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.only(top: 8),
                             child: Text(
                               _error!,
-                              style: TextStyle(color: Colors.red, fontSize: 13),
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
-                        SizedBox(height: 28),
+                        const SizedBox(height: 28),
                         SizedBox(
                           width: double.infinity,
                           height: 54,

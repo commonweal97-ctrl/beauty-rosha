@@ -1,21 +1,19 @@
 // lib/widgets/product/product_variant_buttons.dart
+import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
-
-import '../../models/product_detail.dart';
 
 /// Кнопки переключения объёма (как на WB).
 /// Показываются только если [variants].length >= 2.
 class ProductVariantButtons extends StatelessWidget {
-  final List<VariantItem> variants;
-  final int currentId;
-  final void Function(VariantItem variant) onSelect;
-
   const ProductVariantButtons({
-    super.key,
     required this.variants,
     required this.currentId,
     required this.onSelect,
+    super.key,
   });
+  final List<VariantItem> variants;
+  final int currentId;
+  final void Function(VariantItem variant) onSelect;
 
   @override
   Widget build(BuildContext context) {

@@ -1,28 +1,28 @@
-import 'package:http/http.dart' as http;
+import 'dart:async';
 import 'dart:convert';
+
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/cart_cleanup.dart';
+import 'package:beauty_rosha/core/order_contract.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
+import 'package:beauty_rosha/screens/checkout/thank_you_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/app_review_service.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 // lib/screens/checkout/widgets/checkout_button.dart
 import 'package:flutter/material.dart';
-import '../../../core/order_contract.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../../core/api_error.dart';
-import '../../../core/app_logger.dart';
-import '../../../providers/cart_provider.dart';
-import '../../../providers/checkout_provider.dart';
-import '../../../providers/currency_provider.dart';
-import '../../../providers/order_refresh_provider.dart';
-import '../../../screens/main_shell.dart';
-import '../../../services/api_service.dart';
-import '../../../services/app_review_service.dart';
-import '../../../services/haptic_service.dart';
-import '../payment_webview_screen.dart';
-import '../thank_you_screen.dart';
-import '../../../widgets/common/gradient_button.dart';
-import '../../../widgets/common/apple_snackbar.dart';
-import '../../../config/api_config.dart';
-import 'dart:async';
-import '../../../core/cart_cleanup.dart';
 
 class CheckoutButton extends StatefulWidget {
   const CheckoutButton({super.key});
@@ -49,8 +49,8 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     // Fallback (сервер не вернул / ошибка) — cart + delivery.
     final finalTotal = checkout.serverTotal ?? (cart.finalTotal + deliveryCost);
 
-    bool isReady = false;
-    String buttonLabel = '';
+    var isReady = false;
+    var buttonLabel = '';
 
     switch (method) {
       case 'pickup-store':
@@ -58,7 +58,6 @@ class _CheckoutButtonState extends State<CheckoutButton> {
         buttonLabel = isReady
             ? _getButtonLabel(paymentMethod)
             : 'Магазин не выбран';
-        break;
       case 'courier':
         final hasDateTime =
             (checkout.courierData['delivery_date']?.isNotEmpty ?? false) &&
@@ -69,13 +68,11 @@ class _CheckoutButtonState extends State<CheckoutButton> {
             : (!checkout.courierReady
                   ? 'Укажите адрес доставки'
                   : 'Выберите дату и время');
-        break;
       case 'pickup-point':
         isReady = checkout.selectedPickupPoint != null;
         buttonLabel = isReady
             ? _getButtonLabel(paymentMethod)
             : 'ПВЗ не выбран';
-        break;
       default:
         buttonLabel = 'Выберите способ доставки';
     }
@@ -144,30 +141,25 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
   Future<void> _submitOrder() async {
     if (_isLoading) return; // guard: двойной tap = двойной заказ (деньги)
-    HapticService.heavy();
+    unawaited(HapticService.heavy());
     final checkout = context.read<CheckoutProvider>();
     final cart = context.read<CartProvider>();
     setState(() => _isLoading = true);
 
-    Map<String, dynamic> deliveryData = {};
+    var deliveryData = <String, dynamic>{};
     switch (checkout.deliveryMethod) {
       case 'pickup-store':
         deliveryData = {
           'store_id': checkout.selectedStore?.id,
           'store_name': checkout.selectedStore?.name,
         };
-        break;
       case 'courier':
         final courierDate = checkout.courierData['delivery_date'] ?? '';
         final courierTime = checkout.courierData['delivery_time'] ?? '';
         if (courierDate.isEmpty || courierTime.isEmpty) {
           if (!mounted) return;
           setState(() => _isLoading = false);
-          showAppleSnackBar(
-            context,
-            'Выберите дату и время доставки',
-            type: SnackType.info,
-          );
+          showAppleSnackBar(context, 'Выберите дату и время доставки');
           return;
         }
         deliveryData = {
@@ -180,13 +172,11 @@ class _CheckoutButtonState extends State<CheckoutButton> {
           'doorphone': checkout.courierData['doorphone'] ?? '',
           'comments': checkout.courierData['comments'] ?? '',
         };
-        break;
       case 'pickup-point':
         deliveryData = {
           'point_id': checkout.selectedPickupPoint?.id,
           'provider': checkout.selectedPickupPoint?.provider,
         };
-        break;
     }
 
     // Единая точка initiate (ensureDraft). Идемпотентно: если CheckoutScreen
@@ -262,7 +252,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       'errType=${result.errorOrNull.runtimeType} '
       'errMsg=${result.errorOrNull?.message} '
       'userMsg=${result.errorOrNull?.userMessage} '
-      'payload=${result.errorOrNull is BusinessError ? (result.errorOrNull as BusinessError).payload : null} '
+      'payload=${result.errorOrNull is BusinessError ? (result.errorOrNull! as BusinessError).payload : null} '
       'rawValue=${result.valueOrNull}',
     );
 
@@ -308,7 +298,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     }
 
     final rawMap = result.valueOrNull is Map
-        ? result.valueOrNull as Map
+        ? result.valueOrNull! as Map
         : const <String, dynamic>{};
     final orderId = extractOrderId(rawMap);
     if (orderId == null) {
@@ -396,8 +386,10 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       await clearCartAfterPayment(cart);
       if (!mounted) return; // async gap guard
       Navigator.of(context).popUntil((route) => route.isFirst);
-      AppReviewService.recordOrderPlaced();
-      MainShell.push<void>(context, ThankYouScreen(orderId: orderId));
+      unawaited(AppReviewService.recordOrderPlaced());
+      unawaited(
+        MainShell.push<void>(context, ThankYouScreen(orderId: orderId)),
+      );
     } else {
       // WebView уже закрыт (сделал pop(false) сам в PaymentWebViewScreen).
       // Здесь мы уже на CheckoutScreen — второй pop() выбрасывал в корзину.
@@ -413,13 +405,13 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
   Future<void> _openPayment(String method, int orderId, double total) async {
     if (method == 'cod' || method == 'invoice') {
-      _completeOrderNavigation(orderId: orderId, isPaid: true);
+      unawaited(_completeOrderNavigation(orderId: orderId, isPaid: true));
       return;
     }
 
     const baseUrl = ApiConfig.baseUrl;
     final prefs = await SharedPreferences.getInstance();
-    String token = prefs.getString('remember_token') ?? '';
+    var token = prefs.getString('remember_token') ?? '';
 
     if (token.isEmpty) {
       final cookies = ApiService.cookies ?? '';
@@ -500,24 +492,24 @@ class _CheckoutButtonState extends State<CheckoutButton> {
           paymentUrl: paymentUrl,
           orderId: orderId,
           authToken: token,
-          baseUrl: baseUrl,
         ),
       ),
     );
 
     if (!mounted) return;
 
-    final isPaid = paymentResult == true
-        ? true
-        : await _checkBackendOrderPaid(
-            baseUrl: baseUrl,
-            orderId: orderId,
-            token: token,
-            method: method,
-          );
+    final isPaid =
+        paymentResult ??
+        false ||
+            await _checkBackendOrderPaid(
+              baseUrl: baseUrl,
+              orderId: orderId,
+              token: token,
+              method: method,
+            );
 
     if (!mounted) return;
 
-    _completeOrderNavigation(orderId: orderId, isPaid: isPaid);
+    unawaited(_completeOrderNavigation(orderId: orderId, isPaid: isPaid));
   }
 }

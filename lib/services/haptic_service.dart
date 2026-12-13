@@ -1,4 +1,5 @@
 // lib/services/haptic_service.dart
+import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,7 +17,7 @@ class HapticService {
     if (!_loaded) await init();
     if (_enabled) {
       try {
-        HapticFeedback.lightImpact();
+        unawaited(HapticFeedback.lightImpact());
       } catch (_) {}
     }
   }
@@ -25,7 +26,7 @@ class HapticService {
     if (!_loaded) await init();
     if (_enabled) {
       try {
-        HapticFeedback.mediumImpact();
+        unawaited(HapticFeedback.mediumImpact());
       } catch (_) {}
     }
   }
@@ -34,7 +35,7 @@ class HapticService {
     if (!_loaded) await init();
     if (_enabled) {
       try {
-        HapticFeedback.heavyImpact();
+        unawaited(HapticFeedback.heavyImpact());
       } catch (_) {}
     }
   }
@@ -43,7 +44,7 @@ class HapticService {
     if (!_loaded) await init();
     if (_enabled) {
       try {
-        HapticFeedback.selectionClick();
+        unawaited(HapticFeedback.selectionClick());
       } catch (_) {}
     }
   }

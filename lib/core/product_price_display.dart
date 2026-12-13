@@ -1,25 +1,18 @@
 class ProductPriceDisplay {
-  final double primaryPrice;
-  final double? secondaryPrice;
-  final bool strikethroughSecondary;
-  final bool isSale;
-  final bool showCardIcon;
-  final double? discountAmount;
-
   const ProductPriceDisplay({
     required this.primaryPrice,
-    this.secondaryPrice,
     required this.strikethroughSecondary,
     required this.isSale,
     required this.showCardIcon,
+    this.secondaryPrice,
     this.discountAmount,
   });
 
   factory ProductPriceDisplay.resolve({
     required double regularPrice,
+    required bool hasActiveCard,
     double? cardPrice,
     double? salePrice,
-    required bool hasActiveCard,
   }) {
     final hasValidSale =
         salePrice != null && salePrice > 0 && salePrice < regularPrice;
@@ -50,4 +43,10 @@ class ProductPriceDisplay {
           : null,
     );
   }
+  final double primaryPrice;
+  final double? secondaryPrice;
+  final bool strikethroughSecondary;
+  final bool isSale;
+  final bool showCardIcon;
+  final double? discountAmount;
 }

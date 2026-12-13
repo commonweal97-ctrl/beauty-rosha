@@ -1,16 +1,15 @@
 // lib/widgets/product/podeli_sheet.dart
-import 'package:flutter/material.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/image_cache.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../core/image_cache.dart';
-import '../../core/app_colors.dart';
-import '../common/gradient_button.dart';
-import '../../core/price_formatter.dart';
+import 'package:flutter/material.dart';
 
 class PodeliSheet extends StatelessWidget {
+  const PodeliSheet({required this.price, super.key, this.productImage});
   final double price;
   final String? productImage;
-
-  const PodeliSheet({super.key, required this.price, this.productImage});
 
   double get _monthlyPayment => (price / 4).roundToDouble();
 
@@ -24,8 +23,6 @@ class PodeliSheet extends StatelessWidget {
       isScrollControlled: true,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
-      enableDrag: true,
-      isDismissible: true,
       builder: (_) => PodeliSheet(price: price, productImage: productImage),
     );
   }
@@ -34,7 +31,7 @@ class PodeliSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
-      child: Container(
+      child: ColoredBox(
         color: Colors.transparent,
         child: GestureDetector(
           onTap: () {},
@@ -46,7 +43,9 @@ class PodeliSheet extends StatelessWidget {
               return Container(
                 decoration: BoxDecoration(
                   color: context.colors.surfaceAlt,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(24),
+                  ),
                 ),
                 child: Column(
                   children: [
@@ -122,7 +121,7 @@ class PodeliSheet extends StatelessWidget {
                                           ),
                                           const SizedBox(height: 8),
                                           Container(
-                                            padding: EdgeInsets.symmetric(
+                                            padding: const EdgeInsets.symmetric(
                                               horizontal: 10,
                                               vertical: 6,
                                             ),
@@ -199,14 +198,13 @@ class PodeliSheet extends StatelessWidget {
                                     ],
                                   ],
                                 ),
-                                SizedBox(height: 20),
+                                const SizedBox(height: 20),
                                 _buildConditionRow(
                                   context,
                                   Row(
                                     children: [
                                       context.formatPrice(
                                         _monthlyPayment,
-                                        fontSize: 14,
                                         color: context.colors.textPrimary,
                                       ),
                                       Text(
@@ -219,7 +217,7 @@ class PodeliSheet extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                SizedBox(height: 10),
+                                const SizedBox(height: 10),
                                 _buildConditionRow(
                                   context,
                                   Row(
@@ -233,14 +231,16 @@ class PodeliSheet extends StatelessWidget {
                                       ),
                                       context.formatPrice(
                                         _monthlyPayment,
-                                        fontSize: 14,
                                         color: context.colors.textPrimary,
                                       ),
                                     ],
                                   ),
                                 ),
                                 Padding(
-                                  padding: EdgeInsets.only(left: 32, top: 2),
+                                  padding: const EdgeInsets.only(
+                                    left: 32,
+                                    top: 2,
+                                  ),
                                   child: Text(
                                     'Каждые 2 недели',
                                     style: TextStyle(
@@ -437,7 +437,7 @@ class PodeliSheet extends StatelessWidget {
           size: 20,
           color: context.colors.success,
         ),
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
         Expanded(
           child: DefaultTextStyle.merge(
             style: TextStyle(
@@ -459,8 +459,8 @@ class PodeliSheet extends StatelessWidget {
     required String subtitle,
   }) {
     return Container(
-      margin: EdgeInsets.only(bottom: 12),
-      padding: EdgeInsets.all(14),
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
@@ -469,7 +469,7 @@ class PodeliSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 22, color: context.colors.textMuted),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,7 +482,7 @@ class PodeliSheet extends StatelessWidget {
                     color: context.colors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   subtitle,
                   style: TextStyle(
@@ -510,7 +510,7 @@ class PodeliSheet extends StatelessWidget {
         ),
         child: ExpansionTile(
           tilePadding: EdgeInsets.zero,
-          childrenPadding: EdgeInsets.only(bottom: 12),
+          childrenPadding: const EdgeInsets.only(bottom: 12),
           title: Text(
             question,
             style: TextStyle(

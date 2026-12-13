@@ -2,13 +2,6 @@ import 'package:beauty_rosha/core/json_utils.dart';
 
 // lib/models/category.dart
 class Category {
-  final int id;
-  final String name;
-  final String slug;
-  final String? imageUrl;
-  final String? iconUrl;
-  final int? parentId;
-
   Category({
     required this.id,
     required this.name,
@@ -28,4 +21,10 @@ class Category {
       parentId: asInt(json['parent_id']),
     );
   }
+  final int id;
+  final String name;
+  final String slug;
+  final String? imageUrl;
+  final String? iconUrl;
+  final int? parentId;
 }

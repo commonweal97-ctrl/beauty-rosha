@@ -2,12 +2,12 @@
 
 import 'dart:io';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../core/app_colors.dart';
-import '../widgets/common/apple_snackbar.dart';
 
 /// Сервис управления разрешениями на push-уведомления.
 ///
@@ -109,11 +109,7 @@ class PushPermissionService {
 
       if (currentStatus.authorizationStatus ==
           AuthorizationStatus.notDetermined) {
-        final settings = await messaging.requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
+        final settings = await messaging.requestPermission();
 
         final granted =
             settings.authorizationStatus == AuthorizationStatus.authorized ||
@@ -168,7 +164,7 @@ class PushPermissionService {
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
+        title: const Text(
           'Уведомления отключены',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
         ),
@@ -211,7 +207,7 @@ class PushPermissionService {
       ),
     );
 
-    if (result == true) {
+    if (result ?? false) {
       final opened = await openAppSettings();
 
       if (!opened && context.mounted) {

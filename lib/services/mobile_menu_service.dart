@@ -1,8 +1,8 @@
 // lib/services/mobile_menu_service.dart
-import '../core/app_logger.dart';
-import '../models/mobile_menu_data.dart';
-import 'api_service.dart';
-import '../config/api_config.dart';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/mobile_menu_data.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class MobileMenuService {
   static const _logTag = 'MobileMenuService';

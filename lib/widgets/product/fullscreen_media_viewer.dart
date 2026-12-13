@@ -1,12 +1,27 @@
 // lib/widgets/product/fullscreen_media_viewer.dart
+import 'dart:async';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
-import '../../config/api_config.dart';
 
 class FullscreenMediaItem {
+  FullscreenMediaItem({
+    required this.mediaUrl,
+    required this.isVideo,
+    required this.userName,
+    this.videoPreview,
+    this.userAvatar,
+    this.comment,
+    this.rating = 5,
+    this.productImage,
+    this.productName,
+    this.productPrice,
+    this.productSalePrice,
+    this.productCardPrice,
+  });
   final String mediaUrl;
   final bool isVideo;
   final String? videoPreview;
@@ -19,32 +34,16 @@ class FullscreenMediaItem {
   final double? productPrice;
   final double? productSalePrice;
   final double? productCardPrice;
-
-  FullscreenMediaItem({
-    required this.mediaUrl,
-    required this.isVideo,
-    this.videoPreview,
-    required this.userName,
-    this.userAvatar,
-    this.comment,
-    this.rating = 5,
-    this.productImage,
-    this.productName,
-    this.productPrice,
-    this.productSalePrice,
-    this.productCardPrice,
-  });
 }
 
 class FullscreenMediaViewer extends StatefulWidget {
-  final List<FullscreenMediaItem> items;
-  final int initialIndex;
-
   const FullscreenMediaViewer({
-    super.key,
     required this.items,
+    super.key,
     this.initialIndex = 0,
   });
+  final List<FullscreenMediaItem> items;
+  final int initialIndex;
 
   @override
   State<FullscreenMediaViewer> createState() => _FullscreenMediaViewerState();
@@ -294,7 +293,6 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
                   const SizedBox(width: 8),
                   context.formatPrice(
                     oldPrice,
-                    fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: Colors.white38,
                     decoration: TextDecoration.lineThrough,
@@ -332,7 +330,7 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
           GestureDetector(
             onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -358,9 +356,8 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
 }
 
 class _VideoPlayerItem extends StatefulWidget {
-  final FullscreenMediaItem item;
-
   const _VideoPlayerItem({required this.item});
+  final FullscreenMediaItem item;
 
   @override
   State<_VideoPlayerItem> createState() => _VideoPlayerItemState();
@@ -387,7 +384,7 @@ class _VideoPlayerItemState extends State<_VideoPlayerItem> {
     );
 
     await _controller!.initialize();
-    _controller!.setLooping(true);
+    unawaited(_controller!.setLooping(true));
 
     if (mounted) {
       setState(() => _isInitialized = true);

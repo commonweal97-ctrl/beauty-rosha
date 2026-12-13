@@ -1,7 +1,7 @@
-import '../core/api_error.dart';
-import '../core/result.dart';
-import '../models/cancellation_info.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/models/cancellation_info.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 /// Сервис для работы с заказами (preview и отмена).
 class OrdersApi {
@@ -31,7 +31,7 @@ class OrdersApi {
 
     final data = response['data'];
     if (data is! Map) {
-      return Result.failure(const ParseError('Некорректный ответ сервера'));
+      return const Result.failure(ParseError('Некорректный ответ сервера'));
     }
 
     try {
@@ -66,6 +66,6 @@ class OrdersApi {
       );
     }
 
-    return Result.success(null);
+    return const Result.success(null);
   }
 }

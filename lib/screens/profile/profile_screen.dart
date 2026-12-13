@@ -1,8 +1,51 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/profile_screen.dart
 import 'dart:async';
 import 'dart:math';
 
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/core/route_observer.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
+import 'package:beauty_rosha/screens/profile/favorite_brands_screen.dart';
+import 'package:beauty_rosha/screens/profile/offline_purchases_screen.dart';
+import 'package:beauty_rosha/screens/profile/orders_screen.dart';
+import 'package:beauty_rosha/screens/profile/profile_banner.dart';
+import 'package:beauty_rosha/screens/profile/profile_widgets.dart';
+import 'package:beauty_rosha/screens/profile/purchases_screen.dart';
+import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
+import 'package:beauty_rosha/screens/profile/settings_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/screens/profile/viewed_products_screen.dart';
+import 'package:beauty_rosha/screens/profile/waitlist_screen.dart';
+import 'package:beauty_rosha/screens/profile/wishlist_screen.dart';
+import 'package:beauty_rosha/screens/service/service_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
+import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
+import 'package:beauty_rosha/widgets/common/card_activation_animation.dart';
+import 'package:beauty_rosha/widgets/common/cat_bcard_hint.dart';
+import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
+import 'package:beauty_rosha/widgets/order_preview.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/qr_popup.dart';
+import 'package:beauty_rosha/widgets/refresh_overlay.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,59 +54,14 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/adaptive_grid.dart';
-import '../../core/api_error.dart';
-import '../../core/app_logger.dart';
-import '../../core/route_observer.dart';
-import '../../core/result.dart';
-import '../../models/product.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/bonus_provider.dart';
-import '../../providers/profile_refresh_provider.dart';
-import '../../providers/favorite_brands_provider.dart';
-import '../../providers/notification_provider.dart';
-import '../../providers/recommendation_provider.dart';
-import '../../providers/waitlist_provider.dart';
-import '../../providers/wishlist_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/cdn_service.dart';
-import '../../widgets/bonus_history_popup.dart';
-import '../../widgets/order_preview.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/qr_popup.dart';
-import '../../widgets/common/card_activation_animation.dart';
-import '../../widgets/common/cat_bcard_hint.dart';
-import '../../widgets/refresh_overlay.dart';
-import '../../widgets/common/support_icon_with_badge.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../auth/login_screen.dart';
-import '../main_shell.dart';
-import '../notifications/notifications_screen.dart';
-import '../service/service_screen.dart';
-import 'favorite_brands_screen.dart';
-import 'offline_purchases_screen.dart';
-import 'orders_screen.dart';
-import 'profile_banner.dart';
-import 'profile_widgets.dart';
-import 'purchases_screen.dart';
-import 'reviews_screen.dart';
-import 'settings_screen.dart';
-import 'support_screen.dart';
-import 'viewed_products_screen.dart';
-import 'waitlist_screen.dart';
-import 'wishlist_screen.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/bonus_logo_icon.dart';
-
 /// Общий таймаут на всю операцию загрузки профиля.
 const Duration _kProfileLoadTimeout = Duration(seconds: 15);
 
 enum _LoadPhase { idle, loading, loaded }
 
 class ProfileScreen extends StatefulWidget {
-  final String? initialTab;
-
   const ProfileScreen({super.key, this.initialTab});
+  final String? initialTab;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -181,15 +179,17 @@ class _ProfileScreenState extends State<ProfileScreen>
       }
       final topLeft = box.localToGlobal(Offset.zero);
       final cardRect = topLeft & box.size;
-      CardActivationAnimation.maybeShow(
-        context,
-        cardNumber: _cardNumber,
-        cardRect: cardRect,
-        onClose: () {
-          if (mounted) {
-            CatBCardHint.maybeShow(context);
-          }
-        },
+      unawaited(
+        CardActivationAnimation.maybeShow(
+          context,
+          cardNumber: _cardNumber,
+          cardRect: cardRect,
+          onClose: () {
+            if (mounted) {
+              CatBCardHint.maybeShow(context);
+            }
+          },
+        ),
       );
     });
   }
@@ -244,10 +244,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   void _initViewedPageController() {
     _viewedPageController?.dispose();
-    _viewedPageController = PageController(
-      viewportFraction: 0.5,
-      initialPage: 0,
-    );
+    _viewedPageController = PageController(viewportFraction: 0.5);
 
     _viewedPageController!.addListener(() {
       if (!mounted) return;
@@ -283,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       }
 
       final currentPage = (_viewedPageController!.page ?? 0).round();
-      int nextPage = currentPage + 1;
+      var nextPage = currentPage + 1;
       if (nextPage >= _viewedProducts.length) nextPage = 0;
 
       _viewedPageController!.animateToPage(
@@ -521,7 +518,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             asList<Map<String, dynamic>>(asMap(data['data'])?['products']) ??
             const [];
         setState(() {
-          _viewedProducts = list.map((p) => Product.fromJson(p)).toList();
+          _viewedProducts = list.map(Product.fromJson).toList();
         });
         Future<void>.delayed(const Duration(milliseconds: 300), () {
           if (mounted) _resetViewedAutoScroll();
@@ -574,7 +571,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     Map<String, dynamic>? queryParams,
   }) async {
     Result<Map<String, dynamic>>? last;
-    for (int i = 0; i < maxAttempts; i++) {
+    for (var i = 0; i < maxAttempts; i++) {
       final result = await ApiService.get(
         path,
         forceRefresh: i > 0,
@@ -703,14 +700,16 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   String _pluralize(int n, String one, String two, String five) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return one;
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) return two;
     return five;
   }
 
   String _pluralItems(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';
@@ -719,7 +718,8 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   String _pluralizeBrands(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'бренд добавлен';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'бренда добавлено';
@@ -864,19 +864,19 @@ class _ProfileScreenState extends State<ProfileScreen>
                     SizedBox(height: statusBarHeight + 72),
                     const SizedBox(height: 12),
                     _buildBonusAndCard(),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     OrderPreview(key: _orderPreviewKey),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     _buildStatsRow(wishlist.count, waitlist.count),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     _buildBanner(),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     _buildMenuSection(),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     _buildViewedProductsRow(),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     _buildLogoutButton(),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     Container(
                       margin: const EdgeInsets.symmetric(vertical: 12),
                       decoration: BoxDecoration(
@@ -918,10 +918,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             Positioned(
               bottom: bottomPadding + 20,
               right: 40,
-              child: ScrollToTopButton(
-                scrollController: _scrollController,
-                threshold: 500,
-              ),
+              child: ScrollToTopButton(scrollController: _scrollController),
             ),
             Positioned.fill(
               child: RefreshOverlay(
@@ -984,20 +981,20 @@ class _ProfileScreenState extends State<ProfileScreen>
                 3,
                 (_) => Expanded(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: _buildSkeletonBox(height: 90),
                   ),
                 ),
               ),
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           _buildSkeletonBox(height: 160, margin: 12),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           _buildSkeletonBox(height: 300, margin: 12),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Padding(
-            padding: EdgeInsets.only(left: 12),
+            padding: const EdgeInsets.only(left: 12),
             child: Text(
               'Подобрали для вас',
               style: TextStyle(
@@ -1014,17 +1011,12 @@ class _ProfileScreenState extends State<ProfileScreen>
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
-              gridDelegate: const AdaptiveProductGridDelegate(
-                crossAxisCount: 2,
-                crossAxisSpacing: 1,
-                mainAxisSpacing: 1,
-                contentHeight: 90,
-              ),
+              gridDelegate: const AdaptiveProductGridDelegate(),
               itemCount: 6,
               itemBuilder: (_, _) => const ProductCardSkeleton(),
             ),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -1036,7 +1028,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       body: SafeArea(
         child: Center(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 40),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -1077,7 +1069,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 Text(
                   'Войдите в профиль',
                   style: TextStyle(
@@ -1087,7 +1079,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     letterSpacing: -0.3,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   'Отслеживайте заказы, копите бонусы\nи сохраняйте любимые товары',
                   style: TextStyle(
@@ -1097,7 +1089,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                   ),
                   textAlign: TextAlign.center,
                 ),
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -1145,7 +1137,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -1166,7 +1158,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       },
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 20,
                           vertical: 16,
                         ),
@@ -1229,7 +1221,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       decoration: BoxDecoration(
         color: context.colors.brandLight.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.border, width: 1),
+        border: Border.all(color: context.colors.border),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(13),
@@ -1282,7 +1274,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       child: Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
-          borderRadius: BorderRadius.only(
+          borderRadius: const BorderRadius.only(
             bottomLeft: Radius.circular(24),
             bottomRight: Radius.circular(24),
           ),
@@ -1298,11 +1290,11 @@ class _ProfileScreenState extends State<ProfileScreen>
         child: GestureDetector(
           onTap: _openSettings,
           child: Padding(
-            padding: EdgeInsets.fromLTRB(12, 12, 12, 16),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
             child: Row(
               children: [
                 _buildAvatar(initials),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1316,7 +1308,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           color: context.colors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         'Данные и настройки',
                         style: TextStyle(
@@ -1346,7 +1338,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                   ),
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 GestureDetector(
                   onTap: _openNotifications,
                   child: Stack(
@@ -1364,7 +1356,6 @@ class _ProfileScreenState extends State<ProfileScreen>
                             'assets/icons/kolokol.svg',
                             width: 20,
                             height: 20,
-                            fit: BoxFit.contain,
                             colorFilter: ColorFilter.mode(
                               context.colors.textPrimary,
                               BlendMode.srcIn,
@@ -1377,7 +1368,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           top: -2,
                           right: -2,
                           child: Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 5,
                               vertical: 2,
                             ),
@@ -1430,13 +1421,13 @@ class _ProfileScreenState extends State<ProfileScreen>
                 onTap: () {
                   final auth = context.read<AuthProvider>();
                   if (!auth.isLoggedIn) {
-                    MainShell.push<void>(context, LoginScreen());
+                    MainShell.push<void>(context, const LoginScreen());
                     return;
                   }
                   BonusHistoryPopup.show(context);
                 },
                 child: Container(
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
@@ -1464,8 +1455,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                               color: Colors.white.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(6),
+                            child: const Padding(
+                              padding: EdgeInsets.all(6),
                               child: BonusLogoIcon(size: 32),
                             ),
                           ),
@@ -1492,7 +1483,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '${_displayBonus.toInt()}',
+                        '$_displayBonus',
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 28,
@@ -1502,22 +1493,17 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _pluralize(
-                          _displayBonus.toInt(),
-                          'бонус',
-                          'бонуса',
-                          'бонусов',
-                        ),
+                        _pluralize(_displayBonus, 'бонус', 'бонуса', 'бонусов'),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.8),
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      Spacer(),
+                      const Spacer(),
                       if (expiringBatches.isNotEmpty) ...[
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 6,
                           ),
@@ -1528,12 +1514,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.local_fire_department,
                                 size: 14,
                                 color: Color(0xFFFF6B00),
                               ),
-                              SizedBox(width: 4),
+                              const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
                                   '${asInt(expiringBatches.first['amount']) ?? 0} сгорят ${_formatExpiryDate(asString(expiringBatches.first['expires_at']) ?? '')}',
@@ -1555,7 +1541,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ),
               ),
             ),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             Expanded(
               child: GestureDetector(
                 onTap: _openCardPopup,
@@ -1572,7 +1558,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         ? null
                         : Border.all(
                             color: _cardStatus == 'Ожидает активации'
-                                ? Color(0xFFFF9800).withValues(alpha: 0.3)
+                                ? const Color(0xFFFF9800).withValues(alpha: 0.3)
                                 : context.colors.border,
                             width: 1.5,
                           ),
@@ -1601,17 +1587,16 @@ class _ProfileScreenState extends State<ProfileScreen>
         ),
         child: QrImageView(
           data: _cardNumber.isNotEmpty ? _cardNumber : '0000',
-          version: QrVersions.auto,
           size: 120,
           padding: EdgeInsets.zero,
           backgroundColor: Colors.white,
-          eyeStyle: QrEyeStyle(
+          eyeStyle: const QrEyeStyle(
             eyeShape: QrEyeShape.square,
-            color: const Color(0xFF1A1A1A),
+            color: Color(0xFF1A1A1A),
           ),
-          dataModuleStyle: QrDataModuleStyle(
+          dataModuleStyle: const QrDataModuleStyle(
             dataModuleShape: QrDataModuleShape.square,
-            color: const Color(0xFF1A1A1A),
+            color: Color(0xFF1A1A1A),
           ),
         ),
       ),
@@ -1625,17 +1610,16 @@ class _ProfileScreenState extends State<ProfileScreen>
         // QR «0000» — как на активной карте (несуществующий номер)
         QrImageView(
           data: '0000',
-          version: QrVersions.auto,
           size: 120,
           padding: EdgeInsets.zero,
           backgroundColor: Colors.white,
-          eyeStyle: QrEyeStyle(
+          eyeStyle: const QrEyeStyle(
             eyeShape: QrEyeShape.square,
-            color: const Color(0xFF1A1A1A),
+            color: Color(0xFF1A1A1A),
           ),
-          dataModuleStyle: QrDataModuleStyle(
+          dataModuleStyle: const QrDataModuleStyle(
             dataModuleShape: QrDataModuleShape.square,
-            color: const Color(0xFF1A1A1A),
+            color: Color(0xFF1A1A1A),
           ),
         ),
         // Затемнение — «мутный» QR (неактивна)
@@ -1662,7 +1646,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   Widget _buildStatsRow(int wishlistCount, int waitlistCount) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         children: [
           Row(
@@ -1670,47 +1654,47 @@ class _ProfileScreenState extends State<ProfileScreen>
               Expanded(
                 child: ProfileTabCard(
                   customIcon: CustomPaint(
-                    size: Size(28, 25),
+                    size: const Size(28, 25),
                     painter: HeartPainter(color: context.colors.brand),
                   ),
                   count: wishlistCount,
                   label: 'Избранные',
-                  onTap: () => _handleRestrictedAction(WishlistScreen()),
+                  onTap: () => _handleRestrictedAction(const WishlistScreen()),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: ProfileTabCard(
                   customIcon: CustomPaint(
-                    size: Size(28, 26),
+                    size: const Size(28, 26),
                     painter: StarPainter(color: context.colors.brand),
                   ),
                   count: _toRateCount,
                   label: 'Ждут оценки',
-                  onTap: () => _handleRestrictedAction(ReviewsScreen()),
+                  onTap: () => _handleRestrictedAction(const ReviewsScreen()),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: ProfileTabCard(
                   customIcon: CustomPaint(
-                    size: Size(24, 24),
+                    size: const Size(24, 24),
                     painter: PurchasesIconPainter(color: context.colors.brand),
                   ),
                   count: _purchasesCount,
                   label: 'Куплено',
-                  onTap: () => _handleRestrictedAction(PurchasesScreen()),
+                  onTap: () => _handleRestrictedAction(const PurchasesScreen()),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: ProfileTabCard(
                   customIcon: CustomPaint(
-                    size: Size(28, 28),
+                    size: const Size(28, 28),
                     painter: WaitlistIconPainter(color: context.colors.brand),
                   ),
                   count: waitlistCount,
@@ -1822,7 +1806,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             child: GestureDetector(
               onTap: () {
                 _pauseViewedAutoScroll();
-                _handleRestrictedAction(ViewedProductsScreen());
+                _handleRestrictedAction(const ViewedProductsScreen());
               },
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1890,10 +1874,12 @@ class _ProfileScreenState extends State<ProfileScreen>
           onPressed: () async {
             await context.read<AuthProvider>().logout();
             if (!mounted) return;
-            MainShell.pushAndRemoveUntil<void>(
-              context,
-              const LoginScreen(),
-              keepRoot: true,
+            unawaited(
+              MainShell.pushAndRemoveUntil<void>(
+                context,
+                const LoginScreen(),
+                keepRoot: true,
+              ),
             );
           },
           child: Text(
@@ -1913,12 +1899,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
-          gridDelegate: const AdaptiveProductGridDelegate(
-            crossAxisCount: 2,
-            crossAxisSpacing: 1,
-            mainAxisSpacing: 1,
-            contentHeight: 90,
-          ),
+          gridDelegate: const AdaptiveProductGridDelegate(),
           itemCount: 6,
           itemBuilder: (_, _) => const ProductCardSkeleton(),
         ),
@@ -1926,7 +1907,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
     if (rec.products.isEmpty && !rec.isLoading) {
       return Padding(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Center(
           child: Text(
             'Нет рекомендаций',
@@ -1939,12 +1920,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
-      gridDelegate: const AdaptiveProductGridDelegate(
-        crossAxisCount: 2,
-        crossAxisSpacing: 1,
-        mainAxisSpacing: 1,
-        contentHeight: 90,
-      ),
+      gridDelegate: const AdaptiveProductGridDelegate(),
       itemCount: rec.products.length + (rec.hasMore ? 4 : 0),
       itemBuilder: (context, index) {
         if (index >= rec.products.length) return const ProductCardSkeleton();

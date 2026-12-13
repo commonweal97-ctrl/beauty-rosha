@@ -1,7 +1,7 @@
 // lib/services/service_service.dart
-import '../core/api_error.dart';
-import '../core/result.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class ServiceService {
   static Map<String, dynamic>? _cachedPrices;
@@ -33,7 +33,7 @@ class ServiceService {
       if (_cachedPrices != null) {
         return Result.success(_cachedPrices!);
       }
-      return Result.failure(const ServerError('Некорректный ответ API'));
+      return const Result.failure(ServerError('Некорректный ответ API'));
     }
 
     _cachedPrices = Map<String, dynamic>.from(data);
@@ -54,7 +54,7 @@ class ServiceService {
     required String time,
     required String items,
   }) async {
-    return await ApiService.post('/api/service/courier-request', {
+    return ApiService.post('/api/service/courier-request', {
       'address': address,
       'date': date,
       'time': time,

@@ -1,19 +1,19 @@
 // lib/widgets/sale_countdown_timer.dart
 import 'dart:async';
+
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
 
 class SaleCountdownTimer extends StatefulWidget {
-  final DateTime saleEndDate;
-  final DateTime? saleStartDate;
-  final bool compact;
-
   const SaleCountdownTimer({
-    super.key,
     required this.saleEndDate,
+    super.key,
     this.saleStartDate,
     this.compact = false,
   });
+  final DateTime saleEndDate;
+  final DateTime? saleStartDate;
+  final bool compact;
 
   @override
   State<SaleCountdownTimer> createState() => _SaleCountdownTimerState();
@@ -22,7 +22,7 @@ class SaleCountdownTimer extends StatefulWidget {
 class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
   Timer? _timer;
   Duration _remaining = Duration.zero;
-  double _progress = 1.0;
+  double _progress = 1;
 
   @override
   void initState() {
@@ -55,7 +55,7 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
     }
 
     // Единая логика для всех режимов
-    double progress = _calculateProgress(now, remaining);
+    final progress = _calculateProgress(now, remaining);
 
     if (mounted) {
       setState(() {
@@ -92,8 +92,8 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('🔥', style: TextStyle(fontSize: 10)),
-        SizedBox(width: 4),
+        const Text('🔥', style: TextStyle(fontSize: 10)),
+        const SizedBox(width: 4),
         Text(
           _formatTime(_remaining),
           style: TextStyle(
@@ -110,7 +110,7 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Color(0xFFF8F8F8),
+        color: const Color(0xFFF8F8F8),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -126,14 +126,14 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
                   color: context.colors.textMuted,
                 ),
               ),
-              Spacer(),
+              const Spacer(),
               Text(
                 _formatTime(_remaining),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
                   color: context.colors.textPrimary,
-                  fontFeatures: [FontFeature.tabularFigures()],
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
@@ -171,7 +171,6 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
               // Заполненная часть
               AnimatedContainer(
                 duration: const Duration(milliseconds: 500),
-                curve: Curves.linear,
                 width: fillWidth.clamp(0.0, maxWidth),
                 height: 6,
                 decoration: BoxDecoration(
@@ -183,7 +182,6 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
               // Огонёк-индикатор
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 500),
-                curve: Curves.linear,
                 left: indicatorPosition,
                 child: Container(
                   width: 16,

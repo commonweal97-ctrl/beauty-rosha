@@ -1,6 +1,6 @@
 // lib/services/filters_service.dart
-import '../core/app_logger.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 /// FiltersService — доступные фильтры с СЕРВЕРА (единый источник).
 /// Сервер отдаёт цвета по текущим условиям (brand/category/price/stock).

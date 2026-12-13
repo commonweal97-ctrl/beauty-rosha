@@ -1,9 +1,9 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/wishlist_service.dart
 import 'dart:async';
 
-import '../core/result.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class WishlistService {
   static Future<Result<Map<String, dynamic>>> getItems({
@@ -19,12 +19,12 @@ class WishlistService {
     };
     if (search != null && search.isNotEmpty) params['search'] = search;
     if (sort != null) params['sort'] = sort;
-    if (inStock == true) params['in_stock'] = '1';
+    if (inStock ?? false) params['in_stock'] = '1';
 
     final queryString = params.entries
         .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
         .join('&');
-    return await ApiService.get('/api/wishlist/items?$queryString');
+    return ApiService.get('/api/wishlist/items?$queryString');
   }
 
   static Future<Result<Map<String, dynamic>>> add(int productId) async {

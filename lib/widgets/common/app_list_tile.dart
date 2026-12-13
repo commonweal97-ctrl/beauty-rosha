@@ -1,7 +1,7 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_spacing.dart';
+import 'package:beauty_rosha/core/app_typography.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
-import '../../core/app_spacing.dart';
-import '../../core/app_typography.dart';
 
 /// Строка списка для настроек и меню.
 /// Единый вид: иконка + заголовок + подзаголовок + trailing.
@@ -14,6 +14,16 @@ import '../../core/app_typography.dart';
 ///     onTap: () {},
 ///   )
 class AppListTile extends StatelessWidget {
+  const AppListTile({
+    required this.title,
+    super.key,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.showChevron = true,
+    this.showDivider = false,
+  });
   final String title;
   final String? subtitle;
   final Widget? leading;
@@ -25,17 +35,6 @@ class AppListTile extends StatelessWidget {
 
   /// Разделитель снизу
   final bool showDivider;
-
-  const AppListTile({
-    super.key,
-    required this.title,
-    this.subtitle,
-    this.leading,
-    this.trailing,
-    this.onTap,
-    this.showChevron = true,
-    this.showDivider = false,
-  });
 
   @override
   Widget build(BuildContext context) {

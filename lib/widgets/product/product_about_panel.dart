@@ -1,12 +1,11 @@
 // lib/widgets/product/product_about_panel.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
-import '../../models/product_detail.dart';
 
 class ProductAboutPanel extends StatelessWidget {
+  const ProductAboutPanel({required this.product, super.key});
   final ProductDetail product;
-
-  const ProductAboutPanel({super.key, required this.product});
 
   static const _labels = {
     'Цвет': 'Цвет',
@@ -102,7 +101,7 @@ class ProductAboutPanel extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        product.description!.replaceAll(RegExp(r'<[^>]+>'), ''),
+                        product.description!.replaceAll(RegExp('<[^>]+>'), ''),
                         style: TextStyle(
                           fontSize: 14,
                           color: context.colors.textSecondary,

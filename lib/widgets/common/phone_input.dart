@@ -1,18 +1,11 @@
 // lib/widgets/common/phone_input.dart
 // Универсальный ввод телефона: флаг + код страны + маска + автоопределение.
 
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/app_colors.dart';
-
 class PhoneCountry {
-  final String code;
-  final String dial;
-  final String flag;
-  final String name;
-  final int maxDigits;
-
   const PhoneCountry({
     required this.code,
     required this.dial,
@@ -20,6 +13,11 @@ class PhoneCountry {
     required this.name,
     required this.maxDigits,
   });
+  final String code;
+  final String dial;
+  final String flag;
+  final String name;
+  final int maxDigits;
 }
 
 const kPhoneCountries = <PhoneCountry>[
@@ -47,18 +45,9 @@ const kPhoneCountries = <PhoneCountry>[
 ];
 
 class PhoneInput extends StatefulWidget {
-  final TextEditingController controller;
-  final ValueChanged<String>? onCountryChanged;
-  final ValueChanged<String>? onPhoneChanged;
-  final PhoneCountry? initialCountry;
-  final bool hasError;
-  final bool autofocus;
-  final String? hintText;
-  final FocusNode? focusNode;
-
   const PhoneInput({
-    super.key,
     required this.controller,
+    super.key,
     this.onCountryChanged,
     this.onPhoneChanged,
     this.initialCountry,
@@ -67,6 +56,14 @@ class PhoneInput extends StatefulWidget {
     this.hintText,
     this.focusNode,
   });
+  final TextEditingController controller;
+  final ValueChanged<String>? onCountryChanged;
+  final ValueChanged<String>? onPhoneChanged;
+  final PhoneCountry? initialCountry;
+  final bool hasError;
+  final bool autofocus;
+  final String? hintText;
+  final FocusNode? focusNode;
 
   @override
   State<PhoneInput> createState() => PhoneInputState();
@@ -105,19 +102,18 @@ class PhoneInputState extends State<PhoneInput> {
   }
 
   void _format(String value) {
-    String digits = value.replaceAll(RegExp(r'\D'), '');
+    var digits = value.replaceAll(RegExp(r'\D'), '');
 
     if (digits.isEmpty) {
       if (widget.controller.text.isNotEmpty) {
-        widget.controller.value = TextEditingValue(
-          text: '',
+        widget.controller.value = const TextEditingValue(
           selection: TextSelection.collapsed(offset: 0),
         );
       }
       return;
     }
 
-    PhoneCountry newCountry = _country;
+    var newCountry = _country;
 
     // Автоопределение BY
     if ((digits.startsWith('375') || digits.startsWith('7375')) &&
@@ -141,7 +137,7 @@ class PhoneInputState extends State<PhoneInput> {
       if (digits.startsWith('8')) digits = '7${digits.substring(1)}';
       if (digits.startsWith('7') && digits.length >= 2) {
         newCountry = kPhoneCountries.firstWhere((c) => c.code == 'kz');
-      } else if (RegExp(r'^[3-6,9]').hasMatch(digits)) {
+      } else if (RegExp('^[3-6,9]').hasMatch(digits)) {
         newCountry = kPhoneCountries.firstWhere((c) => c.code == 'ru');
       }
     }

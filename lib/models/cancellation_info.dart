@@ -1,27 +1,14 @@
 /// Информация об отмене заказа (из /api/orders/cancel-preview)
 class CancellationInfo {
-  final bool canCancel;
-  final String? reason;
-  final double fee;
-  final double refund;
-  final double total;
-  final String currency;
-  final bool isFree;
-  final bool isPaid;
-  final String? paymentStatus;
-  final String? paymentMethod;
-  final String? deliveryMethod;
-  final String? deliveryProvider;
-
   const CancellationInfo({
     required this.canCancel,
-    this.reason,
     required this.fee,
     required this.refund,
     required this.total,
     required this.currency,
     required this.isFree,
     required this.isPaid,
+    this.reason,
     this.paymentStatus,
     this.paymentMethod,
     this.deliveryMethod,
@@ -44,6 +31,18 @@ class CancellationInfo {
       deliveryProvider: json['delivery_provider'] as String?,
     );
   }
+  final bool canCancel;
+  final String? reason;
+  final double fee;
+  final double refund;
+  final double total;
+  final String currency;
+  final bool isFree;
+  final bool isPaid;
+  final String? paymentStatus;
+  final String? paymentMethod;
+  final String? deliveryMethod;
+  final String? deliveryProvider;
 
   String formatMoney(double amount) {
     final symbol = currency == 'RUB'

@@ -1,8 +1,20 @@
 // lib/widgets/order/delivery_progress_bar.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
 
 class DeliveryProgressBar extends StatelessWidget {
+  const DeliveryProgressBar({
+    required this.status,
+    required this.deliveryMethod,
+    required this.createdAt,
+    super.key,
+    this.shippingAt,
+    this.waitingAt,
+    this.completedAt,
+    this.estimatedDeliveryDate,
+    this.deliveryTime,
+    this.pointAddress,
+  });
   final String status;
   final String deliveryMethod;
   final String createdAt;
@@ -12,19 +24,6 @@ class DeliveryProgressBar extends StatelessWidget {
   final String? estimatedDeliveryDate;
   final String? deliveryTime;
   final String? pointAddress;
-
-  const DeliveryProgressBar({
-    super.key,
-    required this.status,
-    required this.deliveryMethod,
-    required this.createdAt,
-    this.shippingAt,
-    this.waitingAt,
-    this.completedAt,
-    this.estimatedDeliveryDate,
-    this.deliveryTime,
-    this.pointAddress,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -235,7 +234,6 @@ class DeliveryProgressBar extends StatelessWidget {
             ? [
                 BoxShadow(
                   color: context.colors.brand.withValues(alpha: 0.25),
-                  blurRadius: 0,
                   spreadRadius: 6,
                 ),
               ]
@@ -338,9 +336,8 @@ class DeliveryProgressBar extends StatelessWidget {
 }
 
 class _StepData {
+  _StepData(this.label, this.icon, this.date);
   final String label;
   final IconData icon;
   final String? date;
-
-  _StepData(this.label, this.icon, this.date);
 }

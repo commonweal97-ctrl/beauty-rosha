@@ -1,20 +1,19 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/dadata_service.dart';
+import 'package:beauty_rosha/services/delivery_service.dart';
+import 'package:beauty_rosha/services/service_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
+import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 // lib/screens/service/service_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../services/dadata_service.dart';
-import '../../services/delivery_service.dart';
-import '../../services/service_service.dart';
-import '../../core/app_logger.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/common/map_tile_layer.dart';
-import '../../widgets/common/gradient_button.dart';
-import '../../widgets/common/support_icon_with_badge.dart';
-import '../../widgets/common/apple_snackbar.dart';
 
 class ServiceScreen extends StatefulWidget {
   const ServiceScreen({super.key});
@@ -107,12 +106,12 @@ class _ServiceScreenState extends State<ServiceScreen>
     setState(() {
       _sharpening = List<Map<String, dynamic>>.from(
         (asList<Map<String, dynamic>>(data['sharpening']) ?? []).map(
-          (e) => Map<String, dynamic>.from(e),
+          Map<String, dynamic>.from,
         ),
       );
       _repairs = List<Map<String, dynamic>>.from(
         (asList<Map<String, dynamic>>(data['repairs']) ?? []).map(
-          (e) => Map<String, dynamic>.from(e),
+          Map<String, dynamic>.from,
         ),
       );
       _courierPrices = asMap(data['courier']) ?? {};
@@ -131,7 +130,7 @@ class _ServiceScreenState extends State<ServiceScreen>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _pageController = PageController(initialPage: 0);
+    _pageController = PageController();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _startCarouselAnimation();
@@ -206,7 +205,7 @@ class _ServiceScreenState extends State<ServiceScreen>
     setState(() => _loadingDates = false);
   }
 
-  void _onAddressChanged() async {
+  Future<void> _onAddressChanged() async {
     if (_ignoreTextChanges) return;
 
     final text = _addressController.text.trim();
@@ -231,7 +230,7 @@ class _ServiceScreenState extends State<ServiceScreen>
   void _validateCity(String text) {
     final lower = text.toLowerCase();
     if (lower.length >= 3) {
-      final found = _allowedCities.any((city) => lower.contains(city));
+      final found = _allowedCities.any(lower.contains);
       setState(() {
         _addressValid = found;
         _addressError = found
@@ -361,7 +360,7 @@ class _ServiceScreenState extends State<ServiceScreen>
               left: 0,
               right: 0,
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
                 child: Container(
@@ -369,7 +368,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                   color: context.colors.surface,
                   child: Row(
                     children: [
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       IconButton(
                         icon: Icon(
                           Icons.arrow_back,
@@ -378,7 +377,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                         ),
                         onPressed: () => Navigator.pop(context),
                         padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(
+                        constraints: const BoxConstraints(
                           minWidth: 40,
                           minHeight: 40,
                         ),
@@ -395,7 +394,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.only(right: 8),
                         child: GestureDetector(
                           onTap: () async {
                             final url = Uri.parse(
@@ -414,7 +413,6 @@ class _ServiceScreenState extends State<ServiceScreen>
                             ),
                             child: Center(
                               child: SupportIconWithBadge(
-                                size: 22,
                                 color: context.colors.textSecondary,
                                 padding: 0,
                               ),
@@ -444,7 +442,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                       BoxShadow(
                         color: context.colors.brand.withValues(alpha: 0.35),
                         blurRadius: 14,
-                        offset: Offset(0, 6),
+                        offset: const Offset(0, 6),
                       ),
                       BoxShadow(
                         color: context.colors.brand.withValues(alpha: 0.15),
@@ -503,17 +501,21 @@ class _ServiceScreenState extends State<ServiceScreen>
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: Color(0xFFDCFCE7),
+                color: const Color(0xFFDCFCE7),
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: Icon(Icons.check, size: 40, color: Color(0xFF15803D)),
+              child: const Icon(
+                Icons.check,
+                size: 40,
+                color: Color(0xFF15803D),
+              ),
             ),
-            SizedBox(height: 24),
-            Text(
+            const SizedBox(height: 24),
+            const Text(
               'Заявка принята!',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'Мы свяжемся с вами в ближайшее время',
               style: TextStyle(fontSize: 14, color: context.colors.textMuted),
@@ -535,13 +537,13 @@ class _ServiceScreenState extends State<ServiceScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: double.infinity,
-                  padding: EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [context.colors.brand, context.colors.brandDark],
@@ -648,14 +650,14 @@ class _ServiceScreenState extends State<ServiceScreen>
                   ),
                   if (totalPages > 1)
                     Padding(
-                      padding: EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: 8),
                       child: Center(
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: List.generate(totalPages, (index) {
                             return AnimatedContainer(
-                              duration: Duration(milliseconds: 300),
-                              margin: EdgeInsets.symmetric(horizontal: 3),
+                              duration: const Duration(milliseconds: 300),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
                               width: index == _currentPage ? 16 : 6,
                               height: 6,
                               decoration: BoxDecoration(
@@ -717,7 +719,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                             '0 руб при заказе от 2 000 руб',
                       ),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: _buildInfoCard(
                         'Доставка готового',
@@ -730,10 +732,10 @@ class _ServiceScreenState extends State<ServiceScreen>
                     ),
                   ],
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: context.colors.surface,
                     borderRadius: BorderRadius.circular(14),
@@ -761,7 +763,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                   child: SizedBox(
                     height: 200,
                     child: FlutterMap(
-                      options: MapOptions(
+                      options: const MapOptions(
                         initialCenter: LatLng(53.229247, 34.322058),
                         initialZoom: 15,
                       ),
@@ -770,7 +772,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                         MarkerLayer(
                           markers: [
                             Marker(
-                              point: LatLng(53.229247, 34.322058),
+                              point: const LatLng(53.229247, 34.322058),
                               width: 40,
                               height: 40,
                               child: Image.asset(
@@ -793,16 +795,16 @@ class _ServiceScreenState extends State<ServiceScreen>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Вызвать курьера',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Container(
-                        padding: EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           color: context.colors.surface,
                           borderRadius: BorderRadius.circular(20),
@@ -819,7 +821,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                 color: context.colors.textMuted,
                               ),
                             ),
-                            SizedBox(height: 6),
+                            const SizedBox(height: 6),
                             Container(
                               decoration: BoxDecoration(
                                 color: context.colors.surfaceAlt,
@@ -861,7 +863,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                         onTap: () =>
                                             _selectSuggestion(suggestion),
                                         child: Padding(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                             horizontal: 16,
                                             vertical: 12,
                                           ),
@@ -873,7 +875,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                                 color:
                                                     context.colors.textDisabled,
                                               ),
-                                              SizedBox(width: 8),
+                                              const SizedBox(width: 8),
                                               Expanded(
                                                 child: Text(
                                                   suggestion['value'] as String,
@@ -895,7 +897,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                               ),
                             if (_showSlots && _loadingDates)
                               Padding(
-                                padding: EdgeInsets.only(top: 12),
+                                padding: const EdgeInsets.only(top: 12),
                                 child: Center(
                                   child: CircularProgressIndicator(
                                     color: context.colors.brand,
@@ -903,7 +905,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                 ),
                               )
                             else if (_showSlots && _dates.isNotEmpty) ...[
-                              SizedBox(height: 12),
+                              const SizedBox(height: 12),
                               Text(
                                 'ДАТА',
                                 style: TextStyle(
@@ -919,7 +921,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                   scrollDirection: Axis.horizontal,
                                   children: _dates.map((d) {
                                     return Padding(
-                                      padding: EdgeInsets.only(right: 6),
+                                      padding: const EdgeInsets.only(right: 6),
                                       child: GestureDetector(
                                         onTap: () => setState(() {
                                           _selectedDate = asString(d['value']);
@@ -929,7 +931,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                               : null;
                                         }),
                                         child: Container(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                             horizontal: 12,
                                             vertical: 8,
                                           ),
@@ -965,7 +967,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                   }).toList(),
                                 ),
                               ),
-                              SizedBox(height: 12),
+                              const SizedBox(height: 12),
                               Text(
                                 'ВРЕМЯ',
                                 style: TextStyle(
@@ -974,12 +976,12 @@ class _ServiceScreenState extends State<ServiceScreen>
                                   color: context.colors.textMuted,
                                 ),
                               ),
-                              SizedBox(height: 6),
+                              const SizedBox(height: 6),
                               if (_availableTimes.isEmpty)
                                 Container(
-                                  padding: EdgeInsets.all(12),
+                                  padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFFFF5F5),
+                                    color: const Color(0xFFFFF5F5),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
@@ -998,7 +1000,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                                     scrollDirection: Axis.horizontal,
                                     children: _availableTimes.map((t) {
                                       return Padding(
-                                        padding: EdgeInsets.only(right: 6),
+                                        padding: const EdgeInsets.only(
+                                          right: 6,
+                                        ),
                                         child: GestureDetector(
                                           onTap: () =>
                                               setState(() => _selectedTime = t),
@@ -1041,7 +1045,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                             ] else ...[
                               if (_addressError.isNotEmpty)
                                 Padding(
-                                  padding: EdgeInsets.only(top: 4),
+                                  padding: const EdgeInsets.only(top: 4),
                                   child: Text(
                                     _addressError,
                                     style: TextStyle(
@@ -1052,7 +1056,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                 )
                               else
                                 Padding(
-                                  padding: EdgeInsets.only(top: 4),
+                                  padding: const EdgeInsets.only(top: 4),
                                   child: Text(
                                     'Введите адрес в Брянске для выбора даты и времени',
                                     style: TextStyle(
@@ -1062,7 +1066,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                   ),
                                 ),
                             ],
-                            SizedBox(height: 16),
+                            const SizedBox(height: 16),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1139,7 +1143,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                     ],
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 Center(
                   child: GestureDetector(
@@ -1181,7 +1185,7 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   Widget _buildServiceCard(String name, int price) {
     return Container(
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -1193,7 +1197,7 @@ class _ServiceScreenState extends State<ServiceScreen>
         children: [
           Text(
             name,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
@@ -1217,7 +1221,7 @@ class _ServiceScreenState extends State<ServiceScreen>
     String? note,
   }) {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -1228,14 +1232,14 @@ class _ServiceScreenState extends State<ServiceScreen>
         children: [
           Text(
             title,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             subtitle,
             style: TextStyle(fontSize: 12, color: context.colors.textMuted),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
             price,
             style: TextStyle(
@@ -1259,7 +1263,7 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   Widget _buildRepairList() {
     return Container(
-      padding: EdgeInsets.all(18),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -1272,17 +1276,17 @@ class _ServiceScreenState extends State<ServiceScreen>
             'Популярные ремонтные работы',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           ..._repairs.map(
             (r) => Padding(
-              padding: EdgeInsets.symmetric(vertical: 6),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
                     child: Text(
                       r['name'] as String,
-                      style: TextStyle(fontSize: 13),
+                      style: const TextStyle(fontSize: 13),
                     ),
                   ),
                   Text(

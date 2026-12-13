@@ -6,24 +6,22 @@
 // - Pinch-to-zoom
 // - Swipe-down to dismiss (как Instagram)
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
-import 'package:flutter/services.dart';
-
-import '../../core/app_colors.dart';
-import '../../services/haptic_service.dart';
 
 class PhotoViewScreen extends StatefulWidget {
-  final List<String> images;
-  final int initialIndex;
-
   const PhotoViewScreen({
-    super.key,
     required this.images,
+    super.key,
     this.initialIndex = 0,
   });
+  final List<String> images;
+  final int initialIndex;
 
   @override
   State<PhotoViewScreen> createState() => _PhotoViewScreenState();
@@ -39,7 +37,7 @@ class _PhotoViewScreenState extends State<PhotoViewScreen>
 
   // Swipe-to-dismiss
   double _dragOffset = 0;
-  double _dragOpacity = 1.0;
+  double _dragOpacity = 1;
   bool _isDragging = false;
   late AnimationController _animationController;
 

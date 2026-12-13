@@ -1,23 +1,22 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/orders_screen.dart
 import 'dart:convert';
-import '../../widgets/common/skeleton_box.dart';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/screens/profile/order_detail_screen.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/orders_service.dart';
+import 'package:beauty_rosha/services/store_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_logger.dart';
-import '../../widgets/product_card.dart';
-import '../../services/haptic_service.dart';
-import '../../providers/order_refresh_provider.dart';
-import '../../services/orders_service.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import 'order_detail_screen.dart';
-import '../../core/app_colors.dart';
-import '../../services/store_service.dart';
-import '../../widgets/common/apple_snackbar.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -130,7 +129,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         return 'Курьерская доставка';
       case 'pickup-point':
         final deliveryData = asString(order['delivery_data']);
-        Map<String, dynamic> data = {};
+        var data = <String, dynamic>{};
         if (deliveryData is String) {
           try {
             data = asMap(jsonDecode(asString(deliveryData) ?? '{}')) ?? {};
@@ -198,7 +197,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       'Ноябрь',
       'Декабрь',
     ];
-    final Map<String, List<Map<String, dynamic>>> grouped = {};
+    final grouped = <String, List<Map<String, dynamic>>>{};
 
     for (final order in orders) {
       final dateStr = asString(order['created_at']) ?? '';
@@ -286,7 +285,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               left: 0,
               right: 0,
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
                 child: Container(
@@ -294,7 +293,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   color: context.colors.surface,
                   child: Row(
                     children: [
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       IconButton(
                         icon: Icon(
                           Icons.arrow_back,
@@ -303,7 +302,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                         ),
                         onPressed: () => Navigator.pop(context),
                         padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(
+                        constraints: const BoxConstraints(
                           minWidth: 40,
                           minHeight: 40,
                         ),
@@ -343,8 +342,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('📦', style: TextStyle(fontSize: 48)),
-            SizedBox(height: 12),
+            const Text('📦', style: TextStyle(fontSize: 48)),
+            const SizedBox(height: 12),
             Text(
               'У вас пока нет заказов',
               style: TextStyle(
@@ -353,7 +352,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 color: context.colors.textSecondary,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
               'Перейдите в каталог, чтобы выбрать товары',
               style: TextStyle(fontSize: 14, color: context.colors.textMuted),
@@ -369,7 +368,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 8, left: 4),
+          padding: const EdgeInsets.only(top: 8, bottom: 8, left: 4),
           child: Text(
             group.header,
             style: TextStyle(
@@ -379,7 +378,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             ),
           ),
         ),
-        ...group.orders.map((order) => _buildOrderCard(order)),
+        ...group.orders.map(_buildOrderCard),
         const SizedBox(height: 8),
       ],
     );
@@ -395,7 +394,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final image = asString(order['_first_image']);
 
     final deliveryData = order['delivery_data'];
-    Map<String, dynamic> data = {};
+    var data = <String, dynamic>{};
     if (deliveryData is String) {
       try {
         data = asMap(jsonDecode(deliveryData)) ?? {};
@@ -425,8 +424,8 @@ class _OrdersScreenState extends State<OrdersScreen> {
         );
       },
       child: Container(
-        margin: EdgeInsets.only(bottom: 8),
-        padding: EdgeInsets.all(14),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -446,12 +445,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     ),
                   ),
                   if (deliveryText.isNotEmpty) ...[
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Row(
                       children: [
                         if (iconPath != null)
                           Padding(
-                            padding: EdgeInsets.only(right: 6),
+                            padding: const EdgeInsets.only(right: 6),
                             child: Image.asset(iconPath, width: 16, height: 16),
                           ),
                         Expanded(
@@ -468,7 +467,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                       ],
                     ),
                   ],
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     '#${order['id']} от $dateText $timeText',
                     style: TextStyle(
@@ -480,7 +479,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
               ),
             ),
             if (image != null) ...[
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
@@ -501,7 +500,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 ),
               ),
             ],
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Icon(Icons.chevron_right, color: context.colors.border, size: 24),
           ],
         ),
@@ -511,10 +510,9 @@ class _OrdersScreenState extends State<OrdersScreen> {
 }
 
 class _GroupedOrders {
+  const _GroupedOrders({required this.header, required this.orders});
   final String header;
   final List<Map<String, dynamic>> orders;
-
-  const _GroupedOrders({required this.header, required this.orders});
 }
 
 /// 🔥 Shimmer-скелетон карточки заказа (как у маркетплейсов).
@@ -530,12 +528,12 @@ class _OrderCardSkeleton extends StatelessWidget {
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      child: const Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 SkeletonBox(height: 20, width: 140, borderRadius: 6),
                 SizedBox(height: 8),
                 SkeletonBox(height: 14, width: 180, borderRadius: 4),
@@ -546,8 +544,8 @@ class _OrderCardSkeleton extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          const SkeletonBox(height: 64, width: 48, borderRadius: 8),
+          SizedBox(width: 10),
+          SkeletonBox(height: 64, width: 48),
         ],
       ),
     );

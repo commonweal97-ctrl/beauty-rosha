@@ -1,12 +1,12 @@
 // lib/services/notification_event_service.dart
 
-import '../providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
 
 class NotificationEventService {
-  static final NotificationEventService _instance =
-      NotificationEventService._internal();
   factory NotificationEventService() => _instance;
   NotificationEventService._internal();
+  static final NotificationEventService _instance =
+      NotificationEventService._internal();
 
   void notifyRead({int count = 0}) {
     final bus = NotificationEventBus();

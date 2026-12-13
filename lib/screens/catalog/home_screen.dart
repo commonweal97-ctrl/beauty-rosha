@@ -1,15 +1,15 @@
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/banner_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/services/analytics_service.dart';
+import 'package:beauty_rosha/widgets/app_header.dart';
+import 'package:beauty_rosha/widgets/banner_carousel.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
-import '../../providers/recommendation_provider.dart';
-import '../../providers/banner_provider.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/app_header.dart';
-import '../../widgets/banner_carousel.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../../services/analytics_service.dart';
-import '../../core/app_colors.dart';
-import '../../core/adaptive_grid.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -125,12 +125,7 @@ class _HomeScreenState extends State<HomeScreen>
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               padding: EdgeInsets.zero,
-                              gridDelegate: const AdaptiveProductGridDelegate(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 1,
-                                mainAxisSpacing: 1,
-                                contentHeight: 90,
-                              ),
+                              gridDelegate: const AdaptiveProductGridDelegate(),
                               itemCount: 6,
                               itemBuilder: (_, _) =>
                                   const ProductCardSkeleton(),
@@ -180,12 +175,7 @@ class _HomeScreenState extends State<HomeScreen>
                                   physics: const NeverScrollableScrollPhysics(),
                                   padding: EdgeInsets.zero,
                                   gridDelegate:
-                                      const AdaptiveProductGridDelegate(
-                                        crossAxisCount: 2,
-                                        crossAxisSpacing: 1,
-                                        mainAxisSpacing: 1,
-                                        contentHeight: 90,
-                                      ),
+                                      const AdaptiveProductGridDelegate(),
                                   itemCount:
                                       rec.products.length +
                                       (rec.hasMore ? 4 : 0),

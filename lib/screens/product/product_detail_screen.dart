@@ -1,50 +1,49 @@
 // lib/screens/product/product_detail_screen.dart
+import 'dart:async';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_questions_screen.dart';
+import 'package:beauty_rosha/screens/product/product_reviews_screen.dart';
+import 'package:beauty_rosha/services/analytics_service.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/product_service.dart';
+import 'package:beauty_rosha/services/smart_image_loader.dart';
+import 'package:beauty_rosha/widgets/product/podeli_banner.dart';
+import 'package:beauty_rosha/widgets/product/product_about_panel.dart';
+import 'package:beauty_rosha/widgets/product/product_bottom_bar.dart';
+import 'package:beauty_rosha/widgets/product/product_cross_sells.dart';
+import 'package:beauty_rosha/widgets/product/product_delivery_estimate.dart';
+import 'package:beauty_rosha/widgets/product/product_gallery.dart';
+import 'package:beauty_rosha/widgets/product/product_price_block.dart';
+import 'package:beauty_rosha/widgets/product/product_purchased_banner.dart';
+import 'package:beauty_rosha/widgets/product/product_rating_section.dart';
+import 'package:beauty_rosha/widgets/product/product_variant_buttons.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../core/app_colors.dart';
-import '../../core/app_logger.dart';
-import '../../models/product.dart';
-import '../../models/product_detail.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/city_provider.dart';
-import '../../providers/wishlist_provider.dart';
-import '../../services/analytics_service.dart';
-import '../../services/api_service.dart';
-import '../../services/cdn_service.dart';
-import '../../services/haptic_service.dart';
-import '../../services/product_service.dart';
-import '../../services/smart_image_loader.dart';
-import '../../widgets/product/product_about_panel.dart';
-import '../../widgets/product/product_bottom_bar.dart';
-import '../../widgets/product/product_cross_sells.dart';
-import '../../widgets/product/product_delivery_estimate.dart';
-import '../../widgets/product/product_gallery.dart';
-import '../../widgets/product/product_price_block.dart';
-import '../../widgets/product/product_variant_buttons.dart';
-import '../../widgets/product/product_purchased_banner.dart';
-import '../../widgets/product/product_rating_section.dart';
-import '../../widgets/product/podeli_banner.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../auth/login_screen.dart';
-import '../catalog/catalog_screen.dart';
-import '../checkout/checkout_screen.dart';
-import '../main_shell.dart';
-import 'product_questions_screen.dart';
-import 'product_reviews_screen.dart';
-import '../../core/adaptive_grid.dart';
-import '../../core/price_formatter.dart';
-import '../../config/api_config.dart';
-
 class ProductDetailScreen extends StatefulWidget {
+  const ProductDetailScreen({required this.slug, super.key});
   final String slug;
-
-  const ProductDetailScreen({super.key, required this.slug});
 
   @override
   State<ProductDetailScreen> createState() => _ProductDetailScreenState();
@@ -66,12 +65,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   // 🔥 Якорь для блока кросс-селлов внизу (фиксация по группе; обновляется при смене группы)
   ProductDetail? _anchorProduct;
   List<ProductCrossSell> _anchorCrossSells = const [];
-  double _headerOpacity = 0.0;
+  double _headerOpacity = 0;
   bool _showAlsoTab = true;
   bool _disposed = false;
 
-  double _bottomBarOpacity = 1.0;
-  double _bannerOpacity = 1.0;
+  double _bottomBarOpacity = 1;
+  double _bannerOpacity = 1;
   final GlobalKey _tabsHeaderKey = GlobalKey();
   double _tabsHeaderY = double.infinity;
 
@@ -118,7 +117,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       final renderObject = _tabsHeaderKey.currentContext!.findRenderObject();
       if (renderObject is RenderBox) {
         try {
-          RenderObject? parent = renderObject.parent;
+          var parent = renderObject.parent;
           RenderObject? viewport;
           while (parent != null) {
             if (parent.runtimeType.toString() == 'RenderViewport' ||
@@ -217,7 +216,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     if (product != null) {
       if (product.allImages.isNotEmpty) {
-        SmartImageLoader().load(product.imageUrlDetail, priority: 0);
+        unawaited(SmartImageLoader().load(product.imageUrlDetail, priority: 0));
 
         Future<void>.delayed(const Duration(milliseconds: 500), () {
           if (_disposed || !mounted) return;
@@ -227,16 +226,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         });
       }
 
-      AnalyticsService.logProductView(product.id, product.name, product.price);
-      ProductService.trackView(product.id);
+      unawaited(
+        AnalyticsService.logProductView(
+          product.id,
+          product.name,
+          product.price,
+        ),
+      );
+      unawaited(ProductService.trackView(product.id));
       if (product.crossSells.isNotEmpty) {
-        context.read<WishlistProvider>().checkBatch(
-          product.crossSells.map((cs) => cs.id).toList(),
+        unawaited(
+          context.read<WishlistProvider>().checkBatch(
+            product.crossSells.map((cs) => cs.id).toList(),
+          ),
         );
       }
       if (product.upsells.isNotEmpty) {
-        context.read<WishlistProvider>().checkBatch(
-          product.upsells.map((u) => u.id).toList(),
+        unawaited(
+          context.read<WishlistProvider>().checkBatch(
+            product.upsells.map((u) => u.id).toList(),
+          ),
         );
       }
     }
@@ -306,8 +315,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     existingIds.add(_product!.id);
     existingIds.addAll(_alsoProducts.map((p) => p.id));
 
-    List<Product> newProducts = [];
-    bool hasMoreFromApi = true;
+    var newProducts = <Product>[];
+    var hasMoreFromApi = true;
 
     if (_alsoPage == 1) {
       final result = await ApiService.get(
@@ -384,8 +393,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     });
 
     if (newProducts.isNotEmpty) {
-      context.read<WishlistProvider>().checkBatch(
-        newProducts.map((p) => p.id).toList(),
+      unawaited(
+        context.read<WishlistProvider>().checkBatch(
+          newProducts.map((p) => p.id).toList(),
+        ),
       );
     }
   }
@@ -404,7 +415,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (_product == null) return;
 
     if (!context.read<AuthProvider>().isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
+      unawaited(MainShell.push<void>(context, const LoginScreen()));
       return;
     }
 
@@ -422,15 +433,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     if (!mounted) return;
     // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
-    MainShell.push<void>(context, CheckoutScreen(productIds: [productId]));
+    unawaited(
+      MainShell.push<void>(context, CheckoutScreen(productIds: [productId])),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
-    final double bottomPadding = MediaQuery.of(context).padding.bottom;
-    final double bottomBarBottom = bottomPadding > 0 ? bottomPadding : 20;
-    final double bannerBottom = bottomBarBottom + 80;
+    final bottomPadding = MediaQuery.of(context).padding.bottom;
+    final bottomBarBottom = bottomPadding > 0 ? bottomPadding : 20.0;
+    final bannerBottom = bottomBarBottom + 80;
 
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
     final isTransparent = _headerOpacity < 0.5;
@@ -582,7 +595,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Stack(
       children: [
         AnimatedOpacity(
-          opacity: 1.0,
+          opacity: 1,
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
           child: CustomScrollView(
@@ -679,7 +692,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   child: ProductCrossSells(
                     crossSells: _displayCrossSells,
                     currentSlug: _currentSlug,
-                    onTap: (slug) => _navigateToProduct(slug),
+                    onTap: _navigateToProduct,
                   ),
                 ),
               if (product.effectivePrice <= 30000)
@@ -769,12 +782,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         const SizedBox(height: 8),
                         Text(
                           product.description!
-                                      .replaceAll(RegExp(r'<[^>]+>'), '')
+                                      .replaceAll(RegExp('<[^>]+>'), '')
                                       .length >
                                   120
-                              ? '${product.description!.replaceAll(RegExp(r'<[^>]+>'), '').substring(0, 120)}...'
+                              ? '${product.description!.replaceAll(RegExp('<[^>]+>'), '').substring(0, 120)}...'
                               : product.description!.replaceAll(
-                                  RegExp(r'<[^>]+>'),
+                                  RegExp('<[^>]+>'),
                                   '',
                                 ),
                           style: TextStyle(
@@ -816,7 +829,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Color _parseColor(String hex, BuildContext context) {
     try {
-      String colorStr = hex.replaceFirst('#', '');
+      var colorStr = hex.replaceFirst('#', '');
       if (colorStr.length == 6) colorStr = 'FF$colorStr';
       return Color(int.parse(colorStr, radix: 16));
     } catch (_) {
@@ -908,12 +921,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     return SliverGrid(
-      gridDelegate: const AdaptiveProductGridDelegate(
-        crossAxisCount: 2,
-        crossAxisSpacing: 1,
-        mainAxisSpacing: 1,
-        contentHeight: 90,
-      ),
+      gridDelegate: const AdaptiveProductGridDelegate(),
       delegate: SliverChildBuilderDelegate((context, index) {
         if (index >= _alsoProducts.length) {
           return const ProductCardSkeleton();
@@ -941,12 +949,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
 
     return SliverGrid(
-      gridDelegate: const AdaptiveProductGridDelegate(
-        crossAxisCount: 2,
-        crossAxisSpacing: 1,
-        mainAxisSpacing: 1,
-        contentHeight: 90,
-      ),
+      gridDelegate: const AdaptiveProductGridDelegate(),
       delegate: SliverChildBuilderDelegate((context, index) {
         final u = upsells[index];
         return ProductCard(
@@ -1033,19 +1036,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                       ),
-                      _product!.hasSale
-                          ? context.formatPrice(
-                              _product!.salePrice!,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white70,
-                            )
-                          : context.formatPrice(
-                              _product!.cardPrice ?? _product!.price,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white70,
-                            ),
+                      if (_product!.hasSale)
+                        context.formatPrice(
+                          _product!.salePrice!,
+                          fontSize: 12,
+                          color: Colors.white70,
+                        )
+                      else
+                        context.formatPrice(
+                          _product!.cardPrice ?? _product!.price,
+                          fontSize: 12,
+                          color: Colors.white70,
+                        ),
                     ],
                   ),
                 ),

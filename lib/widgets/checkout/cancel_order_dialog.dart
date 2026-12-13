@@ -1,17 +1,16 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/cancellation_info.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
-import '../../models/cancellation_info.dart';
 
 /// Диалог подтверждения отмены заказа (аналог Web-попапа).
 class CancelOrderDialog extends StatelessWidget {
-  final int orderId;
-  final CancellationInfo info;
-
   const CancelOrderDialog({
-    super.key,
     required this.orderId,
     required this.info,
+    super.key,
   });
+  final int orderId;
+  final CancellationInfo info;
 
   static Future<bool> show(
     BuildContext context,
@@ -20,11 +19,10 @@ class CancelOrderDialog extends StatelessWidget {
   ) async {
     final result = await showDialog<bool>(
       context: context,
-      barrierDismissible: true,
       barrierColor: Colors.black.withValues(alpha: 0.5),
       builder: (_) => CancelOrderDialog(orderId: orderId, info: info),
     );
-    return result == true;
+    return result ?? false;
   }
 
   @override
@@ -41,13 +39,13 @@ class CancelOrderDialog extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: context.colors.textPrimary,
     );
-    final feeStyle = TextStyle(
+    const feeStyle = TextStyle(
       fontWeight: FontWeight.w700,
-      color: const Color(0xFFEF6C00),
+      color: Color(0xFFEF6C00),
     );
-    final refundStyle = TextStyle(
+    const refundStyle = TextStyle(
       fontWeight: FontWeight.w700,
-      color: const Color(0xFF2E7D32),
+      color: Color(0xFF2E7D32),
     );
     final providerStyle = TextStyle(
       fontWeight: FontWeight.w600,

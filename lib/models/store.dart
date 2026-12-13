@@ -1,16 +1,6 @@
 import 'package:beauty_rosha/core/json_utils.dart';
 
 class Store {
-  final int id;
-  final String name;
-  final String address;
-  final String phone;
-  final String workHours;
-  final double lat;
-  final double lon;
-  final int storageDays;
-  final String pickupDate;
-
   const Store({
     required this.id,
     required this.name,
@@ -22,13 +12,6 @@ class Store {
     required this.storageDays,
     required this.pickupDate,
   });
-
-  /// Дата самовывоза приходит с сервера (pickup_date).
-  /// Фронт — приёмник: никакой собственной логики cutoff.
-  String get pickupDateLabel {
-    if (pickupDate.isNotEmpty) return pickupDate;
-    return '';
-  }
 
   factory Store.fromJson(Map<String, dynamic> json) {
     double parseDouble(dynamic v) {
@@ -49,5 +32,21 @@ class Store {
       storageDays: asInt(json['storage_days']) ?? 3,
       pickupDate: json['pickup_date']?.toString() ?? '',
     );
+  }
+  final int id;
+  final String name;
+  final String address;
+  final String phone;
+  final String workHours;
+  final double lat;
+  final double lon;
+  final int storageDays;
+  final String pickupDate;
+
+  /// Дата самовывоза приходит с сервера (pickup_date).
+  /// Фронт — приёмник: никакой собственной логики cutoff.
+  String get pickupDateLabel {
+    if (pickupDate.isNotEmpty) return pickupDate;
+    return '';
   }
 }

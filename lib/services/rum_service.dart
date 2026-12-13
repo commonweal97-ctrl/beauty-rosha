@@ -1,9 +1,10 @@
 // lib/services/rum_service.dart
 import 'dart:async';
 import 'dart:convert';
+
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/services/feature_flag_service.dart';
 import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
-import 'feature_flag_service.dart';
 
 /// G-1 RUM: startup-метрики Flutter → POST /api/metrics/rum (fire-and-forget).
 /// Backend: e94e3879 (cron/rum_aggregate → /admin/health).

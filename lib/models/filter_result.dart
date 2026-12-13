@@ -10,13 +10,6 @@
 //   category_id, brand, color, stock, price_from, price_to.
 
 class FilterResult {
-  final int? categoryId;
-  final String? brand;
-  final String? color;
-  final String? stock; // 'all' | 'in_stock' | 'out_of_stock'
-  final double? priceFrom;
-  final double? priceTo;
-
   const FilterResult({
     this.categoryId,
     this.brand,
@@ -34,6 +27,12 @@ class FilterResult {
       stock = null,
       priceFrom = null,
       priceTo = null;
+  final int? categoryId;
+  final String? brand;
+  final String? color;
+  final String? stock; // 'all' | 'in_stock' | 'out_of_stock'
+  final double? priceFrom;
+  final double? priceTo;
 
   /// Есть ли активные фильтры (для UI: счётчик / подсветка кнопки).
   bool get hasAny =>

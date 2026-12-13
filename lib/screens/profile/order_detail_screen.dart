@@ -1,38 +1,37 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/order_detail_screen.dart
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/live_activity_bridge.dart';
+import 'package:beauty_rosha/services/orders_api.dart';
+import 'package:beauty_rosha/services/store_service.dart';
+import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
+import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
+import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_logger.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/currency_provider.dart';
-import '../../providers/order_refresh_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/live_activity_bridge.dart';
-import '../../widgets/image_loader.dart';
-import '../../widgets/order/delivery_progress_bar.dart';
-import '../../widgets/rate_product_sheet.dart';
-import '../../widgets/common/support_icon_with_badge.dart';
-import '../checkout/payment_webview_screen.dart';
-import '../main_shell.dart';
-import '../product/product_detail_screen.dart';
-import 'support_screen.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/checkout/cancel_order_dialog.dart';
-import '../../services/orders_api.dart';
-import '../../services/store_service.dart';
-import '../../widgets/common/apple_snackbar.dart';
-import '../../config/api_config.dart';
-
 class OrderDetailScreen extends StatefulWidget {
+  const OrderDetailScreen({required this.orderId, super.key});
   final int orderId;
-
-  const OrderDetailScreen({super.key, required this.orderId});
 
   @override
   State<OrderDetailScreen> createState() => _OrderDetailScreenState();
@@ -90,7 +89,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       _items = items;
       _isLoading = false;
     });
-    _syncLiveActivity(order);
+    unawaited(_syncLiveActivity(order));
   }
 
   Future<void> _syncLiveActivity(Map<String, dynamic> order) async {
@@ -135,11 +134,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   double _parseDouble(Object? value) {
-    if (value == null) return 0.0;
+    if (value == null) return 0;
     if (value is double) return value;
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
-    return 0.0;
+    return 0;
   }
 
   int _parseInt(Object? value) {
@@ -348,92 +347,94 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final isAwaitingPayment = orderStatus == 'awaiting_payment';
 
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: context.colors.surface,
-      useRootNavigator: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.colors.border,
-                    borderRadius: BorderRadius.circular(2),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: context.colors.surface,
+        useRootNavigator: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (ctx) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: context.colors.border,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Выберите способ оплаты',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 20),
-              _buildPaymentOption(
-                iconPath: 'assets/payment/card-credit-finance.svg',
-                title: 'Картой онлайн',
-                subtitle: 'Банковской картой',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _startPayment(orderId, total, 'card');
-                },
-              ),
-              if (isAwaitingPayment &&
-                  deliveryCost == 0 &&
-                  (deliveryMethod == 'pickup-store' ||
-                      deliveryMethod == 'courier'))
+                const SizedBox(height: 20),
+                const Text(
+                  'Выберите способ оплаты',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 20),
                 _buildPaymentOption(
-                  iconPath: 'assets/payment/hand-money-cash-hold-coins.svg',
-                  title: 'При получении',
-                  subtitle: 'Оплата при получении заказа',
+                  iconPath: 'assets/payment/card-credit-finance.svg',
+                  title: 'Картой онлайн',
+                  subtitle: 'Банковской картой',
                   onTap: () {
                     Navigator.pop(ctx);
-                    ApiService.post('/api/admin/orders/update-detail', {
-                      'order_id': orderId,
-                      'payment_method': 'cod',
-                    }).then((result) {
-                      if (result.isFailure) {
-                        AppLogger.warning(
-                          _logTag,
-                          'update-detail (cod) failed: '
-                          '${result.errorOrNull?.message}',
-                        );
-                      }
-                    });
-                    _loadDetail();
+                    _startPayment(orderId, total, 'card');
                   },
                 ),
-              if (total <= 30000)
-                _buildPaymentOption(
-                  iconPath: 'assets/payment/logo_podeli.png',
-                  title: 'Подели',
-                  subtitle: 'Оплата частями без переплат',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _startPayment(orderId, total, 'podeli');
-                  },
-                ),
-              const SizedBox(height: 12),
-              if (total <= 50000)
-                _buildPaymentOption(
-                  iconPath: 'assets/payment/ya_split.png',
-                  title: 'Сплит',
-                  subtitle: 'Оплата частями от Яндекса',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _startPayment(orderId, total, 'yandex_split');
-                  },
-                ),
-              const SizedBox(height: 12),
-            ],
+                if (isAwaitingPayment &&
+                    deliveryCost == 0 &&
+                    (deliveryMethod == 'pickup-store' ||
+                        deliveryMethod == 'courier'))
+                  _buildPaymentOption(
+                    iconPath: 'assets/payment/hand-money-cash-hold-coins.svg',
+                    title: 'При получении',
+                    subtitle: 'Оплата при получении заказа',
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      ApiService.post('/api/admin/orders/update-detail', {
+                        'order_id': orderId,
+                        'payment_method': 'cod',
+                      }).then((result) {
+                        if (result.isFailure) {
+                          AppLogger.warning(
+                            _logTag,
+                            'update-detail (cod) failed: '
+                            '${result.errorOrNull?.message}',
+                          );
+                        }
+                      });
+                      _loadDetail();
+                    },
+                  ),
+                if (total <= 30000)
+                  _buildPaymentOption(
+                    iconPath: 'assets/payment/logo_podeli.png',
+                    title: 'Подели',
+                    subtitle: 'Оплата частями без переплат',
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _startPayment(orderId, total, 'podeli');
+                    },
+                  ),
+                const SizedBox(height: 12),
+                if (total <= 50000)
+                  _buildPaymentOption(
+                    iconPath: 'assets/payment/ya_split.png',
+                    title: 'Сплит',
+                    subtitle: 'Оплата частями от Яндекса',
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _startPayment(orderId, total, 'yandex_split');
+                    },
+                  ),
+                const SizedBox(height: 12),
+              ],
+            ),
           ),
         ),
       ),
@@ -451,7 +452,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           border: Border.all(color: context.colors.surfaceAlt),
           borderRadius: BorderRadius.circular(14),
@@ -488,16 +489,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       ),
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  SizedBox(height: 2),
+                  const SizedBox(height: 2),
                   Text(
                     subtitle,
                     style: TextStyle(
@@ -517,7 +521,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Future<void> _startPayment(int orderId, double total, String method) async {
     final prefs = await SharedPreferences.getInstance();
-    String token = prefs.getString('remember_token') ?? '';
+    var token = prefs.getString('remember_token') ?? '';
 
     if (token.isEmpty) {
       token =
@@ -593,7 +597,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           paymentUrl: url,
           orderId: orderId,
           authToken: token,
-          baseUrl: ApiConfig.baseUrl,
         ),
       ),
     );
@@ -606,7 +609,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (!mounted) return;
 
-    if (paymentResult == true) {
+    if (paymentResult ?? false) {
       showAppleSnackBar(
         context,
         '✅ Оплата прошла успешно!',
@@ -653,11 +656,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         'tracking($provider) failed: ${result.errorOrNull?.message}',
       );
       setState(() => _trackingLoading = false);
-      showAppleSnackBar(
-        context,
-        'Не удалось загрузить данные отслеживания',
-        type: SnackType.info,
-      );
+      showAppleSnackBar(context, 'Не удалось загрузить данные отслеживания');
       return;
     }
 
@@ -679,7 +678,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         if (cdekNumber != null) {
           url = 'https://www.cdek.ru/ru/tracking/?order_id=$cdekNumber';
         }
-        break;
       case 'russian_post':
         final trackingNumber = asString(response['tracking_number']);
         if (trackingNumber != null) {
@@ -687,7 +685,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         } else {
           url = order['custom_tracking_url'] as String?;
         }
-        break;
       case 'ozon':
         final trackingUrl = asString(response['tracking_url']);
         if (trackingUrl != null && trackingUrl.isNotEmpty) {
@@ -695,7 +692,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         } else {
           url = order['custom_tracking_url'] as String?;
         }
-        break;
       case 'fivepost':
         final customUrl = asString(order['custom_tracking_url']) ?? '';
         if (customUrl.isNotEmpty) {
@@ -707,10 +703,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             url = 'https://fivepost.ru/tracking/$senderOrderId';
           }
         }
-        break;
       case 'yandex':
         url = order['custom_tracking_url'] as String?;
-        break;
     }
 
     setState(() {
@@ -719,12 +713,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (!mounted) return;
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => _buildTrackingSheet(ctx, history, url),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        useRootNavigator: true,
+        builder: (ctx) => _buildTrackingSheet(ctx, history, url),
+      ),
     );
   }
 
@@ -976,11 +972,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Widget _buildGradientButton({
-    String? text,
-    Widget? child,
     required LinearGradient gradient,
     required Color shadowColor,
     required VoidCallback onTap,
+    String? text,
+    Widget? child,
     IconData? icon,
   }) {
     return Container(
@@ -1139,11 +1135,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             .toString();
 
     final isExportedToDelivery =
-        (order['cdek_export_status'] == 'success' ||
+        order['cdek_export_status'] == 'success' ||
         order['yandex_export_status'] == 'success' ||
         order['fivepost_export_status'] == 'success' ||
         order['russianpost_export_status'] == 'success' ||
-        order['ozon_export_status'] == 'success');
+        order['ozon_export_status'] == 'success';
 
     final showTracking =
         deliveryMethod == 'pickup-point' &&
@@ -1223,14 +1219,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 asString(order['yandex_exported_at']) ??
                                 asString(order['fivepost_exported_at']) ??
                                 asString(order['russianpost_exported_at']),
-                            waitingAt: null,
                             completedAt: asString(order['paid_at']),
                             estimatedDeliveryDate: asString(
                               order['estimated_delivery_date'],
                             ),
                           ),
                         ],
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Container(
                           width: double.infinity,
                           color: context.colors.surface,
@@ -1238,7 +1233,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: EdgeInsets.fromLTRB(12, 20, 12, 8),
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  20,
+                                  12,
+                                  8,
+                                ),
                                 child: Text(
                                   'Товары',
                                   style: TextStyle(
@@ -1274,7 +1274,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 final freeQty = _parseInt(
                                   item['free_quantity'],
                                 );
-                                final isFree = (freeQty > 0 || price == 0.0);
+                                final isFree = freeQty > 0 || price == 0.0;
                                 final imageRaw =
                                     item['main_image_detail'] ??
                                     item['main_image_card'] ??
@@ -1305,7 +1305,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         )
                                       : null,
                                   child: Container(
-                                    padding: EdgeInsets.fromLTRB(
+                                    padding: const EdgeInsets.fromLTRB(
                                       12,
                                       14,
                                       12,
@@ -1396,27 +1396,28 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                 textBaseline:
                                                     TextBaseline.alphabetic,
                                                 children: [
-                                                  isFree
-                                                      ? Text(
-                                                          'Бесплатно',
-                                                          style: TextStyle(
-                                                            fontSize: 16,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                            color: const Color(
-                                                              0xFF2E7D32,
-                                                            ),
-                                                          ),
-                                                        )
-                                                      : _priceText(
-                                                          displayPrice,
-                                                          fontSize: 18,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: const Color(
-                                                            0xFFDD1847,
-                                                          ),
+                                                  if (isFree)
+                                                    const Text(
+                                                      'Бесплатно',
+                                                      style: TextStyle(
+                                                        fontSize: 16,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: Color(
+                                                          0xFF2E7D32,
                                                         ),
+                                                      ),
+                                                    )
+                                                  else
+                                                    _priceText(
+                                                      displayPrice,
+                                                      fontSize: 18,
+                                                      fontWeight:
+                                                          FontWeight.w700,
+                                                      color: const Color(
+                                                        0xFFDD1847,
+                                                      ),
+                                                    ),
                                                   if (!isFree &&
                                                       actualPrice < price) ...[
                                                     const SizedBox(width: 8),
@@ -1447,7 +1448,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                       ),
                                                     ),
                                                   ],
-                                                  SizedBox(width: 12),
+                                                  const SizedBox(width: 12),
                                                   Text(
                                                     '$qty шт.',
                                                     style: TextStyle(
@@ -1644,7 +1645,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         Container(
                           width: double.infinity,
                           color: context.colors.surface,
-                          padding: EdgeInsets.fromLTRB(12, 20, 12, 24),
+                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
                           child: Column(
                             children: [
                               Row(
@@ -1658,11 +1659,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       color: context.colors.textPrimary,
                                     ),
                                   ),
-                                  _priceText(subtotal, fontSize: 14),
+                                  _priceText(subtotal),
                                 ],
                               ),
                               if (saleDiscount > 0) ...[
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1676,7 +1677,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                     _priceText(
                                       saleDiscount,
-                                      fontSize: 14,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1684,7 +1684,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ],
                               if (promoDiscount > 0) ...[
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1698,7 +1698,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                     _priceText(
                                       promoDiscount,
-                                      fontSize: 14,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1706,7 +1705,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ],
                               if (loyaltyDiscount > 0) ...[
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1720,7 +1719,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                     _priceText(
                                       loyaltyDiscount,
-                                      fontSize: 14,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1728,7 +1726,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ],
                               if (firstOrderDiscount > 0) ...[
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1742,7 +1740,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                     _priceText(
                                       firstOrderDiscount,
-                                      fontSize: 14,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1750,7 +1747,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ],
                               if (bonusDiscount > 0) ...[
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1764,7 +1761,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                     _priceText(
                                       bonusDiscount,
-                                      fontSize: 14,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1772,7 +1768,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 ),
                               ],
                               if (deliveryCost > 0) ...[
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1786,7 +1782,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     ),
                                     _priceText(
                                       deliveryCost,
-                                      fontSize: 14,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ],
@@ -1833,9 +1828,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         ),
                         if (canCancel) ...[
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: SizedBox(
                               width: double.infinity,
                               child: TextButton(
@@ -1987,13 +1982,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
   Widget _buildHeader(double topPadding, String title, String subtitle) {
     return ClipRRect(
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
       child: Container(
         padding: EdgeInsets.only(top: topPadding, bottom: 4),
         color: context.colors.surface,
         child: Row(
           children: [
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             IconButton(
               icon: Icon(
                 Icons.arrow_back,
@@ -2002,7 +1997,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
               onPressed: () => Navigator.pop(context),
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             ),
             Expanded(
               child: Column(
@@ -2029,9 +2024,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 8),
               child: GestureDetector(
-                onTap: () => MainShell.push<void>(context, SupportScreen()),
+                onTap: () =>
+                    MainShell.push<void>(context, const SupportScreen()),
                 child: Container(
                   width: 44,
                   height: 44,
@@ -2041,7 +2037,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                   child: Center(
                     child: SupportIconWithBadge(
-                      size: 22,
                       color: context.colors.textPrimary,
                       padding: 0,
                     ),
@@ -2059,7 +2054,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Container(
       width: double.infinity,
       color: context.colors.surface,
-      padding: EdgeInsets.fromLTRB(12, 16, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2072,31 +2067,31 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               letterSpacing: 0.5,
             ),
           ),
-          SizedBox(height: 8),
-          Text(
+          const SizedBox(height: 8),
+          const Text(
             'Б•Роща — Брянск',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
             StoreService.getDefaultAddress(),
             style: TextStyle(fontSize: 14, color: context.colors.textMuted),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(14),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: context.colors.surfaceAlt,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Column(
               children: [
-                _InfoRow(
+                const _InfoRow(
                   label: 'График',
                   value: 'Будни: 10:00–19:00\nВыходные: 10:00–18:00',
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 GestureDetector(
                   onTap: () => _callPhone('+79208447732'),
                   child: Row(
@@ -2116,7 +2111,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             size: 16,
                             color: context.colors.brand,
                           ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Text(
                             '+7 (920) 844-77-32',
                             style: TextStyle(
@@ -2150,7 +2145,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Container(
       width: double.infinity,
       color: context.colors.surface,
-      padding: EdgeInsets.fromLTRB(12, 16, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2163,7 +2158,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               letterSpacing: 0.5,
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2181,7 +2176,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       (asString(address)?.isNotEmpty ?? false)
                           ? asString(address)!
                           : 'Адрес не указан',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -2190,7 +2185,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         (asString(floor)?.isNotEmpty ?? false) ||
                         (asString(entrance)?.isNotEmpty ?? false))
                       Padding(
-                        padding: EdgeInsets.only(top: 4),
+                        padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'Кв: $apartment'
                           '${(asString(floor)?.isNotEmpty ?? false) ? ', этаж: $floor' : ''}'
@@ -2208,10 +2203,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ],
           ),
           if (asString(deliveryDate)?.isNotEmpty ?? false) ...[
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: EdgeInsets.all(12),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: context.colors.surfaceAlt,
                 borderRadius: BorderRadius.circular(12),
@@ -2272,7 +2267,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return Container(
       width: double.infinity,
       color: context.colors.surface,
-      padding: EdgeInsets.fromLTRB(12, 16, 12, 16),
+      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -2336,13 +2331,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       (asString(pointName)?.isNotEmpty ?? false)
                           ? asString(pointName)!
                           : 'ПВЗ',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     if (asString(pointAddress)?.isNotEmpty ?? false) ...[
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         asString(pointAddress) ?? '',
                         style: TextStyle(
@@ -2357,9 +2352,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             yandexPickupCode.toString().isNotEmpty) ||
                         (fivepostSecurityCode != null &&
                             fivepostSecurityCode.toString().isNotEmpty)) ...[
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 6,
                         ),
@@ -2375,7 +2370,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               size: 14,
                               color: context.colors.brand,
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
                               'Код выдачи: '
                               '${cdekDeliveryPoint ?? yandexPickupCode ?? fivepostSecurityCode}',
@@ -2480,10 +2475,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 }
 
 class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
   final String label;
   final String value;
-
-  const _InfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {

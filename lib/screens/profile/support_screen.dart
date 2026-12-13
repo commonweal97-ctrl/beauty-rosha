@@ -1,17 +1,16 @@
 // lib/screens/profile/support_screen.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/support_ticket.dart';
+import 'package:beauty_rosha/providers/menu_provider.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/screens/profile/support_chat_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_logger.dart';
-import '../../models/support_ticket.dart';
-import '../../providers/menu_provider.dart';
-import '../../providers/support_badge_provider.dart';
-import '../../services/api_service.dart';
-import 'support_chat_screen.dart';
-import '../../core/app_colors.dart';
 
 class SupportScreen extends StatefulWidget {
   const SupportScreen({super.key});
@@ -101,7 +100,7 @@ class _SupportScreenState extends State<SupportScreen> {
     final subjectController = TextEditingController();
     final messageController = TextEditingController();
     String? errorText;
-    bool isSubmitting = false;
+    var isSubmitting = false;
 
     showModalBottomSheet<void>(
       context: context,
@@ -136,7 +135,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Row(
                   children: [
                     Icon(
@@ -144,8 +143,8 @@ class _SupportScreenState extends State<SupportScreen> {
                       color: context.colors.brand,
                       size: 24,
                     ),
-                    SizedBox(width: 10),
-                    Text(
+                    const SizedBox(width: 10),
+                    const Text(
                       'Новое обращение',
                       style: TextStyle(
                         fontSize: 22,
@@ -154,7 +153,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     ),
                   ],
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Опишите проблему и мы поможем',
                   style: TextStyle(
@@ -162,14 +161,14 @@ class _SupportScreenState extends State<SupportScreen> {
                     color: context.colors.textMuted,
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 if (errorText != null)
                   Container(
                     width: double.infinity,
-                    padding: EdgeInsets.all(12),
-                    margin: EdgeInsets.only(bottom: 16),
+                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
-                      color: Color(0xFFFEF2F2),
+                      color: const Color(0xFFFEF2F2),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -179,7 +178,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           color: context.colors.error,
                           size: 18,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             errorText!,
@@ -200,10 +199,10 @@ class _SupportScreenState extends State<SupportScreen> {
                     color: context.colors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 TextField(
                   controller: subjectController,
-                  style: TextStyle(fontSize: 15),
+                  style: const TextStyle(fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Например: Проблема с заказом',
                     hintStyle: TextStyle(
@@ -227,13 +226,13 @@ class _SupportScreenState extends State<SupportScreen> {
                         width: 1.5,
                       ),
                     ),
-                    contentPadding: EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 14,
                     ),
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Text(
                   'Описание',
                   style: TextStyle(
@@ -242,11 +241,11 @@ class _SupportScreenState extends State<SupportScreen> {
                     color: context.colors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 TextField(
                   controller: messageController,
                   maxLines: 4,
-                  style: TextStyle(fontSize: 15),
+                  style: const TextStyle(fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Опишите ситуацию — мы обязательно поможем',
                     hintStyle: TextStyle(
@@ -270,10 +269,10 @@ class _SupportScreenState extends State<SupportScreen> {
                         width: 1.5,
                       ),
                     ),
-                    contentPadding: EdgeInsets.all(16),
+                    contentPadding: const EdgeInsets.all(16),
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 Row(
                   children: [
                     Expanded(
@@ -282,7 +281,7 @@ class _SupportScreenState extends State<SupportScreen> {
                             ? null
                             : () => Navigator.pop(ctx),
                         style: OutlinedButton.styleFrom(
-                          padding: EdgeInsets.symmetric(vertical: 16),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -359,7 +358,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                   }
 
                                   if (ctx.mounted) Navigator.pop(ctx);
-                                  _loadTickets();
+                                  unawaited(_loadTickets());
 
                                   final ticket = SupportTicket(
                                     id:
@@ -506,7 +505,10 @@ class _SupportScreenState extends State<SupportScreen> {
                                                             alpha: 0.04,
                                                           ),
                                                       blurRadius: 12,
-                                                      offset: Offset(0, 4),
+                                                      offset: const Offset(
+                                                        0,
+                                                        4,
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
@@ -516,7 +518,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                                   color: context.colors.brand,
                                                 ),
                                               ),
-                                              SizedBox(height: 20),
+                                              const SizedBox(height: 20),
                                               Text(
                                                 'Нет обращений',
                                                 style: TextStyle(
@@ -527,7 +529,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                                       .textPrimary,
                                                 ),
                                               ),
-                                              SizedBox(height: 6),
+                                              const SizedBox(height: 6),
                                               Text(
                                                 'Создайте обращение — мы поможем',
                                                 style: TextStyle(
@@ -565,7 +567,7 @@ class _SupportScreenState extends State<SupportScreen> {
               left: 0,
               right: 0,
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
                 child: Container(
@@ -575,7 +577,7 @@ class _SupportScreenState extends State<SupportScreen> {
                     alignment: Alignment.center,
                     children: [
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 48),
                         child: Text(
                           'Поддержка',
                           textAlign: TextAlign.center,
@@ -590,7 +592,7 @@ class _SupportScreenState extends State<SupportScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Padding(
-                            padding: EdgeInsets.only(left: 8),
+                            padding: const EdgeInsets.only(left: 8),
                             child: IconButton(
                               icon: Icon(
                                 Icons.arrow_back,
@@ -599,14 +601,14 @@ class _SupportScreenState extends State<SupportScreen> {
                               ),
                               onPressed: () => Navigator.of(context).pop(),
                               padding: EdgeInsets.zero,
-                              constraints: BoxConstraints(
+                              constraints: const BoxConstraints(
                                 minWidth: 40,
                                 minHeight: 40,
                               ),
                             ),
                           ),
                           Padding(
-                            padding: EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: 8),
                             child: TextButton.icon(
                               onPressed: _showCreateTicketDialog,
                               icon: Icon(
@@ -638,17 +640,16 @@ class _SupportScreenState extends State<SupportScreen> {
 }
 
 class _TicketCard extends StatelessWidget {
-  final SupportTicket ticket;
-  final VoidCallback onTap;
-  final String Function(String) formatDate;
-  final String Function(String) formatTime;
-
   const _TicketCard({
     required this.ticket,
     required this.onTap,
     required this.formatDate,
     required this.formatTime,
   });
+  final SupportTicket ticket;
+  final VoidCallback onTap;
+  final String Function(String) formatDate;
+  final String Function(String) formatTime;
 
   @override
   Widget build(BuildContext context) {
@@ -690,7 +691,7 @@ class _TicketCard extends StatelessWidget {
                         color: _statusColor(context, ticket.status),
                       ),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,9 +742,9 @@ class _TicketCard extends StatelessWidget {
                           ),
                         ),
                         if (ticket.unread > 0) ...[
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Container(
-                            padding: EdgeInsets.symmetric(
+                            padding: const EdgeInsets.symmetric(
                               horizontal: 8,
                               vertical: 2,
                             ),
@@ -776,11 +777,11 @@ class _TicketCard extends StatelessWidget {
   Color _statusColor(BuildContext context, String status) {
     switch (status) {
       case 'open':
-        return Color(0xFF1D4ED8);
+        return const Color(0xFF1D4ED8);
       case 'waiting_reply':
-        return Color(0xFF92400E);
+        return const Color(0xFF92400E);
       case 'closed':
-        return Color(0xFF6B7280);
+        return const Color(0xFF6B7280);
       default:
         return context.colors.textSecondary;
     }

@@ -1,14 +1,6 @@
 import 'package:beauty_rosha/core/json_utils.dart';
 
 class User {
-  final int id;
-  final String? name;
-  final String? phone;
-  final String? email;
-  final String? role;
-  final String? avatar;
-  final String? fcmToken;
-
   User({
     required this.id,
     this.name,
@@ -30,6 +22,13 @@ class User {
       fcmToken: asString(json['fcm_token']),
     );
   }
+  final int id;
+  final String? name;
+  final String? phone;
+  final String? email;
+  final String? role;
+  final String? avatar;
+  final String? fcmToken;
 
   User copyWith({
     int? id,

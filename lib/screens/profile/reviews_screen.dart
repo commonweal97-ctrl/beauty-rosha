@@ -1,26 +1,25 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/reviews_screen.dart
+import 'dart:async';
 import 'dart:math';
-import '../../widgets/common/skeleton_box.dart';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
+import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/app_logger.dart';
-import '../../widgets/product_card.dart';
-import '../../services/api_service.dart';
-import '../../widgets/rate_product_sheet.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../main_shell.dart';
-import '../product/product_detail_screen.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
-import '../../widgets/bonus_logo_icon.dart';
-
 class ReviewsScreen extends StatefulWidget {
-  final int initialTab;
-
   const ReviewsScreen({super.key, this.initialTab = 0});
+  final int initialTab;
 
   @override
   State<ReviewsScreen> createState() => _ReviewsScreenState();
@@ -128,7 +127,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
           ),
           TextSpan(
             text: ' ${_toRate.length}',
-            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -149,7 +148,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
             child: Column(
               children: [
                 SizedBox(height: topPadding + 48 + 46),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 Expanded(
                   child: _isLoading
                       ? ListView.builder(
@@ -175,9 +174,10 @@ class _ReviewsScreenState extends State<ReviewsScreen>
             right: 0,
             child: PhysicalModel(
               color: context.colors.surface,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
               clipBehavior: Clip.antiAlias,
-              elevation: 0,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -185,7 +185,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                     padding: EdgeInsets.only(top: topPadding, bottom: 4),
                     child: Row(
                       children: [
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         IconButton(
                           icon: Icon(
                             Icons.arrow_back,
@@ -194,7 +194,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           ),
                           onPressed: () => Navigator.pop(context),
                           padding: EdgeInsets.zero,
-                          constraints: BoxConstraints(
+                          constraints: const BoxConstraints(
                             minWidth: 40,
                             minHeight: 40,
                           ),
@@ -210,13 +210,13 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                             ),
                           ),
                         ),
-                        SizedBox(width: 48),
+                        const SizedBox(width: 48),
                       ],
                     ),
                   ),
                   TabBar(
                     controller: _tabController,
-                    indicator: BoxDecoration(
+                    indicator: const BoxDecoration(
                       border: Border(
                         bottom: BorderSide(color: Colors.transparent, width: 0),
                       ),
@@ -271,7 +271,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
       onRefresh: _loadData,
       child: ListView.builder(
         controller: _reviewsScrollController,
-        padding: EdgeInsets.fromLTRB(12, 0, 12, 100),
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
         itemCount: _reviews.length,
         itemBuilder: (context, index) => _buildReviewCard(_reviews[index]),
       ),
@@ -321,18 +321,15 @@ class _ReviewsScreenState extends State<ReviewsScreen>
       case 'approved':
         statusText = 'Опубликован';
         statusColor = const Color(0xFF2e7d32);
-        break;
       case 'pending':
         statusText = 'На проверке';
         statusColor = const Color(0xFFf59e0b);
-        break;
       case 'rejected':
         statusText = 'Нарушает правила';
-        statusColor = Color(0xFFc62828);
-        break;
+        statusColor = const Color(0xFFc62828);
       default:
         statusText = 'На проверке';
-        statusColor = Color(0xFFf59e0b);
+        statusColor = const Color(0xFFf59e0b);
     }
 
     return GestureDetector(
@@ -342,8 +339,8 @@ class _ReviewsScreenState extends State<ReviewsScreen>
             }
           : null,
       child: Container(
-        margin: EdgeInsets.only(bottom: 12),
-        padding: EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -369,7 +366,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                     : Container(color: context.colors.surfaceAlt),
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,13 +385,13 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           if (bonusAmount > 0) ...[
                             Container(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 4,
                               ),
@@ -410,8 +407,8 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  BonusLogoIcon(size: 28),
-                                  SizedBox(width: 4),
+                                  const BonusLogoIcon(size: 28),
+                                  const SizedBox(width: 4),
                                   Text(
                                     '+$bonusAmount',
                                     style: TextStyle(
@@ -510,7 +507,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                               );
                             },
                             child: Container(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 6,
                               ),
@@ -535,7 +532,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                       ),
                     ],
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     name,
                     maxLines: 2,
@@ -546,7 +543,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     date.length >= 10 ? date.substring(0, 10) : date,
                     style: TextStyle(
@@ -554,13 +551,13 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                       color: context.colors.textMuted,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       ...List.generate(
                         5,
                         (i) => Padding(
-                          padding: EdgeInsets.only(right: 2),
+                          padding: const EdgeInsets.only(right: 2),
                           child: Icon(
                             Icons.star,
                             size: 28,
@@ -620,8 +617,8 @@ class _ReviewsScreenState extends State<ReviewsScreen>
             }
           : null,
       child: Container(
-        margin: EdgeInsets.only(bottom: 12),
-        padding: EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -647,7 +644,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                     : Container(color: context.colors.surfaceAlt),
               ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,9 +664,9 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                         ),
                       ),
                       if (maxBonus > 0) ...[
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 6,
                           ),
@@ -685,8 +682,8 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              BonusLogoIcon(size: 32),
-                              SizedBox(width: 6),
+                              const BonusLogoIcon(size: 32),
+                              const SizedBox(width: 6),
                               Text(
                                 '$maxBonus',
                                 style: TextStyle(
@@ -702,7 +699,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                       ],
                     ],
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     name,
                     maxLines: 2,
@@ -713,7 +710,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     'Получен: ${date.length >= 10 ? date.substring(0, 10) : 'Офлайн-покупка'}',
                     style: TextStyle(
@@ -729,15 +726,15 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                         itemWithBonuses,
                         _loadData,
                       );
-                      if (result == true) {
-                        _loadData();
+                      if (result ?? false) {
+                        unawaited(_loadData());
                       }
                     },
                     child: Row(
                       children: List.generate(
                         5,
                         (i) => Padding(
-                          padding: EdgeInsets.only(right: 4),
+                          padding: const EdgeInsets.only(right: 4),
                           child: Icon(
                             Icons.star,
                             size: 32,
@@ -828,7 +825,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
     final date = asString(q['created_at']) ?? '';
     final image = asString(q['main_image_card']) ?? asString(q['main_image']);
     final slug = asString(q['product_slug']) ?? '';
-    final statusClass = answer.toString().isNotEmpty ? 'answered' : 'waiting';
+    final statusClass = answer.isNotEmpty ? 'answered' : 'waiting';
 
     showModalBottomSheet<void>(
       context: context,
@@ -842,12 +839,12 @@ class _QuestionsTabState extends State<_QuestionsTab> {
         builder: (ctx, scrollController) => Container(
           decoration: BoxDecoration(
             color: context.colors.surface,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             children: [
               Container(
-                margin: EdgeInsets.symmetric(vertical: 12),
+                margin: const EdgeInsets.symmetric(vertical: 12),
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
@@ -856,7 +853,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                 ),
               ),
               Container(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                 decoration: BoxDecoration(
                   color: context.colors.surface,
                   border: Border(
@@ -878,7 +875,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                             Container(color: context.colors.surfaceAlt),
                       ),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -894,7 +891,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
@@ -924,16 +921,16 @@ class _QuestionsTabState extends State<_QuestionsTab> {
               Expanded(
                 child: SingleChildScrollView(
                   controller: scrollController,
-                  padding: EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         width: double.infinity,
-                        padding: EdgeInsets.all(14),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: statusClass == 'answered'
-                              ? Color(0xFFE8F5E9)
+                              ? const Color(0xFFE8F5E9)
                               : context.colors.brandLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -951,7 +948,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                                     : context.colors.brand,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             Text(
                               statusClass == 'answered'
                                   ? 'Другие покупатели смогут прочитать его в карточке товара'
@@ -965,7 +962,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                           ],
                         ),
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                       Text(
                         date.length >= 10 ? date.substring(0, 10) : date,
                         style: TextStyle(
@@ -973,7 +970,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                           color: context.colors.textMuted,
                         ),
                       ),
-                      SizedBox(height: 12),
+                      const SizedBox(height: 12),
                       Text(
                         text,
                         style: TextStyle(
@@ -982,11 +979,11 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                           height: 1.5,
                         ),
                       ),
-                      if (answer.toString().isNotEmpty) ...[
-                        SizedBox(height: 16),
+                      if (answer.isNotEmpty) ...[
+                        const SizedBox(height: 16),
                         Container(
                           width: double.infinity,
-                          padding: EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
                             color: context.colors.surfaceAlt,
                             borderRadius: BorderRadius.circular(12),
@@ -1002,7 +999,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                                   color: context.colors.success,
                                 ),
                               ),
-                              SizedBox(height: 6),
+                              const SizedBox(height: 6),
                               Text(
                                 answer,
                                 style: TextStyle(
@@ -1074,13 +1071,16 @@ class _QuestionsTabState extends State<_QuestionsTab> {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(12, 12, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
           child: Row(
             children: [
               GestureDetector(
                 onTap: _showFilterMenu,
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
                     color: context.colors.surfaceAlt,
                     borderRadius: BorderRadius.circular(14),
@@ -1094,12 +1094,12 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                             : _filter == 'with_answer'
                             ? 'С ответом'
                             : 'Без ответа',
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Icon(
                         Icons.arrow_drop_down,
                         size: 18,
@@ -1109,7 +1109,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                   ),
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Expanded(
                 child: Container(
                   height: 42,
@@ -1135,7 +1135,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                         color: context.colors.brand,
                       ),
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
                     ),
                   ),
                 ),
@@ -1179,8 +1179,8 @@ class _QuestionsTabState extends State<_QuestionsTab> {
     return GestureDetector(
       onTap: () => _showQuestionDetail(q),
       child: Container(
-        margin: EdgeInsets.only(bottom: 10),
-        padding: EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -1206,16 +1206,19 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                     : Container(color: context.colors.surfaceAlt),
               ),
             ),
-            SizedBox(width: 14),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: statusClass == 'answered'
-                          ? Color(0xFFE8F5E9)
+                          ? const Color(0xFFE8F5E9)
                           : context.colors.brandLight,
                       borderRadius: BorderRadius.circular(20),
                     ),
@@ -1230,7 +1233,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     name,
                     style: TextStyle(
@@ -1239,7 +1242,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     text,
                     maxLines: 3,
@@ -1250,11 +1253,11 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                       height: 1.4,
                     ),
                   ),
-                  if (answer.toString().isNotEmpty) ...[
-                    SizedBox(height: 10),
+                  if (answer.isNotEmpty) ...[
+                    const SizedBox(height: 10),
                     Container(
                       width: double.infinity,
-                      padding: EdgeInsets.all(12),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: context.colors.surfaceAlt,
                         borderRadius: BorderRadius.circular(12),
@@ -1270,7 +1273,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                               color: context.colors.success,
                             ),
                           ),
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
                           Text(
                             answer,
                             style: TextStyle(
@@ -1283,7 +1286,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                       ),
                     ),
                   ],
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Text(
                     date.length >= 10 ? date.substring(0, 10) : date,
                     style: TextStyle(
@@ -1308,7 +1311,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -1342,7 +1345,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
         _loadQuestions();
       },
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
         decoration: BoxDecoration(
           color: _filter == value
               ? context.colors.brandLight
@@ -1363,7 +1366,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                     : context.colors.textPrimary,
               ),
             ),
-            if (_filter == value) Spacer(),
+            if (_filter == value) const Spacer(),
             if (_filter == value)
               Icon(Icons.check, color: context.colors.brand, size: 20),
           ],
@@ -1387,15 +1390,15 @@ class _ReviewCardSkeleton extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: context.colors.border),
       ),
-      child: Row(
+      child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SkeletonBox(height: 128, width: 96, borderRadius: 12),
-          const SizedBox(width: 12),
+          SkeletonBox(height: 128, width: 96, borderRadius: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
+              children: [
                 SkeletonBox(height: 24, width: 100, borderRadius: 4),
                 SizedBox(height: 8),
                 SkeletonBox(height: 28, width: 200, borderRadius: 6),

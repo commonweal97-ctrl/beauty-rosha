@@ -1,20 +1,19 @@
 // lib/widgets/banner_carousel.dart
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:beauty_rosha/models/banner.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/profile/profile_screen.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:url_launcher/url_launcher.dart';
-import '../models/banner.dart';
-import 'image_loader.dart';
-import '../screens/catalog/catalog_screen.dart';
-import '../screens/profile/profile_screen.dart';
-
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../providers/catalog_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class BannerCarousel extends StatefulWidget {
+  const BannerCarousel({required this.banners, super.key});
   final List<BannerItem> banners;
-  const BannerCarousel({super.key, required this.banners});
 
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
@@ -235,8 +234,6 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     imageUrl: widget.banners[0].fullImageUrl,
                     width: double.infinity,
                     height: double.infinity,
-                    borderRadius: 0,
-                    errorIcon: Icons.image,
                     errorIconSize: 32,
                   ),
                 ),

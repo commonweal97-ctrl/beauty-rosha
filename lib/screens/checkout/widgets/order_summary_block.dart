@@ -1,11 +1,11 @@
 // lib/screens/checkout/widgets/order_summary_block.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../providers/cart_provider.dart';
-import '../../../providers/currency_provider.dart';
-import '../../../providers/checkout_provider.dart';
-import '../../../core/app_colors.dart';
-import '../../../core/price_formatter.dart';
 
 class OrderSummaryBlock extends StatelessWidget {
   const OrderSummaryBlock({super.key});
@@ -29,14 +29,15 @@ class OrderSummaryBlock extends StatelessWidget {
     final finalTotal = cart.finalTotal + deliveryCost - checkout.bonusAmount;
     final hasCard = cart.hasCard;
 
-    final saleDiscount = (totalOldPrice - totalPrice - cardDiscount)
-        .clamp(0.0, double.infinity)
-        .toDouble();
+    final saleDiscount = (totalOldPrice - totalPrice - cardDiscount).clamp(
+      0.0,
+      double.infinity,
+    );
 
     return Container(
       color: context.colors.surface,
-      margin: EdgeInsets.only(top: 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -48,7 +49,7 @@ class OrderSummaryBlock extends StatelessWidget {
               color: context.colors.textPrimary,
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
 
           _buildRow(
             context,
@@ -97,7 +98,7 @@ class OrderSummaryBlock extends StatelessWidget {
             _buildRow(
               context,
               'Бонусы',
-              context.formatPrice(checkout.bonusAmount.toDouble(), prefix: '−'),
+              context.formatPrice(checkout.bonusAmount, prefix: '−'),
               currency,
               isDiscount: true,
             ),
@@ -112,7 +113,7 @@ class OrderSummaryBlock extends StatelessWidget {
             valueColor: deliveryCost > 0 ? null : context.colors.success,
           ),
 
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Divider(height: 1, color: context.colors.border),
           const SizedBox(height: 12),
 
@@ -144,7 +145,7 @@ class OrderSummaryBlock extends StatelessWidget {
     Color? valueColor,
   }) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -158,21 +159,22 @@ class OrderSummaryBlock extends StatelessWidget {
                   : context.colors.textPrimary,
             ),
           ),
-          isTotal
-              ? value
-              : DefaultTextStyle.merge(
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    fontFamily: currency.fontFamily,
-                    color:
-                        valueColor ??
-                        (isDiscount
-                            ? context.colors.success
-                            : context.colors.textPrimary),
-                  ),
-                  child: value,
-                ),
+          if (isTotal)
+            value
+          else
+            DefaultTextStyle.merge(
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                fontFamily: currency.fontFamily,
+                color:
+                    valueColor ??
+                    (isDiscount
+                        ? context.colors.success
+                        : context.colors.textPrimary),
+              ),
+              child: value,
+            ),
         ],
       ),
     );

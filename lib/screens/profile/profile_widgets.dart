@@ -1,6 +1,6 @@
 // lib/screens/profile/profile_widgets.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
 
 // ========================================================================
 // ВСПОМОГАТЕЛЬНЫЕ ВИДЖЕТЫ
@@ -19,22 +19,22 @@ class ProfileDivider extends StatelessWidget {
 }
 
 class ProfileTabCard extends StatelessWidget {
-  final Widget customIcon;
-  final int count;
-  final String label;
-  final VoidCallback onTap;
   const ProfileTabCard({
-    super.key,
     required this.customIcon,
     required this.count,
     required this.label,
     required this.onTap,
+    super.key,
   });
+  final Widget customIcon;
+  final int count;
+  final String label;
+  final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(
-      padding: EdgeInsets.all(12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(14),
@@ -49,7 +49,7 @@ class ProfileTabCard extends StatelessWidget {
       child: Column(
         children: [
           customIcon,
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
           Text(
             '$count',
             style: TextStyle(
@@ -69,21 +69,21 @@ class ProfileTabCard extends StatelessWidget {
 }
 
 class ProfileMenuItem extends StatelessWidget {
+  const ProfileMenuItem({
+    required this.title,
+    required this.onTap,
+    super.key,
+    this.subtitle,
+  }) : trailing = null;
   final String title;
   final String? subtitle;
   final Widget? trailing;
   final VoidCallback onTap;
-  const ProfileMenuItem({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.onTap,
-  }) : trailing = null;
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     child: Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       child: Row(
         children: [
           Expanded(
@@ -92,11 +92,14 @@ class ProfileMenuItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 if (subtitle != null)
                   Padding(
-                    padding: EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: 4),
                     child: Text(
                       subtitle!,
                       style: TextStyle(
@@ -109,7 +112,7 @@ class ProfileMenuItem extends StatelessWidget {
             ),
           ),
           ?trailing,
-          SizedBox(width: 4),
+          const SizedBox(width: 4),
           Icon(
             Icons.chevron_right,
             size: 22,
@@ -126,8 +129,8 @@ class ProfileMenuItem extends StatelessWidget {
 // ========================================================================
 
 class HeartPainter extends CustomPainter {
-  final Color color;
   HeartPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -199,8 +202,8 @@ class HeartPainter extends CustomPainter {
 }
 
 class StarPainter extends CustomPainter {
-  final Color color;
   StarPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -232,8 +235,8 @@ class StarPainter extends CustomPainter {
 }
 
 class PurchasesIconPainter extends CustomPainter {
-  final Color color;
   PurchasesIconPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -256,7 +259,7 @@ class PurchasesIconPainter extends CustomPainter {
         ..close(),
       paint,
     );
-    canvas.drawLine(Offset(3, 6), const Offset(21, 6), paint);
+    canvas.drawLine(const Offset(3, 6), const Offset(21, 6), paint);
     canvas.drawPath(
       Path()
         ..moveTo(16, 10)
@@ -271,8 +274,8 @@ class PurchasesIconPainter extends CustomPainter {
 }
 
 class WaitlistIconPainter extends CustomPainter {
-  final Color color;
   WaitlistIconPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()

@@ -1,8 +1,7 @@
 // lib/core/price_formatter.dart
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../providers/currency_provider.dart';
 
 extension PriceFormatter on BuildContext {
   /// Форматирует цену в текущей валюте пользователя.

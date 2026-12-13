@@ -1,7 +1,7 @@
 // lib/services/banner_service.dart
-import '../core/app_logger.dart';
-import '../models/banner.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/banner.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class BannerService {
   static const _logTag = 'BannerService';

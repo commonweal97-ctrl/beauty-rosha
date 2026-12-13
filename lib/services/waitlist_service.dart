@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/waitlist_service.dart
-import '../core/result.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class WaitlistService {
   /// Количество товаров в листе ожидания. При ошибке — `0`.

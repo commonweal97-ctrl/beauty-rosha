@@ -22,6 +22,18 @@ class BonusRate {
     this.subunitLabel,
   });
 
+  factory BonusRate.fromJson(Map<String, dynamic> json) {
+    return BonusRate(
+      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
+      currency: json['currency'] as String? ?? 'RUB',
+      decimals: (json['decimals'] as num?)?.toInt() ?? 0,
+      symbol: json['symbol'] as String? ?? '₽',
+      formatted: json['formatted'] as String? ?? '1 ₽',
+      label: json['label'] as String? ?? '1 бонус = 1 ₽',
+      subunitLabel: json['subunit_label'] as String?,
+    );
+  }
+
   final double amount;
   final String currency;
   final int decimals;
@@ -41,18 +53,6 @@ class BonusRate {
   String get displayLabel =>
       subunitLabel != null ? '1 бонус ≈ $subunitLabel' : label;
 
-  factory BonusRate.fromJson(Map<String, dynamic> json) {
-    return BonusRate(
-      amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
-      currency: json['currency'] as String? ?? 'RUB',
-      decimals: (json['decimals'] as num?)?.toInt() ?? 0,
-      symbol: json['symbol'] as String? ?? '₽',
-      formatted: json['formatted'] as String? ?? '1 ₽',
-      label: json['label'] as String? ?? '1 бонус = 1 ₽',
-      subunitLabel: json['subunit_label'] as String?,
-    );
-  }
-
   Map<String, dynamic> toJson() => {
     'amount': amount,
     'currency': currency,
@@ -66,7 +66,7 @@ class BonusRate {
   /// Fallback, если API не вернул `bonus_rate` (старый бекенд / оффлайн).
   /// Ozon-way: лучше показать «1 бонус = 1 ₽», чем ничего.
   static const fallbackRub = BonusRate(
-    amount: 1.0,
+    amount: 1,
     currency: 'RUB',
     decimals: 0,
     symbol: '₽',

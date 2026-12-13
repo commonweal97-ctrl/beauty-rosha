@@ -1,22 +1,20 @@
 // lib/services/deep_link_handler.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/navigation.dart';
+import 'package:beauty_rosha/models/support_ticket.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/order_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_chat_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-
 import 'package:provider/provider.dart';
-
-import '../core/app_logger.dart';
-import '../core/navigation.dart';
-import '../models/support_ticket.dart';
-import '../providers/auth_provider.dart';
-import 'api_service.dart';
-import '../providers/catalog_provider.dart';
-import '../screens/catalog/catalog_screen.dart';
-import '../screens/main_shell.dart';
-import '../screens/product/product_detail_screen.dart';
-import '../screens/profile/order_detail_screen.dart';
-import '../screens/profile/reviews_screen.dart';
-import '../screens/profile/support_chat_screen.dart';
-import '../screens/profile/support_screen.dart';
-import '../config/api_config.dart';
 
 class DeepLinkHandler {
   static const _logTag = 'DeepLinkHandler';

@@ -1,14 +1,11 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/purchase_service.dart
-import '../core/api_error.dart';
-import '../core/app_logger.dart';
-import '../models/product.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class PurchasedProduct {
-  final Product product;
-  final PurchaseInfo purchaseInfo;
-
   PurchasedProduct({required this.product, required this.purchaseInfo});
 
   factory PurchasedProduct.fromJson(Map<String, dynamic> json) {
@@ -17,18 +14,11 @@ class PurchasedProduct {
       purchaseInfo: PurchaseInfo.fromJson(asMap(json['purchase_info']) ?? {}),
     );
   }
+  final Product product;
+  final PurchaseInfo purchaseInfo;
 }
 
 class PurchaseInfo {
-  final int orderId;
-  final String orderDate;
-  final int quantity;
-  final double pricePaid;
-  final bool isOffline;
-  final bool canRate;
-  final double? userRating;
-  final int? reviewId;
-
   PurchaseInfo({
     required this.orderId,
     required this.orderDate,
@@ -52,13 +42,17 @@ class PurchaseInfo {
       reviewId: asInt(json['review_id']),
     );
   }
+  final int orderId;
+  final String orderDate;
+  final int quantity;
+  final double pricePaid;
+  final bool isOffline;
+  final bool canRate;
+  final double? userRating;
+  final int? reviewId;
 }
 
 class PurchaseStats {
-  final int totalItems;
-  final int ratedCount;
-  final int unratedCount;
-
   PurchaseStats({
     required this.totalItems,
     required this.ratedCount,
@@ -72,15 +66,12 @@ class PurchaseStats {
       unratedCount: asInt(json['unrated_count']) ?? 0,
     );
   }
+  final int totalItems;
+  final int ratedCount;
+  final int unratedCount;
 }
 
 class PurchasesResponse {
-  final List<PurchasedProduct> items;
-  final int total;
-  final bool hasMore;
-  final PurchaseStats stats;
-  final Map<String, dynamic>? badges;
-
   PurchasesResponse({
     required this.items,
     required this.total,
@@ -118,6 +109,11 @@ class PurchasesResponse {
       badges: asMap(json['badges']) ?? {},
     );
   }
+  final List<PurchasedProduct> items;
+  final int total;
+  final bool hasMore;
+  final PurchaseStats stats;
+  final Map<String, dynamic>? badges;
 }
 
 class PurchaseService {
@@ -220,7 +216,7 @@ class PurchaseService {
     await ApiService.loadCookies();
 
     final brandsResult = await ApiService.get('/api/purchases/brands');
-    List<String> purchasedBrandNames = [];
+    var purchasedBrandNames = <String>[];
 
     if (brandsResult.isSuccess) {
       final brands = brandsResult.valueOrNull?['data']?['brands'];

@@ -1,12 +1,11 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
 
 /// Белая карточка (как у WB) — для профиля
 class WBContainer extends StatelessWidget {
+  const WBContainer({required this.child, super.key, this.padding});
   final Widget child;
   final EdgeInsetsGeometry? padding;
-
-  const WBContainer({super.key, required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {

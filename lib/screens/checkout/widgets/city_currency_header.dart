@@ -1,31 +1,30 @@
 // lib/screens/checkout/widgets/city_currency_header.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/widgets/cart/free_delivery_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../providers/city_provider.dart';
-import '../../../widgets/cart/free_delivery_progress_bar.dart';
-import '../../../core/app_colors.dart';
 
 class CityCurrencyHeader extends StatelessWidget {
+  const CityCurrencyHeader({
+    required this.city,
+    required this.onCityTap,
+    super.key,
+    this.cartTotal = 0,
+  });
   final String city;
   final double cartTotal;
   final VoidCallback onCityTap;
-
-  const CityCurrencyHeader({
-    super.key,
-    required this.city,
-    this.cartTotal = 0,
-    required this.onCityTap,
-  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       color: context.colors.surface,
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: GestureDetector(
         onTap: onCityTap,
         child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: context.colors.surfaceAlt,
             borderRadius: BorderRadius.circular(14),
@@ -38,7 +37,7 @@ class CityCurrencyHeader extends StatelessWidget {
                 color: context.colors.brand,
                 size: 22,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

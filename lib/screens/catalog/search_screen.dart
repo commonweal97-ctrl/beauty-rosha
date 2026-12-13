@@ -1,40 +1,38 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/catalog/search_screen.dart
 import 'dart:async';
 import 'dart:math';
 
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/brand.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/service/service_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/catalog_service.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/search_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_logger.dart';
-import '../../services/haptic_service.dart';
-import '../../models/brand.dart';
-import '../../models/product.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/favorite_brands_provider.dart';
-import '../../providers/wishlist_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/catalog_service.dart';
-import '../../services/search_service.dart';
-import '../../widgets/image_loader.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import 'catalog_screen.dart';
-import '../service/service_screen.dart';
-import '../../core/app_colors.dart';
-import '../../core/adaptive_grid.dart';
-
 class SearchScreen extends StatefulWidget {
-  final String? initialQuery;
-  final String? initialBrand;
-  final String? lastQuery;
-
   const SearchScreen({
     super.key,
     this.initialQuery,
     this.initialBrand,
     this.lastQuery,
   });
+  final String? initialQuery;
+  final String? initialBrand;
+  final String? lastQuery;
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -286,7 +284,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
       final ids = _products.map((p) => p.id).toList();
       if (ids.isNotEmpty) {
-        context.read<WishlistProvider>().checkBatch(ids);
+        unawaited(context.read<WishlistProvider>().checkBatch(ids));
       }
     } catch (e) {
       AppLogger.warning(_logTag, 'search failed', e);
@@ -382,7 +380,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
     final ids = products.map((p) => p.id).toList();
     if (ids.isNotEmpty) {
-      context.read<WishlistProvider>().checkBatch(ids);
+      unawaited(context.read<WishlistProvider>().checkBatch(ids));
     }
   }
 
@@ -434,7 +432,7 @@ class _SearchScreenState extends State<SearchScreen> {
               children: [
                 Expanded(child: _buildPriceInput('От', _priceFromController)),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: Text(
                     '—',
                     style: TextStyle(
@@ -466,7 +464,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         _scrollToTop();
                       },
                       style: OutlinedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -529,8 +527,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showBrandSheet() {
-    final TextEditingController brandSearch = TextEditingController();
-    List<Brand> filteredBrands = List.from(_brandsList);
+    final brandSearch = TextEditingController();
+    var filteredBrands = List<Brand>.from(_brandsList);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -539,7 +537,7 @@ class _SearchScreenState extends State<SearchScreen> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) => GestureDetector(
           onTap: () => Navigator.pop(ctx),
-          child: Container(
+          child: ColoredBox(
             color: Colors.transparent,
             child: GestureDetector(
               onTap: () {},
@@ -687,8 +685,8 @@ class _SearchScreenState extends State<SearchScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(bottom: 4),
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? context.colors.brandLight : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -838,8 +836,8 @@ class _SearchScreenState extends State<SearchScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(bottom: 4),
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        margin: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected ? context.colors.brandLight : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -952,7 +950,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                   fontSize: 15,
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   horizontal: 14,
                                   vertical: 12,
                                 ),
@@ -1026,7 +1024,7 @@ class _SearchScreenState extends State<SearchScreen> {
         _performSearch(label);
       },
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isPopular
               ? context.colors.warning.withValues(alpha: 0.15)
@@ -1061,7 +1059,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive ? context.colors.brand : Colors.white,
           borderRadius: BorderRadius.circular(20),
@@ -1107,7 +1105,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   String _pluralItems(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';
@@ -1126,7 +1125,7 @@ class _SearchScreenState extends State<SearchScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
                     'Часто ищут',
                     style: TextStyle(
@@ -1175,7 +1174,7 @@ class _SearchScreenState extends State<SearchScreen> {
         ],
         if (_suggestions.isNotEmpty) ...[
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
               'Подсказки',
               style: TextStyle(
@@ -1221,13 +1220,11 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     final count = asInt(s['count']);
     final inStockCount = asInt(s['in_stock_count']);
-    final isFavorite = brandId != null
-        ? favProvider.isFavorite(brandId)
-        : false;
+    final isFavorite = brandId != null && favProvider.isFavorite(brandId);
 
     if (type == 'brand') {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: GestureDetector(
           onTap: () {
             Navigator.push(
@@ -1349,7 +1346,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                     ),
                   ),
-                SizedBox(width: 4),
+                const SizedBox(width: 4),
                 Icon(
                   Icons.chevron_right,
                   size: 22,
@@ -1367,7 +1364,7 @@ class _SearchScreenState extends State<SearchScreen> {
       final url = s['url']?.toString() ?? '';
       final desc = s['desc']?.toString() ?? '';
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 4),
         child: GestureDetector(
           onTap: () {
             HapticService.selection();
@@ -1448,13 +1445,12 @@ class _SearchScreenState extends State<SearchScreen> {
     switch (type) {
       case 'product':
         icon = Icons.inventory_2_outlined;
-        break;
       default:
         icon = Icons.search;
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: GestureDetector(
         onTap: () {
           _searchController.text = text;
@@ -1484,7 +1480,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
                 child: Icon(icon, size: 18, color: context.colors.textMuted),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   text,
@@ -1513,13 +1509,13 @@ class _SearchScreenState extends State<SearchScreen> {
       slivers: [
         if (_popular.isNotEmpty || _history.isNotEmpty)
           SliverToBoxAdapter(
-            child: Container(
+            child: ColoredBox(
               color: Colors.transparent,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 10, 16, 4),
+                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
                     child: Text(
                       'Часто ищут',
                       style: TextStyle(
@@ -1607,7 +1603,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
                   '$_total товаров',
                   style: TextStyle(
@@ -1636,12 +1632,7 @@ class _SearchScreenState extends State<SearchScreen> {
           )
         else ...[
           SliverGrid(
-            gridDelegate: const AdaptiveProductGridDelegate(
-              crossAxisCount: 2,
-              crossAxisSpacing: 1,
-              mainAxisSpacing: 1,
-              contentHeight: 90,
-            ),
+            gridDelegate: const AdaptiveProductGridDelegate(),
             delegate: SliverChildBuilderDelegate((ctx, index) {
               if (index >= _products.length) {
                 return const ProductCardSkeleton();
@@ -1655,7 +1646,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           if (!_hasMore && _products.isNotEmpty)
             SliverToBoxAdapter(
-              child: Container(
+              child: ColoredBox(
                 color: Colors.transparent,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
@@ -1672,12 +1663,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           if (!_hasMore)
             SliverGrid(
-              gridDelegate: const AdaptiveProductGridDelegate(
-                crossAxisCount: 2,
-                crossAxisSpacing: 1,
-                mainAxisSpacing: 1,
-                contentHeight: 90,
-              ),
+              gridDelegate: const AdaptiveProductGridDelegate(),
               delegate: SliverChildBuilderDelegate((ctx, index) {
                 if (index >= _alsoProducts.length) {
                   _loadAlsoProducts();

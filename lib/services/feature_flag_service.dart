@@ -1,9 +1,10 @@
 // lib/services/feature_flag_service.dart
 import 'dart:async';
 import 'dart:convert';
+
+import 'package:beauty_rosha/config/api_config.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../config/api_config.dart';
 
 /// A-5: feature flags для Flutter (GET /api/features).
 /// Кэш SharedPreferences (ff:`<name>`), TTL 60с, fallback false.

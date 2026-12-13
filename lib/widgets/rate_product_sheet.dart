@@ -1,30 +1,28 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/rate_product_sheet.dart
 import 'dart:io';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/image_cache.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/camera_service.dart';
+import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../core/image_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
-import '../core/app_logger.dart';
-import '../core/result.dart';
-import '../services/api_service.dart';
-import '../services/camera_service.dart';
-import '../core/app_colors.dart';
-import '../widgets/common/apple_snackbar.dart';
-import '../config/api_config.dart';
-import 'bonus_logo_icon.dart';
-
 class RateProductSheet extends StatefulWidget {
-  final Map<String, dynamic> item;
-  final VoidCallback onRated;
-
   const RateProductSheet({
-    super.key,
     required this.item,
     required this.onRated,
+    super.key,
   });
+  final Map<String, dynamic> item;
+  final VoidCallback onRated;
 
   static Future<bool?> show(
     BuildContext context,
@@ -247,7 +245,6 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       : 'Спасибо за отзыв! Отправлен на модерацию.'),
           ),
           backgroundColor: context.colors.brand,
-          duration: const Duration(seconds: 4),
         ),
       );
     } catch (e, st) {
@@ -282,7 +279,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
         child: Column(
           children: [
             Container(
-              margin: EdgeInsets.symmetric(vertical: 12),
+              margin: const EdgeInsets.symmetric(vertical: 12),
               width: 40,
               height: 4,
               decoration: BoxDecoration(
@@ -291,7 +288,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
               ),
             ),
             Container(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               decoration: BoxDecoration(
                 color: context.colors.surface,
                 border: Border(
@@ -315,7 +312,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                           Container(color: context.colors.surfaceAlt),
                     ),
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,7 +324,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                             color: context.colors.textMuted,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           asString(item['name']) ?? '',
                           style: TextStyle(
@@ -336,7 +333,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                             color: context.colors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           _isEdit
                               ? 'Редактирование отзыва'
@@ -354,7 +351,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
             ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(20, 24, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                 children: [
                   Center(
                     child: Text(
@@ -366,7 +363,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(
@@ -374,7 +371,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       (i) => GestureDetector(
                         onTap: () => setState(() => _rating = i + 1),
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Icon(
                             Icons.star,
                             size: 48,
@@ -386,7 +383,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   Center(
                     child: Text(
                       [
@@ -403,7 +400,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       ),
                     ),
                   ),
-                  SizedBox(height: 28),
+                  const SizedBox(height: 28),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -441,13 +438,13 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       ),
                     ),
                   ],
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   _buildTextField(
                     _prosController,
                     'Что понравилось',
                     maxLines: 3,
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   Text(
                     'Что не так',
                     style: TextStyle(
@@ -456,9 +453,9 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   _buildTextField(_consController, 'Что не так', maxLines: 3),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                   Text(
                     'Комментарий',
                     style: TextStyle(
@@ -516,7 +513,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       ),
                     ),
                   ],
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
@@ -597,7 +594,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
 
   Widget _buildBonusBadge({required int bonus, required bool isActive}) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: isActive ? context.colors.brandLight : context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
@@ -610,8 +607,8 @@ class _RateProductSheetState extends State<RateProductSheet> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BonusLogoIcon(size: 28),
-          SizedBox(width: 4),
+          const BonusLogoIcon(size: 28),
+          const SizedBox(width: 4),
           Text(
             '+$bonus бонусов',
             style: TextStyle(
@@ -655,14 +652,14 @@ class _RateProductSheetState extends State<RateProductSheet> {
             if (bonus > 0) _buildBonusBadge(bonus: bonus, isActive: hasFiles),
           ],
         ),
-        SizedBox(height: 14),
+        const SizedBox(height: 14),
         GestureDetector(
           onTap: isActive ? onTap : null,
           child: Opacity(
             opacity: isActive ? 1.0 : 0.5,
             child: Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: 24),
+              padding: const EdgeInsets.symmetric(vertical: 24),
               decoration: BoxDecoration(
                 color: isActive
                     ? context.colors.surfaceAlt
@@ -735,7 +732,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                                     child: Container(
                                       width: 80,
                                       height: 120,
-                                      margin: EdgeInsets.only(left: 8),
+                                      margin: const EdgeInsets.only(left: 8),
                                       decoration: BoxDecoration(
                                         border: Border.all(
                                           color: context.colors.border,
@@ -767,7 +764,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                               },
                             ),
                           ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Text(
                           _isEdit
                               ? 'Нажмите, чтобы добавить ещё'
@@ -796,7 +793,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                             : context.colors.textDisabled,
                       ),
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     Text(
                       isActive ? 'Нажмите, чтобы загрузить' : 'Недоступно',
                       style: TextStyle(
@@ -807,7 +804,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                             : context.colors.textMuted,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       isActive
                           ? 'или перетащите файл сюда'
@@ -836,7 +833,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
       decoration: BoxDecoration(
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.border, width: 1),
+        border: Border.all(color: context.colors.border),
       ),
       child: TextField(
         controller: controller,
@@ -847,7 +844,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
           hintText: hint,
           hintStyle: TextStyle(color: context.colors.textDisabled),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.all(16),
+          contentPadding: const EdgeInsets.all(16),
         ),
       ),
     );
@@ -855,7 +852,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
 
   Widget _buildCharCounter(TextEditingController controller) {
     return Padding(
-      padding: EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(top: 6),
       child: Align(
         alignment: Alignment.centerRight,
         child: Text(

@@ -1,37 +1,37 @@
 // lib/screens/checkout/checkout_screen.dart
+import 'dart:async';
 import 'dart:math';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/bonus_block.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/checkout_button.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/city_currency_header.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/delivery_method_selector.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/order_items_block.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/order_summary_block.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/payment_methods_block.dart';
+import 'package:beauty_rosha/services/analytics_service.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_logger.dart';
-import '../../services/haptic_service.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/checkout_provider.dart';
-import '../../providers/city_provider.dart';
-import '../../providers/currency_provider.dart';
-import '../../services/analytics_service.dart';
-import '../../services/api_service.dart';
-import '../../widgets/city_picker.dart';
-import 'widgets/bonus_block.dart';
-import 'widgets/checkout_button.dart';
-import 'widgets/city_currency_header.dart';
-import 'widgets/delivery_method_selector.dart';
-import 'widgets/order_items_block.dart';
-import 'widgets/order_summary_block.dart';
-import 'widgets/payment_methods_block.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
-
 class CheckoutScreen extends StatefulWidget {
+  const CheckoutScreen({super.key, this.orderId, this.productIds});
+
   /// Deep-link (push): готовый черновик.
   final int? orderId;
 
   /// Из корзины / «Купить сейчас» / cross-sell: ensureDraft создаст черновик.
   final List<int>? productIds;
-
-  const CheckoutScreen({super.key, this.orderId, this.productIds});
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -68,7 +68,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _preloadMapTiles() async {
-    LatLng center = const LatLng(53.23, 34.32);
+    var center = const LatLng(53.23, 34.32);
 
     final city = context.read<CityProvider>().city;
 
@@ -94,8 +94,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       final tileY = ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n)
           .floor();
 
-      for (int dx = -2; dx <= 2; dx++) {
-        for (int dy = -2; dy <= 2; dy++) {
+      for (var dx = -2; dx <= 2; dx++) {
+        for (var dy = -2; dy <= 2; dy++) {
           final url =
               'https://tile.openstreetmap.org/$zoom/${tileX + dx}/${tileY + dy}.png';
           try {
@@ -148,7 +148,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       if (methodsRaw is List) {
         final methods = methodsRaw.whereType<String>().toList(growable: false);
         if (methods.isNotEmpty) {
-          HapticService.light();
+          unawaited(HapticService.light());
           checkout.setDeliveryMethod(methods.first);
         }
       }
@@ -159,7 +159,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       );
       final localMethods = _getLocalMethods(city);
       if (localMethods.isNotEmpty) {
-        HapticService.light();
+        unawaited(HapticService.light());
         checkout.setDeliveryMethod(localMethods.first);
       }
     }
@@ -171,7 +171,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   List<String> _getLocalMethods(String city) {
     final lower = city.toLowerCase();
-    if (['брянск', 'путевка', 'супонево'].any((c) => lower.contains(c))) {
+    if (['брянск', 'путевка', 'супонево'].any(lower.contains)) {
       return ['pickup-store', 'courier'];
     }
     const oblast = [
@@ -194,7 +194,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       'навля',
       'выгоничи',
     ];
-    if (oblast.any((c) => lower.contains(c))) {
+    if (oblast.any(lower.contains)) {
       return ['pickup-store', 'pickup-point'];
     }
     return ['pickup-point'];
@@ -207,9 +207,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
       barrierColor: Colors.black54,
-      builder: (_) => CityPicker(
-        onSelect: (city, country) => _onCitySelected(city, country),
-      ),
+      builder: (_) => CityPicker(onSelect: _onCitySelected),
     );
   }
 
@@ -281,13 +279,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
                 child: Row(
                   children: [
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     IconButton(
                       icon: Icon(
                         Icons.arrow_back,
@@ -314,7 +314,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               color: context.colors.textPrimary,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -329,7 +329,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                               context.formatPrice(
                                 checkedTotal,
-                                fontSize: 14,
                                 color: context.colors.textMuted,
                               ),
                             ],

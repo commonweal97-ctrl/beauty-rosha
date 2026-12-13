@@ -10,7 +10,7 @@
 import 'package:flutter/material.dart';
 
 /// Максимальный множитель DPR (защита от 4x+ дисплеев).
-const double _maxDpr = 3.0;
+const double _maxDpr = 3;
 
 /// Рассчитывает размер для memCache* с учётом devicePixelRatio.
 ///

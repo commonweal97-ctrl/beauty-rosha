@@ -2,17 +2,11 @@ import 'package:beauty_rosha/core/json_utils.dart';
 
 // lib/models/brand.dart
 class Brand {
-  final int? id;
-  final String name;
-  final String? logoUrl;
-  final String initials;
-  final bool isFavorite;
-
   Brand({
-    this.id,
     required this.name,
-    this.logoUrl,
     required this.initials,
+    this.id,
+    this.logoUrl,
     this.isFavorite = false,
   });
 
@@ -25,4 +19,9 @@ class Brand {
       isFavorite: asBool(json['is_favorite']) ?? false,
     );
   }
+  final int? id;
+  final String name;
+  final String? logoUrl;
+  final String initials;
+  final bool isFavorite;
 }

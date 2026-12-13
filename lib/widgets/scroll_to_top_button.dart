@@ -2,14 +2,25 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../core/app_colors.dart';
 
 /// Кнопка "Наверх", которая появляется только после остановки скролла
 /// на расстоянии [threshold] пикселей от верха.
 class ScrollToTopButton extends StatefulWidget {
+  const ScrollToTopButton({
+    required this.scrollController,
+    super.key,
+    this.threshold = 500,
+    this.appearDelay = const Duration(milliseconds: 300),
+    this.size = 44,
+    this.iconColor,
+    this.backgroundColor,
+    this.animationDuration = const Duration(milliseconds: 250),
+    this.onTap,
+  });
+
   /// ScrollController для отслеживания позиции скролла.
   final ScrollController scrollController;
 
@@ -33,18 +44,6 @@ class ScrollToTopButton extends StatefulWidget {
 
   /// Callback при нажатии (по умолчанию скроллит к началу).
   final VoidCallback? onTap;
-
-  const ScrollToTopButton({
-    super.key,
-    required this.scrollController,
-    this.threshold = 500,
-    this.appearDelay = const Duration(milliseconds: 300),
-    this.size = 44,
-    this.iconColor,
-    this.backgroundColor,
-    this.animationDuration = const Duration(milliseconds: 250),
-    this.onTap,
-  });
 
   @override
   State<ScrollToTopButton> createState() => _ScrollToTopButtonState();
@@ -147,10 +146,7 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> {
                   offset: const Offset(0, 1),
                 ),
               ],
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.8),
-                width: 1,
-              ),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
             ),
             child: ClipOval(
               child: BackdropFilter(

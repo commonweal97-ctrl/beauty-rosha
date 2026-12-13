@@ -1,27 +1,26 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/settings_screen.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/providers/theme_provider.dart';
+import 'package:beauty_rosha/providers/user_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/profile/notifications_screen.dart';
+import 'package:beauty_rosha/screens/profile/security_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/common/index.dart';
+import 'package:beauty_rosha/widgets/common/phone_input.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-import '../../core/app_colors.dart';
-import '../../core/app_logger.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/catalog_provider.dart';
-import '../../providers/currency_provider.dart';
-import '../../providers/recommendation_provider.dart';
-import '../../providers/user_provider.dart';
-import '../../providers/theme_provider.dart';
-import '../../widgets/common/index.dart';
-import '../../widgets/common/phone_input.dart';
-import '../../services/api_service.dart';
-import '../auth/login_screen.dart';
-import 'notifications_screen.dart';
-import 'security_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -56,9 +55,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _setCurrency(String currency) async {
     await context.read<CurrencyProvider>().setCurrency(currency);
     if (!mounted) return;
-    context.read<CatalogProvider>().refreshProducts();
-    context.read<CartProvider>().loadFullCart();
-    context.read<HomeRecommendationProvider>().refresh();
+    unawaited(context.read<CatalogProvider>().refreshProducts());
+    unawaited(context.read<CartProvider>().loadFullCart());
+    unawaited(context.read<HomeRecommendationProvider>().refresh());
   }
 
   Future<void> _toggleVibration(bool value) async {
@@ -100,15 +99,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(color: context.colors.brand, width: 1.5),
     ),
-    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
   );
 
   void _showEmailDialog() {
     final emailController = TextEditingController();
     final codeController = TextEditingController();
     String? error;
-    bool codeSent = false;
-    bool isVerifying = false;
+    var codeSent = false;
+    var isVerifying = false;
     final currentEmail = context.read<UserProvider>().email;
 
     showModalBottomSheet<void>(
@@ -142,16 +141,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
+              const Text(
                 'Изменение email',
                 style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
                 'Текущий: $currentEmail',
                 style: TextStyle(fontSize: 14, color: Colors.grey[500]),
               ),
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
               if (!codeSent) ...[
                 Text(
                   'Введите новый email',
@@ -161,17 +160,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     color: context.colors.textSecondary,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
               ],
               TextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
                 enabled: !codeSent,
-                style: TextStyle(fontSize: 16),
+                style: const TextStyle(fontSize: 16),
                 decoration: _inputDecoration('new@email.ru'),
               ),
               if (codeSent) ...[
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Text(
                   'Введите код подтверждения',
                   style: TextStyle(
@@ -367,15 +366,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       text: parts.length > 1 ? parts.sublist(1).join(' ') : '',
     );
     String? error;
-    bool saving = false;
+    var saving = false;
 
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
-      enableDrag: true,
-      isDismissible: true,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
           Future<void> save() async {
@@ -551,11 +548,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final phoneController = TextEditingController();
     final phoneKey = GlobalKey<PhoneInputState>();
     String? error;
-    int step = 1;
-    String phoneForVerify = ''; // сохраняем fullPhone при переходе на шаг 2
-    bool isVerifying = false;
-    bool verified = false;
-    String callTo = '+7 (980) 304-36-74';
+    var step = 1;
+    var phoneForVerify = ''; // сохраняем fullPhone при переходе на шаг 2
+    var isVerifying = false;
+    var verified = false;
+    var callTo = '+7 (980) 304-36-74';
     Timer? pollTimer;
     final currentPhone = context.read<UserProvider>().phone;
 
@@ -565,7 +562,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (state != null && state.digitsOnly.isNotEmpty) {
         return state.digitsOnly;
       }
-      return phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
+      return phoneController.text.replaceAll(RegExp('[^0-9]'), '');
     }
 
     showModalBottomSheet<void>(
@@ -715,7 +712,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         GestureDetector(
                           onTap: () async {
                             final url = Uri.parse(
-                              'tel:${callTo.replaceAll(RegExp(r'[^0-9+]'), '')}',
+                              'tel:${callTo.replaceAll(RegExp('[^0-9+]'), '')}',
                             );
                             try {
                               await launchUrl(url);
@@ -899,7 +896,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               } else {
                                 // Просто открываем звонок — polling сам подхватит
                                 final url = Uri.parse(
-                                  'tel:${callTo.replaceAll(RegExp(r'[^0-9+]'), '')}',
+                                  'tel:${callTo.replaceAll(RegExp('[^0-9+]'), '')}',
                                 );
                                 try {
                                   await launchUrl(url);
@@ -949,12 +946,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final authProvider = context.read<AuthProvider>();
 
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (ctx) =>
-          Center(child: CircularProgressIndicator(color: context.colors.brand)),
+    unawaited(
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => Center(
+          child: CircularProgressIndicator(color: context.colors.brand),
+        ),
+      ),
     );
 
     try {
@@ -973,7 +972,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       navigator.pop();
       messenger.showSnackBar(
         SnackBar(
-          content: Row(
+          content: const Row(
             children: [
               Icon(Icons.check_circle, color: Colors.white, size: 20),
               SizedBox(width: 8),
@@ -981,7 +980,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
           behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.all(16),
+          margin: const EdgeInsets.all(16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -1017,10 +1016,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showClearCacheDialog() {
     showDialog<void>(
       context: context,
-      useRootNavigator: true,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
+        title: const Text(
           'Очистка кэша',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
@@ -1089,7 +1087,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       children: [
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.large(
                             child: Column(
                               children: [
@@ -1111,7 +1109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: 16),
+                                const SizedBox(height: 16),
                                 GestureDetector(
                                   onTap: _showNameDialog,
                                   behavior: HitTestBehavior.opaque,
@@ -1138,13 +1136,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ],
                                   ),
                                 ),
-                                SizedBox(height: 12),
+                                const SizedBox(height: 12),
                                 GestureDetector(
                                   onTap: _showPhoneDialog,
                                   behavior: HitTestBehavior.opaque,
                                   child: Container(
                                     width: double.infinity,
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
@@ -1159,7 +1157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                           size: 20,
                                           color: context.colors.textMuted,
                                         ),
-                                        SizedBox(width: 10),
+                                        const SizedBox(width: 10),
                                         Expanded(
                                           child: Column(
                                             crossAxisAlignment:
@@ -1176,7 +1174,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                                       .textPrimary,
                                                 ),
                                               ),
-                                              SizedBox(height: 2),
+                                              const SizedBox(height: 2),
                                               Text(
                                                 'Нажмите для смены',
                                                 style: TextStyle(
@@ -1192,12 +1190,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     ),
                                   ),
                                 ),
-                                SizedBox(height: 8),
+                                const SizedBox(height: 8),
                                 GestureDetector(
                                   onTap: _showEmailDialog,
                                   child: Container(
                                     width: double.infinity,
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
@@ -1212,7 +1210,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                           size: 20,
                                           color: context.colors.textMuted,
                                         ),
-                                        SizedBox(width: 10),
+                                        const SizedBox(width: 10),
                                         Expanded(
                                           child: Text(
                                             displayEmail.isNotEmpty
@@ -1225,7 +1223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
-                                        SizedBox(width: 8),
+                                        const SizedBox(width: 8),
                                         Icon(
                                           Icons.chevron_right,
                                           size: 18,
@@ -1247,11 +1245,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             height: 52,
                             child: OutlinedButton.icon(
                               onPressed: _showClearCacheDialog,
-                              icon: Icon(
+                              icon: const Icon(
                                 Icons.cleaning_services_outlined,
                                 size: 20,
                               ),
-                              label: Text(
+                              label: const Text(
                                 'Очистить кэш',
                                 style: TextStyle(
                                   fontSize: 15,
@@ -1317,7 +1315,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                           : null,
                                     ),
                                   ),
-                                  onTap: () => _showCurrencyPicker(),
+                                  onTap: _showCurrencyPicker,
                                 ),
                               ],
                             ),
@@ -1376,9 +1374,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: AppCard.flat(
                             child: Column(
                               children: [
@@ -1408,7 +1406,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 if (context.mounted) {
                                   Navigator.of(context).pushAndRemoveUntil(
                                     MaterialPageRoute<void>(
-                                      builder: (_) => LoginScreen(),
+                                      builder: (_) => const LoginScreen(),
                                     ),
                                     (route) => false,
                                   );
@@ -1432,9 +1430,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: SizedBox(
                             width: double.infinity,
                             height: 52,
@@ -1468,13 +1466,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
                 child: Row(
                   children: [
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     IconButton(
                       icon: Icon(
                         Icons.arrow_back,
@@ -1483,7 +1483,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
                     ),
                     Expanded(
                       child: Text(
@@ -1496,7 +1499,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(width: 48),
+                    const SizedBox(width: 48),
                   ],
                 ),
               ),
@@ -1514,7 +1517,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
       builder: (ctx) => Container(
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
@@ -1577,10 +1580,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _showDeleteConfirmation() {
     showDialog<void>(
       context: context,
-      useRootNavigator: true,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(
+        title: const Text(
           'Удаление профиля',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
@@ -1615,11 +1617,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
 }
 
 class _CurrencyOption extends StatelessWidget {
-  final String currency, symbol, label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final bool useCustomFont;
-
   const _CurrencyOption({
     required this.currency,
     required this.symbol,
@@ -1628,14 +1625,20 @@ class _CurrencyOption extends StatelessWidget {
     required this.onTap,
     this.useCustomFont = false,
   });
+  final String currency;
+  final String symbol;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+  final bool useCustomFont;
 
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
     borderRadius: BorderRadius.circular(12),
     child: Container(
-      margin: EdgeInsets.only(bottom: 8),
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: isSelected
             ? context.colors.brandLight
@@ -1655,11 +1658,11 @@ class _CurrencyOption extends StatelessWidget {
               fontFamily: useCustomFont ? 'NBRB' : null,
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               label,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
             ),
           ),
           if (isSelected)

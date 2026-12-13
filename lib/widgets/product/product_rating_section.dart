@@ -1,24 +1,22 @@
 // lib/widgets/product/product_rating_section.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:flutter/material.dart';
 
-import '../../models/product_detail.dart';
-import '../../services/haptic_service.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
-
 class ProductRatingSection extends StatefulWidget {
-  final ProductDetail product;
-  final List<String> reviewPhotos;
-  final VoidCallback? onReviewsTap;
-  final VoidCallback? onQuestionsTap;
-
   const ProductRatingSection({
-    super.key,
     required this.product,
+    super.key,
     this.reviewPhotos = const [],
     this.onReviewsTap,
     this.onQuestionsTap,
   });
+  final ProductDetail product;
+  final List<String> reviewPhotos;
+  final VoidCallback? onReviewsTap;
+  final VoidCallback? onQuestionsTap;
 
   @override
   State<ProductRatingSection> createState() => _ProductRatingSectionState();
@@ -199,7 +197,7 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
                             ),
                           ),
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
                           '${product.questionCount}',
                           style: TextStyle(
@@ -210,7 +208,7 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       _pluralQuestions(product.questionCount),
                       style: TextStyle(

@@ -1,29 +1,28 @@
+import 'dart:async';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 // lib/screens/product/product_questions_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_logger.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/api_service.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../auth/login_screen.dart';
-import '../main_shell.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/common/apple_snackbar.dart';
-
 class ProductQuestionsScreen extends StatefulWidget {
+  const ProductQuestionsScreen({
+    required this.productId,
+    required this.productName,
+    super.key,
+    this.initialQuestionCount = 0,
+  });
   final int productId;
   final String productName;
   final int initialQuestionCount;
-
-  const ProductQuestionsScreen({
-    super.key,
-    required this.productId,
-    required this.productName,
-    this.initialQuestionCount = 0,
-  });
 
   @override
   State<ProductQuestionsScreen> createState() => _ProductQuestionsScreenState();
@@ -121,7 +120,8 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
   }
 
   String _pluralQuestions(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'вопрос';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'вопроса';
@@ -136,7 +136,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
       return;
     }
 
-    final TextEditingController controller = TextEditingController();
+    final controller = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
     showModalBottomSheet<void>(
@@ -150,13 +150,15 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
         final viewInsets = MediaQuery.viewInsetsOf(ctx);
 
         return AnimatedPadding(
-          duration: Duration(milliseconds: 150),
+          duration: const Duration(milliseconds: 150),
           curve: Curves.easeOut,
           padding: EdgeInsets.only(bottom: viewInsets.bottom),
           child: Container(
             decoration: BoxDecoration(
               color: context.colors.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
             ),
             padding: const EdgeInsets.all(24),
             child: SingleChildScrollView(
@@ -176,7 +178,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 20),
+                    const SizedBox(height: 20),
                     Text(
                       'Задать вопрос',
                       style: TextStyle(
@@ -186,7 +188,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       widget.productName,
                       style: TextStyle(
@@ -267,7 +269,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                           'Вопрос отправлен!',
                           type: SnackType.success,
                         );
-                        _loadQuestions(refresh: true);
+                        unawaited(_loadQuestions(refresh: true));
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.colors.brand,
@@ -312,7 +314,9 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
         statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: isDark ? Color(0xFF1E1E1E) : Colors.white,
+        systemNavigationBarColor: isDark
+            ? const Color(0xFF1E1E1E)
+            : Colors.white,
         systemNavigationBarIconBrightness: isDark
             ? Brightness.light
             : Brightness.dark,
@@ -342,7 +346,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                   size: 64,
                                   color: context.colors.border,
                                 ),
-                                SizedBox(height: 16),
+                                const SizedBox(height: 16),
                                 Text(
                                   'Вопросов пока нет',
                                   style: TextStyle(
@@ -350,7 +354,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                     color: context.colors.textMuted,
                                   ),
                                 ),
-                                SizedBox(height: 8),
+                                const SizedBox(height: 8),
                                 Text(
                                   'Будьте первым, кто задаст вопрос',
                                   style: TextStyle(
@@ -369,7 +373,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                               if (index >= _questions.length) {
                                 _loadQuestions();
                                 return Padding(
-                                  padding: EdgeInsets.all(20),
+                                  padding: const EdgeInsets.all(20),
                                   child: Center(
                                     child: CircularProgressIndicator(
                                       color: context.colors.brand,
@@ -387,7 +391,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                               );
 
                               return Container(
-                                margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                                margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                                 decoration: BoxDecoration(
                                   color: context.colors.surface,
                                   borderRadius: BorderRadius.circular(16),
@@ -539,10 +543,10 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
               left: 0,
               right: 0,
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
-                child: Container(
+                child: ColoredBox(
                   color: context.colors.surface,
                   child: Padding(
                     padding: EdgeInsets.only(top: topPadding, bottom: 12),
@@ -551,7 +555,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                       children: [
                         Row(
                           children: [
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             IconButton(
                               icon: Icon(
                                 Icons.arrow_back,
@@ -597,7 +601,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                               GestureDetector(
                                 onTap: _showAskQuestionDialog,
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(
+                                  padding: const EdgeInsets.symmetric(
                                     horizontal: 14,
                                     vertical: 8,
                                   ),
@@ -613,7 +617,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                         size: 14,
                                         color: context.colors.surface,
                                       ),
-                                      SizedBox(width: 6),
+                                      const SizedBox(width: 6),
                                       Text(
                                         'Задать вопрос',
                                         style: TextStyle(

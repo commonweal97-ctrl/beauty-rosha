@@ -1,8 +1,20 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/checkout/pickup_map_screen.dart
 import 'dart:async';
 import 'dart:math';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/models/pickup_point.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/geolocation_service.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,30 +22,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_logger.dart';
-import '../../models/pickup_point.dart';
-import '../../services/geolocation_service.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/city_provider.dart';
-import '../../providers/currency_provider.dart';
-import '../../services/api_service.dart';
-import '../../widgets/city_picker.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/common/map_tile_layer.dart';
-import '../../core/price_formatter.dart';
-import '../../widgets/common/apple_snackbar.dart';
-
 // ============================================================
 // МОДЕЛИ
 // ============================================================
 
 class PickupCluster {
-  final double lat;
-  final double lng;
-  final int count;
-  final String provider;
-  final Map<String, double>? bounds;
-
   PickupCluster({
     required this.lat,
     required this.lng,
@@ -61,18 +54,22 @@ class PickupCluster {
       bounds: bounds,
     );
   }
+  final double lat;
+  final double lng;
+  final int count;
+  final String provider;
+  final Map<String, double>? bounds;
 }
 
 class ProviderMeta {
-  final String name;
-  final Color color;
-  final String logoAsset;
-
   const ProviderMeta({
     required this.name,
     required this.color,
     required this.logoAsset,
   });
+  final String name;
+  final Color color;
+  final String logoAsset;
 }
 
 // ============================================================
@@ -138,22 +135,22 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       color: Color(0xFFFC3F1D),
       logoAsset: 'assets/images/YandexLogo.png',
     ),
-    'ozon': ProviderMeta(
+    'ozon': const ProviderMeta(
       name: 'Ozon',
       color: Color(0xFF005BFF),
       logoAsset: 'assets/images/OzonLogo.png',
     ),
-    'cdek': ProviderMeta(
+    'cdek': const ProviderMeta(
       name: 'СДЭК',
       color: Color(0xFF00A046),
       logoAsset: 'assets/images/CDEKLogo.png',
     ),
-    'fivepost': ProviderMeta(
+    'fivepost': const ProviderMeta(
       name: '5Post',
       color: Color(0xFF4CAF50),
       logoAsset: 'assets/images/5postlogo.png',
     ),
-    'russian_post': ProviderMeta(
+    'russian_post': const ProviderMeta(
       name: 'Почта',
       color: Color(0xFF2D3192),
       logoAsset: 'assets/images/Pochalogo.png',
@@ -204,7 +201,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   Future<void> _preloadMapTiles() async {
     // Приоритет 1: координаты города из CityProvider (из API)
     final cityProvider = context.read<CityProvider>();
-    LatLng center = const LatLng(53.23, 34.32);
+    var center = const LatLng(53.23, 34.32);
     if (cityProvider.cityLat != null && cityProvider.cityLng != null) {
       center = LatLng(cityProvider.cityLat!, cityProvider.cityLng!);
     } else {}
@@ -264,8 +261,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     final tileY = ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n)
         .floor();
 
-    for (int dx = -1; dx <= 1; dx++) {
-      for (int dy = -1; dy <= 1; dy++) {
+    for (var dx = -1; dx <= 1; dx++) {
+      for (var dy = -1; dy <= 1; dy++) {
         final url =
             'https://tile.openstreetmap.org/$zoom/'
             '${tileX + dx}/${tileY + dy}.png'
@@ -748,7 +745,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
                 IconButton(
@@ -768,7 +765,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                           _selectedPoint = null;
                         }),
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 12,
                           ),
@@ -801,7 +798,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                           _selectedPoint = null;
                         }),
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 20,
                             vertical: 12,
                           ),
@@ -836,7 +833,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           ),
           if (!_isMapView)
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: TextField(
                 controller: _searchController,
                 onChanged: (v) {
@@ -860,11 +857,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                   ),
                   filled: true,
                   fillColor: context.colors.surfaceAlt,
-                  border: OutlineInputBorder(
+                  border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(35)),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding: EdgeInsets.symmetric(
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 8,
                   ),
@@ -977,7 +974,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
               MarkerLayer(
                 markers: clusters.map((c) {
                   final meta = _getMeta(c.provider);
-                  final size = (32 + c.count.clamp(0, 100) * 0.5).toDouble();
+                  final size = 32 + c.count.clamp(0, 100) * 0.5;
                   return Marker(
                     point: LatLng(c.lat, c.lng),
                     width: size,
@@ -1155,7 +1152,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           child: GestureDetector(
             onTap: _openCityPicker,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               decoration: BoxDecoration(
                 color: context.colors.surface,
                 borderRadius: BorderRadius.circular(10),
@@ -1169,7 +1166,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
                     width: 24,
@@ -1178,13 +1174,13 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                       color: context.colors.brand,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Icon(
+                    child: const Icon(
                       Icons.location_on,
                       color: Colors.white,
                       size: 16,
                     ),
                   ),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   RichText(
                     text: TextSpan(
                       style: TextStyle(
@@ -1194,7 +1190,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                       children: [
                         TextSpan(
                           text: 'г. ${context.watch<CityProvider>().city}\n',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         if (_isFree)
                           TextSpan(
@@ -1224,7 +1220,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Icon(
                     Icons.keyboard_arrow_down,
                     size: 18,
@@ -1261,7 +1257,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                       });
                     },
                     child: Container(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 6,
                       ),
@@ -1313,7 +1309,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                                 ),
                               ),
                             ),
-                          SizedBox(width: 6),
+                          const SizedBox(width: 6),
                           Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1525,12 +1521,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                             children: [
                               Text(
                                 p.name,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 14,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(
                                 p.address,
                                 style: TextStyle(
@@ -1540,7 +1536,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              SizedBox(height: 6),
+                              const SizedBox(height: 6),
                               Row(
                                 children: [
                                   Text(
@@ -1551,7 +1547,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                                       color: context.colors.brand,
                                     ),
                                   ),
-                                  Spacer(),
+                                  const Spacer(),
                                   Consumer<CurrencyProvider>(
                                     builder: (context, currency, _) {
                                       return p.isFree
@@ -1566,7 +1562,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                                           : context.formatPrice(
                                               p.deliveryCost,
                                               fontSize: 12,
-                                              fontWeight: FontWeight.w600,
                                               color: context.colors.textPrimary,
                                             );
                                     },
@@ -1608,7 +1603,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         top: false,
         child: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.all(20),
+            padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1665,12 +1660,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                         children: [
                           Text(
                             p.name,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
                             p.address,
                             style: TextStyle(
@@ -1699,9 +1694,9 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                     ),
                   ],
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 Container(
-                  padding: EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: context.colors.surfaceAlt,
                     borderRadius: BorderRadius.circular(12),
@@ -1721,7 +1716,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                         ),
                         valueColor: context.colors.brand,
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       _infoRow(
                         Icons.local_shipping,
                         'Стоимость',
@@ -1735,7 +1730,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -1775,12 +1770,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     return Row(
       children: [
         Icon(icon, size: 16, color: context.colors.textMuted),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
         Text(
           label,
           style: TextStyle(fontSize: 13, color: context.colors.textMuted),
         ),
-        Spacer(),
+        const Spacer(),
         DefaultTextStyle.merge(
           style: TextStyle(
             fontSize: 13,
@@ -1796,10 +1791,9 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 }
 
 class _ZoomBtn extends StatelessWidget {
+  const _ZoomBtn(this.icon, this.onTap);
   final IconData icon;
   final VoidCallback onTap;
-
-  const _ZoomBtn(this.icon, this.onTap);
 
   @override
   Widget build(BuildContext context) {

@@ -1,7 +1,7 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_typography.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'app_colors.dart';
-import 'app_typography.dart';
 
 /// Единая тема приложения: светлая + тёмная.
 class AppTheme {
@@ -20,7 +20,6 @@ class AppTheme {
       // Палитра
       colorScheme: ColorScheme.fromSeed(
         seedColor: c.brand,
-        brightness: Brightness.light,
         primary: c.brand,
         surface: c.surface,
         error: c.error,

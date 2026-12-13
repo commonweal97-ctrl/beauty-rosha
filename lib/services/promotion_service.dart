@@ -1,7 +1,7 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/promotion_service.dart
-import '../core/app_logger.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class PromotionService {
   static const _logTag = 'PromotionService';
@@ -40,7 +40,7 @@ class PromotionService {
     final freeItems = <Map<String, dynamic>>[];
     double totalDiscount = 0;
     final appliedPromotions = <Map<String, dynamic>>[];
-    final Map<int, int> freeItemsMap = {};
+    final freeItemsMap = <int, int>{};
 
     for (final promo in promotions) {
       if (promo['type'] != '2plus1') continue;
@@ -73,8 +73,8 @@ class PromotionService {
       final catId = item['category_id'];
       final brand = item['brand_name'] as String?;
 
-      bool matches = false;
-      String key = '';
+      var matches = false;
+      var key = '';
 
       if (promoProducts.isNotEmpty) {
         if (promoProducts.contains(pid)) {
@@ -117,21 +117,21 @@ class PromotionService {
     List<Map<String, dynamic>> freeItems,
     Map<int, int> freeItemsMap,
   ) {
-    int totalQty = 0;
+    var totalQty = 0;
     for (final item in group) {
       totalQty += asInt(item['quantity']) ?? 0;
     }
 
     if (totalQty < 3) return 0;
 
-    int freeCount = totalQty ~/ 3;
+    final freeCount = totalQty ~/ 3;
 
     final allUnits = <Map<String, dynamic>>[];
     for (final item in group) {
       final qty = item['quantity'] as int;
       final price = (item['price'] ?? 0).toDouble();
       final effectivePrice = (item['effective_price'] ?? price).toDouble();
-      for (int i = 0; i < qty; i++) {
+      for (var i = 0; i < qty; i++) {
         allUnits.add({
           'product_id': item['product_id'],
           'price': price,
@@ -147,7 +147,7 @@ class PromotionService {
     );
 
     double discount = 0;
-    for (int i = 0; i < freeCount; i++) {
+    for (var i = 0; i < freeCount; i++) {
       final unit = allUnits[i];
       final pid = unit['product_id'] as int;
       final price = unit['effective_price'] as double;

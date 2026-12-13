@@ -1,18 +1,32 @@
 // lib/widgets/image_loader.dart
-import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import '../services/cdn_service.dart';
-import '../services/smart_image_loader.dart';
-import '../core/app_colors.dart';
-
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/services/smart_image_loader.dart';
 // Единый источник скеллетонов (SkeletonBox)
-import 'common/skeleton_box.dart';
+import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
+
 export 'common/skeleton_box.dart'; // транзитивный экспорт для mobile_menu/order_preview и др.
 
 /// Универсальный загрузчик изображений со скелетоном и фолбэком.
 
 class ImageLoader extends StatefulWidget {
+  const ImageLoader({
+    super.key,
+    this.imageUrl,
+    this.width,
+    this.height,
+    this.borderRadius = 0,
+    this.fit = BoxFit.cover,
+    this.showSkeleton = true,
+    this.customSkeleton,
+    this.errorIcon = Icons.image,
+    this.errorIconSize = 24,
+    this.errorIconColor,
+    this.priority = 50,
+  });
+
   /// URL изображения (может быть null или пустым).
   final String? imageUrl;
 
@@ -45,21 +59,6 @@ class ImageLoader extends StatefulWidget {
 
   /// Приоритет загрузки (0 — высокий, 100 — низкий).
   final int priority;
-
-  const ImageLoader({
-    super.key,
-    this.imageUrl,
-    this.width,
-    this.height,
-    this.borderRadius = 0,
-    this.fit = BoxFit.cover,
-    this.showSkeleton = true,
-    this.customSkeleton,
-    this.errorIcon = Icons.image,
-    this.errorIconSize = 24,
-    this.errorIconColor,
-    this.priority = 50,
-  });
 
   @override
   State<ImageLoader> createState() => _ImageLoaderState();
@@ -143,7 +142,7 @@ class _ImageLoaderState extends State<ImageLoader> {
             borderRadius: widget.borderRadius,
           );
     }
-    return Container(
+    return ColoredBox(
       color: context.colors.surfaceAlt,
       child: Center(
         child: SizedBox(

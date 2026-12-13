@@ -1,16 +1,16 @@
+import 'dart:async';
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
 // lib/screens/profile/viewed_products_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_logger.dart';
-import '../../models/product.dart';
-import '../../providers/wishlist_provider.dart';
-import '../../services/api_service.dart';
-import '../../widgets/product_card.dart';
-import '../../core/app_colors.dart';
-import '../../core/adaptive_grid.dart';
 
 class ViewedProductsScreen extends StatefulWidget {
   const ViewedProductsScreen({super.key});
@@ -97,7 +97,7 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
 
     final ids = products.map((p) => p.id).toList();
     if (ids.isNotEmpty) {
-      context.read<WishlistProvider>().checkBatch(ids);
+      unawaited(context.read<WishlistProvider>().checkBatch(ids));
     }
 
     if (!mounted) return;
@@ -128,10 +128,10 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
           statusBarBrightness: Brightness.dark,
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: const Text(
           'Недавно смотрели',
           style: TextStyle(
             color: Colors.white,
@@ -162,12 +162,7 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
                 right: 1,
                 bottom: bottomPadding + 20,
               ),
-              gridDelegate: const AdaptiveProductGridDelegate(
-                crossAxisCount: 2,
-                crossAxisSpacing: 1,
-                mainAxisSpacing: 1,
-                contentHeight: 90,
-              ),
+              gridDelegate: const AdaptiveProductGridDelegate(),
               itemCount: _products.length + (_hasMore ? 4 : 0),
               itemBuilder: (context, index) {
                 if (index >= _products.length) {

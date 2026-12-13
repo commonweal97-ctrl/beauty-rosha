@@ -1,12 +1,11 @@
 // lib/screens/profile/security_screen.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import '../../core/app_colors.dart';
 
 class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
@@ -300,11 +299,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
   Future<void> _deletePassword() async {
     final confirm = await showDialog<bool>(
       context: context,
-      useRootNavigator: true,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Удаление пароля'),
-        content: Text('Вы уверены, что хотите удалить пароль?'),
+        title: const Text('Удаление пароля'),
+        content: const Text('Вы уверены, что хотите удалить пароль?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -344,10 +342,13 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return Scaffold(
       backgroundColor: context.colors.surfaceAlt,
       appBar: AppBar(
-        title: Text('Безопасный вход', style: TextStyle(color: Colors.white)),
+        title: const Text(
+          'Безопасный вход',
+          style: TextStyle(color: Colors.white),
+        ),
         backgroundColor: context.colors.brand,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -375,8 +376,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
                         ),
                       ),
                       SwitchListTile(
-                        secondary: Icon(Icons.dialpad),
-                        title: Text(
+                        secondary: const Icon(Icons.dialpad),
+                        title: const Text(
                           'PIN-код',
                           style: TextStyle(
                             fontSize: 15,
@@ -413,7 +414,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                         },
                         activeThumbColor: context.colors.brand,
                       ),
-                      Divider(height: 1, indent: 56),
+                      const Divider(height: 1, indent: 56),
                       SwitchListTile(
                         secondary: _biometricInProgress
                             ? SizedBox(
@@ -424,8 +425,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
                                   color: context.colors.brand,
                                 ),
                               )
-                            : Icon(Icons.fingerprint),
-                        title: Text(
+                            : const Icon(Icons.fingerprint),
+                        title: const Text(
                           'Биометрия',
                           style: TextStyle(
                             fontSize: 15,
@@ -468,8 +469,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
                         ),
                       ),
                       ListTile(
-                        leading: Icon(Icons.lock_outline),
-                        title: Text('Пароль'),
+                        leading: const Icon(Icons.lock_outline),
+                        title: const Text('Пароль'),
                         subtitle: Text(
                           _hasPassword ? '✓ Установлен' : 'Не установлен',
                           style: TextStyle(
@@ -511,9 +512,8 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
 // ===== ЭКРАН УСТАНОВКИ PIN =====
 class _PinSetupScreen extends StatefulWidget {
-  final void Function(String pin) onPinSet;
-
   const _PinSetupScreen({required this.onPinSet});
+  final void Function(String pin) onPinSet;
 
   @override
   State<_PinSetupScreen> createState() => _PinSetupScreenState();
@@ -564,7 +564,7 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -587,12 +587,12 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
                 ],
               ),
             ),
-            Spacer(),
+            const Spacer(),
             Text(
               _isConfirm ? 'Повторите PIN-код' : 'Придумайте PIN-код',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               _isConfirm
                   ? 'Введите PIN-код ещё раз'
@@ -602,16 +602,16 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
                 color: context.colors.textSecondary,
               ),
             ),
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 4,
                 (i) => AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 200),
                   width: 14,
                   height: 14,
-                  margin: EdgeInsets.symmetric(horizontal: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < _pin.length
@@ -671,15 +671,14 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
 }
 
 class _PinKey extends StatefulWidget {
-  final String label;
-  final bool isBackspace;
-  final VoidCallback onTap;
-
   const _PinKey({
     required this.label,
     required this.onTap,
     this.isBackspace = false,
   });
+  final String label;
+  final bool isBackspace;
+  final VoidCallback onTap;
 
   @override
   State<_PinKey> createState() => _PinKeyState();
@@ -698,7 +697,7 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
       },
       onTapCancel: () => setState(() => _pressed = false),
       child: AnimatedContainer(
-        duration: Duration(milliseconds: 150),
+        duration: const Duration(milliseconds: 150),
         width: 72,
         height: 72,
         decoration: BoxDecoration(

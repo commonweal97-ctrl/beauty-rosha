@@ -1,11 +1,11 @@
 // lib/services/orders_service.dart
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../core/app_logger.dart';
-import 'api_service.dart';
-import '../config/api_config.dart';
 
 class OrdersService {
   static const _logTag = 'OrdersService';
@@ -24,7 +24,7 @@ class OrdersService {
 
     // 2. Если кэш свежий и не принудительное обновление — возвращаем сразу
     if (cachedOrders != null && !forceRefresh) {
-      _refreshInBackground();
+      unawaited(_refreshInBackground());
       return OrdersResult(data: cachedOrders.orders, isFromCache: true);
     }
 
@@ -32,7 +32,7 @@ class OrdersService {
     try {
       final orders = await _fetchFromServer();
       await _saveToCache(orders);
-      return OrdersResult(data: orders, isFromCache: false);
+      return OrdersResult(data: orders);
     } catch (e) {
       AppLogger.warning(_logTag, 'loadOrders failed', e);
 
@@ -171,16 +171,14 @@ class OrdersService {
 
 /// Результат загрузки заказов.
 class OrdersResult {
+  OrdersResult({required this.data, this.isFromCache = false});
   final List<Map<String, dynamic>> data;
   final bool isFromCache;
-
-  OrdersResult({required this.data, this.isFromCache = false});
 }
 
 /// Закешированные данные.
 class CachedOrders {
+  CachedOrders({required this.orders, required this.timestamp});
   final List<Map<String, dynamic>> orders;
   final DateTime timestamp;
-
-  CachedOrders({required this.orders, required this.timestamp});
 }

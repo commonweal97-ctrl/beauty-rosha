@@ -1,10 +1,11 @@
 // lib/widgets/app_popup_banner_sheet.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/app_popup_banner.dart';
+import 'package:beauty_rosha/services/app_popup_service.dart'
+    show AppPopupService;
+import 'package:beauty_rosha/services/deep_link_handler.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_colors.dart';
-import '../core/app_logger.dart';
-import '../models/app_popup_banner.dart';
-import '../services/deep_link_handler.dart';
 
 /// Bottom-sheet pop-up баннера приложения.
 /// Показывается из [AppPopupService.showIfNeeded] после первого кадра.
@@ -12,10 +13,9 @@ import '../services/deep_link_handler.dart';
 /// отступы 28 по бокам, drag handle. Картинка — внутри контейнера
 /// со своими скруглениями (не на всю ширину шита).
 class AppPopupBannerSheet extends StatelessWidget {
+  const AppPopupBannerSheet({required this.banner, super.key});
   static const _logTag = 'AppPopupBannerSheet';
   final AppPopupBanner banner;
-
-  const AppPopupBannerSheet({super.key, required this.banner});
 
   @override
   Widget build(BuildContext context) {
@@ -56,14 +56,14 @@ class AppPopupBannerSheet extends StatelessWidget {
                       fit: BoxFit.cover,
                       loadingBuilder: (_, child, progress) {
                         if (progress == null) return child;
-                        return Container(
+                        return ColoredBox(
                           color: colors.surfaceAlt,
                           child: const Center(
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                         );
                       },
-                      errorBuilder: (_, _, _) => Container(
+                      errorBuilder: (_, _, _) => ColoredBox(
                         color: colors.surfaceAlt,
                         child: Icon(
                           Icons.image_not_supported,

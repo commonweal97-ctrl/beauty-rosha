@@ -1,27 +1,25 @@
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/product/fullscreen_media_viewer.dart';
 // lib/screens/product/product_reviews_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import '../../widgets/product/fullscreen_media_viewer.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
-
 class ProductReviewsScreen extends StatefulWidget {
+  const ProductReviewsScreen({
+    required this.productId,
+    required this.productName,
+    super.key,
+    this.initialReviewCount = 0,
+    this.averageRating = 0,
+  });
   final int productId;
   final String productName;
   final int initialReviewCount;
   final double averageRating;
-
-  const ProductReviewsScreen({
-    super.key,
-    required this.productId,
-    required this.productName,
-    this.initialReviewCount = 0,
-    this.averageRating = 0,
-  });
 
   @override
   State<ProductReviewsScreen> createState() => _ProductReviewsScreenState();
@@ -125,7 +123,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
     final data = result.valueOrNull?['data'];
 
-    List<Map<String, dynamic>> items = [];
+    var items = <Map<String, dynamic>>[];
 
     if (data is Map && data['reviews'] is List) {
       items = (data['reviews'] as List)
@@ -159,7 +157,8 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
   )['label']!;
 
   String _pluralReviews(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'отзыв';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'отзыва';
@@ -180,7 +179,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -210,7 +209,10 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   _loadReviews(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight
@@ -231,7 +233,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                               : context.colors.textPrimary,
                         ),
                       ),
-                      if (_sort == s['key']) Spacer(),
+                      if (_sort == s['key']) const Spacer(),
                       if (_sort == s['key'])
                         Icon(
                           Icons.check,
@@ -279,7 +281,9 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
         statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
-        systemNavigationBarColor: isDark ? Color(0xFF1E1E1E) : Colors.white,
+        systemNavigationBarColor: isDark
+            ? const Color(0xFF1E1E1E)
+            : Colors.white,
         systemNavigationBarIconBrightness: isDark
             ? Brightness.light
             : Brightness.dark,
@@ -293,7 +297,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
               padding: EdgeInsets.only(top: topPadding, bottom: 12),
               child: Row(
                 children: [
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   IconButton(
                     icon: Icon(
                       Icons.arrow_back,
@@ -329,13 +333,13 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                       ],
                     ),
                   ),
-                  SizedBox(width: 48),
+                  const SizedBox(width: 48),
                 ],
               ),
             ),
             Container(
               color: context.colors.surface,
-              padding: EdgeInsets.fromLTRB(16, 0, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Container(
                 height: 44,
                 decoration: BoxDecoration(
@@ -385,7 +389,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   GestureDetector(
                     onTap: _showSortSheet,
                     child: Container(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 8,
                       ),
@@ -413,7 +417,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                                   : context.colors.textSecondary,
                             ),
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Icon(
                             Icons.keyboard_arrow_down,
                             size: 16,
@@ -432,7 +436,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                       _loadReviews(refresh: true);
                     },
                     child: Container(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 4,
                       ),
@@ -468,7 +472,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                                   MaterialTapTargetSize.shrinkWrap,
                             ),
                           ),
-                          SizedBox(width: 4),
+                          const SizedBox(width: 4),
                           Text(
                             'Только с фото и видео',
                             style: TextStyle(
@@ -489,8 +493,8 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
             if (allVideos.isNotEmpty || allPhotos.isNotEmpty)
               Container(
                 width: double.infinity,
-                margin: EdgeInsets.fromLTRB(12, 8, 12, 8),
-                padding: EdgeInsets.symmetric(vertical: 16),
+                margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 decoration: BoxDecoration(
                   color: context.colors.surface,
                   borderRadius: BorderRadius.circular(16),
@@ -499,7 +503,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
                         'Фото и видео',
                         style: TextStyle(
@@ -554,7 +558,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                             size: 64,
                             color: context.colors.border,
                           ),
-                          SizedBox(height: 16),
+                          const SizedBox(height: 16),
                           Text(
                             'Отзывов пока нет',
                             style: TextStyle(
@@ -562,7 +566,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                               color: context.colors.textMuted,
                             ),
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text(
                             'Будьте первым, кто оставит отзыв',
                             style: TextStyle(
@@ -584,7 +588,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                         itemBuilder: (context, index) {
                           if (index >= _reviews.length) {
                             return Padding(
-                              padding: EdgeInsets.all(20),
+                              padding: const EdgeInsets.all(20),
                               child: Center(
                                 child: CircularProgressIndicator(
                                   color: context.colors.brand,
@@ -751,7 +755,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
     if (items.isEmpty) return;
 
-    int initialIndex = items.indexWhere((item) => item.mediaUrl == mediaUrl);
+    var initialIndex = items.indexWhere((item) => item.mediaUrl == mediaUrl);
     if (initialIndex < 0) initialIndex = 0;
 
     Navigator.of(context, rootNavigator: true).push(
@@ -775,8 +779,8 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
     final videoPreview = review['video_preview']?.toString();
 
     return Container(
-      margin: EdgeInsets.fromLTRB(16, 0, 16, 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(16),

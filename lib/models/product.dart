@@ -1,44 +1,20 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/product.dart
 import 'dart:convert';
-import '../services/cdn_service.dart';
-import '../config/api_config.dart';
+
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
 
 class Product {
-  final int id;
-  final String name;
-  final String slug;
-  final String? sku;
-  final double price;
-  final double? salePrice;
-  final double? cardPrice;
-  final int stock;
-  final String? mainImage;
-  final String? mainImageCard;
-  final String? mainImageDetail;
-  final String? mainImageThumb;
-  final String? mainImageOriginal;
-  final bool isNew;
-  final List<String> gallery;
-  final String? brand;
-  final double averageRating;
-  final int reviewCount;
-  final Map<String, dynamic>? attributes;
-  String? badge;
-  String? badgeColor;
-  final String? videoUrl;
-  final DateTime? saleDateFrom;
-  final DateTime? saleDateTo;
-
   Product({
     required this.id,
     required this.name,
     required this.slug,
-    this.sku,
     required this.price,
+    required this.stock,
+    this.sku,
     this.salePrice,
     this.cardPrice,
-    required this.stock,
     this.mainImage,
     this.mainImageCard,
     this.mainImageDetail,
@@ -71,7 +47,7 @@ class Product {
       } catch (_) {}
     }
 
-    List<String> gallery = [];
+    var gallery = <String>[];
     final gal = json['gallery'];
     if (gal is List) {
       gallery = List<String>.from(gal.map((g) => g.toString()));
@@ -121,6 +97,30 @@ class Product {
           : null,
     );
   }
+  final int id;
+  final String name;
+  final String slug;
+  final String? sku;
+  final double price;
+  final double? salePrice;
+  final double? cardPrice;
+  final int stock;
+  final String? mainImage;
+  final String? mainImageCard;
+  final String? mainImageDetail;
+  final String? mainImageThumb;
+  final String? mainImageOriginal;
+  final bool isNew;
+  final List<String> gallery;
+  final String? brand;
+  final double averageRating;
+  final int reviewCount;
+  final Map<String, dynamic>? attributes;
+  String? badge;
+  String? badgeColor;
+  final String? videoUrl;
+  final DateTime? saleDateFrom;
+  final DateTime? saleDateTo;
 
   Map<String, dynamic> toJson() {
     return {
@@ -188,7 +188,7 @@ class Product {
   // 🔥 Возвращает URL с CDN для быстрой загрузки из любого региона
   String get imageUrl {
     if (mainImage != null && mainImage!.isNotEmpty) {
-      return CdnService.imageUrl(mainImage!);
+      return CdnService.imageUrl(mainImage);
     }
     return '';
   }
@@ -232,6 +232,6 @@ class Product {
 
   // 🔥 Возвращает все изображения с CDN
   List<String> get allImagesCdn {
-    return allImages.map((img) => CdnService.imageUrl(img)).toList();
+    return allImages.map(CdnService.imageUrl).toList();
   }
 }

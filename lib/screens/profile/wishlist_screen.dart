@@ -1,16 +1,15 @@
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/services/wishlist_service.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 // lib/screens/profile/wishlist_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_logger.dart';
-import '../../models/product.dart';
-import '../../providers/wishlist_provider.dart';
-import '../../services/wishlist_service.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../../core/app_colors.dart';
-import '../../core/adaptive_grid.dart';
 
 class WishlistScreen extends StatefulWidget {
   const WishlistScreen({super.key});
@@ -138,7 +137,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   String _pluralItems(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';
@@ -174,11 +174,16 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       : _products.isEmpty
                       ? Column(
                           children: [
-                            SizedBox(height: 20),
+                            const SizedBox(height: 20),
                             Container(
                               width: double.infinity,
                               color: context.colors.surface,
-                              padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                16,
+                                12,
+                              ),
                               child: Container(
                                 height: 44,
                                 decoration: BoxDecoration(
@@ -197,7 +202,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                       _loadItems(refresh: true);
                                     }
                                   },
-                                  style: TextStyle(fontSize: 15),
+                                  style: const TextStyle(fontSize: 15),
                                   decoration: InputDecoration(
                                     hintText: 'Название, артикул, бренд, цвет',
                                     hintStyle: TextStyle(
@@ -220,7 +225,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                               _searchController.clear();
                                               _loadItems(refresh: true);
                                             },
-                                            child: Icon(
+                                            child: const Icon(
                                               Icons.close,
                                               size: 18,
                                               color: Color(0xFF999999),
@@ -234,7 +239,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
                             Expanded(
                               child: Center(
                                 child: SingleChildScrollView(
-                                  padding: EdgeInsets.symmetric(horizontal: 24),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -243,7 +250,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                         size: 64,
                                         color: context.colors.textDisabled,
                                       ),
-                                      SizedBox(height: 16),
+                                      const SizedBox(height: 16),
                                       Text(
                                         'В избранном пока ничего нет',
                                         style: TextStyle(
@@ -261,11 +268,18 @@ class _WishlistScreenState extends State<WishlistScreen> {
                       : CustomScrollView(
                           controller: _scrollController,
                           slivers: [
-                            SliverToBoxAdapter(child: SizedBox(height: 20)),
+                            const SliverToBoxAdapter(
+                              child: SizedBox(height: 20),
+                            ),
                             SliverToBoxAdapter(
                               child: Container(
                                 color: context.colors.surface,
-                                padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                                padding: const EdgeInsets.fromLTRB(
+                                  16,
+                                  12,
+                                  16,
+                                  12,
+                                ),
                                 child: Container(
                                   height: 44,
                                   decoration: BoxDecoration(
@@ -284,7 +298,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                         _loadItems(refresh: true);
                                       }
                                     },
-                                    style: TextStyle(fontSize: 15),
+                                    style: const TextStyle(fontSize: 15),
                                     decoration: InputDecoration(
                                       hintText:
                                           'Название, артикул, бренд, цвет',
@@ -374,14 +388,14 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                               ),
                                             ),
                                             child: _inStock
-                                                ? Icon(
+                                                ? const Icon(
                                                     Icons.check,
                                                     size: 14,
                                                     color: Colors.white,
                                                   )
                                                 : null,
                                           ),
-                                          SizedBox(width: 8),
+                                          const SizedBox(width: 8),
                                           Text(
                                             'Снова в наличии',
                                             style: TextStyle(
@@ -403,12 +417,8 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                 bottom: 100 + bottomPadding,
                               ),
                               sliver: SliverGrid(
-                                gridDelegate: const AdaptiveProductGridDelegate(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 1,
-                                  mainAxisSpacing: 1,
-                                  contentHeight: 90,
-                                ),
+                                gridDelegate:
+                                    const AdaptiveProductGridDelegate(),
                                 delegate: SliverChildBuilderDelegate(
                                   (context, index) {
                                     if (index >= _products.length) {
@@ -434,14 +444,16 @@ class _WishlistScreenState extends State<WishlistScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-              child: Container(
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
+              child: ColoredBox(
                 color: context.colors.surface,
                 child: Padding(
                   padding: EdgeInsets.only(top: topPadding, bottom: 12),
                   child: Row(
                     children: [
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       IconButton(
                         icon: Icon(
                           Icons.arrow_back,
@@ -450,7 +462,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                         ),
                         onPressed: () => Navigator.pop(context),
                         padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(
+                        constraints: const BoxConstraints(
                           minWidth: 40,
                           minHeight: 40,
                         ),
@@ -500,7 +512,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive ? context.colors.brand : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(20),
@@ -519,7 +531,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                 color: isActive ? Colors.white : context.colors.textSecondary,
               ),
             ),
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
             Icon(
               isActive ? Icons.close : Icons.keyboard_arrow_down,
               size: 16,
@@ -539,7 +551,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -560,7 +572,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
               'Сортировка',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ..._sortOptions.map(
               (s) => GestureDetector(
                 onTap: () {
@@ -569,7 +581,10 @@ class _WishlistScreenState extends State<WishlistScreen> {
                   _loadItems(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight
@@ -590,7 +605,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                               : context.colors.textPrimary,
                         ),
                       ),
-                      if (_sort == s['key']) Spacer(),
+                      if (_sort == s['key']) const Spacer(),
                       if (_sort == s['key'])
                         Icon(
                           Icons.check,

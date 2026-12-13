@@ -5,11 +5,10 @@
 
 /// Базовая ошибка API.
 sealed class ApiError implements Exception {
+  const ApiError(this.message, {this.cause, this.stackTrace});
   final String message;
   final Object? cause;
   final StackTrace? stackTrace;
-
-  const ApiError(this.message, {this.cause, this.stackTrace});
 
   /// Пользовательское сообщение (можно показывать в UI).
   String get userMessage;
@@ -26,15 +25,14 @@ sealed class ApiError implements Exception {
 
 /// Ошибка сети (нет соединения, DNS, connection refused).
 class NetworkError extends ApiError {
-  @override
-  final bool isBlocking;
-
   const NetworkError(
     super.message, {
     this.isBlocking = false,
     super.cause,
     super.stackTrace,
   });
+  @override
+  final bool isBlocking;
 
   @override
   String get userMessage => 'Нет соединения с интернетом';
@@ -59,14 +57,13 @@ class TimeoutError extends ApiError {
 
 /// Сервер ответил, но с ошибкой (5xx).
 class ServerError extends ApiError {
-  final int? statusCode;
-
   const ServerError(
     super.message, {
     this.statusCode,
     super.cause,
     super.stackTrace,
   });
+  final int? statusCode;
 
   @override
   String get userMessage => 'Ошибка на сервере';
@@ -88,14 +85,13 @@ class ParseError extends ApiError {
 
 /// Бизнес-ошибка: сервер вернул `success: false` с сообщением.
 class BusinessError extends ApiError {
-  final Map<String, dynamic> payload;
-
   const BusinessError(
     super.message, {
     this.payload = const {},
     super.cause,
     super.stackTrace,
   });
+  final Map<String, dynamic> payload;
 
   @override
   String get userMessage =>

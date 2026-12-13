@@ -6,7 +6,7 @@
 // Зачем: убирает разбросанные try/catch по всему коду, делает
 // обработку ошибок явной и типобезопасной.
 
-import 'api_error.dart';
+import 'package:beauty_rosha/core/api_error.dart';
 
 /// Результат операции: либо [Success], либо [Failure].
 sealed class Result<T> {
@@ -48,11 +48,11 @@ sealed class Result<T> {
 }
 
 final class Success<T> extends Result<T> {
-  final T value;
   const Success(this.value);
+  final T value;
 }
 
 final class Failure<T> extends Result<T> {
-  final ApiError error;
   const Failure(this.error);
+  final ApiError error;
 }

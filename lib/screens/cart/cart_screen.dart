@@ -1,36 +1,35 @@
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/catalog/home_screen.dart';
+import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/services/analytics_service.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/widgets/cart/card_banner.dart';
+import 'package:beauty_rosha/widgets/cart/first_order_discount_banner.dart';
+import 'package:beauty_rosha/widgets/cart/free_delivery_progress_bar.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 // lib/screens/cart/cart_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-
-import '../../core/app_colors.dart';
-import '../../core/app_logger.dart';
-import '../../core/product_price_display.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/city_provider.dart';
-import '../../providers/currency_provider.dart';
-import '../../providers/wishlist_provider.dart';
-import '../../services/analytics_service.dart';
-import '../../services/api_service.dart';
-import '../../services/haptic_service.dart';
-import '../../widgets/cart/card_banner.dart';
-import '../../widgets/cart/first_order_discount_banner.dart';
-import '../../widgets/cart/free_delivery_progress_bar.dart';
-import '../../widgets/city_picker.dart';
-import '../../widgets/image_loader.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../auth/login_screen.dart';
-import '../catalog/home_screen.dart';
-import '../checkout/checkout_screen.dart';
-import '../main_shell.dart';
-import '../product/product_detail_screen.dart';
-import '../../widgets/common/gradient_button.dart';
-import '../../core/price_formatter.dart';
-import '../../config/api_config.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -181,7 +180,7 @@ class _CartScreenState extends State<CartScreen> {
         ],
       ),
     );
-    if (confirm == true) {
+    if (confirm ?? false) {
       final toRemove = cart.checkedIds.toList();
       await cart.removeMultiple(toRemove);
     }
@@ -728,7 +727,7 @@ class _CartScreenState extends State<CartScreen> {
         '';
     final image = imageRaw.replaceAll('main.webp', 'main_detail.webp');
     final stock = asInt(item['stock']) ?? 0;
-    final isUnavailable = asBool(item['unavailable']) == true || stock <= 0;
+    final isUnavailable = (asBool(item['unavailable']) ?? false) || stock <= 0;
     final isChecked = cart.isItemChecked(pid);
     final freeQty =
         asInt(item['free_qty']) ?? asInt(cart.freeItemsMap[pid]) ?? 0;
@@ -744,9 +743,9 @@ class _CartScreenState extends State<CartScreen> {
       salePrice: salePrice,
       hasActiveCard: cartProvider.hasCard,
     );
-    final double displayPrice = priceDisplay.primaryPrice;
-    final double? oldPrice = priceDisplay.secondaryPrice;
-    final bool oldPriceStrikethrough = priceDisplay.strikethroughSecondary;
+    final displayPrice = priceDisplay.primaryPrice;
+    final oldPrice = priceDisplay.secondaryPrice;
+    final oldPriceStrikethrough = priceDisplay.strikethroughSecondary;
 
     void toggleWishlist() {
       HapticService.light();
@@ -876,7 +875,7 @@ class _CartScreenState extends State<CartScreen> {
                 onHorizontalDragUpdate: (details) {
                   if (isRemoving) return;
                   final o = _swipeOffsets[pid] ?? 0;
-                  double no = o + details.delta.dx;
+                  var no = o + details.delta.dx;
                   if (no > 0) no = 0;
                   if (no < -160) no = -160;
                   setState(() => _swipeOffsets[pid] = no);
@@ -946,7 +945,6 @@ class _CartScreenState extends State<CartScreen> {
                                         imageUrl: image,
                                         width: 96,
                                         height: 128,
-                                        borderRadius: 0,
                                       ),
                                     ),
                                     if (!isUnavailable)

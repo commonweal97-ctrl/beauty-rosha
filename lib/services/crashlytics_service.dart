@@ -2,9 +2,8 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
 class CrashlyticsService {
-  static final CrashlyticsService instance = CrashlyticsService._();
-
   CrashlyticsService._();
+  static final CrashlyticsService instance = CrashlyticsService._();
 
   // Логирование события (видно в Crashlytics Logs)
   static Future<void> log(String message) async {

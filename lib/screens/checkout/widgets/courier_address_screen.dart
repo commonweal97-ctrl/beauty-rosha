@@ -1,22 +1,18 @@
 // lib/screens/checkout/widgets/courier_address_screen.dart
+import 'dart:async';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/dadata_service.dart';
+import 'package:beauty_rosha/services/geolocation_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:latlong2/latlong.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import '../../../services/dadata_service.dart';
-import '../../../core/app_colors.dart';
-import '../../../widgets/common/map_tile_layer.dart';
-import '../../../services/geolocation_service.dart';
-import '../../../widgets/common/apple_snackbar.dart';
+import 'package:latlong2/latlong.dart';
 
 class CourierAddressScreen extends StatefulWidget {
-  final String initialAddress;
-  final String? initialCity;
-  final double? userLatitude;
-  final double? userLongitude;
-
   const CourierAddressScreen({
     super.key,
     this.initialAddress = '',
@@ -24,13 +20,17 @@ class CourierAddressScreen extends StatefulWidget {
     this.userLatitude,
     this.userLongitude,
   });
+  final String initialAddress;
+  final String? initialCity;
+  final double? userLatitude;
+  final double? userLongitude;
 
   @override
   State<CourierAddressScreen> createState() => _CourierAddressScreenState();
 }
 
 class _CourierAddressScreenState extends State<CourierAddressScreen> {
-  static final Geocoding _geocoding = Geocoding(locale: Locale('ru'));
+  static final Geocoding _geocoding = Geocoding(locale: const Locale('ru'));
   final _addressController = TextEditingController();
   final MapController _mapController = MapController();
   final FocusNode _addressFocus = FocusNode();
@@ -99,10 +99,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   bool _isCityAllowed(String text) {
     final lower = text.toLowerCase();
-    return _allowedCities.any((c) => lower.contains(c));
+    return _allowedCities.any(lower.contains);
   }
 
-  void _onAddressChanged() async {
+  Future<void> _onAddressChanged() async {
     if (_ignoreTextChanges) return;
 
     if (_addressError) {
@@ -158,7 +158,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
   Future<void> _moveToUserLocation() async {
     // 1. Если координаты уже готовы (предзагрузка) — применяем сразу
     if (_cachedPosition != null) {
-      _applyPosition(_cachedPosition!);
+      unawaited(_applyPosition(_cachedPosition!));
       return;
     }
 
@@ -176,7 +176,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     }
 
     _cachedPosition = position;
-    _applyPosition(position);
+    unawaited(_applyPosition(position));
   }
 
   Future<void> _applyPosition(Position position) async {
@@ -220,7 +220,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     final city = p.locality ?? p.administrativeArea ?? '';
 
     final lower = city.toLowerCase();
-    if (['брянск', 'путевка', 'супонево'].any((c) => lower.contains(c))) {
+    if (['брянск', 'путевка', 'супонево'].any(lower.contains)) {
       final street = p.street ?? '';
       final house = p.subThoroughfare ?? '';
 
@@ -421,7 +421,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                                   BoxShadow(
                                     color: Colors.black.withValues(alpha: 0.3),
                                     blurRadius: 4,
-                                    offset: Offset(0, 1),
+                                    offset: const Offset(0, 1),
                                   ),
                                 ],
                               ),
@@ -555,7 +555,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
                   // Поле адреса
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16, 0, 16, 0),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -603,7 +603,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                                 width: 2,
                               ),
                             ),
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 18,
                               vertical: 16,
                             ),
@@ -614,8 +614,8 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                         if (_addressError)
                           Container(
                             width: double.infinity,
-                            margin: EdgeInsets.only(top: 8),
-                            padding: EdgeInsets.all(12),
+                            margin: const EdgeInsets.only(top: 8),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: context.colors.error.withValues(
                                 alpha: 0.1,
@@ -639,8 +639,8 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                   // Подсказки
                   if (_showSuggestions && !_addressError)
                     Container(
-                      margin: EdgeInsets.fromLTRB(16, 6, 16, 0),
-                      constraints: BoxConstraints(maxHeight: 220),
+                      margin: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                      constraints: const BoxConstraints(maxHeight: 220),
                       decoration: BoxDecoration(
                         color: context.colors.surface,
                         borderRadius: BorderRadius.circular(14),
@@ -648,7 +648,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.08),
                             blurRadius: 16,
-                            offset: Offset(0, 4),
+                            offset: const Offset(0, 4),
                           ),
                         ],
                         border: Border.all(color: context.colors.surfaceAlt),
@@ -662,7 +662,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                           itemCount: _suggestions.length,
                           itemBuilder: (_, i) => ListTile(
                             dense: true,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 4,
                             ),
@@ -690,7 +690,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
                   // Кнопка
                   Padding(
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     child: SizedBox(
                       width: double.infinity,
                       child: ElevatedButton(
@@ -728,7 +728,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   Widget _buildDetailsForm() {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -742,10 +742,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
               letterSpacing: -0.3,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: context.colors.surfaceAlt,
               borderRadius: BorderRadius.circular(14),
@@ -781,7 +781,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
               ),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -791,7 +791,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                   decoration: _dec('Подъезд'),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   controller: _doorphoneController,
@@ -801,14 +801,14 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
               ),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           TextField(
             controller: _commentController,
             maxLines: 3,
             style: _inputStyle,
             decoration: _dec('Комментарий курьеру'),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -822,7 +822,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                 ),
                 elevation: 0,
               ),
-              child: Text(
+              child: const Text(
                 'Сохранить адрес',
                 style: TextStyle(
                   fontSize: 16,
@@ -856,7 +856,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
       ),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
@@ -882,10 +882,9 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 }
 
 class _ZoomButton extends StatelessWidget {
+  const _ZoomButton({required this.icon, required this.onTap});
   final IconData icon;
   final VoidCallback onTap;
-
-  const _ZoomButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

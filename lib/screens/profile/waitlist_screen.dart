@@ -1,19 +1,19 @@
+import 'dart:async';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/waitlist_service.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
+import 'package:beauty_rosha/widgets/waitlist/waitlist_item.dart';
 // lib/screens/profile/waitlist_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
-
-import '../../core/app_logger.dart';
-import '../../models/product_detail.dart';
-import '../../providers/waitlist_provider.dart';
-import '../../services/waitlist_service.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../../widgets/waitlist/waitlist_item.dart';
-import '../main_shell.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
 
 class WaitlistScreen extends StatefulWidget {
   const WaitlistScreen({super.key});
@@ -160,7 +160,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
         .toList();
 
     if (newIds.isNotEmpty) {
-      _loadCrossSells(newIds);
+      unawaited(_loadCrossSells(newIds));
     }
 
     final waitlistProvider = context.read<WaitlistProvider>();
@@ -230,7 +230,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Удалить выбранные?'),
+        title: const Text('Удалить выбранные?'),
         content: Text(
           '${_selectedIds.length} товаров будет удалено из листа ожидания',
         ),
@@ -268,7 +268,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
       _items.removeWhere((i) => toRemove.contains(i['id'] as int));
       _selectedIds.clear();
     });
-    context.read<WaitlistProvider>().loadCount();
+    unawaited(context.read<WaitlistProvider>().loadCount());
   }
 
   void _shareSelected() {
@@ -295,7 +295,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
       _items.removeWhere((i) => i['id'] == productId);
       _selectedIds.remove(productId);
     });
-    context.read<WaitlistProvider>().loadCount();
+    unawaited(context.read<WaitlistProvider>().loadCount());
   }
 
   void _shareItem(Map<String, dynamic> item) {
@@ -328,11 +328,16 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                       : _items.isEmpty
                       ? Column(
                           children: [
-                            SizedBox(height: 20),
+                            const SizedBox(height: 20),
                             Container(
                               width: double.infinity,
                               color: context.colors.surface,
-                              padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                              padding: const EdgeInsets.fromLTRB(
+                                16,
+                                12,
+                                16,
+                                12,
+                              ),
                               child: Container(
                                 height: 44,
                                 decoration: BoxDecoration(
@@ -351,7 +356,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                       _loadItems(refresh: true);
                                     }
                                   },
-                                  style: TextStyle(fontSize: 15),
+                                  style: const TextStyle(fontSize: 15),
                                   decoration: InputDecoration(
                                     hintText: 'Название, артикул, бренд, цвет',
                                     hintStyle: TextStyle(
@@ -374,7 +379,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                               _searchController.clear();
                                               _loadItems(refresh: true);
                                             },
-                                            child: Icon(
+                                            child: const Icon(
                                               Icons.close,
                                               size: 18,
                                               color: Color(0xFF999999),
@@ -388,7 +393,9 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                             Expanded(
                               child: Center(
                                 child: SingleChildScrollView(
-                                  padding: EdgeInsets.symmetric(horizontal: 24),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 24,
+                                  ),
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
@@ -397,7 +404,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                         size: 64,
                                         color: context.colors.textDisabled,
                                       ),
-                                      SizedBox(height: 16),
+                                      const SizedBox(height: 16),
                                       Text(
                                         'В листе ожидания пока ничего нет',
                                         style: TextStyle(
@@ -405,7 +412,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                           color: context.colors.textMuted,
                                         ),
                                       ),
-                                      SizedBox(height: 8),
+                                      const SizedBox(height: 8),
                                       Text(
                                         'Добавляйте товары, которых нет в наличии,\nчтобы узнать об их поступлении первыми',
                                         textAlign: TextAlign.center,
@@ -426,13 +433,20 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                           color: context.colors.brand,
                           child: CustomScrollView(
                             controller: _scrollController,
-                            physics: AlwaysScrollableScrollPhysics(),
+                            physics: const AlwaysScrollableScrollPhysics(),
                             slivers: [
-                              SliverToBoxAdapter(child: SizedBox(height: 20)),
+                              const SliverToBoxAdapter(
+                                child: SizedBox(height: 20),
+                              ),
                               SliverToBoxAdapter(
                                 child: Container(
                                   color: context.colors.surface,
-                                  padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    12,
+                                    16,
+                                    12,
+                                  ),
                                   child: Container(
                                     height: 44,
                                     decoration: BoxDecoration(
@@ -451,7 +465,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                           _loadItems(refresh: true);
                                         }
                                       },
-                                      style: TextStyle(fontSize: 15),
+                                      style: const TextStyle(fontSize: 15),
                                       decoration: InputDecoration(
                                         hintText:
                                             'Название, артикул, бренд, цвет',
@@ -532,7 +546,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                           ],
                                         ),
                                       ),
-                                      Spacer(),
+                                      const Spacer(),
                                       if (_selectedIds.isNotEmpty)
                                         Text(
                                           '${_selectedIds.length}',
@@ -543,9 +557,9 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                           ),
                                         ),
                                       if (_selectedIds.isNotEmpty)
-                                        SizedBox(width: 12),
+                                        const SizedBox(width: 12),
                                       _buildShareBtn(_shareSelected),
-                                      SizedBox(width: 8),
+                                      const SizedBox(width: 8),
                                       _buildIconBtn(
                                         Icons.delete_outline,
                                         _removeSelected,
@@ -560,7 +574,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                   (context, index) {
                                     if (index >= _items.length) {
                                       return Padding(
-                                        padding: EdgeInsets.all(20),
+                                        padding: const EdgeInsets.all(20),
                                         child: Center(
                                           child: CircularProgressIndicator(
                                             color: context.colors.brand,
@@ -605,14 +619,16 @@ class _WaitlistScreenState extends State<WaitlistScreen>
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-              child: Container(
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
+              child: ColoredBox(
                 color: context.colors.surface,
                 child: Padding(
                   padding: EdgeInsets.only(top: topPadding, bottom: 12),
                   child: Row(
                     children: [
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       IconButton(
                         icon: Icon(
                           Icons.arrow_back,
@@ -621,7 +637,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                         ),
                         onPressed: () => Navigator.pop(context),
                         padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(
+                        constraints: const BoxConstraints(
                           minWidth: 40,
                           minHeight: 40,
                         ),
@@ -704,7 +720,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
         height: 38,
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(19)),
         child: Padding(
-          padding: EdgeInsets.all(9),
+          padding: const EdgeInsets.all(9),
           child: SvgPicture.asset(
             'assets/icons/share.svg',
             width: 20,
@@ -750,7 +766,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
               'Сортировка',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ..._sortOptions.map(
               (s) => GestureDetector(
                 onTap: () {
@@ -759,7 +775,10 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                   _loadItems(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight
@@ -780,7 +799,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                               : context.colors.textPrimary,
                         ),
                       ),
-                      if (_sort == s['key']) Spacer(),
+                      if (_sort == s['key']) const Spacer(),
                       if (_sort == s['key'])
                         Icon(
                           Icons.check,

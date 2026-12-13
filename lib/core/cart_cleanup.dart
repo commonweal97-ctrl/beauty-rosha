@@ -1,5 +1,5 @@
 // lib/core/cart_cleanup.dart
-import '../providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
 
 /// Bug-2: очистка корзины после успешной оплаты.
 /// Чистит ВСЮ корзину (не только checkedIds) — регресс-тест в cart_cleanup_test.dart.

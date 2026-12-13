@@ -1,8 +1,8 @@
 // lib/widgets/push_permission_dialog.dart
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/push_permission_service.dart';
 import 'package:flutter/material.dart';
-import '../services/push_permission_service.dart';
-import '../core/app_colors.dart';
 
 /// Полноэкранный попап для запроса разрешения на push-уведомления
 ///
@@ -11,9 +11,8 @@ import '../core/app_colors.dart';
 /// - Анимации появления/исчезновения
 /// - Делегирование всей бизнес-логики в PushPermissionService
 class PushPermissionDialog extends StatefulWidget {
-  final VoidCallback? onDismiss;
-
   const PushPermissionDialog({super.key, this.onDismiss});
+  final VoidCallback? onDismiss;
 
   @override
   State<PushPermissionDialog> createState() => _PushPermissionDialogState();
@@ -103,7 +102,10 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [context.colors.textPrimary, Color(0xFF2D2D2D)],
+                      colors: [
+                        context.colors.textPrimary,
+                        const Color(0xFF2D2D2D),
+                      ],
                     ),
                   ),
                 );
@@ -185,7 +187,7 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                             ),
                           ),
 
-                          SizedBox(height: 24),
+                          const SizedBox(height: 24),
 
                           SizedBox(
                             width: double.infinity,
@@ -223,7 +225,6 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
                                   borderRadius: BorderRadius.circular(16),
                                   side: BorderSide(
                                     color: Colors.white.withValues(alpha: 0.3),
-                                    width: 1,
                                   ),
                                 ),
                               ),

@@ -1,38 +1,37 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
+import 'package:beauty_rosha/widgets/product/cross_sells_sheet.dart';
 // lib/widgets/waitlist/waitlist_item.dart
 import 'package:flutter/material.dart';
-import '../common/gradient_button.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/auth_provider.dart';
-import '../../models/product_detail.dart';
-import '../../screens/main_shell.dart';
-import '../../screens/product/product_detail_screen.dart';
-import '../../services/haptic_service.dart';
-import '../product/cross_sells_sheet.dart';
-import '../image_loader.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
-import '../../widgets/common/apple_snackbar.dart';
 
 class WaitlistItem extends StatelessWidget {
+  const WaitlistItem({
+    required this.item,
+    required this.crossSells,
+    required this.onToggleSelect,
+    required this.onRemove,
+    required this.onShare,
+    super.key,
+    this.isSelected = false,
+  });
   final Map<String, dynamic> item;
   final List<ProductCrossSell> crossSells;
   final bool isSelected;
   final VoidCallback onToggleSelect;
   final VoidCallback onRemove;
   final VoidCallback onShare;
-
-  const WaitlistItem({
-    super.key,
-    required this.item,
-    required this.crossSells,
-    this.isSelected = false,
-    required this.onToggleSelect,
-    required this.onRemove,
-    required this.onShare,
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -95,11 +94,7 @@ class WaitlistItem extends StatelessWidget {
         'category_id': null,
         'unavailable': false,
       }, 1);
-      showAppleSnackBar(
-        context,
-        '$name добавлен в корзину',
-        type: SnackType.info,
-      );
+      showAppleSnackBar(context, '$name добавлен в корзину');
     }
 
     void showActionsSheet() {
@@ -133,7 +128,10 @@ class WaitlistItem extends StatelessWidget {
                   onShare();
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
@@ -149,7 +147,7 @@ class WaitlistItem extends StatelessWidget {
                           BlendMode.srcIn,
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Text(
                         'Поделиться',
                         style: TextStyle(
@@ -169,7 +167,10 @@ class WaitlistItem extends StatelessWidget {
                   onRemove();
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(12),
@@ -181,7 +182,7 @@ class WaitlistItem extends StatelessWidget {
                         size: 22,
                         color: context.colors.brand,
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Text(
                         'Убрать из листа ожидания',
                         style: TextStyle(
@@ -258,7 +259,7 @@ class WaitlistItem extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,10 +278,9 @@ class WaitlistItem extends StatelessWidget {
                               color: context.colors.error,
                               prefix: '% ',
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             context.formatPrice(
                               price,
-                              fontSize: 14,
                               color: context.colors.textMuted,
                               decoration: TextDecoration.lineThrough,
                             ),
@@ -292,14 +292,14 @@ class WaitlistItem extends StatelessWidget {
                           textBaseline: TextBaseline.alphabetic,
                           children: [
                             Transform.translate(
-                              offset: Offset(0, 2),
+                              offset: const Offset(0, 2),
                               child: Icon(
                                 Icons.credit_card_rounded,
                                 size: 22,
                                 color: context.colors.brand,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             context.formatPrice(
                               displayPrice,
                               fontSize: 18,
@@ -307,10 +307,9 @@ class WaitlistItem extends StatelessWidget {
                               color: context.colors.brand,
                             ),
                             if (oldPrice != null) ...[
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               context.formatPrice(
                                 oldPrice,
-                                fontSize: 14,
                                 color: context.colors.textMuted,
                                 decoration: oldPriceStrikethrough
                                     ? TextDecoration.lineThrough
@@ -319,7 +318,7 @@ class WaitlistItem extends StatelessWidget {
                             ],
                           ],
                         ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text.rich(
                         TextSpan(
                           children: brand.isNotEmpty
@@ -361,7 +360,7 @@ class WaitlistItem extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       if (attributes.isNotEmpty) ...[
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Text(
                           attributes.join(' · '),
                           style: TextStyle(
@@ -373,15 +372,15 @@ class WaitlistItem extends StatelessWidget {
                         ),
                       ],
                       if (reviewCount > 0) ...[
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Row(
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.star,
                               size: 14,
                               color: Color(0xFFFFCC00),
                             ),
-                            SizedBox(width: 3),
+                            const SizedBox(width: 3),
                             Text(
                               rating.toStringAsFixed(1),
                               style: TextStyle(
@@ -390,7 +389,7 @@ class WaitlistItem extends StatelessWidget {
                                 color: context.colors.textPrimary,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
                               '• $reviewCount',
                               style: TextStyle(
@@ -401,7 +400,7 @@ class WaitlistItem extends StatelessWidget {
                           ],
                         ),
                       ],
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       if (inStock)
                         GradientButton(
                           text: inCartQty > 0
@@ -418,7 +417,7 @@ class WaitlistItem extends StatelessWidget {
                         )
                       else
                         Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
                           ),
@@ -441,7 +440,7 @@ class WaitlistItem extends StatelessWidget {
                 GestureDetector(
                   onTap: showActionsSheet,
                   child: Padding(
-                    padding: EdgeInsets.only(top: 4),
+                    padding: const EdgeInsets.only(top: 4),
                     child: Icon(
                       Icons.more_vert,
                       color: context.colors.textMuted,
@@ -484,7 +483,7 @@ class WaitlistItem extends StatelessWidget {
             );
           },
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

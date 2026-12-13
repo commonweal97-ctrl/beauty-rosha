@@ -1,13 +1,13 @@
 // lib/widgets/cart/card_banner.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../core/app_colors.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/auth_provider.dart';
-import '../qr_popup.dart';
-import '../../screens/auth/login_screen.dart';
-import '../../screens/main_shell.dart';
-import '../../core/price_formatter.dart';
 
 class CardBanner extends StatelessWidget {
   const CardBanner({super.key});
@@ -146,12 +146,6 @@ class CardBanner extends StatelessWidget {
 }
 
 class _CardBannerData {
-  final bool hasCard;
-  final String? cardStatus;
-  final double cardDiscount;
-  final double totalOldPrice;
-  final int checkedCount;
-
   const _CardBannerData({
     required this.hasCard,
     required this.cardStatus,
@@ -159,6 +153,11 @@ class _CardBannerData {
     required this.totalOldPrice,
     required this.checkedCount,
   });
+  final bool hasCard;
+  final String? cardStatus;
+  final double cardDiscount;
+  final double totalOldPrice;
+  final int checkedCount;
 
   @override
   bool operator ==(Object other) =>

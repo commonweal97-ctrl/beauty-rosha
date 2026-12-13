@@ -6,15 +6,28 @@
 // Данные — SearchProvider (products, total, hasMore, isLoading).
 // Пагинация — ScrollController + SearchProvider.loadMore().
 
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/app_colors.dart';
-import '../providers/search_provider.dart';
-import 'product_card.dart';
-import '../core/adaptive_grid.dart';
-
 class SearchResults extends StatefulWidget {
+  const SearchResults({
+    required this.onPriceTap,
+    required this.onBrandTap,
+    required this.onStockTap,
+    required this.onColorTap,
+    required this.onResetTap,
+    super.key,
+    this.scrollController,
+    this.hasPrice = false,
+    this.hasBrand = false,
+    this.hasStock = false,
+    this.hasColor = false,
+    this.hasAnyFilter = false,
+  });
   final ScrollController? scrollController;
   final VoidCallback onPriceTap;
   final VoidCallback onBrandTap;
@@ -26,21 +39,6 @@ class SearchResults extends StatefulWidget {
   final bool hasStock;
   final bool hasColor;
   final bool hasAnyFilter;
-
-  const SearchResults({
-    super.key,
-    this.scrollController,
-    required this.onPriceTap,
-    required this.onBrandTap,
-    required this.onStockTap,
-    required this.onColorTap,
-    required this.onResetTap,
-    this.hasPrice = false,
-    this.hasBrand = false,
-    this.hasStock = false,
-    this.hasColor = false,
-    this.hasAnyFilter = false,
-  });
 
   @override
   State<SearchResults> createState() => _SearchResultsState();
@@ -234,12 +232,7 @@ class _SearchResultsState extends State<SearchResults> {
           ),
         ),
         SliverGrid(
-          gridDelegate: const AdaptiveProductGridDelegate(
-            crossAxisCount: 2,
-            crossAxisSpacing: 1,
-            mainAxisSpacing: 1,
-            contentHeight: 90,
-          ),
+          gridDelegate: const AdaptiveProductGridDelegate(),
           delegate: SliverChildBuilderDelegate((ctx, index) {
             if (index >= search.products.length) {
               return const ProductCardSkeleton();

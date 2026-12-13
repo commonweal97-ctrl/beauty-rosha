@@ -1,29 +1,29 @@
 // lib/screens/checkout/payment_webview_screen.dart
-import 'dart:collection';
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
+
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/widgets/common/cancel_payment_dialog.dart';
+import 'package:beauty_rosha/widgets/network_error_banner.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import '../../widgets/network_error_banner.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/common/cancel_payment_dialog.dart';
-import '../../config/api_config.dart';
 
 class PaymentWebViewScreen extends StatefulWidget {
+  const PaymentWebViewScreen({
+    required this.paymentUrl,
+    required this.orderId,
+    super.key,
+    this.authToken,
+    this.baseUrl = ApiConfig.baseUrl,
+  });
   final String paymentUrl;
   final int orderId;
   final String? authToken;
   final String baseUrl;
-
-  const PaymentWebViewScreen({
-    super.key,
-    required this.paymentUrl,
-    required this.orderId,
-    this.authToken,
-    this.baseUrl = ApiConfig.baseUrl,
-  });
 
   @override
   State<PaymentWebViewScreen> createState() => _PaymentWebViewScreenState();
@@ -369,7 +369,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
           CancelPaymentDialog(isWaitingForBank: _waitingForBankReturn),
     ).then((result) async {
       if (!mounted || _disposed) return;
-      if (result == true) {
+      if (result ?? false) {
         _stopStatusCheck();
         final alreadyPaid = await _verifyPaidBeforeExit();
         if (!mounted || _disposed) return;
@@ -424,7 +424,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                       color: context.colors.brand,
                       strokeWidth: 3,
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     Text(
                       'Открываем страницу оплаты...',
                       style: TextStyle(
@@ -433,7 +433,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                         color: context.colors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       'Если окно не открылось, нажмите кнопку ниже',
                       style: TextStyle(
@@ -441,7 +441,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                         color: context.colors.textMuted,
                       ),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     ElevatedButton(
                       onPressed: _openInSafari,
                       style: ElevatedButton.styleFrom(
@@ -485,13 +485,9 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                   ),
                 ]),
                 initialSettings: InAppWebViewSettings(
-                  javaScriptEnabled: true,
                   useShouldOverrideUrlLoading: true,
                   useOnDownloadStart: true,
                   supportZoom: false,
-                  transparentBackground: false,
-                  useHybridComposition: true,
-                  javaScriptCanOpenWindowsAutomatically: false,
                   mediaPlaybackRequiresUserGesture: false,
                   allowsInlineMediaPlayback: true,
                 ),
@@ -543,7 +539,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                   final url = navigationAction.request.url?.toString() ?? '';
                   _checkPaymentSuccess(url);
                   if (_isBankDeepLink(url) && !_isOpeningBankApp) {
-                    _openExternalApp(url);
+                    unawaited(_openExternalApp(url));
                     return NavigationActionPolicy.CANCEL;
                   }
                   return NavigationActionPolicy.ALLOW;

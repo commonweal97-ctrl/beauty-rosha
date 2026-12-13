@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' as rive;
 
 class CatWidget extends StatefulWidget {
+  const CatWidget({super.key, this.size = 200, this.onTap});
+
   /// Rive (нативная FFI) не работает в unit-тестах — тесты ставят false.
   static bool riveEnabled = true;
   final double size;
   final VoidCallback? onTap;
-
-  const CatWidget({super.key, this.size = 200, this.onTap});
 
   @override
   State<CatWidget> createState() => _CatWidgetState();
@@ -36,7 +36,7 @@ class _CatWidgetState extends State<CatWidget> {
         return;
       }
       final controller = rive.RiveWidgetController(file);
-      final vmi = controller.dataBind(rive.AutoBind());
+      final vmi = controller.dataBind(const rive.AutoBind());
       if (mounted) {
         setState(() {
           _controller = controller;
@@ -92,7 +92,7 @@ class _CatWidgetState extends State<CatWidget> {
       child: SizedBox(
         width: widget.size,
         height: widget.size,
-        child: rive.RiveWidget(controller: _controller!, fit: rive.Fit.contain),
+        child: rive.RiveWidget(controller: _controller!),
       ),
     );
   }

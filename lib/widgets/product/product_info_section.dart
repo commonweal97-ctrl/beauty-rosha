@@ -1,11 +1,21 @@
 // lib/widgets/product/product_info_section.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/widgets/product/product_delivery_estimate.dart';
 import 'package:flutter/material.dart';
-import '../../models/product_detail.dart';
-import 'product_delivery_estimate.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
 
 class ProductInfoSection extends StatefulWidget {
+  const ProductInfoSection({
+    required this.product,
+    required this.onAboutTap,
+    super.key,
+    this.onBrandTap,
+    this.reviewPhotos = const [],
+    this.onReviewsTap,
+    this.onQuestionsTap,
+    this.delivery,
+  });
   final ProductDetail product;
   final VoidCallback onAboutTap;
   final VoidCallback? onBrandTap;
@@ -13,17 +23,6 @@ class ProductInfoSection extends StatefulWidget {
   final VoidCallback? onReviewsTap;
   final VoidCallback? onQuestionsTap;
   final DeliveryEstimate? delivery;
-
-  const ProductInfoSection({
-    super.key,
-    required this.product,
-    required this.onAboutTap,
-    this.onBrandTap,
-    this.reviewPhotos = const [],
-    this.onReviewsTap,
-    this.onQuestionsTap,
-    this.delivery,
-  });
 
   @override
   State<ProductInfoSection> createState() => _ProductInfoSectionState();
@@ -87,7 +86,7 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
                                 color: context.colors.warning,
                                 size: 28,
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
                                 product.averageRating > 0
                                     ? product.averageRating.toStringAsFixed(1)
@@ -203,7 +202,7 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
                             ),
                           ),
                         ),
-                        SizedBox(width: 6),
+                        const SizedBox(width: 6),
                         Text(
                           '${product.questionCount}',
                           style: TextStyle(
@@ -214,7 +213,7 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       _pluralQuestions(product.questionCount),
                       style: TextStyle(
@@ -280,8 +279,11 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
                 GestureDetector(
                   onTap: onBrandTap,
                   child: Container(
-                    margin: EdgeInsets.only(bottom: 8),
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: context.colors.border,
                       borderRadius: BorderRadius.circular(20),
@@ -307,21 +309,21 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
               ),
               if (product.description != null &&
                   product.description!.isNotEmpty) ...[
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text(
                   product.description!
-                              .replaceAll(RegExp(r'<[^>]+>'), '')
+                              .replaceAll(RegExp('<[^>]+>'), '')
                               .length >
                           120
-                      ? '${product.description!.replaceAll(RegExp(r'<[^>]+>'), '').substring(0, 120)}...'
-                      : product.description!.replaceAll(RegExp(r'<[^>]+>'), ''),
+                      ? '${product.description!.replaceAll(RegExp('<[^>]+>'), '').substring(0, 120)}...'
+                      : product.description!.replaceAll(RegExp('<[^>]+>'), ''),
                   style: TextStyle(
                     fontSize: 14,
                     color: context.colors.textSecondary,
                     height: 1.5,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 GestureDetector(
                   onTap: onAboutTap,
                   child: Text(

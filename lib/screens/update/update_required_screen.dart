@@ -1,14 +1,14 @@
 // lib/screens/update/update_required_screen.dart
 import 'dart:io' show Platform;
+
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/services.dart';
-import '../../core/app_colors.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class UpdateRequiredScreen extends StatefulWidget {
-  final VoidCallback? onDismiss;
-
   const UpdateRequiredScreen({super.key, this.onDismiss});
+  final VoidCallback? onDismiss;
 
   @override
   State<UpdateRequiredScreen> createState() => _UpdateRequiredScreenState();
@@ -31,13 +31,13 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
 
   String get _storeUrl {
     if (Platform.isIOS) return _appStoreUrl;
-    if (_isRuStore == true) return _ruStoreUrl;
+    if (_isRuStore ?? false) return _ruStoreUrl;
     return _googlePlayUrl;
   }
 
   String get _storeName {
     if (Platform.isIOS) return 'App Store';
-    if (_isRuStore == true) return 'RuStore';
+    if (_isRuStore ?? false) return 'RuStore';
     return 'Google Play';
   }
 
@@ -136,7 +136,10 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [context.colors.textPrimary, Color(0xFF2D2D2D)],
+                        colors: [
+                          context.colors.textPrimary,
+                          const Color(0xFF2D2D2D),
+                        ],
                       ),
                     ),
                   );
@@ -218,7 +221,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                               ),
                             ),
 
-                            SizedBox(height: 24),
+                            const SizedBox(height: 24),
 
                             SizedBox(
                               width: double.infinity,
@@ -258,7 +261,6 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                                       color: Colors.white.withValues(
                                         alpha: 0.3,
                                       ),
-                                      width: 1,
                                     ),
                                   ),
                                 ),

@@ -1,25 +1,23 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/offline_purchase_detail_screen.dart
 import 'dart:convert';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/store_service.dart';
+import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import '../../widgets/image_loader.dart';
-import '../../widgets/common/support_icon_with_badge.dart';
-import 'support_screen.dart';
-import '../main_shell.dart';
-import '../product/product_detail_screen.dart';
-import '../../core/app_colors.dart';
-import '../../services/store_service.dart';
-import '../../core/price_formatter.dart';
-
 class OfflinePurchaseDetailScreen extends StatefulWidget {
+  const OfflinePurchaseDetailScreen({required this.purchaseId, super.key});
   final int purchaseId;
-
-  const OfflinePurchaseDetailScreen({super.key, required this.purchaseId});
 
   @override
   State<OfflinePurchaseDetailScreen> createState() =>
@@ -87,11 +85,11 @@ class _OfflinePurchaseDetailScreenState
   }
 
   double _parseDouble(dynamic value) {
-    if (value == null) return 0.0;
+    if (value == null) return 0;
     if (value is double) return value;
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
-    return 0.0;
+    return 0;
   }
 
   String _formatDate(String dateStr) {
@@ -195,13 +193,13 @@ class _OfflinePurchaseDetailScreenState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Container(
                           width: double.infinity,
                           color: context.colors.surface,
-                          padding: EdgeInsets.fromLTRB(0, 20, 0, 0),
+                          padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
                           child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -213,7 +211,7 @@ class _OfflinePurchaseDetailScreenState
                                     color: context.colors.textPrimary,
                                   ),
                                 ),
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Text(
                                   shopAddress,
                                   style: TextStyle(
@@ -221,23 +219,23 @@ class _OfflinePurchaseDetailScreenState
                                     color: context.colors.textMuted,
                                   ),
                                 ),
-                                SizedBox(height: 12),
+                                const SizedBox(height: 12),
                                 Container(
                                   width: double.infinity,
-                                  padding: EdgeInsets.all(14),
+                                  padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
                                     color: context.colors.surfaceAlt,
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Column(
                                     children: [
-                                      _InfoRow(
+                                      const _InfoRow(
                                         label: 'График',
                                         value:
                                             'Будни: 10:00–19:00\n'
                                             'Выходные: 10:00–18:00',
                                       ),
-                                      SizedBox(height: 10),
+                                      const SizedBox(height: 10),
                                       GestureDetector(
                                         onTap: () => _callPhone('+79208447732'),
                                         child: Row(
@@ -259,7 +257,7 @@ class _OfflinePurchaseDetailScreenState
                                                   size: 16,
                                                   color: context.colors.brand,
                                                 ),
-                                                SizedBox(width: 6),
+                                                const SizedBox(width: 6),
                                                 Text(
                                                   '+7 (920) 844-77-32',
                                                   style: TextStyle(
@@ -281,7 +279,7 @@ class _OfflinePurchaseDetailScreenState
                             ),
                           ),
                         ),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
                         Container(
                           width: double.infinity,
                           color: context.colors.surface,
@@ -289,7 +287,12 @@ class _OfflinePurchaseDetailScreenState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Padding(
-                                padding: EdgeInsets.fromLTRB(12, 20, 12, 8),
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  20,
+                                  12,
+                                  8,
+                                ),
                                 child: Text(
                                   'Товары',
                                   style: TextStyle(
@@ -314,7 +317,12 @@ class _OfflinePurchaseDetailScreenState
                                 );
                                 final slug = asString(item['slug']) ?? '';
                                 return Container(
-                                  padding: EdgeInsets.fromLTRB(12, 14, 12, 14),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    12,
+                                    14,
+                                    12,
+                                    14,
+                                  ),
                                   decoration: BoxDecoration(
                                     border: Border(
                                       top: BorderSide(
@@ -343,7 +351,7 @@ class _OfflinePurchaseDetailScreenState
                                             borderRadius: 10,
                                           ),
                                         ),
-                                      SizedBox(width: 14),
+                                      const SizedBox(width: 14),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -358,14 +366,14 @@ class _OfflinePurchaseDetailScreenState
                                                     context.colors.textPrimary,
                                               ),
                                             ),
-                                            SizedBox(height: 6),
+                                            const SizedBox(height: 6),
                                             context.formatPrice(
                                               itemTotal,
                                               fontSize: 16,
                                               fontWeight: FontWeight.w700,
                                               color: context.colors.brand,
                                             ),
-                                            SizedBox(height: 4),
+                                            const SizedBox(height: 4),
                                             Text(
                                               '${item['quantity']} шт.',
                                               style: TextStyle(
@@ -387,7 +395,7 @@ class _OfflinePurchaseDetailScreenState
                         Container(
                           width: double.infinity,
                           color: context.colors.surface,
-                          padding: EdgeInsets.fromLTRB(12, 20, 12, 24),
+                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
                           child: Column(
                             children: [
                               Row(
@@ -403,19 +411,18 @@ class _OfflinePurchaseDetailScreenState
                                   ),
                                   context.formatPrice(
                                     total,
-                                    fontSize: 14,
                                     color: context.colors.textPrimary,
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 8),
-                              Divider(),
-                              SizedBox(height: 8),
+                              const SizedBox(height: 8),
+                              const Divider(),
+                              const SizedBox(height: 8),
                               Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
+                                  const Text(
                                     'Итого',
                                     style: TextStyle(
                                       fontSize: 22,
@@ -475,13 +482,13 @@ class _OfflinePurchaseDetailScreenState
 
   Widget _buildHeader(double topPadding, String title, String subtitle) {
     return ClipRRect(
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
       child: Container(
         padding: EdgeInsets.only(top: topPadding, bottom: 4),
         color: context.colors.surface,
         child: Row(
           children: [
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             IconButton(
               icon: Icon(
                 Icons.arrow_back,
@@ -490,7 +497,7 @@ class _OfflinePurchaseDetailScreenState
               ),
               onPressed: () => Navigator.pop(context),
               padding: EdgeInsets.zero,
-              constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
             ),
             Expanded(
               child: Column(
@@ -517,9 +524,10 @@ class _OfflinePurchaseDetailScreenState
               ),
             ),
             Padding(
-              padding: EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.only(right: 8),
               child: GestureDetector(
-                onTap: () => MainShell.push<void>(context, SupportScreen()),
+                onTap: () =>
+                    MainShell.push<void>(context, const SupportScreen()),
                 child: Container(
                   width: 44,
                   height: 44,
@@ -529,7 +537,6 @@ class _OfflinePurchaseDetailScreenState
                   ),
                   child: Center(
                     child: SupportIconWithBadge(
-                      size: 22,
                       color: context.colors.textPrimary,
                       padding: 0,
                     ),
@@ -553,10 +560,9 @@ class _OfflinePurchaseDetailScreenState
 }
 
 class _InfoRow extends StatelessWidget {
+  const _InfoRow({required this.label, required this.value});
   final String label;
   final String value;
-
-  const _InfoRow({required this.label, required this.value});
 
   @override
   Widget build(BuildContext context) {
@@ -568,7 +574,7 @@ class _InfoRow extends StatelessWidget {
           label,
           style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
         ),
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
         Flexible(
           child: Text(
             value,

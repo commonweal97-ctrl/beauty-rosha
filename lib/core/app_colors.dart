@@ -3,6 +3,22 @@ import 'package:flutter/material.dart';
 /// Единая палитра приложения.
 /// Использование: context.colors.brand
 class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.brand,
+    required this.brandLight,
+    required this.brandDark,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.textDisabled,
+    required this.background,
+    required this.surface,
+    required this.surfaceAlt,
+    required this.border,
+    required this.success,
+    required this.error,
+    required this.warning,
+  });
   // Бренд
   final Color brand;
   final Color brandLight;
@@ -24,23 +40,6 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color success;
   final Color error;
   final Color warning;
-
-  const AppColors({
-    required this.brand,
-    required this.brandLight,
-    required this.brandDark,
-    required this.textPrimary,
-    required this.textSecondary,
-    required this.textMuted,
-    required this.textDisabled,
-    required this.background,
-    required this.surface,
-    required this.surfaceAlt,
-    required this.border,
-    required this.success,
-    required this.error,
-    required this.warning,
-  });
 
   static const light = AppColors(
     brand: Color(0xFFDD1847),

@@ -1,10 +1,9 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 // lib/widgets/bonus_history_popup.dart
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
-import '../core/app_colors.dart';
 
 // ========================================================================
 // BONUS HISTORY POPUP
@@ -126,13 +125,13 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
         color: context.colors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         children: [
           // Drag handle
           Padding(
-            padding: EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 12),
             child: Container(
               width: 36,
               height: 4,
@@ -145,7 +144,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
 
           // Header
           Padding(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 12),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: Row(
               children: [
                 Expanded(
@@ -168,8 +167,8 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                       color: context.colors.textMuted,
                     ),
                   ),
-                SizedBox(width: 8),
-                SizedBox(width: 36),
+                const SizedBox(width: 8),
+                const SizedBox(width: 36),
               ],
             ),
           ),
@@ -188,8 +187,8 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
 
   Widget _buildExpiringSection() {
     return Container(
-      margin: EdgeInsets.fromLTRB(16, 0, 16, 12),
-      padding: EdgeInsets.all(12),
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: context.colors.brandLight,
         borderRadius: BorderRadius.circular(16),
@@ -205,7 +204,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                 size: 16,
                 color: context.colors.brand,
               ),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               Text(
                 'Сгорят скоро',
                 style: TextStyle(
@@ -249,7 +248,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 4,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -268,7 +267,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                   color: context.colors.textPrimary,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
                 daysLeft <= 1 ? 'Сгорят завтра' : 'Сгорят $formattedDate',
                 style: TextStyle(
@@ -309,7 +308,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                 color: context.colors.brand,
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               'Пока нет операций',
               style: TextStyle(
@@ -318,7 +317,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                 color: context.colors.textPrimary,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
               'Совершайте покупки и получайте бонусы',
               style: TextStyle(fontSize: 13, color: context.colors.textMuted),
@@ -329,13 +328,13 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
     }
 
     return ListView.builder(
-      padding: EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       itemCount: _history.length + (_hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= _history.length) {
           WidgetsBinding.instance.addPostFrameCallback((_) => _loadHistory());
           return Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Center(
               child: SizedBox(
                 width: 20,
@@ -383,7 +382,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
             ),
             child: Icon(icon, size: 20, color: iconColor),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -398,7 +397,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
                   formattedDate,
                   style: TextStyle(
@@ -410,7 +409,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
               ],
             ),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
@@ -439,7 +438,8 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   }
 
   String _pluralize(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'операция';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'операции';

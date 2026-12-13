@@ -1,20 +1,19 @@
 // lib/widgets/bottom_nav.dart
 import 'dart:ui';
 
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
 
 class BottomNav extends StatefulWidget {
+  const BottomNav({
+    required this.currentIndex,
+    required this.onTap,
+    super.key,
+    this.cartCount = 0,
+  });
   final int currentIndex;
   final void Function(int) onTap;
   final int cartCount;
-
-  const BottomNav({
-    super.key,
-    required this.currentIndex,
-    required this.onTap,
-    this.cartCount = 0,
-  });
 
   @override
   State<BottomNav> createState() => _BottomNavState();
@@ -56,7 +55,6 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
       margin: EdgeInsets.only(
         left: 16,
         right: 16,
-        top: 0,
         bottom: isAndroid ? (bottomPadding > 0 ? bottomPadding : 8) : 8,
       ),
       decoration: BoxDecoration(
@@ -74,10 +72,7 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
             offset: const Offset(0, 1),
           ),
         ],
-        border: Border.all(
-          color: context.colors.border.withValues(alpha: 0.8),
-          width: 1,
-        ),
+        border: Border.all(color: context.colors.border.withValues(alpha: 0.8)),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -267,9 +262,9 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
                       ),
                   ],
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 AnimatedDefaultTextStyle(
-                  duration: Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 200),
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
@@ -294,14 +289,14 @@ class _BottomNavState extends State<BottomNav> with TickerProviderStateMixin {
 // ========== ICON PAINTERS ==========
 
 class _HomeIconPainter extends CustomPainter {
+  _HomeIconPainter({
+    required this.activeColor,
+    required this.inactiveColor,
+    this.isActive = false,
+  });
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _HomeIconPainter({
-    this.isActive = false,
-    required this.activeColor,
-    required this.inactiveColor,
-  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -333,14 +328,14 @@ class _HomeIconPainter extends CustomPainter {
 }
 
 class _MenuIconPainter extends CustomPainter {
+  _MenuIconPainter({
+    required this.activeColor,
+    required this.inactiveColor,
+    this.isActive = false,
+  });
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _MenuIconPainter({
-    this.isActive = false,
-    required this.activeColor,
-    required this.inactiveColor,
-  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -360,14 +355,14 @@ class _MenuIconPainter extends CustomPainter {
 }
 
 class _CartIconPainter extends CustomPainter {
+  _CartIconPainter({
+    required this.activeColor,
+    required this.inactiveColor,
+    this.isActive = false,
+  });
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _CartIconPainter({
-    this.isActive = false,
-    required this.activeColor,
-    required this.inactiveColor,
-  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -397,14 +392,14 @@ class _CartIconPainter extends CustomPainter {
 }
 
 class _ProfileIconPainter extends CustomPainter {
+  _ProfileIconPainter({
+    required this.activeColor,
+    required this.inactiveColor,
+    this.isActive = false,
+  });
   final bool isActive;
   final Color activeColor;
   final Color inactiveColor;
-  _ProfileIconPainter({
-    this.isActive = false,
-    required this.activeColor,
-    required this.inactiveColor,
-  });
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()

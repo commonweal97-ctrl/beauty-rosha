@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:app_links/app_links.dart';
 
-import '../core/app_logger.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 
 /// Сервис для получения deep links от ОС.
 ///

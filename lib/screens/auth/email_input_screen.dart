@@ -1,20 +1,18 @@
 // lib/screens/auth/email_input_screen.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/screens/auth/otp_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import 'otp_screen.dart';
-import '../../core/app_colors.dart';
-
 class EmailInputScreen extends StatefulWidget {
-  final int userId;
-  final String phone;
-
   const EmailInputScreen({
-    super.key,
     required this.userId,
     required this.phone,
+    super.key,
   });
+  final int userId;
+  final String phone;
 
   @override
   State<EmailInputScreen> createState() => _EmailInputScreenState();
@@ -94,7 +92,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
             Expanded(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 28),
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -111,7 +109,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           color: context.colors.brand,
                         ),
                       ),
-                      SizedBox(height: 28),
+                      const SizedBox(height: 28),
                       Text(
                         'Укажите email',
                         style: TextStyle(
@@ -143,14 +141,14 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           border: Border.all(
                             color: _error != null
                                 ? Colors.red.withValues(alpha: 0.5)
-                                : Color(0xFFEEEEEE),
+                                : const Color(0xFFEEEEEE),
                           ),
                         ),
                         child: TextField(
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           autofocus: true,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w600,
                           ),
@@ -162,7 +160,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                               color: context.colors.textDisabled,
                             ),
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 17,
                             ),
@@ -173,13 +171,16 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                       ),
                       if (_error != null)
                         Padding(
-                          padding: EdgeInsets.only(top: 8),
+                          padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             _error!,
-                            style: TextStyle(color: Colors.red, fontSize: 13),
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
-                      SizedBox(height: 28),
+                      const SizedBox(height: 28),
                       SizedBox(
                         width: double.infinity,
                         height: 54,

@@ -1,10 +1,9 @@
 // lib/services/flutter_error_service.dart
 import 'dart:convert';
 
+import 'package:beauty_rosha/config/api_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
-import '../config/api_config.dart';
 
 /// Отправка Flutter-ошибок на сервер (таблица js_errors, platform='flutter').
 /// Видны в /admin/health рядом с JS-ошибками.

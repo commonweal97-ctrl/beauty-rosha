@@ -1,12 +1,11 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/providers/cart_recommendation_provider.dart
 import 'dart:math';
 
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../models/product.dart';
-import '../services/api_service.dart';
 
 class CartRecommendationProvider extends ChangeNotifier {
   static const _logTag = 'CartRecommendationProvider';

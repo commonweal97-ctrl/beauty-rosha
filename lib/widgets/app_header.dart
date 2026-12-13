@@ -1,31 +1,30 @@
 // lib/widgets/app_header.dart
+import 'dart:async';
 import 'dart:ui';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
+import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/auth_provider.dart';
-import '../providers/bonus_provider.dart';
-import '../providers/city_provider.dart';
-import '../providers/notification_provider.dart';
-import '../screens/auth/login_screen.dart';
-import '../screens/catalog/catalog_screen.dart';
-import '../providers/search_provider.dart';
-import '../providers/catalog_provider.dart';
-import '../screens/main_shell.dart';
-import '../screens/notifications/notifications_screen.dart';
-import '../services/api_service.dart';
-import 'bonus_history_popup.dart';
-import 'city_picker.dart';
-import '../core/app_colors.dart';
-import 'bonus_logo_icon.dart';
-
 class AppHeader extends StatefulWidget {
-  final double scrollOffset;
-
   const AppHeader({super.key, this.scrollOffset = 0, this.cityKey});
+  final double scrollOffset;
 
   /// Внешний ключ на блок города — если нужен для spotlight (CityHintAnimation).
   /// Если null — используется локальный (внутренний) ключ.
@@ -166,7 +165,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           // Ozon-fix: плавное появление (снизу вверх + fade, как WB).
-          const begin = Offset(0.0, 0.05);
+          const begin = Offset(0, 0.05);
           const end = Offset.zero;
           const curve = Curves.easeOutCubic;
           final tween = Tween(
@@ -174,13 +173,14 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
             end: end,
           ).chain(CurveTween(curve: curve));
           final offsetAnimation = animation.drive(tween);
-          final fadeAnimation = animation.drive(Tween(begin: 0.0, end: 1.0));
+          final fadeAnimation = animation.drive(
+            Tween<double>(begin: 0, end: 1),
+          );
           return SlideTransition(
             position: offsetAnimation,
             child: FadeTransition(opacity: fadeAnimation, child: child),
           );
         },
-        transitionDuration: const Duration(milliseconds: 300),
       ),
     );
   }
@@ -190,7 +190,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
 
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
+      unawaited(MainShell.push<void>(context, const LoginScreen()));
       return;
     }
 
@@ -200,9 +200,8 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
       PageRouteBuilder<void>(
         pageBuilder: (_, _, _) => const NotificationsScreen(),
         transitionDuration: const Duration(milliseconds: 350),
-        reverseTransitionDuration: const Duration(milliseconds: 300),
         transitionsBuilder: (_, animation, _, child) {
-          const begin = Offset(1.0, 0.0);
+          const begin = Offset(1, 0);
           const end = Offset.zero;
           const curve = Curves.easeOutCubic;
 
@@ -277,7 +276,6 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                   context.colors.border,
                   p,
                 )!,
-                width: 1,
               ),
               boxShadow: [
                 BoxShadow(
@@ -292,7 +290,6 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
               ],
             ),
             child: SafeArea(
-              top: true,
               bottom: false,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -370,7 +367,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                             ? Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  BonusLogoIcon(size: 20),
+                                                  const BonusLogoIcon(),
                                                   const SizedBox(width: 5),
                                                   Flexible(
                                                     child: Text(
@@ -454,7 +451,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                               width: 16,
                                               height: 16,
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFFF3B30),
+                                                color: const Color(0xFFFF3B30),
                                                 shape: BoxShape.circle,
                                                 border: Border.all(
                                                   color: Color.lerp(
@@ -499,10 +496,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                         decoration: BoxDecoration(
                           color: context.colors.surface,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: context.colors.border,
-                            width: 1,
-                          ),
+                          border: Border.all(color: context.colors.border),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.06),
@@ -513,7 +507,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                         ),
                         child: Row(
                           children: [
-                            SizedBox(width: 16),
+                            const SizedBox(width: 16),
                             SvgPicture.asset(
                               'assets/icons/search.svg',
                               width: 28,
@@ -527,7 +521,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                                 BlendMode.srcIn,
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Text(
                               'Поиск товаров',
                               style: TextStyle(

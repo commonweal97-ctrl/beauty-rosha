@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_colors.dart';
-import '../../services/api_service.dart';
-import '../../core/app_logger.dart';
-import '../../config/api_config.dart';
 
 /// Экран входа через сайт (web-auth).
 ///
@@ -236,8 +235,6 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
     return InAppWebView(
       initialUrlRequest: URLRequest(url: WebUri(_confirmUrl!)),
       initialSettings: InAppWebViewSettings(
-        javaScriptEnabled: true,
-        domStorageEnabled: true,
         useShouldOverrideUrlLoading: true,
         mediaPlaybackRequiresUserGesture: false,
         transparentBackground: true,

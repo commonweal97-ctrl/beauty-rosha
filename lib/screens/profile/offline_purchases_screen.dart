@@ -1,15 +1,14 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/offline_purchases_screen.dart
 import 'dart:convert';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/screens/profile/offline_purchase_detail_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
-
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import '../../widgets/image_loader.dart';
-import 'offline_purchase_detail_screen.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
 
 class OfflinePurchasesScreen extends StatefulWidget {
   const OfflinePurchasesScreen({super.key});
@@ -166,11 +165,11 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
   }
 
   double _parseDouble(dynamic value) {
-    if (value == null) return 0.0;
+    if (value == null) return 0;
     if (value is double) return value;
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
-    return 0.0;
+    return 0;
   }
 
   String _pluralItems(int n) {
@@ -196,7 +195,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
       'Ноябрь',
       'Декабрь',
     ];
-    final Map<String, List<Map<String, dynamic>>> grouped = {};
+    final grouped = <String, List<Map<String, dynamic>>>{};
 
     for (final purchase in purchases) {
       final dateStr = asString(purchase['purchase_date']) ?? '';
@@ -243,15 +242,15 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                         : _purchases.isEmpty
                         ? Center(
                             child: ListView(
-                              physics: AlwaysScrollableScrollPhysics(),
+                              physics: const AlwaysScrollableScrollPhysics(),
                               children: [
-                                SizedBox(height: 200),
-                                Text(
+                                const SizedBox(height: 200),
+                                const Text(
                                   '🛒',
                                   style: TextStyle(fontSize: 48),
                                   textAlign: TextAlign.center,
                                 ),
-                                SizedBox(height: 8),
+                                const SizedBox(height: 8),
                                 Text(
                                   'У вас пока нет офлайн покупок',
                                   style: TextStyle(
@@ -260,7 +259,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
-                                SizedBox(height: 4),
+                                const SizedBox(height: 4),
                                 Text(
                                   'Покупки в магазине появятся здесь',
                                   style: TextStyle(
@@ -292,13 +291,15 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
                 child: Row(
                   children: [
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     IconButton(
                       icon: Icon(
                         Icons.arrow_back,
@@ -307,7 +308,10 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
                     ),
                     Expanded(
                       child: Text(
@@ -331,10 +335,10 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
             right: 20,
             child: AnimatedOpacity(
               opacity: _showScrollToTop ? 1.0 : 0.0,
-              duration: Duration(milliseconds: 200),
+              duration: const Duration(milliseconds: 200),
               child: AnimatedSlide(
-                offset: _showScrollToTop ? Offset.zero : Offset(0, 0.5),
-                duration: Duration(milliseconds: 200),
+                offset: _showScrollToTop ? Offset.zero : const Offset(0, 0.5),
+                duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
                 child: GestureDetector(
                   onTap: _scrollToTop,
@@ -372,7 +376,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 8, bottom: 8, left: 4),
+          padding: const EdgeInsets.only(top: 8, bottom: 8, left: 4),
           child: Text(
             group.header,
             style: TextStyle(
@@ -403,8 +407,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
               );
             },
             child: Container(
-              margin: EdgeInsets.only(bottom: 8),
-              padding: EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: context.colors.surface,
                 borderRadius: BorderRadius.circular(16),
@@ -424,7 +428,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                       size: 24,
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,7 +442,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           '$formattedDate · $itemCount ${_pluralItems(itemCount)}',
                           style: TextStyle(
@@ -494,7 +498,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                         }).toList(),
                       ),
                     ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -504,7 +508,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                         fontSize: 16,
                         color: context.colors.brand,
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         shopName,
                         style: TextStyle(
@@ -529,8 +533,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     for (final item in items) {
       final img =
           asString(item['main_image_card']) ?? asString(item['main_image']);
-      if (img != null && img.toString().isNotEmpty && images.length < 2) {
-        images.add(img.toString().replaceAll('main.webp', 'main_card.webp'));
+      if (img != null && img.isNotEmpty && images.length < 2) {
+        images.add(img.replaceAll('main.webp', 'main_card.webp'));
       }
     }
     return images;
@@ -549,8 +553,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
 }
 
 class _GroupedPurchases {
+  const _GroupedPurchases({required this.header, required this.purchases});
   final String header;
   final List<Map<String, dynamic>> purchases;
-
-  const _GroupedPurchases({required this.header, required this.purchases});
 }

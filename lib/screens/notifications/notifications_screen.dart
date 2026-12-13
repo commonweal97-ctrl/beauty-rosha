@@ -1,25 +1,24 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/notifications/notifications_screen.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/support_ticket.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/order_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/profile_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_chat_screen.dart';
+import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/services/notification_service.dart';
+import 'package:beauty_rosha/services/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_logger.dart';
-import '../../models/support_ticket.dart';
-import '../../providers/catalog_provider.dart';
-import '../../providers/notification_provider.dart';
-import '../../services/notification_service.dart';
-import '../../services/push_service.dart';
-import '../catalog/catalog_screen.dart';
-import '../main_shell.dart';
-import '../product/product_detail_screen.dart';
-import '../profile/order_detail_screen.dart';
-import '../profile/profile_screen.dart';
-import '../profile/support_chat_screen.dart';
-import '../profile/support_screen.dart';
-import '../../core/app_colors.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -98,7 +97,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     _page = 1;
     _hasMore = true;
     await _loadNotifications();
-    _notificationService.clearBadge();
+    unawaited(_notificationService.clearBadge());
   }
 
   Future<void> _loadNotifications() async {
@@ -303,13 +302,13 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         notificationId,
       );
       if (!success && mounted) {
-        _refreshNotifications();
+        unawaited(_refreshNotifications());
         _showErrorSnackbar('Не удалось удалить уведомление');
       }
     } catch (e) {
       AppLogger.warning(_logTag, 'confirmDelete failed', e);
       if (mounted) {
-        _refreshNotifications();
+        unawaited(_refreshNotifications());
         _showErrorSnackbar('Не удалось удалить уведомление');
       }
     }
@@ -402,7 +401,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                 left: 0,
                 right: 0,
                 child: ClipRRect(
-                  borderRadius: BorderRadius.vertical(
+                  borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(20),
                   ),
                   child: Container(
@@ -410,7 +409,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                     color: context.colors.surface,
                     child: Row(
                       children: [
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         IconButton(
                           icon: Icon(
                             Icons.arrow_forward_ios,
@@ -419,7 +418,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                           ),
                           onPressed: () => Navigator.pop(context),
                           padding: EdgeInsets.zero,
-                          constraints: BoxConstraints(
+                          constraints: const BoxConstraints(
                             minWidth: 40,
                             minHeight: 40,
                           ),
@@ -435,7 +434,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                             ),
                           ),
                         ),
-                        SizedBox(width: 48),
+                        const SizedBox(width: 48),
                       ],
                     ),
                   ),
@@ -474,7 +473,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                 color: context.colors.textMuted,
               ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Text(
               'Уведомлений пока нет',
               style: TextStyle(
@@ -483,7 +482,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                 fontWeight: FontWeight.w500,
               ),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'Здесь будут появляться уведомления\n'
               'о заказах, акциях и новостях',
@@ -510,7 +509,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           if (index >= _notifications.length) {
             return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: CircularProgressIndicator(color: context.colors.brand),
               ),
             );
@@ -529,15 +528,15 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     final title = asString(notification['title']) ?? '';
     final message = asString(notification['message']) ?? '';
     final type = asString(notification['type']) ?? 'system';
-    final hasLink = (notification['link'] as String?)?.isNotEmpty == true;
+    final hasLink = (notification['link'] as String?)?.isNotEmpty ?? false;
 
     return AnimatedContainer(
-      duration: Duration(milliseconds: 300),
-      margin: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      padding: EdgeInsets.fromLTRB(16, 20, 12, 20),
+      duration: const Duration(milliseconds: 300),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      padding: const EdgeInsets.fromLTRB(16, 20, 12, 20),
       decoration: BoxDecoration(
         color: isDeleting
-            ? Color(0xFFFFF5F5)
+            ? const Color(0xFFFFF5F5)
             : (isUnread ? context.colors.brandLight : context.colors.surface),
         borderRadius: BorderRadius.circular(14),
         border: isDeleting
@@ -551,7 +550,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 2,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -563,14 +562,14 @@ class _NotificationsScreenState extends State<NotificationsScreen>
               Container(
                 width: 8,
                 height: 8,
-                margin: EdgeInsets.only(right: 12, top: 4),
+                margin: const EdgeInsets.only(right: 12, top: 4),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: context.colors.brand,
                 ),
               )
             else
-              SizedBox(width: 20),
+              const SizedBox(width: 20),
             Expanded(
               child: GestureDetector(
                 onTap: hasLink
@@ -590,7 +589,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                             letterSpacing: 0.8,
                           ),
                         ),
-                        Spacer(),
+                        const Spacer(),
                         Text(
                           date,
                           style: TextStyle(
@@ -600,7 +599,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                         ),
                       ],
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       title,
                       style: TextStyle(
@@ -628,7 +627,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
               ),
             ),
             Padding(
-              padding: EdgeInsets.only(left: 6, top: 8),
+              padding: const EdgeInsets.only(left: 6, top: 8),
               child: GestureDetector(
                 onTap: () => _startDelete(notificationId),
                 child: Container(
@@ -641,7 +640,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                         : context.colors.surfaceAlt,
                   ),
                   child: isDeleting
-                      ? _DeleteProgressIndicator()
+                      ? const _DeleteProgressIndicator()
                       : Icon(
                           Icons.close,
                           size: 16,
@@ -663,7 +662,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       left: 20,
       right: 20,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
           color: context.colors.textPrimary,
           borderRadius: BorderRadius.circular(16),

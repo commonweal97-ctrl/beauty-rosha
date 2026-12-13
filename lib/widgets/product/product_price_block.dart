@@ -1,19 +1,18 @@
 // lib/widgets/product/product_price_block.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/widgets/product/price_detail_sheet.dart';
+import 'package:beauty_rosha/widgets/sale_countdown_timer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../../models/product_detail.dart';
-import '../../providers/cart_provider.dart';
-import '../../core/product_price_display.dart';
-import '../sale_countdown_timer.dart';
-import 'price_detail_sheet.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
 
 class ProductPriceBlock extends StatelessWidget {
+  const ProductPriceBlock({required this.product, super.key});
   final ProductDetail product;
-
-  const ProductPriceBlock({super.key, required this.product});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +28,6 @@ class ProductPriceBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (product.inStock)
                 _buildPrice(hasActiveCard, context)
@@ -104,7 +102,6 @@ class ProductPriceBlock extends StatelessWidget {
             SaleCountdownTimer(
               saleEndDate: product.saleEndDate!,
               saleStartDate: product.saleDateFrom,
-              compact: false,
             ),
           ],
         ],
@@ -156,7 +153,6 @@ class ProductPriceBlock extends StatelessWidget {
         );
       },
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(
             Icons.credit_card_rounded,

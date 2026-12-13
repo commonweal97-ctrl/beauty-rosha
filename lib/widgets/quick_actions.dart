@@ -1,16 +1,16 @@
 // lib/widgets/quick_actions.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/profile/orders_screen.dart';
+import 'package:beauty_rosha/screens/profile/purchases_screen.dart';
+import 'package:beauty_rosha/screens/service/service_screen.dart';
+import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../providers/auth_provider.dart';
-import '../screens/main_shell.dart';
-import '../screens/auth/login_screen.dart';
-import '../screens/profile/purchases_screen.dart';
-import '../screens/profile/orders_screen.dart';
-import '../screens/service/service_screen.dart';
-import '../widgets/qr_popup.dart';
-import '../core/app_colors.dart';
 
 class QuickActions extends StatelessWidget {
   const QuickActions({super.key});
@@ -45,13 +45,14 @@ class QuickActions extends StatelessWidget {
               }
             },
             child: CustomPaint(
-              size: Size(28, 28),
+              size: const Size(28, 28),
               painter: _CalendarIconPainter(color: context.colors.brand),
             ),
           ),
           _ActionButton(
             label: 'Сервис',
-            onTap: () => _handleRestrictedAction(context, ServiceScreen()),
+            onTap: () =>
+                _handleRestrictedAction(context, const ServiceScreen()),
             child: Icon(
               Icons.build_outlined,
               size: 28,
@@ -67,14 +68,14 @@ class QuickActions extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFFF0506E), context.colors.brand],
+                  colors: [const Color(0xFFF0506E), context.colors.brand],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
                     color: context.colors.brand.withValues(alpha: 0.3),
                     blurRadius: 8,
-                    offset: Offset(0, 4),
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -111,14 +112,14 @@ class QuickActions extends StatelessWidget {
 }
 
 class _ActionButton extends StatelessWidget {
-  final String label;
-  final Widget child;
-  final VoidCallback onTap;
   const _ActionButton({
     required this.label,
     required this.child,
     required this.onTap,
   });
+  final String label;
+  final Widget child;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -130,7 +131,7 @@ class _ActionButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             child,
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(
               label,
               style: TextStyle(
@@ -151,8 +152,8 @@ class _ActionButton extends StatelessWidget {
 }
 
 class _CalendarIconPainter extends CustomPainter {
-  final Color color;
   _CalendarIconPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -161,10 +162,13 @@ class _CalendarIconPainter extends CustomPainter {
       ..strokeWidth = 2;
     final scale = size.width / 24;
     canvas.scale(scale);
-    canvas.drawRRect(RRect.fromLTRBR(3, 4, 21, 22, Radius.circular(2)), paint);
-    canvas.drawLine(Offset(16, 2), const Offset(16, 6), paint);
-    canvas.drawLine(Offset(8, 2), const Offset(8, 6), paint);
-    canvas.drawLine(Offset(3, 10), const Offset(21, 10), paint);
+    canvas.drawRRect(
+      RRect.fromLTRBR(3, 4, 21, 22, const Radius.circular(2)),
+      paint,
+    );
+    canvas.drawLine(const Offset(16, 2), const Offset(16, 6), paint);
+    canvas.drawLine(const Offset(8, 2), const Offset(8, 6), paint);
+    canvas.drawLine(const Offset(3, 10), const Offset(21, 10), paint);
   }
 
   @override
@@ -172,8 +176,8 @@ class _CalendarIconPainter extends CustomPainter {
 }
 
 class _PurchasesIconPainter extends CustomPainter {
-  final Color color;
   _PurchasesIconPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -195,7 +199,7 @@ class _PurchasesIconPainter extends CustomPainter {
       ..lineTo(18, 2)
       ..close();
     canvas.drawPath(path, paint);
-    canvas.drawLine(Offset(3, 6), const Offset(21, 6), paint);
+    canvas.drawLine(const Offset(3, 6), const Offset(21, 6), paint);
     final path2 = Path()
       ..moveTo(16, 10)
       ..cubicTo(16, 12.2, 14.2, 14, 12, 14)
@@ -208,8 +212,8 @@ class _PurchasesIconPainter extends CustomPainter {
 }
 
 class _TrackIconPainter extends CustomPainter {
-  final Color color;
   _TrackIconPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()

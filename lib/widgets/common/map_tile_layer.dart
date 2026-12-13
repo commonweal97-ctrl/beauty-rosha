@@ -99,7 +99,7 @@ Widget buildMapAttribution() {
                 '© OpenStreetMap',
                 style: TextStyle(
                   fontSize: 10,
-                  height: 1.0,
+                  height: 1,
                   color: isDark
                       ? Colors.white.withValues(alpha: 0.85)
                       : Colors.black.withValues(alpha: 0.7),

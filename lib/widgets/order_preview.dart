@@ -1,18 +1,17 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/order_preview.dart
 import 'dart:convert';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/profile/orders_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/store_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../core/app_logger.dart';
-import '../providers/order_refresh_provider.dart';
-import '../screens/main_shell.dart';
-import '../screens/profile/orders_screen.dart';
-import '../services/api_service.dart';
-import 'image_loader.dart';
-import '../core/app_colors.dart';
-import '../services/store_service.dart';
 
 class OrderPreview extends StatefulWidget {
   const OrderPreview({super.key});
@@ -68,7 +67,7 @@ class OrderPreviewState extends State<OrderPreview> {
 
     final data = result.valueOrNull?['data'];
 
-    List<dynamic> orders = [];
+    var orders = <dynamic>[];
     if (data is List) {
       orders = data;
     } else if (data is Map) {
@@ -112,7 +111,7 @@ class OrderPreviewState extends State<OrderPreview> {
       if (!mounted) return;
 
       if (detailResult.isSuccess) {
-        List<dynamic> detailItems = [];
+        var detailItems = <dynamic>[];
         final detailData = detailResult.valueOrNull?['data'];
         if (detailData is List) {
           detailItems = detailData;
@@ -465,7 +464,7 @@ class OrderPreviewState extends State<OrderPreview> {
                           ),
                         ),
                         if (deliveryLabel.isNotEmpty) ...[
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
                           Row(
                             children: [
                               if (provider.isNotEmpty)
@@ -484,7 +483,7 @@ class OrderPreviewState extends State<OrderPreview> {
                           ),
                         ],
                         if (deliverySubtitle.isNotEmpty) ...[
-                          SizedBox(height: 4),
+                          const SizedBox(height: 4),
                           Text(
                             deliverySubtitle,
                             style: TextStyle(
@@ -495,7 +494,7 @@ class OrderPreviewState extends State<OrderPreview> {
                             overflow: TextOverflow.ellipsis,
                           ),
                         ],
-                        SizedBox(height: 6),
+                        const SizedBox(height: 6),
                         Text(
                           '#${order['id']} от $dateText $timeText',
                           style: TextStyle(
@@ -512,11 +511,12 @@ class OrderPreviewState extends State<OrderPreview> {
                   ],
                 ],
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
-                  onTap: () => MainShell.push<void>(context, OrdersScreen()),
+                  onTap: () =>
+                      MainShell.push<void>(context, const OrdersScreen()),
                   child: Text(
                     'Все заказы →',
                     style: TextStyle(
@@ -562,10 +562,10 @@ class OrderPreviewState extends State<OrderPreview> {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: const [
+                    children: [
                       SkeletonBox(height: 24, width: 180, borderRadius: 6),
                       SizedBox(height: 12),
                       SkeletonBox(height: 18, width: 140, borderRadius: 6),

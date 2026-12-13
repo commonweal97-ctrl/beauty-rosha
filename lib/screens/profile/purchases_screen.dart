@@ -1,15 +1,16 @@
 // lib/screens/profile/purchases_screen.dart
+import 'dart:async';
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
+import 'package:beauty_rosha/services/purchase_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
+import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
-import '../../core/adaptive_grid.dart';
 import 'package:flutter/services.dart';
-import '../../services/purchase_service.dart';
-import '../../widgets/product_card.dart';
-import '../../widgets/scroll_to_top_button.dart';
-import '../../widgets/image_loader.dart';
-import '../product/product_detail_screen.dart';
-import 'reviews_screen.dart';
-import '../main_shell.dart';
-import '../../core/app_colors.dart';
 
 class PurchasesScreen extends StatefulWidget {
   const PurchasesScreen({super.key});
@@ -78,7 +79,6 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         sort: _sort,
         hasReview: _hasReview,
         inStock: _stock == 'in_stock',
-        source: 'all',
         brand: _brand,
         search: _searchController.text.isNotEmpty
             ? _searchController.text
@@ -108,7 +108,8 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   }
 
   String _pluralItems(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';
@@ -149,13 +150,13 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                     controller: _scrollController,
                     slivers: [
                       // 🔥 Отступ от хедера
-                      SliverToBoxAdapter(child: SizedBox(height: 20)),
+                      const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
                       // 🔥 Блок поиска
                       SliverToBoxAdapter(
                         child: Container(
                           color: context.colors.surface,
-                          padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           child: Container(
                             height: 44,
                             decoration: BoxDecoration(
@@ -179,7 +180,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                   _loadItems(refresh: true);
                                 }
                               },
-                              style: TextStyle(fontSize: 15),
+                              style: const TextStyle(fontSize: 15),
                               decoration: InputDecoration(
                                 hintText: 'Название, артикул, бренд, цвет',
                                 hintStyle: TextStyle(
@@ -192,7 +193,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                   size: 22,
                                 ),
                                 border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(
+                                contentPadding: const EdgeInsets.symmetric(
                                   vertical: 12,
                                 ),
                                 suffixIcon: _searchController.text.isNotEmpty
@@ -236,7 +237,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                   'Оценено',
                                   () => MainShell.push<void>(
                                     context,
-                                    const ReviewsScreen(initialTab: 0),
+                                    const ReviewsScreen(),
                                   ),
                                 ),
                               ),
@@ -269,7 +270,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                       SliverToBoxAdapter(
                         child: Container(
                           color: context.colors.surface,
-                          padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             child: Row(
@@ -279,17 +280,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                   true,
                                   _showSortSheet,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 _buildFilterChip(
                                   _stockLabel(),
                                   true,
                                   _showStockSheet,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 _buildFilterChip(
                                   _brand ?? 'Бренд',
                                   _brand != null,
-                                  () => _showBrandSheet(),
+                                  _showBrandSheet,
                                 ),
                               ],
                             ),
@@ -298,69 +299,68 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                       ),
 
                       // 🔥 Товары
-                      _isLoading && _items.isEmpty
-                          ? SliverFillRemaining(
-                              child: Center(
-                                child: CircularProgressIndicator(
-                                  color: context.colors.brand,
-                                ),
-                              ),
-                            )
-                          : _items.isEmpty
-                          ? SliverFillRemaining(
-                              child: Center(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.shopping_bag_outlined,
-                                      size: 64,
-                                      color: context.colors.textDisabled,
-                                    ),
-                                    SizedBox(height: 16),
-                                    Text(
-                                      'Нет купленных товаров',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: context.colors.textMuted,
+                      if (_isLoading && _items.isEmpty)
+                        SliverFillRemaining(
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: context.colors.brand,
+                            ),
+                          ),
+                        )
+                      else
+                        _items.isEmpty
+                            ? SliverFillRemaining(
+                                child: Center(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.shopping_bag_outlined,
+                                        size: 64,
+                                        color: context.colors.textDisabled,
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          : SliverPadding(
-                              padding: EdgeInsets.only(
-                                bottom: 100 + bottomPadding,
-                              ),
-                              sliver: SliverGrid(
-                                gridDelegate: const AdaptiveProductGridDelegate(
-                                  crossAxisCount: 2,
-                                  crossAxisSpacing: 1,
-                                  mainAxisSpacing: 1,
-                                  contentHeight: 90,
-                                ),
-                                delegate: SliverChildBuilderDelegate(
-                                  (context, index) {
-                                    if (index >= _items.length) {
-                                      return const ProductCardSkeleton();
-                                    }
-                                    final item = _items[index];
-                                    return GestureDetector(
-                                      onTap: () => MainShell.push<void>(
-                                        context,
-                                        ProductDetailScreen(
-                                          slug: item.product.slug,
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        'Нет купленных товаров',
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          color: context.colors.textMuted,
                                         ),
                                       ),
-                                      child: ProductCard(product: item.product),
-                                    );
-                                  },
-                                  childCount:
-                                      _items.length + (_isLoading ? 4 : 0),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            : SliverPadding(
+                                padding: EdgeInsets.only(
+                                  bottom: 100 + bottomPadding,
+                                ),
+                                sliver: SliverGrid(
+                                  gridDelegate:
+                                      const AdaptiveProductGridDelegate(),
+                                  delegate: SliverChildBuilderDelegate(
+                                    (context, index) {
+                                      if (index >= _items.length) {
+                                        return const ProductCardSkeleton();
+                                      }
+                                      final item = _items[index];
+                                      return GestureDetector(
+                                        onTap: () => MainShell.push<void>(
+                                          context,
+                                          ProductDetailScreen(
+                                            slug: item.product.slug,
+                                          ),
+                                        ),
+                                        child: ProductCard(
+                                          product: item.product,
+                                        ),
+                                      );
+                                    },
+                                    childCount:
+                                        _items.length + (_isLoading ? 4 : 0),
+                                  ),
                                 ),
                               ),
-                            ),
                     ],
                   ),
                 ),
@@ -385,7 +385,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                     : Brightness.light,
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
                 child: Container(
@@ -393,7 +393,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   color: context.colors.surface,
                   child: Row(
                     children: [
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       IconButton(
                         icon: Icon(
                           Icons.arrow_back,
@@ -402,7 +402,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                         ),
                         onPressed: () => Navigator.pop(context),
                         padding: EdgeInsets.zero,
-                        constraints: BoxConstraints(
+                        constraints: const BoxConstraints(
                           minWidth: 40,
                           minHeight: 40,
                         ),
@@ -456,7 +456,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(14),
@@ -464,7 +464,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         child: Column(
           children: [
             customIcon,
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               count,
               style: TextStyle(
@@ -473,7 +473,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 color: context.colors.textPrimary,
               ),
             ),
-            SizedBox(height: 2),
+            const SizedBox(height: 2),
             Text(
               label,
               style: TextStyle(fontSize: 11, color: context.colors.textMuted),
@@ -488,7 +488,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           color: isActive ? context.colors.brand : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(20),
@@ -507,7 +507,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 color: isActive ? Colors.white : context.colors.textSecondary,
               ),
             ),
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
             Icon(
               isActive ? Icons.close : Icons.keyboard_arrow_down,
               size: 16,
@@ -527,9 +527,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -543,12 +543,12 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 20),
-            Text(
+            const SizedBox(height: 20),
+            const Text(
               'Сортировка',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ..._sortOptions.map(
               (s) => GestureDetector(
                 onTap: () {
@@ -557,7 +557,10 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   _loadItems(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: _sort == s['key']
                         ? context.colors.brandLight
@@ -578,7 +581,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                               : context.colors.textPrimary,
                         ),
                       ),
-                      if (_sort == s['key']) Spacer(),
+                      if (_sort == s['key']) const Spacer(),
                       if (_sort == s['key'])
                         Icon(
                           Icons.check,
@@ -604,9 +607,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        padding: EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -620,21 +623,19 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 20),
-            Text(
+            const SizedBox(height: 20),
+            const Text(
               'Наличие',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             ...['all', 'in_stock', 'out_of_stock'].map((key) {
               String label;
               switch (key) {
                 case 'in_stock':
                   label = 'В наличии';
-                  break;
                 case 'out_of_stock':
                   label = 'Не в наличии';
-                  break;
                 default:
                   label = 'Все';
               }
@@ -645,7 +646,10 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   _loadItems(refresh: true);
                 },
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   decoration: BoxDecoration(
                     color: _stock == key
                         ? context.colors.brandLight
@@ -666,7 +670,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                               : context.colors.textPrimary,
                         ),
                       ),
-                      if (_stock == key) Spacer(),
+                      if (_stock == key) const Spacer(),
                       if (_stock == key)
                         Icon(
                           Icons.check,
@@ -684,144 +688,146 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     );
   }
 
-  void _showBrandSheet() async {
+  Future<void> _showBrandSheet() async {
     final brands = await PurchaseService.getBrandsWithLogos();
 
     if (!mounted) return;
 
-    final TextEditingController brandSearch = TextEditingController();
-    List<Map<String, dynamic>> filteredBrands = List.from(brands);
+    final brandSearch = TextEditingController();
+    var filteredBrands = List<Map<String, dynamic>>.from(brands);
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => GestureDetector(
-        onTap: () => Navigator.pop(ctx),
-        behavior: HitTestBehavior.opaque,
-        child: DraggableScrollableSheet(
-          initialChildSize: 0.7,
-          minChildSize: 0.4,
-          maxChildSize: 0.9,
-          builder: (ctx, scrollController) => StatefulBuilder(
-            builder: (ctx, setSheetState) => GestureDetector(
-              onTap: () {},
-              child: Container(
-                decoration: BoxDecoration(
-                  color: context.colors.surface,
-                  borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(24),
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useRootNavigator: true,
+        backgroundColor: Colors.transparent,
+        builder: (ctx) => GestureDetector(
+          onTap: () => Navigator.pop(ctx),
+          behavior: HitTestBehavior.opaque,
+          child: DraggableScrollableSheet(
+            initialChildSize: 0.7,
+            minChildSize: 0.4,
+            maxChildSize: 0.9,
+            builder: (ctx, scrollController) => StatefulBuilder(
+              builder: (ctx, setSheetState) => GestureDetector(
+                onTap: () {},
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: context.colors.surface,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
                   ),
-                ),
-                child: Column(
-                  children: [
-                    Center(
-                      child: Container(
-                        margin: const EdgeInsets.only(top: 12),
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: context.colors.border,
-                          borderRadius: BorderRadius.circular(2),
+                  child: Column(
+                    children: [
+                      Center(
+                        child: Container(
+                          margin: const EdgeInsets.only(top: 12),
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: context.colors.border,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Бренд',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
+                      const SizedBox(height: 20),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Бренд',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 12),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20),
-                      child: TextField(
-                        controller: brandSearch,
-                        onChanged: (val) => setSheetState(() {
-                          filteredBrands = val.isEmpty
-                              ? List.from(brands)
-                              : brands
-                                    .where(
-                                      (b) => (b['name'] as String)
-                                          .toLowerCase()
-                                          .contains(val.toLowerCase()),
-                                    )
-                                    .toList();
-                        }),
-                        decoration: InputDecoration(
-                          hintText: 'Поиск бренда...',
-                          prefixIcon: Icon(
-                            Icons.search,
-                            color: context.colors.textMuted,
-                            size: 20,
-                          ),
-                          filled: true,
-                          fillColor: context.colors.surfaceAlt,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide.none,
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            vertical: 12,
+                      const SizedBox(height: 12),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: TextField(
+                          controller: brandSearch,
+                          onChanged: (val) => setSheetState(() {
+                            filteredBrands = val.isEmpty
+                                ? List.from(brands)
+                                : brands
+                                      .where(
+                                        (b) => (b['name'] as String)
+                                            .toLowerCase()
+                                            .contains(val.toLowerCase()),
+                                      )
+                                      .toList();
+                          }),
+                          decoration: InputDecoration(
+                            hintText: 'Поиск бренда...',
+                            prefixIcon: Icon(
+                              Icons.search,
+                              color: context.colors.textMuted,
+                              size: 20,
+                            ),
+                            filled: true,
+                            fillColor: context.colors.surfaceAlt,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 12,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: ListView(
-                        controller: scrollController,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        children: [
-                          _buildBrandTile(
-                            'Все бренды',
-                            null,
-                            _brand == null,
-                            () {
-                              Navigator.pop(ctx);
-                              setState(() {
-                                _brand = null;
-                                _initialLoad = true;
-                                _hasMore = true;
-                              });
-                              _loadItems(refresh: true);
-                            },
-                          ),
-                          ...filteredBrands.map((b) {
-                            final name = b['name'] as String;
-                            final logo = b['logo'] as String?;
-                            return _buildBrandTile(
-                              name,
-                              logo,
-                              _brand == name,
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView(
+                          controller: scrollController,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          children: [
+                            _buildBrandTile(
+                              'Все бренды',
+                              null,
+                              _brand == null,
                               () {
                                 Navigator.pop(ctx);
                                 setState(() {
-                                  _brand = name;
+                                  _brand = null;
                                   _initialLoad = true;
                                   _hasMore = true;
                                 });
                                 _loadItems(refresh: true);
                               },
-                            );
-                          }),
-                          const SizedBox(height: 20),
-                        ],
+                            ),
+                            ...filteredBrands.map((b) {
+                              final name = b['name'] as String;
+                              final logo = b['logo'] as String?;
+                              return _buildBrandTile(
+                                name,
+                                logo,
+                                _brand == name,
+                                () {
+                                  Navigator.pop(ctx);
+                                  setState(() {
+                                    _brand = name;
+                                    _initialLoad = true;
+                                    _hasMore = true;
+                                  });
+                                  _loadItems(refresh: true);
+                                },
+                              );
+                            }),
+                            const SizedBox(height: 20),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -845,8 +851,8 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: EdgeInsets.only(bottom: 4),
-        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        margin: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? context.colors.brandLight : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -884,7 +890,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                       ),
                     ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 name,
@@ -905,7 +911,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   color: context.colors.brand,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.check, color: Colors.white, size: 14),
+                child: const Icon(Icons.check, color: Colors.white, size: 14),
               ),
           ],
         ),
@@ -916,8 +922,8 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
 
 // 🔥 Кастомные иконки как в профиле
 class _StarPainter extends CustomPainter {
-  final Color color;
   _StarPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
@@ -949,8 +955,8 @@ class _StarPainter extends CustomPainter {
 }
 
 class _StarBorderPainter extends CustomPainter {
-  final Color color;
   _StarBorderPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()

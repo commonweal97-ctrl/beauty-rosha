@@ -1,19 +1,11 @@
 // lib/screens/catalog/color_filter_screen.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/filters_service.dart';
 import 'package:flutter/material.dart';
-
-import '../../core/app_colors.dart';
-import '../../services/filters_service.dart';
 
 /// Полноэкранный выбор цвета (как WB): поиск + сетка + футер.
 /// Цвета — с сервера (/api/filters/colors) по текущим фильтрам.
 class ColorFilterScreen extends StatefulWidget {
-  final String? selected;
-  final String? brand;
-  final int? categoryId;
-  final double? priceFrom;
-  final double? priceTo;
-  final String? stock;
-
   const ColorFilterScreen({
     super.key,
     this.selected,
@@ -23,6 +15,12 @@ class ColorFilterScreen extends StatefulWidget {
     this.priceTo,
     this.stock,
   });
+  final String? selected;
+  final String? brand;
+  final int? categoryId;
+  final double? priceFrom;
+  final double? priceTo;
+  final String? stock;
 
   @override
   State<ColorFilterScreen> createState() => _ColorFilterScreenState();
@@ -240,7 +238,6 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
           ),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.max,
           children: [
             if (hex != null) ...[
               Container(

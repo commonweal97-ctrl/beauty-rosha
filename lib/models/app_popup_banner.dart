@@ -1,33 +1,19 @@
 // lib/models/app_popup_banner.dart
-import '../services/cdn_service.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
 
 /// Pop-up баннер приложения (bottom-sheet на старте).
 /// API: GET /api/banners/app-popup → BannerService::getAppPopupBanners().
 class AppPopupBanner {
-  final int id;
-  final String title;
-  final String? subtitle;
-  final String imageUrl;
-  final String? linkUrl;
-  final String? ctaText;
-  final int sortOrder;
-  final String? dateEnd;
-
   AppPopupBanner({
     required this.id,
     required this.title,
-    this.subtitle,
     required this.imageUrl,
+    required this.sortOrder,
+    this.subtitle,
     this.linkUrl,
     this.ctaText,
-    required this.sortOrder,
     this.dateEnd,
   });
-
-  String get fullImageUrl {
-    if (imageUrl.startsWith('http')) return imageUrl;
-    return CdnService.imageUrl(imageUrl);
-  }
 
   factory AppPopupBanner.fromJson(Map<String, dynamic> json) {
     return AppPopupBanner(
@@ -42,5 +28,18 @@ class AppPopupBanner {
           : 0,
       dateEnd: json['date_end'] as String?,
     );
+  }
+  final int id;
+  final String title;
+  final String? subtitle;
+  final String imageUrl;
+  final String? linkUrl;
+  final String? ctaText;
+  final int sortOrder;
+  final String? dateEnd;
+
+  String get fullImageUrl {
+    if (imageUrl.startsWith('http')) return imageUrl;
+    return CdnService.imageUrl(imageUrl);
   }
 }

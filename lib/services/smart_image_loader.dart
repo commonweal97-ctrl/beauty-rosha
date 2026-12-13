@@ -2,17 +2,16 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
-import '../core/app_logger.dart';
-
 class SmartImageLoader {
+  factory SmartImageLoader() => _instance;
+  SmartImageLoader._internal();
   static const _logTag = 'SmartImageLoader';
 
   static final SmartImageLoader _instance = SmartImageLoader._internal();
-  factory SmartImageLoader() => _instance;
-  SmartImageLoader._internal();
 
   /// DI seam для тестов: если задан — load() использует его вместо сети/кэша.
   /// @visibleForTesting
@@ -128,7 +127,7 @@ class SmartImageLoader {
   }
 
   Future<void> _loadWithRetry(String url) async {
-    int attempts = 0;
+    var attempts = 0;
 
     while (attempts < maxRetries) {
       try {
@@ -169,12 +168,11 @@ class SmartImageLoader {
 }
 
 class _ImageTask implements Comparable<_ImageTask> {
+  _ImageTask({required this.url, required this.priority})
+    : timestamp = DateTime.now();
   final String url;
   final int priority;
   final DateTime timestamp;
-
-  _ImageTask({required this.url, required this.priority})
-    : timestamp = DateTime.now();
 
   @override
   int compareTo(_ImageTask other) {

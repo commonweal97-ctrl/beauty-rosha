@@ -1,9 +1,7 @@
 // lib/widgets/common/city_hint_animation.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_colors.dart';
 
 /// Подсказка при первом заходе на «Главную»: подсвечивает блок города
 /// в хедере (spotlight) и показывает пузырь со стрелкой, указывающей
@@ -20,7 +18,7 @@ class CityHintAnimation {
     if (!context.mounted) return;
 
     final prefs = await SharedPreferences.getInstance();
-    final seen = prefs.getBool(_prefsKey) == true;
+    final seen = prefs.getBool(_prefsKey) ?? false;
     if (seen) return;
 
     if (!context.mounted) return;
@@ -28,7 +26,6 @@ class CityHintAnimation {
     try {
       await showGeneralDialog(
         context: context,
-        barrierDismissible: false,
         barrierColor: Colors.transparent,
         transitionDuration: const Duration(milliseconds: 300),
         pageBuilder: (ctx, _, _) => _CityHintOverlay(cityRect: cityRect),

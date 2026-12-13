@@ -1,26 +1,24 @@
 // lib/screens/checkout/thank_you_screen.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/adaptive_grid.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/profile/orders_screen.dart';
+import 'package:beauty_rosha/services/analytics_service.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/widgets/app_header.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../core/app_logger.dart';
-import '../../models/product.dart';
-import '../../services/analytics_service.dart';
-import '../../services/api_service.dart';
-import '../../services/crashlytics_service.dart';
-import '../../widgets/app_header.dart';
-import '../../widgets/product_card.dart';
-import '../main_shell.dart';
-import '../profile/orders_screen.dart';
-import '../../core/app_colors.dart';
-import '../../core/adaptive_grid.dart';
-import '../../config/api_config.dart';
-
 class ThankYouScreen extends StatefulWidget {
+  const ThankYouScreen({required this.orderId, super.key});
   final int orderId;
-
-  const ThankYouScreen({super.key, required this.orderId});
 
   @override
   State<ThankYouScreen> createState() => _ThankYouScreenState();
@@ -44,7 +42,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
   bool _loadingMore = false;
   bool _showContent = false;
   final ScrollController _scrollController = ScrollController();
-  double _lastOffset = 0.0;
+  double _lastOffset = 0;
   Timer? _statusTimer;
 
   @override
@@ -233,7 +231,9 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
             'payment ${_order?['payment_status']}',
           );
 
-          AnalyticsService.logPurchase(widget.orderId.toString(), total);
+          unawaited(
+            AnalyticsService.logPurchase(widget.orderId.toString(), total),
+          );
 
           final productIds = _extractProductIds(data);
           if (productIds.isNotEmpty) {
@@ -355,7 +355,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
 
     final data = result.valueOrNull?['data'];
 
-    List<dynamic> productsRaw = const [];
+    var productsRaw = const <dynamic>[];
     if (data is Map && data['products'] is List) {
       productsRaw = data['products'] as List;
     } else if (data is List) {
@@ -382,12 +382,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
         body: Stack(
           children: [
             SafeArea(child: _buildSkeleton()),
-            const Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: AppHeader(scrollOffset: 0),
-            ),
+            const Positioned(top: 0, left: 0, right: 0, child: AppHeader()),
           ],
         ),
       );
@@ -418,17 +413,17 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     } else if (paymentMethod == 'card') {
       titleText = 'Ожидание оплаты';
       subtitleText = 'Подтверждаем оплату картой. Это займёт несколько секунд.';
-      iconBgColor = Color(0xFFFFF3E0);
+      iconBgColor = const Color(0xFFFFF3E0);
       iconData = Icons.hourglass_top;
     } else {
       titleText = 'Заказ принят';
       subtitleText = 'Ожидайте подтверждения, оплата при получении';
-      iconBgColor = Color(0xFFE3F2FD);
+      iconBgColor = const Color(0xFFE3F2FD);
       iconData = Icons.receipt_long;
     }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle(
+      value: const SystemUiOverlayStyle(
         statusBarColor: Color(0xFFc1163d),
         statusBarIconBrightness: Brightness.light,
       ),
@@ -443,8 +438,8 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                 onRefresh: _onRefresh,
                 child: ListView(
                   controller: _scrollController,
-                  physics: AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.only(top: 40, bottom: 120),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.only(top: 40, bottom: 120),
                   children: [
                     _buildThankYouCard(
                       titleText,
@@ -454,7 +449,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                     ),
                     if (_upsellsLoading && _upsells.isEmpty)
                       Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(20),
                         child: Center(
                           child: CircularProgressIndicator(
                             color: context.colors.brand,
@@ -462,13 +457,13 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                         ),
                       ),
                     if (_upsells.isNotEmpty) ...[
-                      SizedBox(height: 32),
+                      const SizedBox(height: 32),
                       _buildSectionHeader('С этим товаром покупают'),
                       _buildProductGrid(_upsells),
                     ],
                     if (_recsLoading && _recommendations.isEmpty)
                       Padding(
-                        padding: EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(20),
                         child: Center(
                           child: CircularProgressIndicator(
                             color: context.colors.brand,
@@ -476,13 +471,13 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                         ),
                       ),
                     if (_recommendations.isNotEmpty) ...[
-                      SizedBox(height: 32),
+                      const SizedBox(height: 32),
                       _buildSectionHeader('Также будут интересны'),
                       _buildProductGrid(_recommendations),
                     ],
                     if (_loadingMore)
                       Padding(
-                        padding: EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(16),
                         child: Center(
                           child: SizedBox(
                             width: 24,
@@ -512,10 +507,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
 
   Widget _buildSkeleton() {
     return SingleChildScrollView(
-      padding: EdgeInsets.only(top: 100),
+      padding: const EdgeInsets.only(top: 100),
       child: Container(
-        margin: EdgeInsets.symmetric(horizontal: 16),
-        padding: EdgeInsets.all(24),
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(20),
@@ -532,7 +527,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                SizedBox(width: 16),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     children: [
@@ -544,7 +539,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                       ),
-                      SizedBox(height: 8),
+                      const SizedBox(height: 8),
                       Container(
                         width: double.infinity,
                         height: 18,
@@ -598,9 +593,13 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                     color: iconBgColor,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(iconData, color: Color(0xFF15803D), size: 28),
+                  child: Icon(
+                    iconData,
+                    color: const Color(0xFF15803D),
+                    size: 28,
+                  ),
                 ),
-                SizedBox(width: 16),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -613,7 +612,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                           color: context.colors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Text(
                         subtitleText,
                         style: TextStyle(
@@ -627,13 +626,13 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
               ],
             ),
             if (_orderImages.isNotEmpty) ...[
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               SizedBox(
                 height: 80,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: _orderImages.length,
-                  separatorBuilder: (_, _) => SizedBox(width: 8),
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
                   itemBuilder: (_, i) => ClipRRect(
                     borderRadius: BorderRadius.circular(8),
                     child: Container(
@@ -645,7 +644,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.08),
                             blurRadius: 4,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -660,12 +659,12 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                 ),
               ),
             ],
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             GestureDetector(
               onTap: () {
                 Navigator.of(context).pop();
                 MainShell.popToRootAndSwitchTab(context, 3);
-                MainShell.push<void>(context, OrdersScreen());
+                MainShell.push<void>(context, const OrdersScreen());
               },
               child: Text(
                 'Следите за статусом и доставкой в заказах →',
@@ -699,12 +698,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         padding: EdgeInsets.zero,
-        gridDelegate: const AdaptiveProductGridDelegate(
-          crossAxisCount: 2,
-          crossAxisSpacing: 1,
-          mainAxisSpacing: 1,
-          contentHeight: 90,
-        ),
+        gridDelegate: const AdaptiveProductGridDelegate(),
         itemCount: products.length,
         itemBuilder: (context, index) => ProductCard(product: products[index]),
       ),

@@ -1,20 +1,19 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/delivery_service.dart';
 // lib/screens/checkout/widgets/delivery_slots.dart
 import 'package:flutter/material.dart';
-import '../../../services/delivery_service.dart';
-import '../../../core/app_colors.dart';
 
 class DeliverySlots extends StatefulWidget {
-  final void Function(String date, String time) onSlotSelected;
-  final double deliveryCost;
-  final bool isFree;
-
   const DeliverySlots({
-    super.key,
     required this.onSlotSelected,
+    super.key,
     this.deliveryCost = 0,
     this.isFree = true,
   });
+  final void Function(String date, String time) onSlotSelected;
+  final double deliveryCost;
+  final bool isFree;
 
   @override
   State<DeliverySlots> createState() => _DeliverySlotsState();

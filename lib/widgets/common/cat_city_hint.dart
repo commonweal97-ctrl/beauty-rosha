@@ -1,9 +1,8 @@
-import '../city_picker.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/widgets/cat_widget.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_colors.dart';
-import '../cat_widget.dart';
 
 class CatCityHint {
   static const prefsKey = 'cat_city_hint_seen';
@@ -18,7 +17,7 @@ class CatCityHint {
     if (_isShowing) return;
 
     final prefs = await SharedPreferences.getInstance();
-    final seen = prefs.getBool(prefsKey) == true;
+    final seen = prefs.getBool(prefsKey) ?? false;
     if (seen) return;
     if (!context.mounted) return;
 
@@ -172,7 +171,6 @@ class _CatCityHintOverlayState extends State<_CatCityHintOverlay>
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 22),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(

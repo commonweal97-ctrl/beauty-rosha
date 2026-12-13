@@ -1,10 +1,23 @@
 // lib/widgets/refresh_overlay.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
 
 /// Переиспользуемый оверлей-прелоадер для pull-to-refresh
 /// Показывается поверх контента при обновлении данных
 class RefreshOverlay extends StatelessWidget {
+  const RefreshOverlay({
+    required this.visible,
+    super.key,
+    this.message = 'Обновляем данные...',
+    this.color,
+    this.backgroundOpacity = 0.8,
+    this.animationDuration = const Duration(milliseconds: 300),
+    this.showContainer = true,
+    this.loaderSize = 64,
+    this.containerRadius = 20,
+    this.messageStyle,
+  });
+
   /// Флаг видимости оверлея
   final bool visible;
 
@@ -32,19 +45,6 @@ class RefreshOverlay extends StatelessWidget {
   /// Дополнительные стили для текста
   final TextStyle? messageStyle;
 
-  const RefreshOverlay({
-    super.key,
-    required this.visible,
-    this.message = 'Обновляем данные...',
-    this.color,
-    this.backgroundOpacity = 0.8,
-    this.animationDuration = const Duration(milliseconds: 300),
-    this.showContainer = true,
-    this.loaderSize = 64,
-    this.containerRadius = 20,
-    this.messageStyle,
-  });
-
   @override
   Widget build(BuildContext context) {
     return AnimatedOpacity(
@@ -53,7 +53,7 @@ class RefreshOverlay extends StatelessWidget {
       curve: Curves.easeInOut,
       child: IgnorePointer(
         ignoring: !visible,
-        child: Container(
+        child: ColoredBox(
           color: context.colors.surface.withValues(alpha: backgroundOpacity),
           child: Center(
             child: Column(

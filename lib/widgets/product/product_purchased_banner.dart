@@ -1,22 +1,21 @@
 // lib/widgets/product/product_purchased_banner.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:flutter/material.dart';
-import '../rate_product_sheet.dart';
-import '../../core/app_colors.dart';
 
 class ProductPurchasedBanner extends StatefulWidget {
+  const ProductPurchasedBanner({
+    required this.productId,
+    required this.item,
+    super.key,
+    this.purchased = false,
+    this.alreadyRated = false,
+  });
   final int productId;
   final Map<String, dynamic> item;
   // 🔥 НОВОЕ: флаги из ProductDetail, чтобы не делать лишний запрос
   final bool purchased;
   final bool alreadyRated;
-
-  const ProductPurchasedBanner({
-    super.key,
-    required this.productId,
-    required this.item,
-    this.purchased = false,
-    this.alreadyRated = false,
-  });
 
   @override
   State<ProductPurchasedBanner> createState() => _ProductPurchasedBannerState();
@@ -124,7 +123,7 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
                       children: List.generate(
                         5,
                         (i) => Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
                           child: Icon(
                             Icons.star,
                             size: 36,
@@ -133,7 +132,7 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
                         ),
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       'Нажмите, чтобы оценить',
                       style: TextStyle(
@@ -161,7 +160,7 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.15),
                         blurRadius: 8,
-                        offset: Offset(0, 2),
+                        offset: const Offset(0, 2),
                       ),
                     ],
                   ),

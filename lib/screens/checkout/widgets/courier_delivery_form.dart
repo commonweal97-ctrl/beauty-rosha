@@ -1,19 +1,19 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/checkout/widgets/courier_delivery_form.dart
 import 'dart:async';
+
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/delivery_slots.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/app_logger.dart';
-import '../../../providers/cart_provider.dart';
-import '../../../providers/city_provider.dart';
-import '../../../providers/checkout_provider.dart';
-import '../../../services/api_service.dart';
-import 'courier_address_screen.dart';
-import 'delivery_slots.dart';
-import '../../../core/app_colors.dart';
-import '../../../core/price_formatter.dart';
 
 class CourierDeliveryForm extends StatefulWidget {
   const CourierDeliveryForm({super.key});
@@ -123,7 +123,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(_logTag, 'openAddressMap: START (instant)');
 
     // Геолокацию запрашиваем в фоне, не ждём
-    _fetchGeolocationInBackground();
+    unawaited(_fetchGeolocationInBackground());
 
     if (!mounted) return;
 
@@ -134,7 +134,6 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
             builder: (_) {
               final cityProvider = context.read<CityProvider>();
               return CourierAddressScreen(
-                initialAddress: '',
                 initialCity: cityProvider.city,
                 userLatitude: cityProvider.cityLat,
                 userLongitude: cityProvider.cityLng,
@@ -162,7 +161,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) return;
 
-      LocationPermission permission = await Geolocator.checkPermission();
+      var permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
@@ -279,7 +278,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             border: Border.all(color: context.colors.brand, width: 2),
             borderRadius: BorderRadius.circular(14),
@@ -300,7 +299,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
                   size: 22,
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -313,7 +312,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
                         color: context.colors.textPrimary,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       _hasAddress ? _address : 'Укажите адрес',
                       style: TextStyle(
@@ -359,8 +358,8 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
               child: Center(
                 child: Container(
                   width: double.infinity,
-                  margin: EdgeInsets.symmetric(horizontal: 16),
-                  padding: EdgeInsets.symmetric(vertical: 12),
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
                     color: context.colors.surface.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(8),
@@ -382,9 +381,9 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
           ),
         ),
         if (_hasAddress && !_loadingCost) ...[
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Container(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: context.colors.surface,
               borderRadius: BorderRadius.circular(14),
@@ -405,7 +404,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
                       ),
                     ),
                     Container(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 4,
                       ),
@@ -470,7 +469,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
         ],
         if (_loadingCost)
           Padding(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Center(
               child: CircularProgressIndicator(color: context.colors.brand),
             ),

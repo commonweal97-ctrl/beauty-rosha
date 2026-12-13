@@ -1,54 +1,54 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/main.dart
 import 'dart:async';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/app_theme.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/navigation.dart';
+import 'package:beauty_rosha/core/route_observer.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/banner_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/providers/menu_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
+import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/providers/theme_provider.dart';
+import 'package:beauty_rosha/providers/user_provider.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/services/deep_link_handler.dart';
+import 'package:beauty_rosha/services/deep_link_service.dart';
+import 'package:beauty_rosha/services/flutter_error_service.dart';
+import 'package:beauty_rosha/services/image_error_handler.dart';
+import 'package:beauty_rosha/services/image_memory_cache.dart';
+import 'package:beauty_rosha/services/push_service.dart';
+import 'package:beauty_rosha/services/rum_service.dart';
+import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
-
-import 'core/app_logger.dart';
-import 'core/navigation.dart';
-import 'core/route_observer.dart';
-import 'providers/auth_provider.dart';
-import 'providers/cart_provider.dart';
-import 'providers/catalog_provider.dart';
-import 'providers/search_provider.dart';
-import 'providers/currency_provider.dart';
-import 'providers/recommendation_provider.dart';
-import 'providers/city_provider.dart';
-import 'providers/wishlist_provider.dart';
-import 'providers/waitlist_provider.dart';
-import 'providers/favorite_brands_provider.dart';
-import 'providers/banner_provider.dart';
-import 'providers/menu_provider.dart';
-import 'providers/notification_provider.dart';
-import 'providers/support_badge_provider.dart';
-import 'providers/profile_refresh_provider.dart';
-import 'providers/checkout_provider.dart';
-import 'providers/user_provider.dart';
-import 'providers/order_refresh_provider.dart';
-import 'providers/rateable_provider.dart';
-import 'providers/bonus_provider.dart';
-import 'providers/theme_provider.dart';
-import 'services/api_service.dart';
-import 'services/flutter_error_service.dart';
-import 'services/rum_service.dart';
-import 'services/image_memory_cache.dart';
-import 'services/cdn_service.dart';
-import 'services/deep_link_handler.dart';
-import 'services/deep_link_service.dart';
-import 'services/image_error_handler.dart';
-import 'services/push_service.dart';
-import 'services/smart_image_loader.dart';
-import 'screens/main_shell.dart';
-import 'core/app_theme.dart';
-import 'config/api_config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _logTag = 'main';
 
@@ -97,14 +97,16 @@ void main() async {
     };
   }
 
-  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-  SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  unawaited(
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]),
+  );
 
   await ApiService.init();
-  CdnService.init();
+  unawaited(CdnService.init());
 
   AppLogger.info(
     _logTag,
@@ -187,7 +189,7 @@ void main() async {
 
       // logAppOpen после Firebase
       try {
-        FirebaseAnalytics.instance.logAppOpen();
+        unawaited(FirebaseAnalytics.instance.logAppOpen());
       } catch (_) {}
     } catch (e) {
       AppLogger.warning(_logTag, 'Firebase init failed', e);

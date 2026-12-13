@@ -1,37 +1,36 @@
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/mobile_menu_data.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/service/service_screen.dart';
+import 'package:beauty_rosha/services/city_service.dart';
+import 'package:beauty_rosha/services/mobile_menu_service.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 // lib/widgets/mobile_menu.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../models/mobile_menu_data.dart';
-import '../services/mobile_menu_service.dart';
-import '../services/city_service.dart';
-import '../screens/catalog/catalog_screen.dart';
-import '../screens/service/service_screen.dart';
-import 'city_picker.dart';
-import 'image_loader.dart';
-import 'package:provider/provider.dart';
-import '../../providers/catalog_provider.dart';
-import '../core/app_colors.dart';
-import '../config/api_config.dart';
 
 class MobileMenu extends StatefulWidget {
+  const MobileMenu({
+    required this.menuData,
+    super.key,
+    this.onClose,
+    this.onCategoryTap,
+    this.onNotificationsTap,
+    this.isIconsPreloading = false,
+  });
   final VoidCallback? onClose;
   final MobileMenuData menuData;
   final void Function(int categoryId)? onCategoryTap;
   final VoidCallback? onNotificationsTap;
   final bool isIconsPreloading;
-
-  const MobileMenu({
-    super.key,
-    this.onClose,
-    required this.menuData,
-    this.onCategoryTap,
-    this.onNotificationsTap,
-    this.isIconsPreloading = false,
-  });
 
   @override
   State<MobileMenu> createState() => _MobileMenuState();
@@ -150,7 +149,7 @@ class _MobileMenuState extends State<MobileMenu> {
     );
   }
 
-  void _openBannerLink(String linkUrl) async {
+  Future<void> _openBannerLink(String linkUrl) async {
     if (linkUrl.isEmpty) return;
 
     final cleanUrl = linkUrl.startsWith('/') ? linkUrl.substring(1) : linkUrl;
@@ -197,12 +196,12 @@ class _MobileMenuState extends State<MobileMenu> {
               ? Brightness.dark
               : Brightness.light,
         ),
-        child: Container(
+        child: ColoredBox(
           color: context.colors.surface,
           child: Column(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.vertical(
+                borderRadius: const BorderRadius.vertical(
                   bottom: Radius.circular(20),
                 ),
                 child: Container(
@@ -238,13 +237,13 @@ class _MobileMenuState extends State<MobileMenu> {
 
   Widget _buildMainHeader() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         children: [
           GestureDetector(
             onTap: _openCityPicker,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
                 color: context.colors.surfaceAlt,
                 borderRadius: BorderRadius.circular(12),
@@ -256,7 +255,7 @@ class _MobileMenuState extends State<MobileMenu> {
                     color: context.colors.brand,
                     size: 18,
                   ),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   Text(
                     _city,
                     style: TextStyle(
@@ -265,7 +264,7 @@ class _MobileMenuState extends State<MobileMenu> {
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(width: 4),
+                  const SizedBox(width: 4),
                   Icon(
                     Icons.arrow_drop_down,
                     color: context.colors.brand,
@@ -275,7 +274,7 @@ class _MobileMenuState extends State<MobileMenu> {
               ),
             ),
           ),
-          Spacer(),
+          const Spacer(),
           GestureDetector(
             onTap: widget.onNotificationsTap,
             child: Container(
@@ -303,7 +302,7 @@ class _MobileMenuState extends State<MobileMenu> {
                       top: 4,
                       right: 4,
                       child: Container(
-                        constraints: BoxConstraints(minWidth: 18),
+                        constraints: const BoxConstraints(minWidth: 18),
                         height: 18,
                         padding: const EdgeInsets.symmetric(horizontal: 4),
                         decoration: BoxDecoration(
@@ -335,15 +334,15 @@ class _MobileMenuState extends State<MobileMenu> {
 
   Widget _buildSubcategoryHeader() {
     return Padding(
-      padding: EdgeInsets.fromLTRB(0, 12, 0, 12),
+      padding: const EdgeInsets.fromLTRB(0, 12, 0, 12),
       child: Row(
         children: [
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           IconButton(
             icon: Icon(Icons.arrow_back, color: context.colors.error, size: 22),
             onPressed: _goBack,
             padding: EdgeInsets.zero,
-            constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+            constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
           ),
           Expanded(
             child: Text(
@@ -401,12 +400,12 @@ class _MobileMenuState extends State<MobileMenu> {
               ),
             ],
           ),
-          SizedBox(height: 2),
+          const SizedBox(height: 2),
         ],
         if (_currentCategories.isNotEmpty) ...[
           ..._chunkCategories(_currentCategories, 3).map(
             (row) => Padding(
-              padding: EdgeInsets.only(bottom: 2),
+              padding: const EdgeInsets.only(bottom: 2),
               child: Row(
                 children: [
                   for (var i = 0; i < row.length; i++) ...[
@@ -444,12 +443,12 @@ class _MobileMenuState extends State<MobileMenu> {
     final bottomNavHeight = 80.0 + bottomPadding;
 
     return ListView(
-      padding: EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       children: [
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         if (_navStack.isNotEmpty)
           Padding(
-            padding: EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 12),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -457,7 +456,7 @@ class _MobileMenuState extends State<MobileMenu> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.brand,
                   foregroundColor: Colors.white,
-                  padding: EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
                   ),
@@ -515,14 +514,11 @@ class _MobileMenuState extends State<MobileMenu> {
                 imageUrl: imageUrl,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: 0,
               ),
               // Градиент для читаемости текста слева
               Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
                     colors: [
                       Colors.black.withValues(alpha: 0.35),
                       Colors.transparent,
@@ -540,9 +536,9 @@ class _MobileMenuState extends State<MobileMenu> {
                   alignment: Alignment.centerLeft,
                   child: SizedBox(
                     width: MediaQuery.of(context).size.width * 0.45,
-                    child: Text(
+                    child: const Text(
                       'Твой сервис\nонлайн-записи',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'Montserrat',
                         fontWeight: FontWeight.w700,
                         fontSize: 24,
@@ -573,7 +569,7 @@ class _MobileMenuState extends State<MobileMenu> {
     required String title,
   }) {
     if (widget.isIconsPreloading) {
-      return SkeletonBox(
+      return const SkeletonBox(
         height: double.infinity,
         width: double.infinity,
         borderRadius: 16,
@@ -592,7 +588,6 @@ class _MobileMenuState extends State<MobileMenu> {
                 imageUrl: imageUrl,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: 0,
               ),
               // Текст поверх
               Positioned(
@@ -647,9 +642,7 @@ class _MobileMenuState extends State<MobileMenu> {
                 imageUrl: imageUrl,
                 width: double.infinity,
                 height: double.infinity,
-                borderRadius: 0,
                 errorIcon: Icons.category,
-                errorIconSize: 24,
               )
             else
               const Center(
@@ -711,15 +704,14 @@ class _MobileMenuState extends State<MobileMenu> {
 }
 
 class MenuNavItem {
-  final List<MenuCategory> categories;
-  final String title;
-  final int parentId;
-  final String parentName;
-
   MenuNavItem({
     required this.categories,
     required this.title,
     required this.parentId,
     required this.parentName,
   });
+  final List<MenuCategory> categories;
+  final String title;
+  final int parentId;
+  final String parentName;
 }

@@ -1,36 +1,34 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/auth/call_verification_screen.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_logger.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/auth_service.dart';
-import '../../core/app_colors.dart';
-
 class CallVerificationScreen extends StatefulWidget {
+  const CallVerificationScreen({
+    required this.phone,
+    required this.userId,
+    super.key,
+    this.email = '',
+    this.isRegistration = false,
+    this.firstName = '',
+    this.lastName = '',
+  });
   final String phone;
   final int userId;
   final String email;
   final bool isRegistration;
   final String firstName;
   final String lastName;
-
-  const CallVerificationScreen({
-    super.key,
-    required this.phone,
-    required this.userId,
-    this.email = '',
-    this.isRegistration = false,
-    this.firstName = '',
-    this.lastName = '',
-  });
 
   @override
   State<CallVerificationScreen> createState() => _CallVerificationScreenState();
@@ -301,14 +299,16 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
       });
     });
 
-    ApiService.callVerification(widget.phone).then((result) {
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'callVerification failed: ${result.errorOrNull?.message}',
-        );
-      }
-    });
+    unawaited(
+      ApiService.callVerification(widget.phone).then((result) {
+        if (result.isFailure) {
+          AppLogger.warning(
+            _logTag,
+            'callVerification failed: ${result.errorOrNull?.message}',
+          );
+        }
+      }),
+    );
 
     _checkTimer?.cancel();
     _checkTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
@@ -347,7 +347,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
           child: Stack(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 28),
+                padding: const EdgeInsets.symmetric(horizontal: 28),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -356,8 +356,8 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
                       size: 60,
                       color: context.colors.brand,
                     ),
-                    SizedBox(height: 20),
-                    Text(
+                    const SizedBox(height: 20),
+                    const Text(
                       'Позвоните по номеру телефона',
                       style: TextStyle(
                         fontSize: 20,
@@ -365,11 +365,11 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 12),
+                    const SizedBox(height: 12),
                     GestureDetector(
                       onTap: _callNumber,
                       child: Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 24,
                           vertical: 14,
                         ),
@@ -387,7 +387,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 16),
+                    const SizedBox(height: 16),
                     Text(
                       'Звонок будет сброшен после первого гудка — вход осуществится автоматически',
                       style: TextStyle(
@@ -397,7 +397,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
                     if (_isWaiting) ...[
                       Text(
                         'Ожидание звонка: $_timerText',
@@ -407,7 +407,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
                           color: context.colors.textSecondary,
                         ),
                       ),
-                      SizedBox(height: 16),
+                      const SizedBox(height: 16),
                     ],
                     SizedBox(
                       width: double.infinity,
@@ -446,7 +446,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
               ),
               if (_isVerifying)
                 Positioned.fill(
-                  child: Container(
+                  child: ColoredBox(
                     color: context.colors.surfaceAlt,
                     child: _buildVerifyingLoader(),
                   ),
@@ -483,7 +483,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
             ],
           ),
         ),
-        SizedBox(height: 28),
+        const SizedBox(height: 28),
         Text(
           'Проверяем ваш номер',
           style: TextStyle(
@@ -492,7 +492,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
             color: context.colors.textPrimary,
           ),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Text(
           widget.phone,
           style: TextStyle(
@@ -501,7 +501,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
             color: context.colors.textMuted,
           ),
         ),
-        SizedBox(height: 16),
+        const SizedBox(height: 16),
         Text(
           _verifyTimerText,
           style: TextStyle(
@@ -510,7 +510,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
             color: context.colors.brand,
           ),
         ),
-        SizedBox(height: 12),
+        const SizedBox(height: 12),
         Text(
           'Ожидайте подтверждения звонка',
           style: TextStyle(fontSize: 14, color: context.colors.textMuted),

@@ -6,16 +6,6 @@
 import 'dart:convert';
 
 class Order {
-  final int? id;
-  final String status;
-  final String deliveryMethod;
-  final String paymentStatus;
-  final double total;
-  final DateTime? createdAt;
-  final List<Map<String, dynamic>> items;
-  final Map<String, dynamic>? deliveryData;
-  final String? firstImage;
-
   const Order({
     this.id,
     this.status = '',
@@ -46,16 +36,16 @@ class Order {
 
     // created_at: ISO | null
     final createdAtRaw = json['created_at'];
-    final DateTime? createdAt =
+    final createdAt =
         (createdAtRaw != null && createdAtRaw.toString().isNotEmpty)
         ? DateTime.tryParse(createdAtRaw.toString())
         : null;
 
     // items: List<Map> | []
     final itemsRaw = json['items'];
-    final List<Map<String, dynamic>> items = itemsRaw is List
+    final items = itemsRaw is List
         ? itemsRaw.whereType<Map<String, dynamic>>().toList()
-        : const [];
+        : const <Map<String, dynamic>>[];
 
     // delivery_data: Map | JSON-строка | null
     Map<String, dynamic>? deliveryData;
@@ -83,4 +73,13 @@ class Order {
       firstImage: json['_first_image']?.toString(),
     );
   }
+  final int? id;
+  final String status;
+  final String deliveryMethod;
+  final String paymentStatus;
+  final double total;
+  final DateTime? createdAt;
+  final List<Map<String, dynamic>> items;
+  final Map<String, dynamic>? deliveryData;
+  final String? firstImage;
 }

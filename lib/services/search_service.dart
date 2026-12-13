@@ -1,6 +1,6 @@
 // lib/services/search_service.dart
-import '../core/app_logger.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class SearchService {
   static const _logTag = 'SearchService';
@@ -50,12 +50,13 @@ class SearchService {
     }
 
     final data = result.valueOrNull?['data'];
-    if (data is! Map)
+    if (data is! Map) {
       return {
         'products': <Map<String, dynamic>>[],
         'total': 0,
         'badges': <dynamic>[],
       };
+    }
 
     // DEBUG: что реально в сыром ответе
     final prods = data['products'];
@@ -101,12 +102,13 @@ class SearchService {
     }
 
     final data = result.valueOrNull?['data'];
-    if (data is! Map)
+    if (data is! Map) {
       return {
         'popular': <Map<String, dynamic>>[],
         'history': <String>[],
         'suggestions': <Map<String, dynamic>>[],
       };
+    }
 
     return Map<String, dynamic>.from(data);
   }

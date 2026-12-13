@@ -1,14 +1,13 @@
 // lib/widgets/product/podeli_banner.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/widgets/product/podeli_sheet.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
-import 'podeli_sheet.dart';
-import '../../core/price_formatter.dart';
 
 class PodeliBanner extends StatelessWidget {
+  const PodeliBanner({required this.price, super.key, this.productImage});
   final double price;
   final String? productImage;
-
-  const PodeliBanner({super.key, required this.price, this.productImage});
 
   double get _monthlyPayment => (price / 4).roundToDouble();
 
@@ -19,9 +18,9 @@ class PodeliBanner extends StatelessWidget {
         PodeliSheet.show(context, price: price, productImage: productImage);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 0),
+          margin: const EdgeInsets.symmetric(),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: context.colors.surface,

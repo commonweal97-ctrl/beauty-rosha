@@ -1,25 +1,23 @@
+import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
 // lib/screens/auth/pin_login_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/api_error.dart';
-import '../../core/app_logger.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/auth_service.dart';
-import '../../core/app_colors.dart';
-
 class PinLoginScreen extends StatefulWidget {
-  final int userId;
-  final VoidCallback onForgotPin;
-
   const PinLoginScreen({
-    super.key,
     required this.userId,
     required this.onForgotPin,
+    super.key,
   });
+  final int userId;
+  final VoidCallback onForgotPin;
 
   @override
   State<PinLoginScreen> createState() => _PinLoginScreenState();
@@ -139,12 +137,12 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            Spacer(),
-            Text(
+            const Spacer(),
+            const Text(
               'Введите PIN-код',
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600),
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               'Для входа в аккаунт',
               style: TextStyle(
@@ -152,16 +150,16 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
                 color: context.colors.textSecondary,
               ),
             ),
-            SizedBox(height: 32),
+            const SizedBox(height: 32),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
                 4,
                 (i) => AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 200),
                   width: 14,
                   height: 14,
-                  margin: EdgeInsets.symmetric(horizontal: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: i < _pin.length
@@ -175,7 +173,7 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
                 ),
               ),
             ),
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             if (_error != null)
               Text(
                 _error!,
@@ -192,11 +190,11 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
               child: Column(
                 children: [
                   _buildRow(['1', '2', '3']),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   _buildRow(['4', '5', '6']),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   _buildRow(['7', '8', '9']),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -256,17 +254,16 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
 }
 
 class _PinKey extends StatefulWidget {
-  final String label;
-  final bool isBackspace;
-  final VoidCallback onTap;
-  final bool enabled;
-
   const _PinKey({
     required this.label,
     required this.onTap,
     this.isBackspace = false,
     this.enabled = true,
   });
+  final String label;
+  final bool isBackspace;
+  final VoidCallback onTap;
+  final bool enabled;
 
   @override
   State<_PinKey> createState() => _PinKeyState();
@@ -289,7 +286,7 @@ class _PinKeyState extends State<_PinKey> with SingleTickerProviderStateMixin {
           ? () => setState(() => _pressed = false)
           : null,
       child: AnimatedContainer(
-        duration: Duration(milliseconds: 150),
+        duration: const Duration(milliseconds: 150),
         width: 72,
         height: 72,
         decoration: BoxDecoration(

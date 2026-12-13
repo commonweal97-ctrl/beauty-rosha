@@ -1,6 +1,6 @@
 // lib/services/city_service.dart
-import '../core/app_logger.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class CityService {
   static const _logTag = 'CityService';

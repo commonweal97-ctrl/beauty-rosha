@@ -1,26 +1,24 @@
 // lib/widgets/product/product_gallery.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/screens/product/photo_view_screen.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../screens/product/photo_view_screen.dart';
-import '../../services/cdn_service.dart';
-import '../image_loader.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
-
 class ProductGallery extends StatefulWidget {
-  final List<String> images;
-  final String heroTag;
-  final String? videoUrl;
-  final int? salePercent;
-
   const ProductGallery({
-    super.key,
     required this.images,
+    super.key,
     this.heroTag = 'product_gallery',
     this.videoUrl,
     this.salePercent,
   });
+  final List<String> images;
+  final String heroTag;
+  final String? videoUrl;
+  final int? salePercent;
 
   @override
   State<ProductGallery> createState() => _ProductGalleryState();
@@ -87,10 +85,7 @@ class _ProductGalleryState extends State<ProductGallery> {
 
     _videoController = VideoPlayerController.networkUrl(
       Uri.parse(videoUrl),
-      videoPlayerOptions: VideoPlayerOptions(
-        mixWithOthers: true,
-        allowBackgroundPlayback: false,
-      ),
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
 
     _videoController!
@@ -143,7 +138,7 @@ class _ProductGalleryState extends State<ProductGallery> {
       _videoController!.pause();
     } else {
       _videoController!.play();
-      _videoController!.setVolume(1.0);
+      _videoController!.setVolume(1);
     }
     _safeSetState(() => _isVideoPlaying = !_isVideoPlaying);
   }
@@ -292,7 +287,6 @@ class _ProductGalleryState extends State<ProductGallery> {
                         imageUrl: url,
                         width: screenWidth,
                         height: screenWidth * 1.35,
-                        borderRadius: 0,
                         errorIcon: Icons.broken_image,
                       );
                     },
@@ -303,7 +297,7 @@ class _ProductGalleryState extends State<ProductGallery> {
                     bottom: 12,
                     left: 12,
                     child: Container(
-                      padding: EdgeInsets.symmetric(
+                      padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 5,
                       ),
@@ -340,11 +334,11 @@ class _ProductGalleryState extends State<ProductGallery> {
               children: List.generate(_totalCount, (index) {
                 final isActive = _currentPage == index;
                 return AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 200),
                   curve: Curves.easeInOut,
                   width: isActive ? 20 : 6,
                   height: 6,
-                  margin: EdgeInsets.symmetric(horizontal: 3),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
                   decoration: BoxDecoration(
                     color: isActive
                         ? context.colors.brand
@@ -371,8 +365,6 @@ class _ProductGalleryState extends State<ProductGallery> {
               imageUrl: widget.images.first,
               width: double.infinity,
               height: double.infinity,
-              borderRadius: 0,
-              errorIcon: Icons.image,
             )
           else
             Container(color: context.colors.surfaceAlt),

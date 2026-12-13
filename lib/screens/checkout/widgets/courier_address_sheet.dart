@@ -1,16 +1,15 @@
 // lib/screens/checkout/widgets/courier_address_sheet.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/dadata_service.dart';
+import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:latlong2/latlong.dart';
-import '../../../services/dadata_service.dart';
-import '../../../core/app_colors.dart';
-import '../../../widgets/common/map_tile_layer.dart';
 
 class CourierAddressSheet extends StatefulWidget {
-  final String initialAddress;
-
   const CourierAddressSheet({super.key, this.initialAddress = ''});
+  final String initialAddress;
 
   @override
   State<CourierAddressSheet> createState() => _CourierAddressSheetState();
@@ -54,7 +53,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
     super.dispose();
   }
 
-  void _onAddressChanged() async {
+  Future<void> _onAddressChanged() async {
     if (_ignoreTextChanges) return;
     if (_selectedLatLng != null) {
       setState(() => _selectedLatLng = null);
@@ -220,7 +219,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                           BoxShadow(
                             color: Colors.black.withValues(alpha: 0.3),
                             blurRadius: 6,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -325,7 +324,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
           flex: 2,
           child: Container(
             color: context.colors.surface,
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(
               children: [
                 TextField(
@@ -338,7 +337,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                       borderRadius: BorderRadius.circular(12),
                       borderSide: BorderSide.none,
                     ),
-                    contentPadding: EdgeInsets.symmetric(
+                    contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 14,
                     ),
@@ -347,8 +346,8 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
 
                 if (_showSuggestions)
                   Container(
-                    margin: EdgeInsets.only(top: 4),
-                    constraints: BoxConstraints(maxHeight: 160),
+                    margin: const EdgeInsets.only(top: 4),
+                    constraints: const BoxConstraints(maxHeight: 160),
                     decoration: BoxDecoration(
                       color: context.colors.surface,
                       borderRadius: BorderRadius.circular(12),
@@ -367,14 +366,14 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                         dense: true,
                         title: Text(
                           _suggestions[i]['value'] as String,
-                          style: TextStyle(fontSize: 14),
+                          style: const TextStyle(fontSize: 14),
                         ),
                         onTap: () => _selectSuggestion(_suggestions[i]),
                       ),
                     ),
                   ),
 
-                Spacer(),
+                const Spacer(),
 
                 SizedBox(
                   width: double.infinity,
@@ -411,13 +410,13 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
 
   Widget _buildDetailsForm() {
     return SingleChildScrollView(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: context.colors.surfaceAlt,
               borderRadius: BorderRadius.circular(12),
@@ -455,7 +454,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                   decoration: _inputDecoration('Подъезд'),
                 ),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   controller: _doorphoneController,
@@ -464,13 +463,13 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
               ),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           TextField(
             controller: _commentController,
             maxLines: 3,
             decoration: _inputDecoration('Комментарий курьеру'),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -478,12 +477,12 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: context.colors.brand,
                 foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: Text(
+              child: const Text(
                 'Сохранить адрес',
                 style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
               ),
@@ -503,16 +502,15 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide.none,
       ),
-      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }
 }
 
 class _ZoomButton extends StatelessWidget {
+  const _ZoomButton({required this.icon, required this.onTap});
   final IconData icon;
   final VoidCallback onTap;
-
-  const _ZoomButton({required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

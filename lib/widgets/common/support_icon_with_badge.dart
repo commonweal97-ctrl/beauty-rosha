@@ -1,13 +1,12 @@
 // lib/widgets/common/support_icon_with_badge.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_colors.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/support_badge_provider.dart';
-import '../../screens/auth/login_screen.dart';
-import '../../screens/main_shell.dart';
-import '../../screens/profile/support_screen.dart';
 
 /// Единая иконка поддержки с бейджем непрочитанных.
 ///
@@ -100,7 +99,7 @@ class SupportIconWithBadge extends StatelessWidget {
                             color: Colors.white,
                             fontSize: 9,
                             fontWeight: FontWeight.w700,
-                            height: 1.0,
+                            height: 1,
                           ),
                         ),
                       ),

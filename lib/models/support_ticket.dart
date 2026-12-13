@@ -2,13 +2,6 @@ import 'package:beauty_rosha/core/json_utils.dart';
 
 // lib/models/support_ticket.dart
 class SupportTicket {
-  final int id;
-  final String subject;
-  final String status;
-  final int unread;
-  final String createdAt;
-  final String? updatedAt;
-
   SupportTicket({
     required this.id,
     required this.subject,
@@ -28,6 +21,12 @@ class SupportTicket {
       updatedAt: asString(json['updated_at']),
     );
   }
+  final int id;
+  final String subject;
+  final String status;
+  final int unread;
+  final String createdAt;
+  final String? updatedAt;
 
   String get statusText {
     switch (status) {

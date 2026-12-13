@@ -1,12 +1,12 @@
 // lib/screens/checkout/widgets/payment_methods_block.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../../../providers/checkout_provider.dart';
-import '../../../providers/currency_provider.dart';
-import '../../../providers/cart_provider.dart';
-import '../../../core/app_colors.dart';
-import '../../../core/price_formatter.dart';
 
 class PaymentMethodsBlock extends StatefulWidget {
   const PaymentMethodsBlock({super.key});
@@ -151,7 +151,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
       'дек',
     ];
     final dates = ['Сегодня'];
-    for (int i = 1; i < 4; i++) {
+    for (var i = 1; i < 4; i++) {
       final date = now.add(Duration(days: i * 14));
       dates.add('${date.day} ${months[date.month - 1]}');
     }
@@ -184,7 +184,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
       });
     }
 
-    if (methods.isEmpty) return SizedBox();
+    if (methods.isEmpty) return const SizedBox();
 
     // Деньги: серверный total (single source of truth). Fallback — cart + delivery.
     final total =
@@ -194,8 +194,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
 
     return Container(
       color: context.colors.surface,
-      margin: EdgeInsets.only(top: 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -207,7 +207,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
               color: context.colors.textPrimary,
             ),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
 
           ...methods.map((m) {
             final isSelected = checkout.paymentMethod == m['id'];
@@ -220,12 +220,12 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                 checkout.setPaymentMethod(m['id'] as String);
                 setState(
                   () => _showInstallments =
-                      (m['id'] == 'podeli' || m['id'] == 'yandex_split'),
+                      m['id'] == 'podeli' || m['id'] == 'yandex_split',
                 );
               },
               child: Container(
-                padding: EdgeInsets.all(14),
-                margin: EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(14),
+                margin: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
                   border: Border.all(
                     color: isSelected
@@ -288,7 +288,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                               ),
                       ),
                     ),
-                    SizedBox(width: 12),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,8 +347,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
               (checkout.paymentMethod == 'podeli' ||
                   checkout.paymentMethod == 'yandex_split'))
             Container(
-              margin: EdgeInsets.only(top: 4),
-              padding: EdgeInsets.all(16),
+              margin: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: context.colors.surfaceAlt,
                 borderRadius: BorderRadius.circular(14),
@@ -365,7 +365,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                         color: context.colors.textPrimary,
                       ),
                       Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 3,
                         ),
@@ -383,7 +383,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   Row(
                     children: installments.asMap().entries.map((e) {
                       final index = e.key;
@@ -397,13 +397,13 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                               decoration: BoxDecoration(
                                 color: isActive
                                     ? (isYandexSplit
-                                          ? Color(0xFF4CAF50)
-                                          : Color(0xFFEE3124))
+                                          ? const Color(0xFF4CAF50)
+                                          : const Color(0xFFEE3124))
                                     : context.colors.border,
                                 borderRadius: BorderRadius.circular(3),
                               ),
                             ),
-                            SizedBox(height: 10),
+                            const SizedBox(height: 10),
                             Text(
                               dates[index],
                               style: TextStyle(
@@ -416,10 +416,9 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                                     : FontWeight.w400,
                               ),
                             ),
-                            SizedBox(height: 4),
+                            const SizedBox(height: 4),
                             context.formatPrice(
                               amount,
-                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: context.colors.textPrimary,
                             ),
@@ -428,12 +427,12 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                       );
                     }).toList(),
                   ),
-                  SizedBox(height: 12),
+                  const SizedBox(height: 12),
                   Container(
-                    padding: EdgeInsets.only(top: 10),
+                    padding: const EdgeInsets.only(top: 10),
                     decoration: BoxDecoration(
                       border: Border(
-                        top: BorderSide(color: context.colors.border, width: 1),
+                        top: BorderSide(color: context.colors.border),
                       ),
                     ),
                     child: Text(
@@ -467,10 +466,10 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                   ),
                 ],
               ),
-              child: Column(
+              child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Оплата через «Оплати»',
                     style: TextStyle(
                       fontSize: 15,
@@ -478,15 +477,15 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                       color: Color(0xFF1A1A1A),
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  SizedBox(height: 6),
                   Text.rich(
                     TextSpan(
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         color: Color(0xFF595959),
                         height: 1.5,
                       ),
-                      children: const [
+                      children: [
                         TextSpan(text: 'Перевод в валюте покупателя. '),
                         TextSpan(
                           text:

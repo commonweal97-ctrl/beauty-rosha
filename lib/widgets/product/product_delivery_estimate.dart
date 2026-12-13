@@ -1,12 +1,11 @@
 // lib/widgets/product/product_delivery_estimate.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
-import '../../models/product_detail.dart';
 
 class ProductDeliveryEstimate extends StatelessWidget {
-  final DeliveryEstimate? delivery;
-
   const ProductDeliveryEstimate({super.key, this.delivery});
+  final DeliveryEstimate? delivery;
 
   final Map<String, String> _providerLogos = const {
     'yandex': 'assets/images/YandexLogo.png',

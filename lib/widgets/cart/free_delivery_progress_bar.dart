@@ -3,13 +3,12 @@
 //   1) До порога Ozon (2000 ₽) — синяя шкала.
 //   2) После Ozon — красная шкала до порога других ТК (5000 ₽).
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_colors.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/city_provider.dart';
-import '../../providers/currency_provider.dart';
 
 class FreeDeliveryProgressBar extends StatelessWidget {
   const FreeDeliveryProgressBar({super.key});
@@ -67,7 +66,7 @@ class FreeDeliveryProgressBar extends StatelessWidget {
       return _buildBar(
         context,
         currency,
-        progress: 1.0, // синяя полностью
+        progress: 1, // синяя полностью
         fillColor: _ozonColor,
         overlay: _OverlayBar(
           progress: progress2.clamp(0.0, 1.0),
@@ -88,7 +87,7 @@ class FreeDeliveryProgressBar extends StatelessWidget {
     return _buildBar(
       context,
       currency,
-      progress: 1.0,
+      progress: 1,
       fillColor: context.colors.success,
       text: _buildText(
         context,
@@ -215,7 +214,7 @@ class FreeDeliveryProgressBar extends StatelessWidget {
 }
 
 class _OverlayBar {
+  const _OverlayBar({required this.progress, required this.color});
   final double progress;
   final Color color;
-  const _OverlayBar({required this.progress, required this.color});
 }

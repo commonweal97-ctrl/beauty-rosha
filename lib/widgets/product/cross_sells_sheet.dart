@@ -1,29 +1,28 @@
 // lib/widgets/product/cross_sells_sheet.dart
+import 'dart:async';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../common/gradient_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../models/product_detail.dart';
-import '../../providers/auth_provider.dart';
-import '../../providers/cart_provider.dart';
-import '../../screens/auth/login_screen.dart';
-import '../../screens/checkout/checkout_screen.dart';
-import '../../screens/main_shell.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
-import '../../widgets/common/apple_snackbar.dart';
-import '../../config/api_config.dart';
-
 class CrossSellsSheet extends StatefulWidget {
-  final List<ProductCrossSell> crossSells;
-  final void Function(String slug) onTap;
-
   const CrossSellsSheet({
-    super.key,
     required this.crossSells,
     required this.onTap,
+    super.key,
   });
+  final List<ProductCrossSell> crossSells;
+  final void Function(String slug) onTap;
 
   @override
   State<CrossSellsSheet> createState() => _CrossSellsSheetState();
@@ -78,7 +77,9 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
 
       if (!mounted) return;
       // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
-      MainShell.push<void>(context, CheckoutScreen(productIds: [item.id]));
+      unawaited(
+        MainShell.push<void>(context, CheckoutScreen(productIds: [item.id])),
+      );
     });
   }
 
@@ -88,11 +89,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
 
     setState(() {});
 
-    showAppleSnackBar(
-      context,
-      '${item.name} добавлен в корзину',
-      type: SnackType.info,
-    );
+    showAppleSnackBar(context, '${item.name} добавлен в корзину');
   }
 
   @override
@@ -209,7 +206,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                               fit: BoxFit.cover,
                               placeholder: (_, _) =>
                                   Container(color: context.colors.surfaceAlt),
-                              errorWidget: (_, _, _) => Container(
+                              errorWidget: (_, _, _) => ColoredBox(
                                 color: context.colors.surfaceAlt,
                                 child: Icon(
                                   Icons.image,
@@ -235,10 +232,10 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
   Widget _buildFooter(BuildContext context, double bottomPadding) {
     return Consumer<CartProvider>(
       builder: (context, cart, _) {
-        final ProductCrossSell item = _selectedItem;
-        final bool inStock = item.stock > 0;
-        final int cartQty = cart.getQuantity(item.id);
-        final bool inCart = cartQty > 0;
+        final item = _selectedItem;
+        final inStock = item.stock > 0;
+        final cartQty = cart.getQuantity(item.id);
+        final inCart = cartQty > 0;
 
         if (!inStock) {
           return Container(
@@ -269,9 +266,12 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                     ),
                   ],
                 ),
-                Spacer(),
+                const Spacer(),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: context.colors.border,
                     borderRadius: BorderRadius.circular(14),
@@ -319,7 +319,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                         ),
                       ],
                     ),
-                    Spacer(),
+                    const Spacer(),
                     Container(
                       decoration: BoxDecoration(
                         color: context.colors.surfaceAlt,
@@ -347,7 +347,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                               color: context.colors.textSecondary,
                             ),
                           ),
-                          SizedBox(width: 16),
+                          const SizedBox(width: 16),
                           Text(
                             '$cartQty',
                             style: TextStyle(
@@ -376,13 +376,12 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    GradientButton(
+                    const GradientButton(
                       text: 'В корзине ›',
                       onPressed: null,
                       height: 44,
-                      borderRadius: 14,
                       fontSize: 13,
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
                       ),
@@ -413,8 +412,8 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                     GestureDetector(
                       onTap: () => _buyNow(item),
                       child: AnimatedContainer(
-                        duration: Duration(milliseconds: 200),
-                        padding: EdgeInsets.symmetric(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
                         ),
@@ -443,7 +442,6 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                       text: 'В корзину',
                       onPressed: () => _addToCart(item),
                       height: 44,
-                      borderRadius: 14,
                       fontSize: 13,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,

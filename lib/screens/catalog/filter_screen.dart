@@ -1,30 +1,16 @@
 // lib/screens/catalog/filter_screen.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/filter_result.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/screens/catalog/brand_filter_screen.dart';
+import 'package:beauty_rosha/screens/catalog/color_filter_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_colors.dart';
-import '../../models/filter_result.dart';
-import '../../providers/currency_provider.dart';
-import 'color_filter_screen.dart';
-import 'brand_filter_screen.dart';
-import '../main_shell.dart';
 
 /// Полноэкранные «Все фильтры» (как WB).
 /// Работает через CatalogProvider (единый для каталога и поиска).
 class FilterScreen extends StatefulWidget {
-  final VoidCallback? onApplied;
-  final int? categoryId;
-  final String? brand;
-  final double? priceFrom;
-  final double? priceTo;
-  final String? stock;
-  final String? q;
-  final String? color;
-
-  /// Ozon-fix: min/max цена (RUB) — из CatalogProvider (CatalogScreen).
-  /// FilterScreen не зависит от CatalogProvider, только UI.
-  final double minPrice;
-  final double maxPrice;
   const FilterScreen({
     super.key,
     this.onApplied,
@@ -38,6 +24,19 @@ class FilterScreen extends StatefulWidget {
     this.minPrice = 0,
     this.maxPrice = 0,
   });
+  final VoidCallback? onApplied;
+  final int? categoryId;
+  final String? brand;
+  final double? priceFrom;
+  final double? priceTo;
+  final String? stock;
+  final String? q;
+  final String? color;
+
+  /// Ozon-fix: min/max цена (RUB) — из CatalogProvider (CatalogScreen).
+  /// FilterScreen не зависит от CatalogProvider, только UI.
+  final double minPrice;
+  final double maxPrice;
 
   @override
   State<FilterScreen> createState() => _FilterScreenState();
@@ -390,10 +389,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ),
             ),
-            prefixIconConstraints: const BoxConstraints(
-              minWidth: 0,
-              minHeight: 0,
-            ),
+            prefixIconConstraints: const BoxConstraints(),
             filled: true,
             fillColor: context.colors.surfaceAlt,
             border: OutlineInputBorder(

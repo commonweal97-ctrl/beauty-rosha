@@ -1,16 +1,15 @@
 // lib/screens/checkout/widgets/bonus_block.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/bonus_rate.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../../core/app_logger.dart';
-import '../../../providers/auth_provider.dart';
-import '../../../providers/cart_provider.dart';
-import '../../../providers/checkout_provider.dart';
-import '../../../providers/currency_provider.dart';
-import '../../../core/bonus_rate.dart';
-import '../../../services/api_service.dart';
-import '../../../core/app_colors.dart';
-import '../../../widgets/bonus_logo_icon.dart';
 
 class BonusBlock extends StatefulWidget {
   const BonusBlock({super.key});
@@ -218,8 +217,8 @@ class _BonusBlockState extends State<BonusBlock> {
                       final rate = isRub
                           ? 1.0
                           : (1.0 / (cur.rate == 0 ? 1 : cur.rate));
-                      final availableConv = (_bonusAvailable * rate);
-                      final maxConv = (_maxBonusRub * rate);
+                      final availableConv = _bonusAvailable * rate;
+                      final maxConv = _maxBonusRub * rate;
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -454,19 +453,19 @@ class _BonusBlockState extends State<BonusBlock> {
   Widget build(BuildContext context) {
     if (_loading) {
       return Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Center(
           child: CircularProgressIndicator(color: context.colors.brand),
         ),
       );
     }
 
-    if (_bonusAvailable <= 0) return SizedBox();
+    if (_bonusAvailable <= 0) return const SizedBox();
 
     return Container(
       color: context.colors.surface,
-      margin: EdgeInsets.only(top: 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
       child: Container(
         decoration: BoxDecoration(
           color: context.colors.surface,
@@ -479,8 +478,8 @@ class _BonusBlockState extends State<BonusBlock> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  BonusLogoIcon(size: 40),
-                  SizedBox(width: 10),
+                  const BonusLogoIcon(size: 40),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,7 +511,7 @@ class _BonusBlockState extends State<BonusBlock> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           (_bonusRate ?? BonusRate.fallbackRub).displayLabel,
                           style: TextStyle(
@@ -540,13 +539,13 @@ class _BonusBlockState extends State<BonusBlock> {
             if (_showLimitNotice)
               Container(
                 width: double.infinity,
-                padding: EdgeInsets.all(14),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: context.colors.surface,
                   border: Border(
                     top: BorderSide(color: context.colors.surfaceAlt),
                   ),
-                  borderRadius: BorderRadius.vertical(
+                  borderRadius: const BorderRadius.vertical(
                     bottom: Radius.circular(14),
                   ),
                 ),
@@ -583,7 +582,7 @@ class _BonusBlockState extends State<BonusBlock> {
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       '30% от суммы заказа',
                       style: TextStyle(

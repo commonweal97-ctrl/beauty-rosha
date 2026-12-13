@@ -1,8 +1,8 @@
 // lib/services/cart_service.dart
 import 'dart:async';
 
-import '../core/result.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class CartService {
   static Future<Result<Map<String, dynamic>>> addToCart(
@@ -35,20 +35,20 @@ class CartService {
     int productId,
     int quantity,
   ) async {
-    return await ApiService.post('/api/cart/update', {
+    return ApiService.post('/api/cart/update', {
       'product_id': productId,
       'quantity': quantity,
     });
   }
 
   static Future<Result<Map<String, dynamic>>> getItems() async {
-    return await ApiService.get('/api/cart/items');
+    return ApiService.get('/api/cart/items');
   }
 
   static Future<Result<Map<String, dynamic>>> removeMultiple(
     List<int> productIds,
   ) async {
-    return await ApiService.post('/api/cart/remove-multiple', {
+    return ApiService.post('/api/cart/remove-multiple', {
       'product_ids': productIds,
     });
   }
@@ -56,7 +56,7 @@ class CartService {
   static Future<Result<Map<String, dynamic>>> syncCart(
     List<Map<String, dynamic>> items,
   ) async {
-    return await ApiService.post('/api/cart/sync', {'items': items});
+    return ApiService.post('/api/cart/sync', {'items': items});
   }
 
   /// Fire-and-forget: лог действия пользователя → /api/log/action (шаг 5c).

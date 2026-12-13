@@ -1,9 +1,8 @@
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 // lib/providers/favorite_brands_provider.dart
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
 
 class FavoriteBrandsProvider extends ChangeNotifier {
   static const _logTag = 'FavoriteBrandsProvider';

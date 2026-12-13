@@ -1,7 +1,7 @@
 // lib/services/loyalty_service.dart
-import '../core/app_logger.dart';
-import '../core/result.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class LoyaltyService {
   static const _logTag = 'LoyaltyService';
@@ -26,11 +26,11 @@ class LoyaltyService {
 
   /// Активация программы лояльности.
   static Future<Result<Map<String, dynamic>>> activate() async {
-    return await ApiService.post('/api/loyalty/activate', {});
+    return ApiService.post('/api/loyalty/activate', {});
   }
 
   /// Создание платежа для программы лояльности.
   static Future<Result<Map<String, dynamic>>> createPayment() async {
-    return await ApiService.post('/api/loyalty/create-payment', {});
+    return ApiService.post('/api/loyalty/create-payment', {});
   }
 }

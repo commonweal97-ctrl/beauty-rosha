@@ -2,19 +2,18 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/screens/qr/qr_offline_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
-import '../core/app_logger.dart';
-import '../screens/qr/qr_offline_screen.dart';
-import '../config/api_config.dart';
-
 class ConnectivityService {
+  factory ConnectivityService() => _instance;
+  ConnectivityService._();
   static const _logTag = 'ConnectivityService';
 
   static final ConnectivityService _instance = ConnectivityService._();
-  factory ConnectivityService() => _instance;
-  ConnectivityService._();
 
   final Connectivity _connectivity = Connectivity();
   StreamSubscription<List<ConnectivityResult>>? _subscription;

@@ -1,7 +1,7 @@
 // lib/screens/profile/profile_banner.dart
-import 'package:flutter/material.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../core/app_colors.dart';
+import 'package:flutter/material.dart';
 
 // ========================================================================
 // SHIMMER WIDGET
@@ -66,14 +66,13 @@ class _ProfileShimmerWidgetState extends State<ProfileShimmerWidget>
 // ========================================================================
 
 class ProfileAnimatedBannerWrapper extends StatelessWidget {
-  final Widget child;
-  final bool isLoaded;
-
   const ProfileAnimatedBannerWrapper({
-    super.key,
     required this.child,
     required this.isLoaded,
+    super.key,
   });
+  final Widget child;
+  final bool isLoaded;
 
   @override
   Widget build(BuildContext context) {
@@ -103,12 +102,6 @@ class ProfileAnimatedBannerWrapper extends StatelessWidget {
 // ========================================================================
 
 class ProfileBanner extends StatelessWidget {
-  final String? bannerUrl;
-  final String? linkUrl;
-  final bool isLoading;
-  final bool imageReady;
-  final VoidCallback? onTap;
-
   const ProfileBanner({
     super.key,
     this.bannerUrl,
@@ -117,6 +110,11 @@ class ProfileBanner extends StatelessWidget {
     this.imageReady = false,
     this.onTap,
   });
+  final String? bannerUrl;
+  final String? linkUrl;
+  final bool isLoading;
+  final bool imageReady;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

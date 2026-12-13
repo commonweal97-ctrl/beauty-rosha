@@ -7,21 +7,6 @@
 //
 // Единая типизированная точка вместо inline PickupPoint в pickup_map_screen.
 class PickupPoint {
-  final String id;
-  final String pointId;
-  final String name;
-  final String address;
-  final String provider;
-  final double lat;
-  final double lng;
-  final double deliveryCost;
-  final double originalCost;
-  final String deliveryDays;
-  final bool isFree;
-  final String schedule;
-  final String phone;
-  final double freeThreshold;
-
   const PickupPoint({
     required this.id,
     required this.pointId,
@@ -78,4 +63,18 @@ class PickupPoint {
                 : 5000),
     );
   }
+  final String id;
+  final String pointId;
+  final String name;
+  final String address;
+  final String provider;
+  final double lat;
+  final double lng;
+  final double deliveryCost;
+  final double originalCost;
+  final String deliveryDays;
+  final bool isFree;
+  final String schedule;
+  final String phone;
+  final double freeThreshold;
 }

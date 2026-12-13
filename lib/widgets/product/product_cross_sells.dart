@@ -1,22 +1,21 @@
 // lib/widgets/product/product_cross_sells.dart
-import 'package:flutter/material.dart';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/widgets/product/cross_sells_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../core/app_colors.dart';
-import '../../models/product_detail.dart';
-import 'cross_sells_sheet.dart';
-import '../../config/api_config.dart';
+import 'package:flutter/material.dart';
 
 class ProductCrossSells extends StatelessWidget {
+  const ProductCrossSells({
+    required this.crossSells,
+    required this.onTap,
+    super.key,
+    this.currentSlug,
+  });
   final List<ProductCrossSell> crossSells;
   final void Function(String slug) onTap;
   final String? currentSlug;
-
-  const ProductCrossSells({
-    super.key,
-    required this.crossSells,
-    required this.onTap,
-    this.currentSlug,
-  });
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
@@ -91,7 +90,7 @@ class ProductCrossSells extends StatelessWidget {
                                           placeholder: (_, _) => Container(
                                             color: context.colors.surfaceAlt,
                                           ),
-                                          errorWidget: (_, _, _) => Container(
+                                          errorWidget: (_, _, _) => ColoredBox(
                                             color: context.colors.surfaceAlt,
                                             child: Icon(
                                               Icons.image,
@@ -168,14 +167,17 @@ class ProductCrossSells extends StatelessWidget {
                                             placeholder: (_, _) => Container(
                                               color: context.colors.surfaceAlt,
                                             ),
-                                            errorWidget: (_, _, _) => Container(
-                                              color: context.colors.surfaceAlt,
-                                              child: Icon(
-                                                Icons.image,
-                                                color:
-                                                    context.colors.textDisabled,
-                                              ),
-                                            ),
+                                            errorWidget: (_, _, _) =>
+                                                ColoredBox(
+                                                  color:
+                                                      context.colors.surfaceAlt,
+                                                  child: Icon(
+                                                    Icons.image,
+                                                    color: context
+                                                        .colors
+                                                        .textDisabled,
+                                                  ),
+                                                ),
                                           ),
                                           if (isCurrent)
                                             Container(
@@ -217,12 +219,8 @@ class ProductCrossSells extends StatelessWidget {
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       useRootNavigator: true,
-                      builder: (ctx) => CrossSellsSheet(
-                        crossSells: crossSells,
-                        onTap: (slug) {
-                          onTap(slug);
-                        },
-                      ),
+                      builder: (ctx) =>
+                          CrossSellsSheet(crossSells: crossSells, onTap: onTap),
                     );
                   },
                   child: Text(

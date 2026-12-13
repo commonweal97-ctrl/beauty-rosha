@@ -1,13 +1,12 @@
 // lib/widgets/product/product_reviews_section.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
-import '../../models/product_detail.dart';
-import '../../core/app_colors.dart';
-import '../../config/api_config.dart';
 
 class ProductReviewsSection extends StatelessWidget {
+  const ProductReviewsSection({required this.reviews, super.key});
   final List<ProductReview> reviews;
-
-  const ProductReviewsSection({super.key, required this.reviews});
 
   String _imageUrl(String url) {
     if (url.startsWith('http')) return url;
@@ -103,7 +102,7 @@ class ProductReviewsSection extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 2),
+            const SizedBox(height: 2),
             Text(
               review.createdAt.length >= 10
                   ? review.createdAt.substring(0, 10)
@@ -256,7 +255,7 @@ class ProductReviewsSection extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: Row(
                   children: [
                     CircleAvatar(
@@ -278,7 +277,7 @@ class ProductReviewsSection extends StatelessWidget {
                         children: [
                           Text(
                             review.firstName,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
                             ),
@@ -371,10 +370,9 @@ class ProductReviewsSection extends StatelessWidget {
 }
 
 class _FullscreenMediaViewer extends StatefulWidget {
+  const _FullscreenMediaViewer({required this.mediaUrl, required this.isVideo});
   final String mediaUrl;
   final bool isVideo;
-
-  const _FullscreenMediaViewer({required this.mediaUrl, required this.isVideo});
 
   @override
   State<_FullscreenMediaViewer> createState() => _FullscreenMediaViewerState();

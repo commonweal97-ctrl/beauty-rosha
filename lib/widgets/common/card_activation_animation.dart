@@ -2,10 +2,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_colors.dart';
 
 /// Премиум-анимация активации Б-карты — БЕЗ overlay, БЕЗ чёрного экрана.
 /// Только: затемнение страницы профиля (spotlight), QR виден сквозь «окно»,
@@ -37,7 +36,6 @@ class CardActivationAnimation {
     try {
       await showGeneralDialog(
         context: context,
-        barrierDismissible: false,
         barrierColor: Colors.transparent,
         transitionDuration: const Duration(milliseconds: 400),
         pageBuilder: (ctx, _, _) {
@@ -172,7 +170,6 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
                       color: Colors.black.withValues(
                         alpha: 0.82 * overlayOpacity,
                       ),
-                      radius: 18,
                     ),
                   ),
                 ),
@@ -182,7 +179,7 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
                 left: r.center.dx - 30,
                 top: r.center.dy - 30,
                 child: Opacity(
-                  opacity: (1.0 - _fadeOut.value),
+                  opacity: 1.0 - _fadeOut.value,
                   child: Transform.rotate(
                     angle: shakeAngle,
                     child: Container(
@@ -228,11 +225,7 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
 
 /// Затемняет всё, кроме прямоугольника [rect] (со скруглением).
 class _SpotlightPainter extends CustomPainter {
-  _SpotlightPainter({
-    required this.rect,
-    required this.color,
-    this.radius = 18,
-  });
+  _SpotlightPainter({required this.rect, required this.color}) : radius = 18;
 
   final Rect rect;
   final Color color;

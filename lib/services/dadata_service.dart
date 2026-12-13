@@ -3,8 +3,9 @@
 // Формат совместим с Dadata (value, data.city, data.geo_lat) — вызывающий код не меняем.
 // Токен Dadata убран (правило 79: утечка в APK).
 import 'dart:convert';
+
+import 'package:beauty_rosha/config/api_config.dart';
 import 'package:http/http.dart' as http;
-import '../config/api_config.dart';
 
 class DadataService {
   static const _path = '/api/address/suggest';

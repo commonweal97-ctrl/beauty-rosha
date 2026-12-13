@@ -1,21 +1,20 @@
 // lib/screens/checkout/widgets/delivery_method_selector.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/models/pickup_point.dart';
+import 'package:beauty_rosha/models/store.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/screens/checkout/pickup_map_screen.dart';
+import 'package:beauty_rosha/screens/checkout/store_map_screen.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/courier_delivery_form.dart';
 import 'package:flutter/material.dart';
-import '../../../models/pickup_point.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../../../providers/checkout_provider.dart';
-import '../../../models/store.dart';
-import '../store_map_screen.dart';
-import '../pickup_map_screen.dart';
-import 'courier_delivery_form.dart';
-import '../../../core/app_colors.dart';
-import '../../../core/price_formatter.dart';
-import '../../../config/api_config.dart';
 
 class DeliveryMethodSelector extends StatelessWidget {
-  final String city;
-
   const DeliveryMethodSelector({super.key, this.city = ApiConfig.defaultCity});
+  final String city;
 
   bool _isBryanskCity(String city) {
     final lower = city.toLowerCase();
@@ -50,7 +49,7 @@ class DeliveryMethodSelector extends StatelessWidget {
       'навля',
       'выгоничи',
     ];
-    return oblastCities.any((c) => lower.contains(c));
+    return oblastCities.any(lower.contains);
   }
 
   List<String> _getAvailableMethods(String city) {
@@ -119,8 +118,8 @@ class DeliveryMethodSelector extends StatelessWidget {
 
     return Container(
       color: context.colors.surface,
-      margin: EdgeInsets.only(top: 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -144,7 +143,7 @@ class DeliveryMethodSelector extends StatelessWidget {
             _buildPickupOptions(checkout, context, hasPickupPoint),
 
           if (checkout.deliveryMethod == 'courier' && hasCourier)
-            CourierDeliveryForm(),
+            const CourierDeliveryForm(),
         ],
       ),
     );
@@ -152,7 +151,7 @@ class DeliveryMethodSelector extends StatelessWidget {
 
   Widget _buildSwitcher(BuildContext context, CheckoutProvider checkout) {
     return Container(
-      padding: EdgeInsets.all(4),
+      padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
@@ -267,7 +266,7 @@ class DeliveryMethodSelector extends StatelessWidget {
         if (hasPickupPoint && checkout.deliveryMethod == 'pickup-point') ...[
           _buildPickupPointButton(context, checkout),
           if (checkout.selectedPickupPoint != null) ...[
-            SizedBox(height: 12),
+            const SizedBox(height: 12),
             _buildSelectedPickupInfo(checkout.selectedPickupPoint!),
           ],
         ],
@@ -283,7 +282,7 @@ class DeliveryMethodSelector extends StatelessWidget {
         final actualPoint = checkout.selectedPickupPoint ?? point;
 
         return Container(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: context.colors.surface,
             borderRadius: BorderRadius.circular(14),
@@ -313,7 +312,7 @@ class DeliveryMethodSelector extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(width: 12),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -326,7 +325,7 @@ class DeliveryMethodSelector extends StatelessWidget {
                             color: context.colors.textPrimary,
                           ),
                         ),
-                        SizedBox(height: 2),
+                        const SizedBox(height: 2),
                         Text(
                           actualPoint.address,
                           style: TextStyle(
@@ -342,10 +341,13 @@ class DeliveryMethodSelector extends StatelessWidget {
                 ],
               ),
 
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
 
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: context.colors.surfaceAlt,
                   borderRadius: BorderRadius.circular(10),
@@ -372,7 +374,7 @@ class DeliveryMethodSelector extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(height: 6),
+                    const SizedBox(height: 6),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -383,21 +385,21 @@ class DeliveryMethodSelector extends StatelessWidget {
                             color: context.colors.textMuted,
                           ),
                         ),
-                        actualPoint.isFree
-                            ? Text(
-                                'Бесплатно',
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF4CAF50),
-                                ),
-                              )
-                            : context.formatPrice(
-                                actualPoint.deliveryCost,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.textPrimary,
-                              ),
+                        if (actualPoint.isFree)
+                          const Text(
+                            'Бесплатно',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF4CAF50),
+                            ),
+                          )
+                        else
+                          context.formatPrice(
+                            actualPoint.deliveryCost,
+                            fontSize: 13,
+                            color: context.colors.textPrimary,
+                          ),
                       ],
                     ),
                   ],
@@ -430,7 +432,7 @@ class DeliveryMethodSelector extends StatelessWidget {
         height: 70,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          image: DecorationImage(
+          image: const DecorationImage(
             image: AssetImage('assets/images/kartaphoto.webp'),
             fit: BoxFit.cover,
           ),
@@ -450,8 +452,8 @@ class DeliveryMethodSelector extends StatelessWidget {
           child: Center(
             child: Container(
               width: double.infinity,
-              margin: EdgeInsets.symmetric(horizontal: 16),
-              padding: EdgeInsets.symmetric(vertical: 12),
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                 color: context.colors.surface.withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(8),
@@ -482,7 +484,9 @@ class DeliveryMethodSelector extends StatelessWidget {
       onTap: () async {
         final point = await Navigator.of(context, rootNavigator: true)
             .push<PickupPoint>(
-              MaterialPageRoute<PickupPoint>(builder: (_) => PickupMapScreen()),
+              MaterialPageRoute<PickupPoint>(
+                builder: (_) => const PickupMapScreen(),
+              ),
             );
         if (point != null) {
           checkout.setDeliveryMethod('pickup-point');
@@ -494,7 +498,7 @@ class DeliveryMethodSelector extends StatelessWidget {
         height: 70,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          image: DecorationImage(
+          image: const DecorationImage(
             image: AssetImage('assets/images/kartaphoto.webp'),
             fit: BoxFit.cover,
           ),
@@ -514,8 +518,8 @@ class DeliveryMethodSelector extends StatelessWidget {
           child: Center(
             child: Container(
               width: double.infinity,
-              margin: EdgeInsets.symmetric(horizontal: 16),
-              padding: EdgeInsets.symmetric(vertical: 12),
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               decoration: BoxDecoration(
                 color: context.colors.surface.withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(8),
@@ -540,8 +544,8 @@ class DeliveryMethodSelector extends StatelessWidget {
 
   Widget _buildStoreServices(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(top: 12),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(14),
@@ -558,21 +562,21 @@ class DeliveryMethodSelector extends StatelessWidget {
               color: context.colors.textPrimary,
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           _buildServiceItem(
             context,
             'assets/icons/repair-svgrepo-com.svg',
             'Ремонт оборудования',
             'Починка и обслуживание ногтевого оборудования',
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           _buildServiceItem(
             context,
             'assets/icons/scissors-tool-cut-separate-svgrepo-com.svg',
             'Заточка инструмента',
             'Профессиональная заточка инструментов',
           ),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           _buildServiceItem(
             context,
             'assets/icons/nail-polish-svgrepo-com.svg',
@@ -602,7 +606,7 @@ class DeliveryMethodSelector extends StatelessWidget {
             BlendMode.srcIn,
           ),
         ),
-        SizedBox(width: 10),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,7 +619,7 @@ class DeliveryMethodSelector extends StatelessWidget {
                   color: context.colors.textPrimary,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
                 desc,
                 style: TextStyle(fontSize: 12, color: context.colors.textMuted),
@@ -638,7 +642,7 @@ class DeliveryMethodSelector extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           border: Border.all(
             color: isSelected ? context.colors.brand : context.colors.border,
@@ -660,7 +664,7 @@ class DeliveryMethodSelector extends StatelessWidget {
               ),
               child: Icon(icon, color: context.colors.brand, size: 22),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -673,7 +677,7 @@ class DeliveryMethodSelector extends StatelessWidget {
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
                     style: TextStyle(

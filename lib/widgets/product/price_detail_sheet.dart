@@ -1,20 +1,19 @@
 // lib/widgets/product/price_detail_sheet.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:flutter/material.dart';
-import '../qr_popup.dart';
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
 
 class PriceDetailSheet extends StatelessWidget {
-  final double cardPrice;
-  final double fullPrice;
-  final bool hasCard;
-
   const PriceDetailSheet({
-    super.key,
     required this.cardPrice,
     required this.fullPrice,
     required this.hasCard,
+    super.key,
   });
+  final double cardPrice;
+  final double fullPrice;
+  final bool hasCard;
 
   static void show(
     BuildContext context, {
@@ -27,8 +26,6 @@ class PriceDetailSheet extends StatelessWidget {
       isScrollControlled: true,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
-      enableDrag: true,
-      isDismissible: true,
       builder: (_) => PriceDetailSheet(
         cardPrice: cardPrice,
         fullPrice: fullPrice,
@@ -41,7 +38,7 @@ class PriceDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
-      child: Container(
+      child: ColoredBox(
         color: Colors.transparent,
         child: GestureDetector(
           onTap: () {},
@@ -69,7 +66,7 @@ class PriceDetailSheet extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.fromLTRB(24, 20, 24, 4),
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
                       child: Text(
                         'Детализация цены',
                         style: TextStyle(
@@ -80,7 +77,7 @@ class PriceDetailSheet extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.fromLTRB(24, 0, 24, 16),
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
                       child: Text(
                         hasCard
                             ? 'Цены указаны с учётом вашей скидки'
@@ -92,12 +89,12 @@ class PriceDetailSheet extends StatelessWidget {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24),
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
                       child: Row(
                         children: [
                           Expanded(
                             child: Container(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 vertical: 16,
                                 horizontal: 12,
                               ),
@@ -121,7 +118,7 @@ class PriceDetailSheet extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 6),
+                                  const SizedBox(height: 6),
                                   Text(
                                     'С Б-Картой',
                                     style: TextStyle(
@@ -134,10 +131,10 @@ class PriceDetailSheet extends StatelessWidget {
                               ),
                             ),
                           ),
-                          SizedBox(width: 12),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Container(
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                 vertical: 16,
                                 horizontal: 12,
                               ),
@@ -161,7 +158,7 @@ class PriceDetailSheet extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                  SizedBox(height: 6),
+                                  const SizedBox(height: 6),
                                   Text(
                                     'Без Б-Карты',
                                     style: TextStyle(
@@ -187,7 +184,7 @@ class PriceDetailSheet extends StatelessWidget {
                           QrPopup.show(context);
                         },
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 14,
                           ),
@@ -210,7 +207,7 @@ class PriceDetailSheet extends StatelessWidget {
                                   color: context.colors.brand,
                                 ),
                               ),
-                              SizedBox(width: 12),
+                              const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
                                   'Подробнее о Б·Карте',

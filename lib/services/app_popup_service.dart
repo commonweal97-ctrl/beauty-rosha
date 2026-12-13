@@ -1,11 +1,12 @@
 // lib/services/app_popup_service.dart
+import 'package:beauty_rosha/screens/main_shell.dart' show MainShell;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/app_logger.dart';
-import '../models/app_popup_banner.dart';
-import '../widgets/app_popup_banner_sheet.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/app_popup_banner.dart';
+import 'package:beauty_rosha/widgets/app_popup_banner_sheet.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 /// Сервис pop-up баннеров приложения.
 ///

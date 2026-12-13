@@ -1,7 +1,7 @@
 // lib/services/product_service.dart
-import '../core/app_logger.dart';
-import '../models/product_detail.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class ProductService {
   static const _logTag = 'ProductService';

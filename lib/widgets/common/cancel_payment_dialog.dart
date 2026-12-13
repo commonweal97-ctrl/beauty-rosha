@@ -1,10 +1,9 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
 
 class CancelPaymentDialog extends StatelessWidget {
-  final bool isWaitingForBank;
-
   const CancelPaymentDialog({super.key, this.isWaitingForBank = false});
+  final bool isWaitingForBank;
 
   @override
   Widget build(BuildContext context) {

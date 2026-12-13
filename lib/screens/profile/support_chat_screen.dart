@@ -2,26 +2,24 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/image_cache.dart';
+import 'package:beauty_rosha/models/support_message.dart';
+import 'package:beauty_rosha/models/support_ticket.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/camera_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import '../../core/image_cache.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_logger.dart';
-import '../../models/support_message.dart';
-import '../../models/support_ticket.dart';
-import '../../services/api_service.dart';
-import '../../services/camera_service.dart';
-import '../../core/app_colors.dart';
-import '../../widgets/common/apple_snackbar.dart';
-
 class SupportChatScreen extends StatefulWidget {
+  const SupportChatScreen({required this.ticket, super.key});
   final SupportTicket ticket;
-
-  const SupportChatScreen({super.key, required this.ticket});
 
   @override
   State<SupportChatScreen> createState() => _SupportChatScreenState();
@@ -84,7 +82,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     }
 
     final data = result.valueOrNull?['data'];
-    final List<dynamic> messagesData = data is List ? data : const [];
+    final messagesData = data is List ? data : const <dynamic>[];
 
     final serverMessages = messagesData
         .whereType<Map<String, dynamic>>()
@@ -106,7 +104,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   Future<void> _pollNewMessages() async {
     if (_isUploading) return;
 
-    String path = '/api/support/messages?ticket_id=${widget.ticket.id}';
+    var path = '/api/support/messages?ticket_id=${widget.ticket.id}';
     if (_lastMessageId != null) {
       path += '&after_id=$_lastMessageId';
     }
@@ -124,7 +122,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     }
 
     final data = result.valueOrNull?['data'];
-    final List<dynamic> messagesData = data is List ? data : const [];
+    final messagesData = data is List ? data : const <dynamic>[];
 
     if (messagesData.isEmpty) return;
 
@@ -183,7 +181,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
 
-    HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
 
     final localMsg = SupportMessage(
       id: 0,
@@ -257,7 +255,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             message: text,
             createdAt: _messages[index].createdAt,
             isMine: true,
-            isPending: false,
             isSent: true,
           );
         }
@@ -348,7 +345,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             message: text,
             createdAt: _messages[index].createdAt,
             isMine: true,
-            isPending: false,
             isSent: true,
           );
         }
@@ -403,16 +399,16 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              SizedBox(height: 20),
-              Text(
+              const SizedBox(height: 20),
+              const Text(
                 'Прикрепить фото',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               if (hasCamera)
                 ListTile(
                   leading: Icon(Icons.camera_alt, color: context.colors.brand),
-                  title: Text('Сделать снимок'),
+                  title: const Text('Сделать снимок'),
                   onTap: () {
                     Navigator.pop(ctx);
                     _handleImagePick(ImageSource.camera);
@@ -474,7 +470,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         '/api/support/upload-file',
         filePath: fileWithMeta.file.path,
         fileName: fileWithMeta.name,
-        fieldName: 'file',
         additionalFields: {'ticket_id': widget.ticket.id.toString()},
       );
 
@@ -508,7 +503,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             attachmentName: (data['file_name'] as String?) ?? '',
             createdAt: _messages[index].createdAt,
             isMine: true,
-            isPending: false,
             isSent: true,
           );
         }
@@ -554,7 +548,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       context,
       error.userFriendlyMessage,
       type: SnackType.error,
-      duration: const Duration(seconds: 3),
     );
   }
 
@@ -603,7 +596,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       backgroundColor: context.colors.surfaceAlt,
       appBar: _buildAppBar(isClosed),
       body: GestureDetector(
-        onTap: () => _focusNode.unfocus(),
+        onTap: _focusNode.unfocus,
         child: Column(
           children: [
             if (_isUploading) _buildUploadBanner(),
@@ -637,11 +630,11 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             children: [
               Text(
                 'Обращение #${widget.ticket.id}',
-                style: TextStyle(color: Colors.white70, fontSize: 12),
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
                   color: isClosed
                       ? Colors.white24
@@ -650,7 +643,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                 ),
                 child: Text(
                   isClosed ? 'Закрыто' : 'Открыто',
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -670,7 +663,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   Widget _buildUploadBanner() {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: context.colors.surfaceAlt,
       child: Row(
         children: [
@@ -682,7 +675,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
               color: context.colors.brand,
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Text(
             'Загрузка фото...',
             style: TextStyle(fontSize: 13, color: context.colors.textSecondary),
@@ -714,7 +707,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.04),
                     blurRadius: 12,
-                    offset: Offset(0, 4),
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -724,7 +717,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                 color: context.colors.brand,
               ),
             ),
-            SizedBox(height: 20),
+            const SizedBox(height: 20),
             Text(
               'Нет сообщений',
               style: TextStyle(
@@ -733,7 +726,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                 color: context.colors.textPrimary,
               ),
             ),
-            SizedBox(height: 6),
+            const SizedBox(height: 6),
             Text(
               'Напишите первое сообщение',
               style: TextStyle(fontSize: 14, color: context.colors.textMuted),
@@ -804,7 +797,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     return Container(
       width: 44,
       height: 44,
-      margin: EdgeInsets.only(right: 8),
+      margin: const EdgeInsets.only(right: 8),
       decoration: BoxDecoration(
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(14),
@@ -861,7 +854,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
             fontSize: 15,
           ),
           border: InputBorder.none,
-          contentPadding: EdgeInsets.fromLTRB(16, 12, 12, 12),
+          contentPadding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
         ),
         onChanged: (_) => setState(() {}),
       ),
@@ -870,7 +863,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 
   Widget _buildSendButton(bool hasText) {
     return AnimatedContainer(
-      duration: Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 200),
       width: 44,
       height: 44,
       decoration: BoxDecoration(
@@ -896,9 +889,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 }
 
 class _DateDivider extends StatelessWidget {
-  final String date;
-
   const _DateDivider({required this.date});
+  final String date;
 
   @override
   Widget build(BuildContext context) {
@@ -933,16 +925,16 @@ class _DateDivider extends StatelessWidget {
         if (d.year != now.year) label += ' ${d.year}';
       }
     } catch (_) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
 
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
         children: [
           Expanded(child: Divider(color: context.colors.border)),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               label,
               style: TextStyle(
@@ -960,15 +952,14 @@ class _DateDivider extends StatelessWidget {
 }
 
 class _MessageBubble extends StatelessWidget {
-  final SupportMessage message;
-  final String Function(String) formatTime;
-  final VoidCallback? onRetry;
-
   const _MessageBubble({
     required this.message,
     required this.formatTime,
     this.onRetry,
   });
+  final SupportMessage message;
+  final String Function(String) formatTime;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -1110,9 +1101,9 @@ class _MessageBubble extends StatelessWidget {
 
   Widget _buildFileAttachment(BuildContext context, bool isMine) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 4),
       child: Container(
-        padding: EdgeInsets.all(12),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: isMine ? const Color(0xFFC9153E) : context.colors.surfaceAlt,
           borderRadius: BorderRadius.circular(14),
@@ -1125,7 +1116,7 @@ class _MessageBubble extends StatelessWidget {
               size: 20,
               color: isMine ? Colors.white70 : context.colors.textSecondary,
             ),
-            SizedBox(width: 8),
+            const SizedBox(width: 8),
             Flexible(
               child: Text(
                 message.attachmentName ?? 'Файл',
@@ -1147,7 +1138,7 @@ class _MessageBubble extends StatelessWidget {
       constraints: BoxConstraints(
         maxWidth: MediaQuery.of(context).size.width * 0.72,
       ),
-      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
         color: isMine ? context.colors.brand : context.colors.surface,
         borderRadius: BorderRadius.circular(18),
@@ -1157,7 +1148,7 @@ class _MessageBubble extends StatelessWidget {
               alpha: isMine ? 0.15 : 0.04,
             ),
             blurRadius: isMine ? 8 : 4,
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -1182,7 +1173,7 @@ class _MessageBubble extends StatelessWidget {
     }
 
     final spans = <TextSpan>[];
-    int lastEnd = 0;
+    var lastEnd = 0;
 
     for (final match in matches) {
       if (match.start > lastEnd) {
@@ -1229,14 +1220,14 @@ class _MessageBubble extends StatelessWidget {
     return Container(
       width: 32,
       height: 32,
-      margin: EdgeInsets.only(right: 8),
+      margin: const EdgeInsets.only(right: 8),
       decoration: BoxDecoration(
         color: context.colors.brandLight,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Center(
         child: CustomPaint(
-          size: Size(18, 18),
+          size: const Size(18, 18),
           painter: _HeadsetIconPainter(color: context.colors.brand),
         ),
       ),
@@ -1245,7 +1236,7 @@ class _MessageBubble extends StatelessWidget {
 
   Widget _buildUserAvatar(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(left: 8),
+      padding: const EdgeInsets.only(left: 8),
       child: SizedBox(
         width: 32,
         height: 32,
@@ -1258,8 +1249,8 @@ class _MessageBubble extends StatelessWidget {
 }
 
 class _HeadsetIconPainter extends CustomPainter {
-  final Color color;
   _HeadsetIconPainter({required this.color});
+  final Color color;
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()

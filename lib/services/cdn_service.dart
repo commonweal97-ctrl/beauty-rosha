@@ -2,11 +2,10 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../core/app_logger.dart';
-import '../config/api_config.dart';
 
 class CdnService {
   static const _logTag = 'CdnService';
@@ -175,7 +174,7 @@ class CdnService {
       final city = (d['city'] ?? '').toString().toLowerCase();
       final searchString = '$region $city';
 
-      final isNearMain = _nearMainRegions.any((r) => searchString.contains(r));
+      final isNearMain = _nearMainRegions.any(searchString.contains);
       return isNearMain ? mainBaseUrl : cdnBaseUrl;
     } catch (e) {
       AppLogger.warning(_logTag, 'detectByIp failed', e);

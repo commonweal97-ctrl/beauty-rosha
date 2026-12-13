@@ -1,5 +1,5 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
 
 /// Показывает красивый попап при проблемах с сетью (РКН, VPN и т.д.)
 class NetworkErrorBanner {
@@ -17,8 +17,6 @@ class NetworkErrorBanner {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
-      isDismissible: true,
-      enableDrag: true,
       useRootNavigator: true,
       builder: (sheetContext) {
         return Container(
@@ -27,7 +25,7 @@ class NetworkErrorBanner {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, 32),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -40,7 +38,7 @@ class NetworkErrorBanner {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
 
                 // Иконка
                 Container(
@@ -56,7 +54,7 @@ class NetworkErrorBanner {
                     color: context.colors.brand,
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
 
                 // Заголовок
                 Text(
@@ -70,11 +68,11 @@ class NetworkErrorBanner {
                     letterSpacing: -0.3,
                   ),
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
 
                 // Подзаголовок - улучшенная читаемость
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Text(
                     'Не удалось подключиться к серверу.\n'
                     'Проверьте подключение к интернету и попробуйте снова',

@@ -10,12 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 class AdaptiveProductGridDelegate extends SliverGridDelegate {
-  final int crossAxisCount;
-  final double crossAxisSpacing;
-  final double mainAxisSpacing;
-  final double contentHeight;
-  final double imageAspect;
-
   const AdaptiveProductGridDelegate({
     this.crossAxisCount = 2,
     this.crossAxisSpacing = 1,
@@ -23,6 +17,11 @@ class AdaptiveProductGridDelegate extends SliverGridDelegate {
     this.contentHeight = 90,
     this.imageAspect = 1.35,
   });
+  final int crossAxisCount;
+  final double crossAxisSpacing;
+  final double mainAxisSpacing;
+  final double contentHeight;
+  final double imageAspect;
 
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {

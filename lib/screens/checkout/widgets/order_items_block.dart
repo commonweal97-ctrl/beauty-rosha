@@ -1,10 +1,10 @@
 // lib/screens/checkout/widgets/order_items_block.dart
-import 'package:flutter/material.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../providers/cart_provider.dart';
-import '../../../services/cdn_service.dart';
-import '../../../core/app_colors.dart';
 
 class OrderItemsBlock extends StatelessWidget {
   const OrderItemsBlock({super.key});
@@ -19,12 +19,12 @@ class OrderItemsBlock extends StatelessWidget {
         .map((e) => e.value)
         .toList();
 
-    if (items.isEmpty) return SizedBox();
+    if (items.isEmpty) return const SizedBox();
 
     return Container(
       color: context.colors.surface,
-      margin: EdgeInsets.only(top: 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,7 +43,7 @@ class OrderItemsBlock extends StatelessWidget {
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: items.length,
-              separatorBuilder: (_, _) => SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final item = items[i];
                 final image =
@@ -69,7 +69,7 @@ class OrderItemsBlock extends StatelessWidget {
                                   imageUrl: cdnUrl,
                                   fit: BoxFit.cover,
                                   fadeInDuration: Duration.zero,
-                                  placeholder: (_, _) => Container(
+                                  placeholder: (_, _) => ColoredBox(
                                     color: context.colors.surfaceAlt,
                                     child: Center(
                                       child: SizedBox(
@@ -86,7 +86,7 @@ class OrderItemsBlock extends StatelessWidget {
                                     imageUrl: fallbackUrl,
                                     fit: BoxFit.cover,
                                     fadeInDuration: Duration.zero,
-                                    placeholder: (_, _) => Container(
+                                    placeholder: (_, _) => ColoredBox(
                                       color: context.colors.surfaceAlt,
                                       child: Center(
                                         child: SizedBox(
@@ -99,7 +99,7 @@ class OrderItemsBlock extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    errorWidget: (_, _, _) => Container(
+                                    errorWidget: (_, _, _) => ColoredBox(
                                       color: context.colors.surfaceAlt,
                                       child: Icon(
                                         Icons.image,
@@ -115,9 +115,9 @@ class OrderItemsBlock extends StatelessWidget {
                                 ),
                         ),
                       ),
-                      SizedBox(height: 4),
+                      const SizedBox(height: 4),
                       Container(
-                        padding: EdgeInsets.symmetric(
+                        padding: const EdgeInsets.symmetric(
                           horizontal: 8,
                           vertical: 2,
                         ),

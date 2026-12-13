@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 
 class CameraService {
-  final ImagePicker _picker;
-
   CameraService({ImagePicker? picker}) : _picker = picker ?? ImagePicker();
+  final ImagePicker _picker;
 
   /// Проверяет, доступна ли камера.
   /// На симуляторе iOS камера недоступна — isCameraAvailable вернёт false.
@@ -42,7 +41,7 @@ class CameraService {
 
       final file = File(xFile.path);
       if (!await file.exists()) {
-        throw CameraException(
+        throw const CameraException(
           code: CameraErrorCode.fileNotFound,
           message: 'Файл изображения не найден',
         );
@@ -66,30 +65,28 @@ class CameraService {
 }
 
 class FileWithMeta {
-  final File file;
-  final String name;
-  final int sizeInBytes;
-
   const FileWithMeta({
     required this.file,
     required this.name,
     required this.sizeInBytes,
   });
+  final File file;
+  final String name;
+  final int sizeInBytes;
 
   static const maxSizeBytes = 10 * 1024 * 1024;
   bool get isTooLarge => sizeInBytes > maxSizeBytes;
 }
 
 class CameraException implements Exception {
-  final CameraErrorCode code;
-  final String message;
-  final Object? originalError;
-
   const CameraException({
     required this.code,
     required this.message,
     this.originalError,
   });
+  final CameraErrorCode code;
+  final String message;
+  final Object? originalError;
 
   String get userFriendlyMessage {
     switch (code) {

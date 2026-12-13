@@ -1,12 +1,21 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/catalog_service.dart
-import '../core/app_logger.dart';
-import '../models/product.dart';
-import '../models/category.dart';
-import '../models/brand.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/brand.dart';
+import 'package:beauty_rosha/models/category.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 class CatalogResult {
+  CatalogResult({
+    required this.products,
+    required this.total,
+    required this.page,
+    required this.pages,
+    this.minPrice = 0,
+    this.maxPrice = 0,
+    this.badges = const [],
+  });
   final List<Product> products;
   final int total;
   final double minPrice;
@@ -14,16 +23,6 @@ class CatalogResult {
   final int page;
   final int pages;
   final List<Map<String, dynamic>> badges;
-
-  CatalogResult({
-    required this.products,
-    required this.total,
-    this.minPrice = 0,
-    this.maxPrice = 0,
-    required this.page,
-    required this.pages,
-    this.badges = const [],
-  });
 }
 
 class CatalogService {
@@ -67,14 +66,7 @@ class CatalogService {
         _logTag,
         'getProducts failed: ${result.errorOrNull?.message}',
       );
-      return CatalogResult(
-        products: [],
-        total: 0,
-        page: 1,
-        pages: 1,
-        minPrice: 0,
-        maxPrice: 0,
-      );
+      return CatalogResult(products: [], total: 0, page: 1, pages: 1);
     }
 
     final response = result.valueOrNull;
@@ -82,14 +74,7 @@ class CatalogService {
 
     if (data is! Map) {
       AppLogger.warning(_logTag, 'getProducts: no data');
-      return CatalogResult(
-        products: [],
-        total: 0,
-        page: 1,
-        pages: 1,
-        minPrice: 0,
-        maxPrice: 0,
-      );
+      return CatalogResult(products: [], total: 0, page: 1, pages: 1);
     }
 
     final productsJson = (data['products'] as List?) ?? const [];

@@ -1,19 +1,18 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/loyalty_service.dart';
+import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 // lib/widgets/qr_popup.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../core/app_logger.dart';
-import '../providers/auth_provider.dart';
-import '../providers/currency_provider.dart';
-import '../screens/auth/login_screen.dart';
-import '../screens/checkout/payment_webview_screen.dart';
-import '../services/api_service.dart';
-import '../services/loyalty_service.dart';
-import '../core/app_colors.dart';
-import '../widgets/common/apple_snackbar.dart';
 
 class QrPopup extends StatefulWidget {
   const QrPopup({super.key});
@@ -30,8 +29,6 @@ class QrPopup extends StatefulWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      enableDrag: true,
-      isDismissible: true,
       builder: (_) => const QrPopup(),
     );
   }
@@ -119,7 +116,7 @@ class _QrPopupState extends State<QrPopup> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
-      child: Container(
+      child: ColoredBox(
         color: Colors.transparent,
         child: GestureDetector(
           onTap: () {},
@@ -139,7 +136,7 @@ class _QrPopupState extends State<QrPopup> {
                   children: [
                     Center(
                       child: Container(
-                        margin: EdgeInsets.only(top: 12),
+                        margin: const EdgeInsets.only(top: 12),
                         width: 40,
                         height: 4,
                         decoration: BoxDecoration(
@@ -183,23 +180,23 @@ class _QrPopupState extends State<QrPopup> {
     }
 
     return ListView(
-      padding: EdgeInsets.all(24),
+      padding: const EdgeInsets.all(24),
       children: [
-        Center(
+        const Center(
           child: Text(
             'Б·Карта',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
           ),
         ),
-        SizedBox(height: 24),
+        const SizedBox(height: 24),
         if (isGuest) ...[
-          SizedBox(height: 40),
+          const SizedBox(height: 40),
           Icon(
             Icons.lock_outline,
             size: 64,
             color: context.colors.brand.withValues(alpha: 0.2),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text(
             'Авторизуйтесь для доступа к Б·Карте',
             textAlign: TextAlign.center,
@@ -208,14 +205,13 @@ class _QrPopupState extends State<QrPopup> {
         ] else if (hasCard && cardNumber != null) ...[
           Center(
             child: Container(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 border: Border.all(color: context.colors.border),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: QrImageView(
                 data: cardNumber,
-                version: QrVersions.auto,
                 size: 220,
                 backgroundColor: Colors.white,
               ),
@@ -225,24 +221,24 @@ class _QrPopupState extends State<QrPopup> {
           Center(
             child: Text(
               cardNumber,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 3,
               ),
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Center(
             child: Text(
               'Покажите код на кассе для скидки',
               style: TextStyle(fontSize: 14, color: context.colors.textMuted),
             ),
           ),
-          SizedBox(height: 28),
+          const SizedBox(height: 28),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 20),
+            padding: const EdgeInsets.symmetric(vertical: 20),
             decoration: BoxDecoration(
               color: context.colors.brandLight,
               borderRadius: BorderRadius.circular(20),
@@ -257,7 +253,7 @@ class _QrPopupState extends State<QrPopup> {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
                 Text(
                   '$_bonusBalance',
                   style: TextStyle(
@@ -267,7 +263,7 @@ class _QrPopupState extends State<QrPopup> {
                     height: 1,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   'бонусов',
                   style: TextStyle(
@@ -279,27 +275,27 @@ class _QrPopupState extends State<QrPopup> {
             ),
           ),
         ] else ...[
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Icon(
             Icons.credit_card_off,
             size: 64,
             color: context.colors.brand.withValues(alpha: 0.2),
           ),
-          SizedBox(height: 16),
-          Text(
+          const SizedBox(height: 16),
+          const Text(
             'У вас пока нет Б·Карты',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Text(
             'Уникальные цены на все товары',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 14, color: context.colors.textMuted),
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           Container(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: context.colors.surfaceAlt,
               borderRadius: BorderRadius.circular(16),
@@ -320,7 +316,7 @@ class _QrPopupState extends State<QrPopup> {
               ],
             ),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
@@ -356,7 +352,7 @@ class _QrPopupState extends State<QrPopup> {
               ),
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Center(
             child: Text(
               '*за исключением товаров, на которые уже снижена цена по акции',
@@ -368,7 +364,7 @@ class _QrPopupState extends State<QrPopup> {
             ),
           ),
         ],
-        SizedBox(height: 32),
+        const SizedBox(height: 32),
       ],
     );
   }
@@ -399,7 +395,7 @@ class _QrPopupState extends State<QrPopup> {
             ),
           ),
         ),
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
         Expanded(
           child: RichText(
             text: TextSpan(
@@ -420,7 +416,7 @@ class _QrPopupState extends State<QrPopup> {
     final spans = <TextSpan>[];
     final parts = text.split(currency.symbol);
 
-    for (int i = 0; i < parts.length; i++) {
+    for (var i = 0; i < parts.length; i++) {
       if (parts[i].isNotEmpty) {
         spans.add(TextSpan(text: parts[i]));
       }
@@ -506,7 +502,7 @@ class _QrPopupState extends State<QrPopup> {
 
     // Для card (RUB) — открываем WebView
     final prefs = await SharedPreferences.getInstance();
-    String token = prefs.getString('remember_token') ?? '';
+    var token = prefs.getString('remember_token') ?? '';
 
     // Пробуем из cookies
     if (token.isEmpty) {
@@ -575,14 +571,13 @@ class _QrPopupState extends State<QrPopup> {
           paymentUrl: url,
           orderId: asInt(orderId) ?? 0,
           authToken: token,
-          baseUrl: ApiService.baseUrl,
         ),
       ),
     );
 
     await _loadData();
 
-    if (paymentResult == true && mounted) {
+    if ((paymentResult ?? false) && mounted) {
       showAppleSnackBar(
         context,
         '✅ Б·Карта активирована!',

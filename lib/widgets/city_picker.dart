@@ -1,21 +1,19 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/city_picker.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/services/city_service.dart';
+import 'package:beauty_rosha/services/dadata_service.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
-import '../core/app_colors.dart';
-import '../providers/city_provider.dart';
-import '../services/city_service.dart';
-import '../services/dadata_service.dart';
-import '../config/api_config.dart';
-
 class CityPicker extends StatefulWidget {
+  const CityPicker({required this.onSelect, super.key});
   final void Function(String city, String country) onSelect;
-
-  const CityPicker({super.key, required this.onSelect});
 
   @override
   State<CityPicker> createState() => _CityPickerState();
@@ -321,7 +319,7 @@ class _CityPickerState extends State<CityPicker> {
                           ? IconButton(
                               onPressed: () {
                                 _searchController.clear();
-                                setState(() => _searchResults.clear());
+                                setState(_searchResults.clear);
                                 _onSearchChanged('');
                               },
                               icon: Icon(

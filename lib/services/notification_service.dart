@@ -1,17 +1,17 @@
 // lib/services/notification_service.dart
 import 'dart:async';
-import 'package:flutter/services.dart';
 
-import '../core/app_logger.dart';
-import 'api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:flutter/services.dart';
 
 /// Сервис для работы с уведомлениями.
 class NotificationService {
+  factory NotificationService() => _instance;
+  NotificationService._internal();
   static const _logTag = 'NotificationService';
 
   static final NotificationService _instance = NotificationService._internal();
-  factory NotificationService() => _instance;
-  NotificationService._internal();
 
   static const _channel = MethodChannel('com.beautyrosha.beautyRosha/badge');
 
@@ -52,7 +52,7 @@ class NotificationService {
     if (unread != null) {
       final count = _parseInt(unread);
       _updateCachedUnreadCount(count);
-      _setBadge(count);
+      unawaited(_setBadge(count));
     }
     return response;
   }

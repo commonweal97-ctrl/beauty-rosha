@@ -1,9 +1,9 @@
 // lib/screens/qr/qr_offline_screen.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/services/connectivity_service.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../services/connectivity_service.dart';
-import '../../core/app_colors.dart';
 
 class QrOfflineScreen extends StatefulWidget {
   const QrOfflineScreen({super.key});
@@ -52,7 +52,7 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
     }
   }
 
-  void _retryConnection() async {
+  Future<void> _retryConnection() async {
     if (_isChecking) return;
     setState(() => _isChecking = true);
     await ConnectivityService().retry();
@@ -69,7 +69,7 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [context.colors.brand, Color(0xFFA01235)],
+            colors: [context.colors.brand, const Color(0xFFA01235)],
           ),
         ),
         child: SafeArea(
@@ -107,7 +107,6 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                   ),
                   child: QrImageView(
                     data: _qrData!,
-                    version: QrVersions.auto,
                     size: 196,
                     backgroundColor: Colors.white,
                   ),
@@ -165,7 +164,7 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
 
               if (_hasCard) ...[
                 const SizedBox(height: 40),
-                Padding(
+                const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 30),
                   child: Text(
                     'Связь пропала, но выгода осталась',
@@ -177,8 +176,8 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                     textAlign: TextAlign.center,
                   ),
                 ),
-                SizedBox(height: 12),
-                Padding(
+                const SizedBox(height: 12),
+                const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 30),
                   child: Text(
                     'Б•Карта доступна для начисления и списания. Проверьте подключение и обновите страницу.',
@@ -192,10 +191,10 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                 ),
               ],
 
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 40),
+                padding: const EdgeInsets.symmetric(horizontal: 40),
                 child: SizedBox(
                   width: double.infinity,
                   height: 52,

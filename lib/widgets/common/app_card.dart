@@ -1,6 +1,6 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_spacing.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
-import '../../core/app_spacing.dart';
 
 /// Единый блок/карточка приложения.
 ///
@@ -8,6 +8,58 @@ import '../../core/app_spacing.dart';
 ///   AppCard(child: Text('Привет'))
 ///   AppCard(onTap: () {}, padding: AppSpacing.cardCompact, child: ...)
 class AppCard extends StatelessWidget {
+  const AppCard({
+    required this.child,
+    super.key,
+    this.padding = AppSpacing.card,
+    this.radius = AppRadii.card,
+    this.color,
+    this.onTap,
+    this.margin,
+    this.elevation = 0,
+    this.borderColor,
+    this.borderWidth = 1,
+  });
+
+  /// Компактная карточка — padding 12, radius 12
+  const AppCard.compact({
+    required this.child,
+    super.key,
+    this.color,
+    this.onTap,
+    this.margin,
+    this.elevation = 0,
+    this.borderColor,
+    this.borderWidth = 1,
+  }) : padding = AppSpacing.cardCompact,
+       radius = AppRadii.button;
+
+  /// Крупная карточка — padding 20, radius 20
+  const AppCard.large({
+    required this.child,
+    super.key,
+    this.color,
+    this.onTap,
+    this.margin,
+    this.elevation = 0,
+    this.borderColor,
+    this.borderWidth = 1,
+  }) : padding = AppSpacing.cardLarge,
+       radius = AppRadii.cardLarge;
+
+  /// Карточка без отступов — только фон + радиус
+  /// (для изображений, галерей, кастомного layout)
+  const AppCard.flat({
+    required this.child,
+    super.key,
+    this.color,
+    this.onTap,
+    this.margin,
+    this.radius = AppRadii.card,
+    this.elevation = 0,
+    this.borderColor,
+    this.borderWidth = 1,
+  }) : padding = EdgeInsets.zero;
   final Widget child;
 
   /// Отступ внутри. По умолчанию AppSpacing.card (16)
@@ -31,59 +83,6 @@ class AppCard extends StatelessWidget {
   /// Обводка (опционально)
   final Color? borderColor;
   final double borderWidth;
-
-  const AppCard({
-    super.key,
-    required this.child,
-    this.padding = AppSpacing.card,
-    this.radius = AppRadii.card,
-    this.color,
-    this.onTap,
-    this.margin,
-    this.elevation = 0,
-    this.borderColor,
-    this.borderWidth = 1,
-  });
-
-  /// Компактная карточка — padding 12, radius 12
-  const AppCard.compact({
-    super.key,
-    required this.child,
-    this.color,
-    this.onTap,
-    this.margin,
-    this.elevation = 0,
-    this.borderColor,
-    this.borderWidth = 1,
-  }) : padding = AppSpacing.cardCompact,
-       radius = AppRadii.button;
-
-  /// Крупная карточка — padding 20, radius 20
-  const AppCard.large({
-    super.key,
-    required this.child,
-    this.color,
-    this.onTap,
-    this.margin,
-    this.elevation = 0,
-    this.borderColor,
-    this.borderWidth = 1,
-  }) : padding = AppSpacing.cardLarge,
-       radius = AppRadii.cardLarge;
-
-  /// Карточка без отступов — только фон + радиус
-  /// (для изображений, галерей, кастомного layout)
-  const AppCard.flat({
-    super.key,
-    required this.child,
-    this.color,
-    this.onTap,
-    this.margin,
-    this.radius = AppRadii.card,
-    this.elevation = 0,
-    this.borderColor,
-    this.borderWidth = 1,
-  }) : padding = EdgeInsets.zero;
 
   @override
   Widget build(BuildContext context) {

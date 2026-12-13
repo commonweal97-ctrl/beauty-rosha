@@ -1,16 +1,16 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/favorite_brands_screen.dart
+import 'dart:async';
 import 'dart:math';
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_logger.dart';
-import '../../providers/favorite_brands_provider.dart';
-import '../../services/api_service.dart';
-import '../../widgets/image_loader.dart';
-import '../catalog/catalog_screen.dart';
-import '../../core/app_colors.dart';
 
 class FavoriteBrandsScreen extends StatefulWidget {
   const FavoriteBrandsScreen({super.key});
@@ -114,7 +114,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
         .toList();
 
     if (brandIds.isNotEmpty) {
-      context.read<FavoriteBrandsProvider>().checkBatch(brandIds);
+      unawaited(context.read<FavoriteBrandsProvider>().checkBatch(brandIds));
     }
 
     setState(() {
@@ -156,7 +156,8 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
   }
 
   String _pluralItems(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'товар';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'товара';
@@ -165,7 +166,8 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
   }
 
   String _pluralNew(int n) {
-    final m10 = n % 10, m100 = n % 100;
+    final m10 = n % 10;
+    final m100 = n % 100;
     if (m10 == 1 && m100 != 11) return 'новинка';
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
       return 'новинки';
@@ -263,13 +265,15 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
             left: 0,
             right: 0,
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                bottom: Radius.circular(20),
+              ),
               child: Container(
                 padding: EdgeInsets.only(top: topPadding, bottom: 4),
                 color: context.colors.surface,
                 child: Row(
                   children: [
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     IconButton(
                       icon: Icon(
                         Icons.arrow_back,
@@ -278,7 +282,10 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                       ),
                       onPressed: () => Navigator.pop(context),
                       padding: EdgeInsets.zero,
-                      constraints: BoxConstraints(minWidth: 40, minHeight: 40),
+                      constraints: const BoxConstraints(
+                        minWidth: 40,
+                        minHeight: 40,
+                      ),
                     ),
                     Expanded(
                       child: Text(
@@ -302,10 +309,10 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
             right: 20,
             child: AnimatedOpacity(
               opacity: _showScrollToTop ? 1.0 : 0.0,
-              duration: Duration(milliseconds: 200),
+              duration: const Duration(milliseconds: 200),
               child: AnimatedSlide(
-                offset: _showScrollToTop ? Offset.zero : Offset(0, 0.5),
-                duration: Duration(milliseconds: 200),
+                offset: _showScrollToTop ? Offset.zero : const Offset(0, 0.5),
+                duration: const Duration(milliseconds: 200),
                 curve: Curves.easeOut,
                 child: GestureDetector(
                   onTap: _scrollToTop,
@@ -357,7 +364,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       },
       child: Container(
         margin: EdgeInsets.zero,
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -365,7 +372,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 8,
-              offset: Offset(0, 2),
+              offset: const Offset(0, 2),
             ),
           ],
         ),
@@ -402,7 +409,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                       ),
                     ),
             ),
-            SizedBox(width: 12),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +422,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                       color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   Text(
                     '$inStockProducts/$totalProducts '
                     '${_pluralItems(totalProducts)} в наличии',
@@ -461,7 +468,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                   );
                 },
               ),
-            SizedBox(width: 4),
+            const SizedBox(width: 4),
             Icon(
               Icons.chevron_right,
               size: 22,

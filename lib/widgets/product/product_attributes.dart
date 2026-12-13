@@ -1,18 +1,17 @@
 // lib/widgets/product/product_attributes.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
 
 class ProductAttributes extends StatelessWidget {
-  final Map<String, dynamic> attributes;
-  final String? sku;
-  final VoidCallback? onShowAll;
-
   const ProductAttributes({
-    super.key,
     required this.attributes,
+    super.key,
     this.sku,
     this.onShowAll,
   });
+  final Map<String, dynamic> attributes;
+  final String? sku;
+  final VoidCallback? onShowAll;
 
   // Маппинг ключей атрибутов на русские названия
   static const _labels = {
@@ -51,8 +50,8 @@ class ProductAttributes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(12),
@@ -81,7 +80,10 @@ class ProductAttributes extends StatelessWidget {
             GestureDetector(
               onTap: onShowAll,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: context.colors.border,
                   borderRadius: BorderRadius.circular(20),

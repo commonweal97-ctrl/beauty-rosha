@@ -1,62 +1,22 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/product_detail.dart
 import 'dart:convert';
 
-import '../core/app_logger.dart';
-import '../services/cdn_service.dart';
-import '../config/api_config.dart';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
 
 class ProductDetail {
-  static const _logTag = 'ProductDetail';
-
-  final int id;
-  final String name;
-  final String slug;
-  final String? sku;
-  final String? article;
-  final double price;
-  final double? salePrice;
-  final double? cardPrice;
-  final int stock;
-  final String? mainImage;
-  final String? mainImageCard;
-  final String? mainImageDetail;
-  final String? mainImageThumb;
-  final String? mainImageOriginal;
-  final List<String> gallery;
-  final String? brand;
-  final String? brandSlug;
-  final String? description;
-  final double averageRating;
-  final int reviewCount;
-  final Map<String, dynamic>? attributes;
-  final List<ProductCrossSell> crossSells;
-  final List<ProductCrossSell> upsells;
-  final String? variantGroup;
-  final List<VariantItem> variants;
-  final List<ProductReview> reviews;
-  final List<String> reviewPhotos;
-  final int questionCount;
-  final DeliveryEstimate? delivery;
-  final String? badge;
-  final String? badgeColor;
-  final bool purchased;
-  final bool alreadyRated;
-  final Map<String, dynamic>? purchaseItem;
-  final String? videoUrl;
-  final DateTime? saleDateFrom;
-  final DateTime? saleDateTo;
-
   ProductDetail({
     required this.id,
     required this.name,
     required this.slug,
+    required this.price,
+    required this.stock,
     this.sku,
     this.article,
-    required this.price,
     this.salePrice,
     this.cardPrice,
-    required this.stock,
     this.mainImage,
     this.mainImageCard,
     this.mainImageDetail,
@@ -94,7 +54,7 @@ class ProductDetail {
     AppLogger.info(_logTag, 'sale_date_from: ${product['sale_date_from']}');
     AppLogger.info(_logTag, 'sale_date_to: ${product['sale_date_to']}');
 
-    List<String> gallery = [];
+    var gallery = <String>[];
     final gal = product['gallery'];
     if (gal is List) {
       gallery = List<String>.from(gal.map((g) => g.toString()));
@@ -120,14 +80,14 @@ class ProductDetail {
       } catch (_) {}
     }
 
-    List<ProductCrossSell> crossSells = [];
+    var crossSells = <ProductCrossSell>[];
     if (json['cross_sells'] is List) {
       crossSells = (asList<Map<String, dynamic>>(json['cross_sells']) ?? [])
           .map(ProductCrossSell.fromJson)
           .toList();
     }
 
-    List<ProductCrossSell> upsells = [];
+    var upsells = <ProductCrossSell>[];
     if (json['upsells'] != null && json['upsells'] is List) {
       upsells = (asList<Map<String, dynamic>>(json['upsells']) ?? [])
           .map(ProductCrossSell.fromJson)
@@ -135,7 +95,7 @@ class ProductDetail {
     }
 
     String? variantGroup;
-    List<VariantItem> variants = [];
+    var variants = <VariantItem>[];
     if (product['variant_group'] != null &&
         product['variant_group'].toString().isNotEmpty) {
       variantGroup = product['variant_group'].toString();
@@ -146,14 +106,14 @@ class ProductDetail {
           .toList();
     }
 
-    List<ProductReview> reviews = [];
+    var reviews = <ProductReview>[];
     if (json['reviews'] is List) {
       reviews = (asList<Map<String, dynamic>>(json['reviews']) ?? [])
           .map(ProductReview.fromJson)
           .toList();
     }
 
-    List<String> reviewPhotos = [];
+    var reviewPhotos = <String>[];
     if (json['review_photos'] is List) {
       reviewPhotos = (asList<dynamic>(json['review_photos']) ?? const [])
           .map((p) => p.toString())
@@ -234,6 +194,45 @@ class ProductDetail {
           : null,
     );
   }
+  static const _logTag = 'ProductDetail';
+
+  final int id;
+  final String name;
+  final String slug;
+  final String? sku;
+  final String? article;
+  final double price;
+  final double? salePrice;
+  final double? cardPrice;
+  final int stock;
+  final String? mainImage;
+  final String? mainImageCard;
+  final String? mainImageDetail;
+  final String? mainImageThumb;
+  final String? mainImageOriginal;
+  final List<String> gallery;
+  final String? brand;
+  final String? brandSlug;
+  final String? description;
+  final double averageRating;
+  final int reviewCount;
+  final Map<String, dynamic>? attributes;
+  final List<ProductCrossSell> crossSells;
+  final List<ProductCrossSell> upsells;
+  final String? variantGroup;
+  final List<VariantItem> variants;
+  final List<ProductReview> reviews;
+  final List<String> reviewPhotos;
+  final int questionCount;
+  final DeliveryEstimate? delivery;
+  final String? badge;
+  final String? badgeColor;
+  final bool purchased;
+  final bool alreadyRated;
+  final Map<String, dynamic>? purchaseItem;
+  final String? videoUrl;
+  final DateTime? saleDateFrom;
+  final DateTime? saleDateTo;
 
   bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
   bool get inStock => stock > 0;
@@ -289,7 +288,7 @@ class ProductDetail {
 
   String get imageUrl {
     if (mainImage != null && mainImage!.isNotEmpty) {
-      return CdnService.imageUrl(mainImage!);
+      return CdnService.imageUrl(mainImage);
     }
     return '';
   }
@@ -349,24 +348,15 @@ class ProductDetail {
 }
 
 class VariantItem {
-  final int id;
-  final String label;
-  final double price;
-  final double? cardPrice;
-  final int stock;
-  final bool inStock;
-  final String slug;
-  final String name;
-
   VariantItem({
     required this.id,
     required this.label,
     required this.price,
-    this.cardPrice,
     required this.stock,
     required this.inStock,
     required this.slug,
     required this.name,
+    this.cardPrice,
   });
 
   factory VariantItem.fromJson(Map<String, dynamic> json) {
@@ -383,28 +373,23 @@ class VariantItem {
       name: (json['name'] ?? '').toString(),
     );
   }
+  final int id;
+  final String label;
+  final double price;
+  final double? cardPrice;
+  final int stock;
+  final bool inStock;
+  final String slug;
+  final String name;
 }
 
 class ProductCrossSell {
-  final int id;
-  final String name;
-  final String slug;
-  final double price;
-  final double? salePrice;
-  final double? cardPrice;
-  final String? mainImage;
-  final String? mainImageCard;
-  final String? mainImageDetail;
-  final String? mainImageThumb;
-  final List<String> gallery;
-  final int stock;
-  final String? videoUrl;
-
   ProductCrossSell({
     required this.id,
     required this.name,
     required this.slug,
     required this.price,
+    required this.stock,
     this.salePrice,
     this.cardPrice,
     this.mainImage,
@@ -412,12 +397,11 @@ class ProductCrossSell {
     this.mainImageDetail,
     this.mainImageThumb,
     this.gallery = const [],
-    required this.stock,
     this.videoUrl,
   });
 
   factory ProductCrossSell.fromJson(Map<String, dynamic> json) {
-    List<String> gallery = [];
+    var gallery = <String>[];
     final gal = json['gallery'];
     if (gal is List) {
       gallery = List<String>.from(gal.map((g) => g.toString()));
@@ -445,6 +429,19 @@ class ProductCrossSell {
       videoUrl: videoUrl,
     );
   }
+  final int id;
+  final String name;
+  final String slug;
+  final double price;
+  final double? salePrice;
+  final double? cardPrice;
+  final String? mainImage;
+  final String? mainImageCard;
+  final String? mainImageDetail;
+  final String? mainImageThumb;
+  final List<String> gallery;
+  final int stock;
+  final String? videoUrl;
 
   bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
   bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
@@ -476,7 +473,7 @@ class ProductCrossSell {
 
   String get imageUrl {
     if (mainImage != null && mainImage!.isNotEmpty) {
-      return CdnService.imageUrl(mainImage!);
+      return CdnService.imageUrl(mainImage);
     }
     return '';
   }
@@ -500,25 +497,12 @@ class ProductCrossSell {
 }
 
 class ProductReview {
-  final int id;
-  final int userId;
-  final String userName;
-  final int rating;
-  final String? text;
-  final String? pros;
-  final String? cons;
-  final String? video;
-  final String? videoPreview;
-  final List<String> photos;
-  final bool isPinned;
-  final String? pinnedAt;
-  final String createdAt;
-
   ProductReview({
     required this.id,
     required this.userId,
     required this.userName,
     required this.rating,
+    required this.createdAt,
     this.text,
     this.pros,
     this.cons,
@@ -527,11 +511,10 @@ class ProductReview {
     this.photos = const [],
     this.isPinned = false,
     this.pinnedAt,
-    required this.createdAt,
   });
 
   factory ProductReview.fromJson(Map<String, dynamic> json) {
-    List<String> photos = [];
+    var photos = <String>[];
     final p = json['photos'] ?? json['images'];
     if (p is List) {
       photos = List<String>.from(p.map((ph) => ph.toString()));
@@ -560,16 +543,24 @@ class ProductReview {
       createdAt: asString(json['created_at']) ?? '',
     );
   }
+  final int id;
+  final int userId;
+  final String userName;
+  final int rating;
+  final String? text;
+  final String? pros;
+  final String? cons;
+  final String? video;
+  final String? videoPreview;
+  final List<String> photos;
+  final bool isPinned;
+  final String? pinnedAt;
+  final String createdAt;
 
   String get firstName => userName.split(' ').first;
 }
 
 class DeliveryEstimate {
-  final String title;
-  final String subtitle;
-  final String city;
-  final List<String> providers;
-
   DeliveryEstimate({
     required this.title,
     required this.subtitle,
@@ -589,4 +580,8 @@ class DeliveryEstimate {
           [],
     );
   }
+  final String title;
+  final String subtitle;
+  final String city;
+  final List<String> providers;
 }

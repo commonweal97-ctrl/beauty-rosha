@@ -8,13 +8,19 @@
 // Состояние — SearchProvider (единый для всех экранов).
 // При фокусе — подсказки (SearchSuggestions), при Enter — результаты.
 
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/app_colors.dart';
-import '../providers/search_provider.dart';
-
 class AppSearchBar extends StatefulWidget {
+  const AppSearchBar({
+    super.key,
+    this.showCancel = false,
+    this.onFocus,
+    this.onCancel,
+  });
+
   /// Если true — показывать «Отменить» (при активном поиске).
   final bool showCancel;
 
@@ -23,13 +29,6 @@ class AppSearchBar extends StatefulWidget {
 
   /// Вызывается при сбросе (для CatalogScreen — вернуться к каталогу).
   final VoidCallback? onCancel;
-
-  const AppSearchBar({
-    super.key,
-    this.showCancel = false,
-    this.onFocus,
-    this.onCancel,
-  });
 
   @override
   State<AppSearchBar> createState() => _SearchBarState();
@@ -101,7 +100,7 @@ class _SearchBarState extends State<AppSearchBar> {
             child: TextField(
               controller: _controller,
               focusNode: _focusNode,
-              onChanged: (value) => search.onSearchChanged(value),
+              onChanged: search.onSearchChanged,
               onSubmitted: (value) {
                 FocusScope.of(context).unfocus(); // Ozon-fix: убрать клавиатуру
                 search.performSearch(value);
@@ -153,9 +152,9 @@ class _SearchBarState extends State<AppSearchBar> {
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 12),
             ),
-            child: Text(
+            child: const Text(
               'Отменить',
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white, // Ozon-fix: белый (на красном)
                 fontSize: 16,
                 fontWeight: FontWeight.w500,

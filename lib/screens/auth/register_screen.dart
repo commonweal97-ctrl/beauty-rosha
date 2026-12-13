@@ -1,24 +1,22 @@
 // lib/screens/auth/register_screen.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/screens/auth/otp_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import 'otp_screen.dart';
-import '../../core/app_colors.dart';
-
 class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({
+    required this.identifier,
+    required this.type,
+    super.key,
+    this.prefillData,
+  });
   final String identifier;
   final String type;
   final Map<String, String>? prefillData;
-
-  const RegisterScreen({
-    super.key,
-    required this.identifier,
-    required this.type,
-    this.prefillData,
-  });
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -79,10 +77,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _lastNameController.text = widget.prefillData!['last_name'] ?? '';
 
       if (widget.prefillData!['phone']?.isNotEmpty ?? false) {
-        String phone = widget.prefillData!['phone']!.replaceAll(
-          RegExp(r'\D'),
-          '',
-        );
+        var phone = widget.prefillData!['phone']!.replaceAll(RegExp(r'\D'), '');
         if (phone.length > _maxDigits) phone = phone.substring(0, _maxDigits);
         _phoneController.text = phone;
         _onPhoneChanged(phone);
@@ -90,7 +85,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
 
     if (widget.type == 'phone' && widget.prefillData == null) {
-      String phone = widget.identifier.replaceAll(RegExp(r'\D'), '');
+      var phone = widget.identifier.replaceAll(RegExp(r'\D'), '');
 
       if (phone.startsWith('375') || phone.startsWith('7375')) {
         if (phone.startsWith('7375')) phone = phone.substring(1);
@@ -125,7 +120,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _onPhoneChanged(String value) {
-    String digits = value.replaceAll(RegExp(r'\D'), '');
+    var digits = value.replaceAll(RegExp(r'\D'), '');
 
     if ((digits.startsWith('375') || digits.startsWith('7375')) &&
         _countryCode != '375') {
@@ -171,7 +166,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final maxDigits = _countryCode == '375' ? 9 : 10;
     if (digits.length > maxDigits) digits = digits.substring(0, maxDigits);
 
-    String formatted = '';
+    var formatted = '';
     if (_countryCode == '7') {
       if (digits.isNotEmpty) {
         formatted += digits.substring(0, digits.length > 3 ? 3 : digits.length);
@@ -239,16 +234,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               ..._countries.map(
                 (c) => ListTile(
                   leading: Text(
                     c['flag'] as String,
-                    style: TextStyle(fontSize: 32),
+                    style: const TextStyle(fontSize: 32),
                   ),
                   title: Text(
                     c['name'] as String,
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    style: const TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                   trailing: Text(
                     '+${c['dial_code']}',
@@ -308,7 +306,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      String digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
+      var digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
       String normalizedPhone;
 
       if (_countryCode == '7') {
@@ -463,11 +461,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         body: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
                 Text(
                   'Регистрация',
                   style: TextStyle(
@@ -517,9 +515,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             children: [
                               Text(
                                 _countryFlag,
-                                style: TextStyle(fontSize: 22),
+                                style: const TextStyle(fontSize: 22),
                               ),
-                              SizedBox(width: 6),
+                              const SizedBox(width: 6),
                               Text(
                                 _countryDial,
                                 style: TextStyle(
@@ -528,7 +526,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   color: context.colors.textPrimary,
                                 ),
                               ),
-                              SizedBox(width: 2),
+                              const SizedBox(width: 2),
                               Icon(
                                 Icons.keyboard_arrow_down,
                                 size: 18,
@@ -548,7 +546,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ],
                           onChanged: _onPhoneChanged,
-                          style: TextStyle(
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                           ),
@@ -559,7 +557,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               color: context.colors.textDisabled,
                             ),
                             border: InputBorder.none,
-                            contentPadding: EdgeInsets.symmetric(
+                            contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
                               vertical: 17,
                             ),
@@ -569,17 +567,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 InkWell(
                   onTap: () => setState(() => _termsAccepted = !_termsAccepted),
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         AnimatedContainer(
-                          duration: Duration(milliseconds: 200),
+                          duration: const Duration(milliseconds: 200),
                           width: 22,
                           height: 22,
                           decoration: BoxDecoration(
@@ -595,10 +592,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                           ),
                           child: _termsAccepted
-                              ? Icon(Icons.check, size: 14, color: Colors.white)
+                              ? const Icon(
+                                  Icons.check,
+                                  size: 14,
+                                  color: Colors.white,
+                                )
                               : null,
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text.rich(
                             TextSpan(
@@ -624,7 +625,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.only(left: 34, top: 2),
+                  padding: const EdgeInsets.only(left: 34, top: 2),
                   child: GestureDetector(
                     onTap: _openTerms,
                     child: Text(
@@ -637,17 +638,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
                 ),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
                 InkWell(
                   onTap: () => setState(() => _subscribe = !_subscribe),
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         AnimatedContainer(
-                          duration: Duration(milliseconds: 200),
+                          duration: const Duration(milliseconds: 200),
                           width: 22,
                           height: 22,
                           decoration: BoxDecoration(
@@ -686,14 +686,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 if (_error != null)
                   Padding(
-                    padding: EdgeInsets.only(top: 12),
+                    padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       _error!,
-                      style: TextStyle(color: Colors.red, fontSize: 13),
+                      style: const TextStyle(color: Colors.red, fontSize: 13),
                       textAlign: TextAlign.center,
                     ),
                   ),
-                SizedBox(height: 24),
+                const SizedBox(height: 24),
                 SizedBox(
                   height: 54,
                   child: ElevatedButton(
@@ -749,7 +749,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: TextField(
         controller: controller,
         keyboardType: type,
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: TextStyle(

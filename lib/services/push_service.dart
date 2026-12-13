@@ -1,27 +1,26 @@
 // lib/services/push_service.dart
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/navigation.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/deep_link_handler.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:device_info_plus/device_info_plus.dart';
-
 import 'package:provider/provider.dart';
-
-import '../core/app_logger.dart';
-import '../core/navigation.dart';
-import '../providers/support_badge_provider.dart';
-import 'api_service.dart';
-import 'deep_link_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class PushService {
+  factory PushService() => _instance;
+  PushService._();
   static const _logTag = 'PushService';
 
   static final PushService _instance = PushService._();
-  factory PushService() => _instance;
-  PushService._();
 
   FirebaseMessaging? _messaging;
   final FlutterLocalNotificationsPlugin _localNotifications =
@@ -45,7 +44,7 @@ class PushService {
 
     _messaging = FirebaseMessaging.instance;
 
-    await _messaging!.requestPermission(alert: true, badge: true, sound: true);
+    await _messaging!.requestPermission();
 
     _messaging!.onTokenRefresh.listen((newToken) {
       _fcmToken = newToken;
@@ -54,7 +53,9 @@ class PushService {
 
     try {
       _fcmToken = await _messaging!.getToken();
-      if (_fcmToken != null) _saveTokenToServer(_fcmToken!);
+      if (_fcmToken != null) {
+        unawaited(_saveTokenToServer(_fcmToken!));
+      }
     } catch (e) {
       AppLogger.warning(_logTag, 'getToken failed', e);
     }
@@ -133,14 +134,7 @@ class PushService {
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_notification',
     );
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: true,
-      requestBadgePermission: true,
-      requestSoundPermission: true,
-      defaultPresentAlert: true,
-      defaultPresentBadge: true,
-      defaultPresentSound: true,
-    );
+    const iosSettings = DarwinInitializationSettings();
 
     await _localNotifications.initialize(
       settings: const InitializationSettings(
@@ -204,7 +198,7 @@ class PushService {
       final ctx = appNavigatorKey.currentContext;
       if (ctx == null) return;
 
-      final int? count = int.tryParse('${data['count'] ?? ''}');
+      final count = int.tryParse('${data['count'] ?? ''}');
       Provider.of<SupportBadgeProvider>(
         ctx,
         listen: false,
@@ -317,20 +311,20 @@ class PushService {
     }
   }
 
-  void _showLocalNotification(RemoteMessage message) async {
+  Future<void> _showLocalNotification(RemoteMessage message) async {
     final notification = message.notification;
     if (notification == null) return;
 
     final link = message.data['link'] as String?;
 
-    final androidDetails = AndroidNotificationDetails(
+    const androidDetails = AndroidNotificationDetails(
       'beauty_rosha_channel_v2',
       'Бьюти Роща',
       channelDescription: 'Уведомления о заказах, акциях и новинках',
       importance: Importance.high,
       priority: Priority.high,
       icon: '@mipmap/ic_notification',
-      color: const Color(0xFFDD1847),
+      color: Color(0xFFDD1847),
       colorized: true,
     );
 
@@ -340,9 +334,9 @@ class PushService {
       id: message.messageId.hashCode,
       title: notification.title,
       body: notification.body,
-      notificationDetails: NotificationDetails(
+      notificationDetails: const NotificationDetails(
         android: androidDetails,
-        iOS: const DarwinNotificationDetails(
+        iOS: DarwinNotificationDetails(
           presentAlert: true,
           presentBadge: true,
           presentSound: true,

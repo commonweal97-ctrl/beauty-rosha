@@ -1,7 +1,6 @@
 // lib/services/ssl_service.dart
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:flutter/services.dart';
-
-import '../core/app_logger.dart';
 
 class SslService {
   static const _logTag = 'SslService';

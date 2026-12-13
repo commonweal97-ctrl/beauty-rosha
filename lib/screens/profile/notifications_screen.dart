@@ -1,11 +1,10 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 // lib/screens/profile/notifications_screen.dart
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
-import '../../core/app_colors.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -122,22 +121,16 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       switch (key) {
         case 'order_status_email':
           _orderStatusEmail = value;
-          break;
         case 'order_status_push':
           _orderStatusPush = value;
-          break;
         case 'payment_email':
           _paymentEmail = value;
-          break;
         case 'payment_push':
           _paymentPush = value;
-          break;
         case 'marketing_email':
           _marketingEmail = value;
-          break;
         case 'marketing_push':
           _marketingPush = value;
-          break;
       }
     });
     await _saveToLocal();
@@ -150,10 +143,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       backgroundColor: context.colors.surfaceAlt,
       appBar: AppBar(
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.arrow_back, color: Colors.white),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
+        title: const Text(
           'Уведомления',
           style: TextStyle(color: Colors.white, fontSize: 18),
         ),
@@ -214,9 +207,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     required bool pushValue,
   }) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: context.colors.surface,
           borderRadius: BorderRadius.circular(16),
@@ -235,7 +228,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ),
                   child: Icon(icon, size: 22, color: context.colors.brand),
                 ),
-                SizedBox(width: 12),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,7 +241,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           color: context.colors.textPrimary,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
                         subtitle,
                         style: TextStyle(
@@ -283,24 +276,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 }
 
 class _NotificationToggle extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
   const _NotificationToggle({
     required this.icon,
     required this.label,
     required this.value,
     required this.onChanged,
   });
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
         Icon(icon, size: 22, color: context.colors.textSecondary),
-        SizedBox(width: 12),
+        const SizedBox(width: 12),
         Expanded(
           child: Text(
             label,

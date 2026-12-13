@@ -9,8 +9,8 @@
 //   • error   — в dev print, в prod — Crashlytics.
 //   • fatal   — всегда Crashlytics.
 
-import 'package:flutter/foundation.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart';
 
 class AppLogger {
   AppLogger._();
@@ -87,7 +87,6 @@ class AppLogger {
           error,
           stackTrace ?? StackTrace.current,
           reason: '[$tag] $message',
-          fatal: false,
         );
       });
     }

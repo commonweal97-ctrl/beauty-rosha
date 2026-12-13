@@ -16,27 +16,16 @@
 // - Loading: CircularProgressIndicator white
 // - Disabled: серый фон, без градиента
 
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
 
 class GradientButton extends StatelessWidget {
-  final String text;
-  final VoidCallback? onPressed;
-  final bool isLoading;
-  final bool enabled;
-  final double height;
-  final double borderRadius;
-  final IconData? icon;
-  final double? fontSize;
-  final EdgeInsets padding;
-  final Color? customShadowColor;
-  final LinearGradient? customGradient;
-  final Widget? trailing; // ← текст/виджет справа (цена)
+  // ← текст/виджет справа (цена)
 
   const GradientButton({
-    super.key,
     required this.text,
     required this.onPressed,
+    super.key,
     this.isLoading = false,
     this.enabled = true,
     this.height = 56,
@@ -48,6 +37,18 @@ class GradientButton extends StatelessWidget {
     this.customGradient,
     this.trailing,
   });
+  final String text;
+  final VoidCallback? onPressed;
+  final bool isLoading;
+  final bool enabled;
+  final double height;
+  final double borderRadius;
+  final IconData? icon;
+  final double? fontSize;
+  final EdgeInsets padding;
+  final Color? customShadowColor;
+  final LinearGradient? customGradient;
+  final Widget? trailing;
 
   bool get _isActive => enabled && !isLoading && onPressed != null;
 

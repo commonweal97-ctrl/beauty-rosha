@@ -1,40 +1,40 @@
 // lib/widgets/product_card.dart
-import 'package:flutter/material.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/services/haptic_service.dart';
+// Единый источник скеллетонов (SkeletonBox/ProductCardSkeleton/BannerSkeleton/QuickActionsSkeleton)
+import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
+import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import '../models/product.dart';
-import '../providers/auth_provider.dart';
-import '../providers/wishlist_provider.dart';
-import '../providers/cart_provider.dart';
-import '../services/haptic_service.dart';
-import '../providers/rateable_provider.dart';
-import '../screens/main_shell.dart';
-import '../screens/product/product_detail_screen.dart';
-import '../screens/auth/login_screen.dart';
-import 'rate_product_sheet.dart';
-import '../services/cdn_service.dart';
-import '../services/api_service.dart';
-import '../core/app_colors.dart';
-import '../core/price_formatter.dart';
-import '../core/product_price_display.dart';
 
-// Единый источник скеллетонов (SkeletonBox/ProductCardSkeleton/BannerSkeleton/QuickActionsSkeleton)
-import 'common/skeleton_box.dart';
 // Транзитивный экспорт для 25 файлов, импортирующих product_card.dart ради скеллетонов
 export 'common/skeleton_box.dart';
 
 class ProductCard extends StatefulWidget {
-  final Product product;
-  final String? searchQuery;
-  final int? searchPosition;
   const ProductCard({
-    super.key,
     required this.product,
+    super.key,
     this.searchQuery,
     this.searchPosition,
   });
+  final Product product;
+  final String? searchQuery;
+  final int? searchPosition;
 
   @override
   State<ProductCard> createState() => _ProductCardState();
@@ -74,7 +74,7 @@ class _ProductCardState extends State<ProductCard> {
     }
   }
 
-  void _precacheWithRetry(String url, int attempts) async {
+  Future<void> _precacheWithRetry(String url, int attempts) async {
     try {
       await precacheImage(CachedNetworkImageProvider(url), context);
     } catch (_) {
@@ -93,10 +93,7 @@ class _ProductCardState extends State<ProductCard> {
 
     _videoController = VideoPlayerController.networkUrl(
       Uri.parse(videoUrl),
-      videoPlayerOptions: VideoPlayerOptions(
-        mixWithOthers: true,
-        allowBackgroundPlayback: false,
-      ),
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     _videoController!
         .initialize()
@@ -212,7 +209,7 @@ class _ProductCardState extends State<ProductCard> {
           );
         },
         child: ClipRect(
-          child: Container(
+          child: ColoredBox(
             color: context.colors.surface,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -315,7 +312,7 @@ class _ProductCardState extends State<ProductCard> {
                                   rateable.markRated(product.id);
                                 },
                               );
-                              if (result == true) {
+                              if (result ?? false) {
                                 rateable.markRated(product.id);
                               }
                             },
@@ -333,13 +330,13 @@ class _ProductCardState extends State<ProductCard> {
                         top: 0,
                         left: 0,
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
                             color: _parseColor(product.badgeColor, context),
-                            borderRadius: BorderRadius.only(
+                            borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(20),
                               bottomRight: Radius.circular(8),
                             ),
@@ -402,7 +399,7 @@ class _ProductCardState extends State<ProductCard> {
                         bottom: 5,
                         left: 6,
                         child: Container(
-                          padding: EdgeInsets.symmetric(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 7,
                             vertical: 3,
                           ),
@@ -429,9 +426,7 @@ class _ProductCardState extends State<ProductCard> {
                         absorbing: !canAddMore,
                         child: GestureDetector(
                           key: ValueKey('pc_cart_${product.id}'),
-                          onTap: () {
-                            _addToCart();
-                          },
+                          onTap: _addToCart,
                           behavior: HitTestBehavior.opaque,
                           child: Container(
                             width: 72,
@@ -442,7 +437,7 @@ class _ProductCardState extends State<ProductCard> {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: AnimatedContainer(
-                              duration: Duration(milliseconds: 300),
+                              duration: const Duration(milliseconds: 300),
                               curve: Curves.easeOut,
                               width: 44,
                               height: 44,
@@ -468,7 +463,7 @@ class _ProductCardState extends State<ProductCard> {
                               ),
                               child: Center(
                                 child: CustomPaint(
-                                  size: Size(22, 22),
+                                  size: const Size(22, 22),
                                   painter: _CartIconPainter(
                                     color: canAddMore
                                         ? (inCartQty > 0
@@ -488,7 +483,7 @@ class _ProductCardState extends State<ProductCard> {
 
                 // Точки пагинации
                 Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 0),
+                  padding: const EdgeInsets.only(top: 4),
                   child: SizedBox(
                     height: 5,
                     child: displayDots > 1
@@ -498,10 +493,12 @@ class _ProductCardState extends State<ProductCard> {
                               children: List.generate(displayDots, (index) {
                                 final isActive = _currentImage == index;
                                 return AnimatedContainer(
-                                  duration: Duration(milliseconds: 200),
+                                  duration: const Duration(milliseconds: 200),
                                   width: isActive ? 16 : 5,
                                   height: 5,
-                                  margin: EdgeInsets.symmetric(horizontal: 2),
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: isActive
                                         ? context.colors.brand
@@ -522,7 +519,6 @@ class _ProductCardState extends State<ProductCard> {
                     padding: const EdgeInsets.fromLTRB(8, 2, 8, 4),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.max,
                       children: [
                         // Цена — фиксированной высоты
                         SizedBox(
@@ -611,7 +607,7 @@ class _ProductCardState extends State<ProductCard> {
                             },
                           ),
                         ),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         // Название — одна строка
                         Text.rich(
                           TextSpan(
@@ -627,7 +623,7 @@ class _ProductCardState extends State<ProductCard> {
                                         color: context.colors.textPrimary,
                                       ),
                                     ),
-                                    TextSpan(
+                                    const TextSpan(
                                       text: '/ ',
                                       style: TextStyle(fontSize: 13),
                                     ),
@@ -713,7 +709,7 @@ class _ProductCardState extends State<ProductCard> {
               filterQuality: FilterQuality.high,
               fadeInDuration: Duration.zero,
               errorWidget: (_, _, _) =>
-                  SkeletonBox(height: double.infinity, borderRadius: 0),
+                  const SkeletonBox(height: double.infinity, borderRadius: 0),
             ),
           )
         else
@@ -753,7 +749,7 @@ class _ProductCardState extends State<ProductCard> {
   Color _parseColor(String? hex, BuildContext context) {
     if (hex == null || hex.isEmpty) return context.colors.brand;
     try {
-      String c = hex.replaceFirst('#', '');
+      var c = hex.replaceFirst('#', '');
       if (c.length == 6) c = 'FF$c';
       return Color(int.parse(c, radix: 16));
     } catch (_) {
@@ -765,15 +761,14 @@ class _ProductCardState extends State<ProductCard> {
 // ========== ОВЕРЛЕЙ ДЛЯ ОЦЕНКИ ==========
 
 class _RateOverlay extends StatefulWidget {
-  final Product product;
-  final VoidCallback onRate;
-  final VoidCallback onDismiss;
-
   const _RateOverlay({
     required this.product,
     required this.onRate,
     required this.onDismiss,
   });
+  final Product product;
+  final VoidCallback onRate;
+  final VoidCallback onDismiss;
 
   @override
   State<_RateOverlay> createState() => _RateOverlayState();
@@ -793,11 +788,11 @@ class _RateOverlayState extends State<_RateOverlay>
       vsync: this,
     )..repeat(reverse: true);
 
-    _scaleAnim = Tween<double>(begin: 1.0, end: 1.08).animate(
+    _scaleAnim = Tween<double>(begin: 1, end: 1.08).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
 
-    _opacityAnim = Tween<double>(begin: 0.6, end: 1.0).animate(
+    _opacityAnim = Tween<double>(begin: 0.6, end: 1).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
     );
   }
@@ -840,25 +835,25 @@ class _RateOverlayState extends State<_RateOverlay>
                                 size: 28,
                                 color: context.colors.border,
                               ),
-                              SizedBox(width: 3),
+                              const SizedBox(width: 3),
                               Icon(
                                 Icons.star_rounded,
                                 size: 28,
                                 color: context.colors.border,
                               ),
-                              SizedBox(width: 3),
+                              const SizedBox(width: 3),
                               Icon(
                                 Icons.star_rounded,
                                 size: 28,
                                 color: context.colors.border,
                               ),
-                              SizedBox(width: 3),
+                              const SizedBox(width: 3),
                               Icon(
                                 Icons.star_rounded,
                                 size: 28,
                                 color: context.colors.border,
                               ),
-                              SizedBox(width: 3),
+                              const SizedBox(width: 3),
                               Icon(
                                 Icons.star_rounded,
                                 size: 28,
@@ -923,8 +918,8 @@ class _RateOverlayState extends State<_RateOverlay>
 // ========== ИКОНКИ ==========
 
 class _CartIconPainter extends CustomPainter {
-  final Color color;
   _CartIconPainter({required this.color});
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -957,9 +952,8 @@ class _CartIconPainter extends CustomPainter {
 }
 
 class _HeartOutlinePainter extends CustomPainter {
-  final Color color;
-
   _HeartOutlinePainter({required this.color});
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1034,9 +1028,8 @@ class _HeartOutlinePainter extends CustomPainter {
 }
 
 class _HeartFilledPainter extends CustomPainter {
-  final Color color;
-
   _HeartFilledPainter({required this.color});
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {

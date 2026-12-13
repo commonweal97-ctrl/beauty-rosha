@@ -1,13 +1,8 @@
-import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/mobile_menu_data.dart
-import '../config/api_config.dart';
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 
 class MobileMenuData {
-  final List<MenuCategory> categories;
-  final List<MenuBanner> banners;
-  final int unreadNotifications;
-  final String city;
-
   MobileMenuData({
     required this.categories,
     required this.banners,
@@ -27,16 +22,13 @@ class MobileMenuData {
       city: asString(json['city']) ?? ApiConfig.defaultCity,
     );
   }
+  final List<MenuCategory> categories;
+  final List<MenuBanner> banners;
+  final int unreadNotifications;
+  final String city;
 }
 
 class MenuCategory {
-  final int id;
-  final String name;
-  final String slug;
-  final String? imageUrl;
-  final String? iconUrl;
-  final int subCount;
-
   MenuCategory({
     required this.id,
     required this.name,
@@ -56,16 +48,15 @@ class MenuCategory {
       subCount: asInt(json['sub_count']) ?? 0,
     );
   }
+  final int id;
+  final String name;
+  final String slug;
+  final String? imageUrl;
+  final String? iconUrl;
+  final int subCount;
 }
 
 class MenuBanner {
-  final int id;
-  final String title;
-  final String imageUrl;
-  final String linkUrl;
-  final String bannerType;
-  final int sortOrder;
-
   MenuBanner({
     required this.id,
     required this.title,
@@ -86,4 +77,10 @@ class MenuBanner {
       sortOrder: asInt(json['sort_order']) ?? 0,
     );
   }
+  final int id;
+  final String title;
+  final String imageUrl;
+  final String linkUrl;
+  final String bannerType;
+  final int sortOrder;
 }

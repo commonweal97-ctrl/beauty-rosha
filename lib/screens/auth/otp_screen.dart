@@ -1,35 +1,33 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/screens/auth/call_verification_screen.dart';
+import 'package:beauty_rosha/screens/auth/register_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
 // lib/screens/auth/otp_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/app_logger.dart';
-import '../../providers/auth_provider.dart';
-import '../../services/api_service.dart';
-import '../../services/auth_service.dart';
-import 'call_verification_screen.dart';
-import 'register_screen.dart';
-import '../../core/app_colors.dart';
-
 class OtpScreen extends StatefulWidget {
-  final int userId;
-  final String email;
-  final bool isRegistration;
-  final String firstName;
-  final String lastName;
-  final String phone;
-
   const OtpScreen({
-    super.key,
     required this.userId,
+    super.key,
     this.email = '',
     this.isRegistration = false,
     this.firstName = '',
     this.lastName = '',
     this.phone = '',
   });
+  final int userId;
+  final String email;
+  final bool isRegistration;
+  final String firstName;
+  final String lastName;
+  final String phone;
 
   @override
   State<OtpScreen> createState() => _OtpScreenState();
@@ -231,7 +229,7 @@ class _OtpScreenState extends State<OtpScreen> {
         ),
         body: SafeArea(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -243,7 +241,7 @@ class _OtpScreenState extends State<OtpScreen> {
                     color: context.colors.textPrimary,
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 Text.rich(
                   TextSpan(
                     children: [
@@ -302,7 +300,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   builder: (context, constraints) {
                     const spacing = 8.0;
                     const cells = 6;
-                    final totalSpacing = spacing * (cells - 1);
+                    const totalSpacing = spacing * (cells - 1);
                     final cellWidth =
                         (constraints.maxWidth - totalSpacing) / cells;
                     final cellHeight = cellWidth * (56 / 48);
@@ -383,7 +381,7 @@ class _OtpScreenState extends State<OtpScreen> {
                 ),
                 if (_error != null)
                   Padding(
-                    padding: EdgeInsets.only(top: 16),
+                    padding: const EdgeInsets.only(top: 16),
                     child: Text(
                       _error!,
                       style: TextStyle(
@@ -392,7 +390,7 @@ class _OtpScreenState extends State<OtpScreen> {
                       ),
                     ),
                   ),
-                SizedBox(height: 32),
+                const SizedBox(height: 32),
                 SizedBox(
                   width: double.infinity,
                   height: 54,
@@ -445,7 +443,7 @@ class _OtpScreenState extends State<OtpScreen> {
                               ),
                             ),
                           ).then((verified) {
-                            if (verified == true && context.mounted) {
+                            if ((verified ?? false) && context.mounted) {
                               Navigator.of(
                                 context,
                               ).popUntil((route) => route.isFirst);
@@ -453,17 +451,20 @@ class _OtpScreenState extends State<OtpScreen> {
                           });
                         }
                       : null,
-                  icon: Icon(Icons.phone_callback, size: 22),
-                  label: Text(
+                  icon: const Icon(Icons.phone_callback, size: 22),
+                  label: const Text(
                     'Подтвердить по звонку',
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                   style: TextButton.styleFrom(
                     foregroundColor: context.colors.textPrimary,
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
                   ),
                 ),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 if (_canResend)
                   GestureDetector(
                     onTap: _resendOtp,
@@ -484,7 +485,7 @@ class _OtpScreenState extends State<OtpScreen> {
                       color: context.colors.textDisabled,
                     ),
                   ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
                 if (!widget.isRegistration)
                   TextButton(
                     onPressed: () {},

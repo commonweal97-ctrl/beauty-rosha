@@ -1,11 +1,10 @@
 // lib/widgets/cart/first_order_discount_banner.dart
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/app_colors.dart';
-import '../../core/price_formatter.dart';
-import '../../providers/cart_provider.dart';
-import '../../providers/currency_provider.dart';
 
 /// Баннер скидки на первый заказ в приложении.
 ///
@@ -15,7 +14,7 @@ import '../../providers/currency_provider.dart';
 class FirstOrderDiscountBanner extends StatelessWidget {
   const FirstOrderDiscountBanner({super.key});
 
-  static const double _maxDiscountRub = 2000.0;
+  static const double _maxDiscountRub = 2000;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +41,6 @@ class FirstOrderDiscountBanner extends StatelessWidget {
               ],
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -118,7 +116,6 @@ class FirstOrderDiscountBanner extends StatelessWidget {
                         const SizedBox(height: 2),
                         context.formatPrice(
                           cart.firstOrderDiscount,
-                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: context.colors.success,
                         ),
@@ -198,7 +195,6 @@ class FirstOrderDiscountBanner extends StatelessWidget {
         ),
       ),
       barrierColor: Colors.black54,
-      barrierDismissible: true,
     );
   }
 }

@@ -1,5 +1,5 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
-import '../../core/app_colors.dart';
 
 /// Единый источник скеллетонов по всему проекту.
 ///
@@ -12,15 +12,15 @@ import '../../core/app_colors.dart';
 
 /// Базовый shimmer-блок. Алиас ShimmerBox (обратная совместимость).
 class SkeletonBox extends StatefulWidget {
-  final double? height;
-  final double? width;
-  final double borderRadius;
   const SkeletonBox({
     super.key,
     this.height,
     this.width,
     this.borderRadius = 8,
   });
+  final double? height;
+  final double? width;
+  final double borderRadius;
   @override
   State<SkeletonBox> createState() => _SkeletonBoxState();
 }
@@ -36,7 +36,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
       duration: const Duration(milliseconds: 1200),
       vsync: this,
     )..repeat(reverse: true);
-    _animation = Tween<double>(begin: -1.0, end: 1.0).animate(_controller);
+    _animation = Tween<double>(begin: -1, end: 1).animate(_controller);
   }
 
   @override
@@ -75,20 +75,20 @@ class ProductCardSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     color: context.colors.surface,
     padding: const EdgeInsets.all(8),
-    child: Column(
+    child: const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // AspectRatio 1000/1350 — как реальный ProductCard (product_card.dart:216-217)
-        const AspectRatio(
+        AspectRatio(
           aspectRatio: 1000 / 1350,
           child: SkeletonBox(borderRadius: 20),
         ),
-        const SizedBox(height: 10),
-        const SkeletonBox(height: 18, width: 80, borderRadius: 6),
-        const SizedBox(height: 6),
-        const SkeletonBox(height: 14, width: 100, borderRadius: 4),
-        const SizedBox(height: 4),
-        const SkeletonBox(height: 14, width: 70, borderRadius: 4),
+        SizedBox(height: 10),
+        SkeletonBox(height: 18, width: 80, borderRadius: 6),
+        SizedBox(height: 6),
+        SkeletonBox(height: 14, width: 100, borderRadius: 4),
+        SizedBox(height: 4),
+        SkeletonBox(height: 14, width: 70, borderRadius: 4),
       ],
     ),
   );
@@ -123,7 +123,7 @@ class QuickActionsSkeleton extends StatelessWidget {
   );
   Widget _buildSkeletonAction() => const Column(
     children: [
-      SkeletonBox(height: 28, width: 28, borderRadius: 8),
+      SkeletonBox(height: 28, width: 28),
       SizedBox(height: 4),
       SkeletonBox(height: 10, width: 40, borderRadius: 3),
     ],

@@ -159,7 +159,6 @@ class _AppleTopBannerState extends State<_AppleTopBanner>
                     color: Color(0x1F000000), // 12%
                     blurRadius: 32,
                     offset: Offset(0, 14),
-                    spreadRadius: 0,
                   ),
                   BoxShadow(
                     color: Color(0x14000000), // 8%
@@ -175,7 +174,6 @@ class _AppleTopBannerState extends State<_AppleTopBanner>
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   if (widget.warn) ...[
                     _WarnBadge(color: widget.accent ?? const Color(0xFFDD1847)),

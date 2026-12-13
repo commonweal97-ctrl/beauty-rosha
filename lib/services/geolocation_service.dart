@@ -7,9 +7,8 @@
 
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:geolocator/geolocator.dart';
-
-import '../core/app_logger.dart';
 
 class GeolocationService {
   static const _logTag = 'GeolocationService';
@@ -51,7 +50,7 @@ class GeolocationService {
     Position? best;
 
     final stream = Geolocator.getPositionStream(
-      locationSettings: LocationSettings(accuracy: accuracy, distanceFilter: 0),
+      locationSettings: LocationSettings(accuracy: accuracy),
     );
 
     final sub = stream.listen(

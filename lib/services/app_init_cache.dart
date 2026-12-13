@@ -13,9 +13,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:path_provider/path_provider.dart';
-
-import '../core/app_logger.dart';
 
 class AppInitCache {
   static const _logTag = 'AppInitCache';
