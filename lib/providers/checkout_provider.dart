@@ -49,7 +49,6 @@ class CheckoutProvider extends ChangeNotifier {
   void init(int orderId) {
     _orderId = orderId;
 
-
     CrashlyticsService.log('Checkout started: order $orderId');
 
     _loadOrderData();
@@ -64,7 +63,10 @@ class CheckoutProvider extends ChangeNotifier {
   /// Единственная точка initiate (мега-правило: сервер — источник логики).
   /// productIds — из cart.checkedIds / [productId] / [crossSellId].
   /// Идемпотентно: если _orderId есть и forceRecalc=false — no-op.
-  Future<bool> ensureDraft(List<int> productIds, {bool forceRecalc = false}) async {
+  Future<bool> ensureDraft(
+    List<int> productIds, {
+    bool forceRecalc = false,
+  }) async {
     if (productIds.isEmpty) return false;
     if (_orderId != null && !forceRecalc) return true;
 

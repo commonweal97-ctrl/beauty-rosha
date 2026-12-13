@@ -30,7 +30,6 @@ class CrossSellsSheet extends StatefulWidget {
 }
 
 class _CrossSellsSheetState extends State<CrossSellsSheet> {
-
   late ProductCrossSell _selectedItem;
   final DraggableScrollableController _draggableController =
       DraggableScrollableController();

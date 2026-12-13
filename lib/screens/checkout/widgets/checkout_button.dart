@@ -206,7 +206,11 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final actualOrderId = checkout.orderId;
     if (actualOrderId == null) {
       setState(() => _isLoading = false);
-      showAppleSnackBar(context, 'Ошибка создания черновика', type: SnackType.error);
+      showAppleSnackBar(
+        context,
+        'Ошибка создания черновика',
+        type: SnackType.error,
+      );
       return;
     }
 
