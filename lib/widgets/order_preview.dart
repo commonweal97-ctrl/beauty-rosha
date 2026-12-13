@@ -29,19 +29,19 @@ class OrderPreviewState extends State<OrderPreview> {
   Map<String, dynamic>? _lastOrder;
   List<String> _images = [];
   bool _isLoading = true;
+  late OrderRefreshProvider _orderRefreshProvider;
 
   @override
   void initState() {
     super.initState();
     _loadLastOrder();
-    context.read<OrderRefreshProvider>().addListener(_onOrderChanged);
+    _orderRefreshProvider = context.read<OrderRefreshProvider>();
+    _orderRefreshProvider.addListener(_onOrderChanged);
   }
 
   @override
   void dispose() {
-    try {
-      context.read<OrderRefreshProvider>().removeListener(_onOrderChanged);
-    } on Exception catch (_) {}
+    _orderRefreshProvider.removeListener(_onOrderChanged);
     super.dispose();
   }
 

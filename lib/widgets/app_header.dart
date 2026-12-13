@@ -62,7 +62,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
   // Анимация бонусов
   late AnimationController _bonusAnimController;
   late Animation<double> _bonusAnimation;
-  late int _displayBonus;
+  int _displayBonus = 0;
   bool _bonusAnimationStarted = false;
 
   @override

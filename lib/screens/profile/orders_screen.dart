@@ -34,19 +34,19 @@ class _OrdersScreenState extends State<OrdersScreen> {
   bool _isLoading = true;
 
   final ScrollController _scrollController = ScrollController();
+  late OrderRefreshProvider _orderRefreshProvider;
 
   @override
   void initState() {
     super.initState();
     _loadOrders();
-    context.read<OrderRefreshProvider>().addListener(_onOrderChanged);
+    _orderRefreshProvider = context.read<OrderRefreshProvider>();
+    _orderRefreshProvider.addListener(_onOrderChanged);
   }
 
   @override
   void dispose() {
-    try {
-      context.read<OrderRefreshProvider>().removeListener(_onOrderChanged);
-    } on Exception catch (_) {}
+    _orderRefreshProvider.removeListener(_onOrderChanged);
     _scrollController.dispose();
     super.dispose();
   }

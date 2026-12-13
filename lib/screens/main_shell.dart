@@ -149,6 +149,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   static const _logTag = 'MainShell';
+  late AuthProvider _authProvider;
 
   /// 🔥 Ссылка на текущий инстанс MainShell — используется в статических
   /// методах для пуша в навигатор активной вкладки.
@@ -201,6 +202,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
     // Подписка на глобальный tabNotifier — переключение вкладок
     // из DeepLinkHandler / push-уведомлений.
+    _authProvider = context.read<AuthProvider>();
     MainShell.tabNotifier.addListener(_onExternalTabChange);
 
     // Слушатель push-уведомлений — отдаёт ссылку в DeepLinkHandler.
@@ -294,9 +296,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (_instance == this) _instance = null;
     WidgetsBinding.instance.removeObserver(this);
     MainShell.tabNotifier.removeListener(_onExternalTabChange);
-    try {
-      context.read<AuthProvider>().removeListener(_onAuthChanged);
-    } on Exception catch (_) {}
+    _authProvider.removeListener(_onAuthChanged);
     DeepLinkService.instance.clearListener();
     ConnectivityService().dispose();
     ApiService.removeAvailabilityListener(_onAvailabilityChanged);

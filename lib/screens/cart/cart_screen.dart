@@ -47,6 +47,7 @@ class _CartScreenState extends State<CartScreen> {
   final Set<int> _removingItems = {};
 
   final ScrollController _mainScrollController = ScrollController();
+  late CartProvider _cart;
 
   static const Map<String, String> _providerLogos = {
     'yandex': 'YandexLogo.png',
@@ -60,9 +61,8 @@ class _CartScreenState extends State<CartScreen> {
   void initState() {
     super.initState();
     AnalyticsService.logScreen('cart');
-    final cart = context.read<CartProvider>();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    cart.addListener(_onCartChanged);
+    _cart = context.read<CartProvider>();
+    _cart.addListener(_onCartChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -80,9 +80,7 @@ class _CartScreenState extends State<CartScreen> {
 
   @override
   void dispose() {
-    try {
-      context.read<CartProvider>().removeListener(_onCartChanged);
-    } on Exception catch (_) {}
+    _cart.removeListener(_onCartChanged);
     _mainScrollController.dispose();
     super.dispose();
   }
