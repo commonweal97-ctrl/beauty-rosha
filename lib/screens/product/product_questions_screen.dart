@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/product/product_questions_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -434,7 +435,8 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                                 ),
                                                 const SizedBox(height: 2),
                                                 Text(
-                                                  q['created_at'] ?? '',
+                                                  asString(q['created_at']) ??
+                                                      '',
                                                   style: const TextStyle(
                                                     fontSize: 11,
                                                     color: Color(0xFF999999),
@@ -442,8 +444,8 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                                 ),
                                                 const SizedBox(height: 8),
                                                 Text(
-                                                  q['question'] ??
-                                                      q['text'] ??
+                                                  asString(q['question']) ??
+                                                      asString(q['text']) ??
                                                       '',
                                                   style: const TextStyle(
                                                     fontSize: 15,
@@ -508,7 +510,8 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                                     ),
                                                     const SizedBox(height: 4),
                                                     Text(
-                                                      q['answer'] ?? '',
+                                                      asString(q['answer']) ??
+                                                          '',
                                                       style: const TextStyle(
                                                         fontSize: 14,
                                                         color: Color(

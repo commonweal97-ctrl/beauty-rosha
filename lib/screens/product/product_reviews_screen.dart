@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/product/product_reviews_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -150,9 +151,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
       } else {
         _reviews.addAll(items);
       }
-      _hasMore = data is Map
-          ? (data['has_more'] ?? (items.length >= 20))
-          : (items.length >= 20);
+      _hasMore = asBool(asMap(data)?['has_more']) ?? (items.length >= 20);
       if (_hasMore) _page++;
       _isLoading = false;
     });
@@ -272,7 +271,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
         });
       }
       if (review['photos'] is List) {
-        allPhotos.addAll(List<String>.from(review['photos']));
+        allPhotos.addAll(asList<String>(review['photos']) ?? []);
       }
     }
 
@@ -680,9 +679,9 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
     for (final review in _reviews) {
       final userName = _formatUserName(review['user_name']?.toString());
-      final rating = review['rating'] ?? 5;
+      final rating = asInt(review['rating']) ?? 5;
       final photos = review['photos'] is List
-          ? List<String>.from(review['photos'])
+          ? asList<String>(review['photos']) ?? []
           : [];
       final video = review['video']?.toString();
       final preview = review['video_preview']?.toString();
@@ -726,7 +725,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
             videoPreview: preview,
             userName: userName,
             comment: comment,
-            rating: rating,
+            rating: asInt(rating) ?? 0,
             productImage: productImage,
             productName: productName,
             productPrice: productPrice,
@@ -739,7 +738,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
       for (final photo in photos) {
         items.add(
           FullscreenMediaItem(
-            mediaUrl: photo,
+            mediaUrl: asString(photo) ?? '',
             isVideo: false,
             userName: userName,
             comment: comment,
@@ -769,15 +768,13 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
   Widget _buildReviewCard(BuildContext context, Map<String, dynamic> review) {
     final userName = _formatUserName(review['user_name']?.toString());
-    final rating = review['rating'] ?? 0;
+    final rating = asInt(review['rating']) ?? 0;
     final text = review['text']?.toString() ?? '';
     final pros = review['pros']?.toString() ?? '';
     final cons = review['cons']?.toString() ?? '';
     final createdAt = review['created_at']?.toString() ?? '';
     final isPinned = review['is_pinned'] == 1 || review['is_pinned'] == true;
-    final photos = review['photos'] is List
-        ? List<String>.from(review['photos'])
-        : [];
+    final photos = asList<String>(review['photos']) ?? [];
     final video = review['video']?.toString();
     final videoPreview = review['video_preview']?.toString();
 
@@ -856,10 +853,10 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                 children: List.generate(
                   5,
                   (i) => Text(
-                    i < rating ? '★' : '☆',
+                    i < (asInt(rating) ?? 0) ? '★' : '☆',
                     style: TextStyle(
                       fontSize: 16,
-                      color: i < rating
+                      color: i < (asInt(rating) ?? 0)
                           ? context.colors.warning
                           : context.colors.border,
                     ),
