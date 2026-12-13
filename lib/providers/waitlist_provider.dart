@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/waitlist_service.dart';
 import 'package:flutter/material.dart';
 
+/// Лист ожидания (state: count, проверка батчем).
 class WaitlistProvider extends ChangeNotifier {
   static const _logTag = 'WaitlistProvider';
 
@@ -24,6 +25,7 @@ class WaitlistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Загрузить количество.
   Future<void> loadCount() async {
     _count = await WaitlistService.getCount();
     notifyListeners();
@@ -35,6 +37,7 @@ class WaitlistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Пакетная проверка (в листе ли).
   Future<void> checkBatch(List<int> productIds) async {
     if (productIds.isEmpty) return;
 

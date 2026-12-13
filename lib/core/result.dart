@@ -9,7 +9,9 @@
 import 'package:beauty_rosha/core/api_error.dart';
 
 /// Результат операции: либо [Success], либо [Failure].
+/// Результат операции: [Success] или [Failure].
 sealed class Result<T> {
+  /// Создаёт результат.
   const Result();
 
   /// Успех с данными.
@@ -20,13 +22,19 @@ sealed class Result<T> {
 
   /// Удобные хелперы.
   bool get isSuccess => this is Success<T>;
+
+  /// Ошибка?
   bool get isFailure => this is Failure<T>;
 
+  /// Значение (если успех).
   T? get valueOrNull => this is Success<T> ? (this as Success<T>).value : null;
+
+  /// Ошибка (если failure).
   ApiError? get errorOrNull =>
       this is Failure<T> ? (this as Failure<T>).error : null;
 
   /// Преобразовать значение, сохранив ошибку.
+  /// Трансформирует значение (map).
   Result<R> map<R>(R Function(T value) mapper) {
     return switch (this) {
       Success<T>(value: final v) => Result.success(mapper(v)),
@@ -47,12 +55,20 @@ sealed class Result<T> {
   }
 }
 
+/// Успех.
 final class Success<T> extends Result<T> {
+  /// Создаёт успех.
   const Success(this.value);
+
+  /// Значение.
   final T value;
 }
 
+/// Ошибка.
 final class Failure<T> extends Result<T> {
+  /// Создаёт ошибку.
   const Failure(this.error);
+
+  /// Ошибка.
   final ApiError error;
 }

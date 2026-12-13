@@ -4,15 +4,23 @@ import 'package:beauty_rosha/services/delivery_service.dart';
 // lib/screens/checkout/widgets/delivery_slots.dart
 import 'package:flutter/material.dart';
 
+/// Слоты доставки (дата/время).
 class DeliverySlots extends StatefulWidget {
+  /// Создаёт слоты.
   const DeliverySlots({
     required this.onSlotSelected,
     super.key,
     this.deliveryCost = 0,
     this.isFree = true,
   });
+
+  /// Колбэк выбора (дата, время).
   final void Function(String date, String time) onSlotSelected;
+
+  /// Стоимость доставки, RUB.
   final double deliveryCost;
+
+  /// Бесплатно.
   final bool isFree;
 
   @override

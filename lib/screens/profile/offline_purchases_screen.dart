@@ -10,7 +10,9 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 
+/// Офлайн-покупки (чеки).
 class OfflinePurchasesScreen extends StatefulWidget {
+  /// Создаёт экран.
   const OfflinePurchasesScreen({super.key});
 
   @override

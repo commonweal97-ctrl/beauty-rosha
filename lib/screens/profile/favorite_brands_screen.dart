@@ -12,7 +12,9 @@ import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Избранные бренды.
 class FavoriteBrandsScreen extends StatefulWidget {
+  /// Создаёт экран.
   const FavoriteBrandsScreen({super.key});
 
   @override

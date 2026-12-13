@@ -30,7 +30,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// Каталог (категории/бренд/поиск).
 class CatalogScreen extends StatefulWidget {
+  /// Создаёт экран.
   const CatalogScreen({
     super.key,
     this.initialCategoryId,
@@ -40,13 +42,23 @@ class CatalogScreen extends StatefulWidget {
     this.searchQuery,
     this.fromMenu = false,
   });
+
+  /// Начальная категория.
   final int? initialCategoryId;
+
+  /// Начальный бренд.
   final String? initialBrand;
 
   /// Ozon-fix: открыть сразу в режиме поиска (фокус на SearchBar).
   final bool initialSearch;
+
+  /// Начальная сортировка.
   final String? initialSort;
+
+  /// Поисковый запрос.
   final String? searchQuery;
+
+  /// Открыт из меню.
   final bool fromMenu;
 
   @override

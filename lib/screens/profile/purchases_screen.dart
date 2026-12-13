@@ -12,7 +12,9 @@ import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// История покупок (онлайн + офлайн).
 class PurchasesScreen extends StatefulWidget {
+  /// Создаёт экран.
   const PurchasesScreen({super.key});
 
   @override

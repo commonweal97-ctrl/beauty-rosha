@@ -6,13 +6,20 @@ import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+/// Шит «Подели» (кредит/рассрочка, деньги).
 class PodeliSheet extends StatelessWidget {
+  /// Создаёт шит.
   const PodeliSheet({required this.price, super.key, this.productImage});
+
+  /// Цена товара, RUB.
   final double price;
+
+  /// Изображение товара.
   final String? productImage;
 
   double get _monthlyPayment => (price / 4).roundToDouble();
 
+  /// Показывает шит.
   static void show(
     BuildContext context, {
     required double price,

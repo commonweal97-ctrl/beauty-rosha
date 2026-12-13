@@ -5,13 +5,19 @@ import 'package:beauty_rosha/screens/auth/otp_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 
+/// Ввод email (регистрация).
 class EmailInputScreen extends StatefulWidget {
+  /// Создаёт экран.
   const EmailInputScreen({
     required this.userId,
     required this.phone,
     super.key,
   });
+
+  /// ID пользователя.
   final int userId;
+
+  /// Телефон.
   final String phone;
 
   @override

@@ -1,7 +1,9 @@
 import 'package:beauty_rosha/core/json_utils.dart';
 
 // lib/models/brand.dart
+/// Бренд (каталог, избранное).
 class Brand {
+  /// Создаёт бренд.
   Brand({
     required this.name,
     required this.initials,
@@ -10,6 +12,7 @@ class Brand {
     this.isFavorite = false,
   });
 
+  /// Парсит из JSON (`id`, `name`, `logo_url`, `is_favorite`).
   factory Brand.fromJson(Map<String, dynamic> json) {
     return Brand(
       id: asInt(json['id']) ?? int.tryParse(json['id']?.toString() ?? ''),
@@ -19,9 +22,19 @@ class Brand {
       isFavorite: asBool(json['is_favorite']) ?? false,
     );
   }
+
+  /// ID.
   final int? id;
+
+  /// Название.
   final String name;
+
+  /// Логотип (URL).
   final String? logoUrl;
+
+  /// Инициалы (fallback).
   final String initials;
+
+  /// В избранном.
   final bool isFavorite;
 }

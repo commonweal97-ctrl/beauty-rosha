@@ -1,15 +1,14 @@
+import 'package:beauty_rosha/core/cart_cleanup.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:beauty_rosha/core/cart_cleanup.dart';
-import 'package:beauty_rosha/core/result.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
-
 Future<Result<Map<String, dynamic>>> _okAdd(
   int pid, {
   int quantity = 1,
-}) async => Result.success(<String, dynamic>{});
+}) async => const Result.success(<String, dynamic>{});
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +25,7 @@ void main() {
       addToCartFn: _okAdd,
       removeMultipleFn: (ids) async {
         removed.add(List<int>.from(ids));
-        return Result.success(<String, dynamic>{});
+        return const Result.success(<String, dynamic>{});
       },
     );
     cart.addItem(1, 1);
@@ -50,7 +49,7 @@ void main() {
       addToCartFn: _okAdd,
       removeMultipleFn: (ids) async {
         calls++;
-        return Result.success(<String, dynamic>{});
+        return const Result.success(<String, dynamic>{});
       },
     );
 

@@ -12,7 +12,9 @@ import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+/// Ввод адреса для курьерской доставки.
 class CourierAddressScreen extends StatefulWidget {
+  /// Создаёт экран.
   const CourierAddressScreen({
     super.key,
     this.initialAddress = '',
@@ -20,9 +22,17 @@ class CourierAddressScreen extends StatefulWidget {
     this.userLatitude,
     this.userLongitude,
   });
+
+  /// Начальный адрес.
   final String initialAddress;
+
+  /// Начальный город.
   final String? initialCity;
+
+  /// Широта пользователя.
   final double? userLatitude;
+
+  /// Долгота пользователя.
   final double? userLongitude;
 
   @override

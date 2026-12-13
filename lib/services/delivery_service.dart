@@ -2,6 +2,7 @@
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Доставка: исключения (полный день/слоты).
 class DeliveryService {
   static const _logTag = 'DeliveryService';
 
@@ -26,6 +27,7 @@ class DeliveryService {
     return dates.whereType<Map<String, dynamic>>().toList();
   }
 
+  /// Проверяет исключения на дату (`/api/admin/delivery-exceptions/check`).
   static Future<Map<String, dynamic>> checkExceptions(String date) async {
     final result = await ApiService.get(
       '/api/admin/delivery-exceptions/check?date=$date',

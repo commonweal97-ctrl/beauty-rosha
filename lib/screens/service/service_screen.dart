@@ -15,7 +15,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Экран сервиса (цены, магазины, курьер).
 class ServiceScreen extends StatefulWidget {
+  /// Создаёт экран.
   const ServiceScreen({super.key});
 
   @override

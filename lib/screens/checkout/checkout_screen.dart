@@ -24,7 +24,9 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+/// Экран оформления заказа (единая точка `ensureDraft`, §2.1).
 class CheckoutScreen extends StatefulWidget {
+  /// Создаёт экран (`orderId` — deep-link, `productIds` — ensureDraft).
   const CheckoutScreen({super.key, this.orderId, this.productIds});
 
   /// Deep-link (push): готовый черновик.

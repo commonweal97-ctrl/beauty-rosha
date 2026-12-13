@@ -12,7 +12,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Быстрые действия (вход, избранное, …).
 class QuickActions extends StatelessWidget {
+  /// Создаёт блок.
   const QuickActions({super.key});
 
   void _handleRestrictedAction(BuildContext context, Widget screen) {

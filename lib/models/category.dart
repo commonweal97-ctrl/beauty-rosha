@@ -1,7 +1,9 @@
 import 'package:beauty_rosha/core/json_utils.dart';
 
 // lib/models/category.dart
+/// Категория каталога.
 class Category {
+  /// Создаёт категорию.
   Category({
     required this.id,
     required this.name,
@@ -11,6 +13,7 @@ class Category {
     this.parentId,
   });
 
+  /// Парсит из JSON (`id`, `name`, `slug`, `image_url`, `parent_id`).
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
       id: asInt(json['id']) ?? 0,
@@ -21,10 +24,22 @@ class Category {
       parentId: asInt(json['parent_id']),
     );
   }
+
+  /// ID.
   final int id;
+
+  /// Название.
   final String name;
+
+  /// Slug (URL).
   final String slug;
+
+  /// Картинка (WebP).
   final String? imageUrl;
+
+  /// Иконка.
   final String? iconUrl;
+
+  /// ID родителя.
   final int? parentId;
 }

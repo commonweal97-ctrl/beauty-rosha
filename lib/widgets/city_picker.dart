@@ -11,8 +11,12 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+/// Выбор города (поиск, геолокация, подсказки).
 class CityPicker extends StatefulWidget {
+  /// Создаёт выбор.
   const CityPicker({required this.onSelect, super.key});
+
+  /// Колбэк выбора (город, страна).
   final void Function(String city, String country) onSelect;
 
   @override

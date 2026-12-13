@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 
+/// Товары, доступные для оценки.
 class RateableProvider extends ChangeNotifier {
   static const _logTag = 'RateableProvider';
 
@@ -10,6 +11,7 @@ class RateableProvider extends ChangeNotifier {
   Set<int> _rateableIds = {};
   bool _loaded = false;
 
+  /// ID товаров для оценки.
   Set<int> get rateableIds => _rateableIds;
 
   /// Загружено.

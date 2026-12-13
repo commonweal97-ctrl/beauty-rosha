@@ -22,8 +22,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+/// Верхний хедер (город, логотип, уведомления, корзина).
 class AppHeader extends StatefulWidget {
+  /// Создаёт хедер.
   const AppHeader({super.key, this.scrollOffset = 0, this.cityKey});
+
+  /// Смещение скролла (для sticky).
   final double scrollOffset;
 
   /// Внешний ключ на блок города — если нужен для spotlight (CityHintAnimation).

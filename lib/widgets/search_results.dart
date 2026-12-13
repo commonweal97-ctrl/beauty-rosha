@@ -13,7 +13,9 @@ import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Результаты поиска (фильтры + список).
 class SearchResults extends StatefulWidget {
+  /// Создаёт результаты.
   const SearchResults({
     required this.onPriceTap,
     required this.onBrandTap,
@@ -28,16 +30,38 @@ class SearchResults extends StatefulWidget {
     this.hasColor = false,
     this.hasAnyFilter = false,
   });
+
+  /// Скролл-контроллер.
   final ScrollController? scrollController;
+
+  /// Тап по цене.
   final VoidCallback onPriceTap;
+
+  /// Тап по бренду.
   final VoidCallback onBrandTap;
+
+  /// Тап по наличию.
   final VoidCallback onStockTap;
+
+  /// Тап по цвету.
   final VoidCallback onColorTap;
+
+  /// Сброс фильтров.
   final VoidCallback onResetTap;
+
+  /// Фильтр цены активен.
   final bool hasPrice;
+
+  /// Фильтр бренда активен.
   final bool hasBrand;
+
+  /// Фильтр наличия активен.
   final bool hasStock;
+
+  /// Фильтр цвета активен.
   final bool hasColor;
+
+  /// Любой фильтр.
   final bool hasAnyFilter;
 
   @override

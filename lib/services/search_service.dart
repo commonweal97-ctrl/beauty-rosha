@@ -2,9 +2,11 @@
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Поиск: результаты и подсказки.
 class SearchService {
   static const _logTag = 'SearchService';
 
+  /// Поиск товаров (`/api/search`).
   static Future<Map<String, dynamic>> search(
     String query, {
     int page = 1,
@@ -74,6 +76,7 @@ class SearchService {
     return Map<String, dynamic>.from(data);
   }
 
+  /// Подсказки (`/api/search/suggestions`).
   static Future<Map<String, dynamic>> getSuggestions(
     String query, {
     String? brand,

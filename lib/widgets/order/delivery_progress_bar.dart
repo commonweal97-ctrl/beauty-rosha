@@ -2,7 +2,9 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Прогресс доставки заказа (статусы, даты).
 class DeliveryProgressBar extends StatelessWidget {
+  /// Создаёт прогресс.
   const DeliveryProgressBar({
     required this.status,
     required this.deliveryMethod,
@@ -15,14 +17,32 @@ class DeliveryProgressBar extends StatelessWidget {
     this.deliveryTime,
     this.pointAddress,
   });
+
+  /// Статус.
   final String status;
+
+  /// Способ доставки.
   final String deliveryMethod;
+
+  /// Создан.
   final String createdAt;
+
+  /// Отгружен.
   final String? shippingAt;
+
+  /// Ожидает.
   final String? waitingAt;
+
+  /// Завершён.
   final String? completedAt;
+
+  /// Ожидаемая дата.
   final String? estimatedDeliveryDate;
+
+  /// Время доставки.
   final String? deliveryTime;
+
+  /// Адрес ПВЗ.
   final String? pointAddress;
 
   @override

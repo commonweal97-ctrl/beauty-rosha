@@ -1,14 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-import 'package:integration_test/integration_test.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:visibility_detector/visibility_detector.dart';
-
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -20,6 +11,14 @@ import 'package:beauty_rosha/screens/auth/login_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visibility_detector/visibility_detector.dart';
 
 import '../test/helpers/fakes.dart';
 import '../test/helpers/pump_app.dart';

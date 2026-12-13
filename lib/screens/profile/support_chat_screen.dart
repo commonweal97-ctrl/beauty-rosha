@@ -17,8 +17,12 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Чат поддержки по тикету.
 class SupportChatScreen extends StatefulWidget {
+  /// Создаёт экран.
   const SupportChatScreen({required this.ticket, super.key});
+
+  /// Тикет.
   final SupportTicket ticket;
 
   @override

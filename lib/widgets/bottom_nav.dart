@@ -4,15 +4,23 @@ import 'dart:ui';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Нижняя навигация (5 вкладок + бейдж корзины).
 class BottomNav extends StatefulWidget {
+  /// Создаёт навигацию.
   const BottomNav({
     required this.currentIndex,
     required this.onTap,
     super.key,
     this.cartCount = 0,
   });
+
+  /// Текущая вкладка.
   final int currentIndex;
+
+  /// Тап по вкладке.
   final void Function(int) onTap;
+
+  /// Счётчик корзины.
   final int cartCount;
 
   @override

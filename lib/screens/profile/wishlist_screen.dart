@@ -11,7 +11,9 @@ import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Экран избранного (товары).
 class WishlistScreen extends StatefulWidget {
+  /// Создаёт экран.
   const WishlistScreen({super.key});
 
   @override

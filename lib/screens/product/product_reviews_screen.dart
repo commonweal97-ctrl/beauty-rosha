@@ -8,7 +8,9 @@ import 'package:beauty_rosha/widgets/product/fullscreen_media_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+/// Экран отзывов о товаре.
 class ProductReviewsScreen extends StatefulWidget {
+  /// Создаёт экран.
   const ProductReviewsScreen({
     required this.productId,
     required this.productName,
@@ -16,9 +18,17 @@ class ProductReviewsScreen extends StatefulWidget {
     this.initialReviewCount = 0,
     this.averageRating = 0,
   });
+
+  /// ID товара.
   final int productId;
+
+  /// Название товара.
   final String productName;
+
+  /// Начальное количество отзывов.
   final int initialReviewCount;
+
+  /// Средний рейтинг.
   final double averageRating;
 
   @override

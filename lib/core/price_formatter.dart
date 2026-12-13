@@ -3,6 +3,7 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Форматирование цен (RUB, `1 234 ₽`).
 extension PriceFormatter on BuildContext {
   /// Форматирует цену в текущей валюте пользователя.
   /// Возвращает Widget, обёрнутый в `Consumer<CurrencyProvider>` —
@@ -74,6 +75,7 @@ extension PriceFormatter on BuildContext {
     );
   }
 
+  /// Форматирует цену без символа.
   String formatPricePlain(double rubAmount) {
     final currency = read<CurrencyProvider>();
     final converted = currency.convert(rubAmount);

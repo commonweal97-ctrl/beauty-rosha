@@ -6,8 +6,14 @@
 /// Базовая ошибка API.
 sealed class ApiError implements Exception {
   const ApiError(this.message, {this.cause, this.stackTrace});
+
+  /// Сообщение (для UI).
   final String message;
+
+  /// Исходная ошибка.
   final Object? cause;
+
+  /// Стек.
   final StackTrace? stackTrace;
 
   /// Пользовательское сообщение (можно показывать в UI).
@@ -25,6 +31,7 @@ sealed class ApiError implements Exception {
 
 /// Ошибка сети (нет соединения, DNS, connection refused).
 class NetworkError extends ApiError {
+  /// Сеть недоступна.
   const NetworkError(
     super.message, {
     this.isBlocking = false,
@@ -43,6 +50,7 @@ class NetworkError extends ApiError {
 
 /// Таймаут запроса.
 class TimeoutError extends ApiError {
+  /// Таймаут запроса.
   const TimeoutError(super.message, {super.cause, super.stackTrace});
 
   @override
@@ -57,12 +65,15 @@ class TimeoutError extends ApiError {
 
 /// Сервер ответил, но с ошибкой (5xx).
 class ServerError extends ApiError {
+  /// Ошибка сервера (5xx/4xx).
   const ServerError(
     super.message, {
     this.statusCode,
     super.cause,
     super.stackTrace,
   });
+
+  /// HTTP-статус.
   final int? statusCode;
 
   @override
@@ -74,6 +85,7 @@ class ServerError extends ApiError {
 
 /// Сервер вернул успешный HTTP-код, но тело невалидное (не JSON).
 class ParseError extends ApiError {
+  /// Ошибка парсинга JSON.
   const ParseError(super.message, {super.cause, super.stackTrace});
 
   @override
@@ -85,12 +97,15 @@ class ParseError extends ApiError {
 
 /// Бизнес-ошибка: сервер вернул `success: false` с сообщением.
 class BusinessError extends ApiError {
+  /// Бизнес-ошибка (`success:false`).
   const BusinessError(
     super.message, {
     this.payload = const {},
     super.cause,
     super.stackTrace,
   });
+
+  /// Payload (детали).
   final Map<String, dynamic> payload;
 
   @override
@@ -103,6 +118,7 @@ class BusinessError extends ApiError {
 
 /// Неизвестная ошибка.
 class UnknownError extends ApiError {
+  /// Неизвестная ошибка.
   const UnknownError(super.message, {super.cause, super.stackTrace});
 
   @override

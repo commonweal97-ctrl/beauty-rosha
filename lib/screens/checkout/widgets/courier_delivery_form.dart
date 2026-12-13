@@ -15,7 +15,9 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
 
+/// Форма курьерской доставки (адрес, слот).
 class CourierDeliveryForm extends StatefulWidget {
+  /// Создаёт форму.
   const CourierDeliveryForm({super.key});
 
   @override

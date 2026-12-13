@@ -12,7 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// Экран поддержки (тикеты).
 class SupportScreen extends StatefulWidget {
+  /// Создаёт экран.
   const SupportScreen({super.key});
 
   @override

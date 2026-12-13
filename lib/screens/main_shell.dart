@@ -51,10 +51,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// MainShell.push<void>(context, MyScreen(), fullscreen: true);
 /// ```
 class FullscreenRoute extends MaterialPageRoute<void> {
+  /// Полноэкранный маршрут.
   FullscreenRoute({required super.builder}) : super(fullscreenDialog: true);
 }
 
+/// Корневой shell (навигация, вкладки, health).
 class MainShell extends StatefulWidget {
+  /// Создаёт shell.
   const MainShell({super.key});
 
   /// 🔥 Глобальный notifier активной вкладки.

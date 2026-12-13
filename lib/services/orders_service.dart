@@ -7,6 +7,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Заказы: история/детали (`/api/orders/*`).
 class OrdersService {
   static const _logTag = 'OrdersService';
 
@@ -171,14 +172,24 @@ class OrdersService {
 
 /// Результат загрузки заказов.
 class OrdersResult {
+  /// Результат списка заказов (с кэшем).
   OrdersResult({required this.data, this.isFromCache = false});
+
+  /// Заказы (JSON).
   final List<Map<String, dynamic>> data;
+
+  /// Из кэша.
   final bool isFromCache;
 }
 
 /// Закешированные данные.
 class CachedOrders {
+  /// Кэш заказов.
   CachedOrders({required this.orders, required this.timestamp});
+
+  /// Заказы.
   final List<Map<String, dynamic>> orders;
+
+  /// Время кэша.
   final DateTime timestamp;
 }

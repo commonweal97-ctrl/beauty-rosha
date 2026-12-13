@@ -4,6 +4,7 @@ import 'package:beauty_rosha/models/banner.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 
+/// Баннеры (главная/профиль).
 class BannerProvider extends ChangeNotifier {
   static const _logTag = 'BannerProvider';
 
@@ -13,6 +14,7 @@ class BannerProvider extends ChangeNotifier {
   DateTime? _lastLoadTime;
   static const _cacheDuration = Duration(minutes: 30);
 
+  /// Баннеры.
   List<BannerItem> get banners => _banners;
 
   /// Загрузка.
@@ -37,6 +39,7 @@ class BannerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Загрузить баннеры (forceRefresh).
   Future<void> loadBanners({bool forceRefresh = false}) async {
     if (_isLoaded &&
         !forceRefresh &&
@@ -78,6 +81,7 @@ class BannerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Обновить (refresh).
   Future<void> refresh() async {
     await loadBanners(forceRefresh: true);
   }

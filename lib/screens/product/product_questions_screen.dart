@@ -13,15 +13,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// Экран вопросов о товаре.
 class ProductQuestionsScreen extends StatefulWidget {
+  /// Создаёт экран.
   const ProductQuestionsScreen({
     required this.productId,
     required this.productName,
     super.key,
     this.initialQuestionCount = 0,
   });
+
+  /// ID товара.
   final int productId;
+
+  /// Название товара.
   final String productName;
+
+  /// Начальное количество вопросов.
   final int initialQuestionCount;
 
   @override

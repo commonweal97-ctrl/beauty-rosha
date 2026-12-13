@@ -11,7 +11,9 @@ int? _safeToInt(double? value) {
   return value.toInt();
 }
 
+/// Умное изображение: кэш, CDN, placeholder, приоритет.
 class SmartImage extends StatefulWidget {
+  /// Создаёт изображение.
   const SmartImage({
     required this.imageUrl,
     super.key,
@@ -23,13 +25,29 @@ class SmartImage extends StatefulWidget {
     this.placeholder,
     this.errorWidget,
   });
+
+  /// URL.
   final String imageUrl;
+
+  /// Ширина.
   final double? width;
+
+  /// Высота.
   final double? height;
+
+  /// Вписывание.
   final BoxFit fit;
+
+  /// Приоритет загрузки.
   final int priority;
+
+  /// Радиус скругления.
   final double borderRadius;
+
+  /// Placeholder.
   final Widget? placeholder;
+
+  /// Виджет ошибки.
   final Widget? errorWidget;
 
   @override

@@ -29,8 +29,12 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Детали заказа (статус, оплата, позиции).
 class OrderDetailScreen extends StatefulWidget {
+  /// Создаёт экран.
   const OrderDetailScreen({required this.orderId, super.key});
+
+  /// ID заказа.
   final int orderId;
 
   @override

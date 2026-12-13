@@ -3,9 +3,11 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Промо-акции (2+1, скидки — деньги).
 class PromotionService {
   static const _logTag = 'PromotionService';
 
+  /// Кэш промо.
   static List<Map<String, dynamic>>? cachedPromotions;
 
   /// Загружает активные акции с сервера.

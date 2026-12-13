@@ -19,9 +19,11 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Кнопка с градиентом (CTA, деньги).
 class GradientButton extends StatelessWidget {
   // ← текст/виджет справа (цена)
 
+  /// Создаёт кнопку.
   const GradientButton({
     required this.text,
     required this.onPressed,
@@ -37,17 +39,41 @@ class GradientButton extends StatelessWidget {
     this.customGradient,
     this.trailing,
   });
+
+  /// Текст.
   final String text;
+
+  /// Нажатие.
   final VoidCallback? onPressed;
+
+  /// Загрузка.
   final bool isLoading;
+
+  /// Доступна.
   final bool enabled;
+
+  /// Высота.
   final double height;
+
+  /// Радиус.
   final double borderRadius;
+
+  /// Иконка.
   final IconData? icon;
+
+  /// Размер шрифта.
   final double? fontSize;
+
+  /// Отступы.
   final EdgeInsets padding;
+
+  /// Цвет тени.
   final Color? customShadowColor;
+
+  /// Кастомный градиент.
   final LinearGradient? customGradient;
+
+  /// Виджет справа.
   final Widget? trailing;
 
   bool get _isActive => enabled && !isLoading && onPressed != null;

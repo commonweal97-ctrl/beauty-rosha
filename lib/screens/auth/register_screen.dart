@@ -7,15 +7,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Экран регистрации.
 class RegisterScreen extends StatefulWidget {
+  /// Создаёт экран.
   const RegisterScreen({
     required this.identifier,
     required this.type,
     super.key,
     this.prefillData,
   });
+
+  /// Идентификатор (телефон/email).
   final String identifier;
+
+  /// Тип (`phone`/`email`).
   final String type;
+
+  /// Предзаполнение.
   final Map<String, String>? prefillData;
 
   @override

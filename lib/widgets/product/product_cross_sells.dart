@@ -6,15 +6,23 @@ import 'package:beauty_rosha/widgets/product/cross_sells_sheet.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+/// Блок кросс-сейлов на карточке.
 class ProductCrossSells extends StatelessWidget {
+  /// Создаёт блок.
   const ProductCrossSells({
     required this.crossSells,
     required this.onTap,
     super.key,
     this.currentSlug,
   });
+
+  /// Кросс-сейлы.
   final List<ProductCrossSell> crossSells;
+
+  /// Тап по товару.
   final void Function(String slug) onTap;
+
+  /// Текущий slug (исключить).
   final String? currentSlug;
 
   String _imageUrl(String url) {

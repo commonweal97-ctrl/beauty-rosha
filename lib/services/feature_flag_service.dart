@@ -16,8 +16,13 @@ class FeatureFlagService {
   static DateTime? _loadedAt;
   static const Duration _ttl = Duration(seconds: 60);
 
+  /// Подменяет HTTP-клиент (тесты).
   static void setClient(http.Client? c) => _client = c;
+
+  /// Меняет базовый URL.
   static void setBaseUrl(String url) => _baseUrl = url;
+
+  /// Сбрасывает кэш флагов (тесты).
   static void reset() {
     _client = null;
     _baseUrl = ApiConfig.baseUrl;

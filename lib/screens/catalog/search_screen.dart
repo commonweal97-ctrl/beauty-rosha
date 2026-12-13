@@ -23,15 +23,23 @@ import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Экран поиска (результаты, подсказки).
 class SearchScreen extends StatefulWidget {
+  /// Создаёт экран.
   const SearchScreen({
     super.key,
     this.initialQuery,
     this.initialBrand,
     this.lastQuery,
   });
+
+  /// Начальный запрос.
   final String? initialQuery;
+
+  /// Начальный бренд.
   final String? initialBrand;
+
+  /// Последний запрос.
   final String? lastQuery;
 
   @override

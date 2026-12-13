@@ -31,7 +31,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// Экран корзины (товары, промо, итог).
 class CartScreen extends StatefulWidget {
+  /// Создаёт экран.
   const CartScreen({super.key});
 
   @override

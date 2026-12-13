@@ -4,6 +4,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 // lib/providers/favorite_brands_provider.dart
 import 'package:flutter/material.dart';
 
+/// Избранные бренды (state: map id→bool, loading, count).
 class FavoriteBrandsProvider extends ChangeNotifier {
   static const _logTag = 'FavoriteBrandsProvider';
 
@@ -11,23 +12,34 @@ class FavoriteBrandsProvider extends ChangeNotifier {
   final Set<int> _loading = {}; // бренды в процессе лайка
   int _count = 0;
 
+  /// Карта избранных.
   Map<int, bool> get favorites => _favorites;
+
+  /// Загружаемые бренды.
   Set<int> get loading => _loading;
+
+  /// Количество.
   int get count => _count;
 
+  /// В избранном ли бренд.
   bool isFavorite(int brandId) => _favorites[brandId] ?? false;
+
+  /// Загружается ли.
   bool isLoading(int brandId) => _loading.contains(brandId);
 
+  /// Начальный счётчик.
   void setInitialCount(int count) {
     _count = count;
     notifyListeners();
   }
 
+  /// Загрузить количество.
   Future<void> loadCount() async {
     _count = await ApiService.getFavoriteBrandsCount();
     notifyListeners();
   }
 
+  /// Пакетная проверка.
   Future<void> checkBatch(List<int> brandIds) async {
     if (brandIds.isEmpty) return;
 
@@ -54,6 +66,7 @@ class FavoriteBrandsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Переключить избранное (деньги: бренд).
   Future<void> toggle(int brandId) async {
     if (brandId <= 0 || _loading.contains(brandId)) return;
 

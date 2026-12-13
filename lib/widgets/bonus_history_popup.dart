@@ -9,7 +9,9 @@ import 'package:flutter/material.dart';
 // BONUS HISTORY POPUP
 // ========================================================================
 
+/// Попап истории бонусов.
 class BonusHistoryPopup extends StatefulWidget {
+  /// Создаёт попап.
   const BonusHistoryPopup({super.key});
 
   @override
@@ -19,6 +21,7 @@ class BonusHistoryPopup extends StatefulWidget {
   // STATIC SHOW METHOD — ПОВЕРХ ВСЕГО (как CityPicker)
   // ========================================================================
 
+  /// Показывает попап.
   static void show(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,

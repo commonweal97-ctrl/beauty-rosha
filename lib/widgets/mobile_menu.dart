@@ -17,7 +17,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Мобильное меню (категории + баннеры, drawer).
 class MobileMenu extends StatefulWidget {
+  /// Создаёт меню.
   const MobileMenu({
     required this.menuData,
     super.key,
@@ -26,10 +28,20 @@ class MobileMenu extends StatefulWidget {
     this.onNotificationsTap,
     this.isIconsPreloading = false,
   });
+
+  /// Закрыть меню.
   final VoidCallback? onClose;
+
+  /// Данные меню.
   final MobileMenuData menuData;
+
+  /// Тап по категории.
   final void Function(int categoryId)? onCategoryTap;
+
+  /// Тап по уведомлениям.
   final VoidCallback? onNotificationsTap;
+
+  /// Предзагрузка иконок.
   final bool isIconsPreloading;
 
   @override
@@ -703,15 +715,25 @@ class _MobileMenuState extends State<MobileMenu> {
   }
 }
 
+/// Пункт навигации меню (категории + подпись).
 class MenuNavItem {
+  /// Создаёт пункт.
   MenuNavItem({
     required this.categories,
     required this.title,
     required this.parentId,
     required this.parentName,
   });
+
+  /// Категории.
   final List<MenuCategory> categories;
+
+  /// Заголовок.
   final String title;
+
+  /// ID родителя.
   final int parentId;
+
+  /// Имя родителя.
   final String parentName;
 }

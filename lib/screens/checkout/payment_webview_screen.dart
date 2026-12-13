@@ -12,7 +12,9 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
+/// WebView оплаты (Яндекс Пэй/СБП, §2.4).
 class PaymentWebViewScreen extends StatefulWidget {
+  /// Создаёт экран.
   const PaymentWebViewScreen({
     required this.paymentUrl,
     required this.orderId,
@@ -20,9 +22,17 @@ class PaymentWebViewScreen extends StatefulWidget {
     this.authToken,
     this.baseUrl = ApiConfig.baseUrl,
   });
+
+  /// URL оплаты.
   final String paymentUrl;
+
+  /// ID заказа.
   final int orderId;
+
+  /// Токен авторизации.
   final String? authToken;
+
+  /// Базовый URL.
   final String baseUrl;
 
   @override

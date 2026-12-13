@@ -4,17 +4,26 @@ import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:flutter/material.dart';
 
+/// Шит разбивки цены (карта/полная, деньги).
 class PriceDetailSheet extends StatelessWidget {
+  /// Создаёт шит.
   const PriceDetailSheet({
     required this.cardPrice,
     required this.fullPrice,
     required this.hasCard,
     super.key,
   });
+
+  /// Цена по Б-карте, RUB.
   final double cardPrice;
+
+  /// Полная цена, RUB.
   final double fullPrice;
+
+  /// Есть ли Б-карта.
   final bool hasCard;
 
+  /// Показывает шит.
   static void show(
     BuildContext context, {
     required double cardPrice,

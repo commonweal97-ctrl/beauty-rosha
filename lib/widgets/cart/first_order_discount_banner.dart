@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 /// - Слушает CartProvider через Consumer и автоматически обновляется при изменении корзины
 /// - Использует единый PriceFormatter (context.formatPrice) и CurrencyProvider для конвертации
 class FirstOrderDiscountBanner extends StatelessWidget {
+  /// Баннер скидки первого заказа (деньги).
   const FirstOrderDiscountBanner({super.key});
 
   static const double _maxDiscountRub = 2000;

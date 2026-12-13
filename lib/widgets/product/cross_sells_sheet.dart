@@ -15,13 +15,19 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Шит кросс-сейлов (рекомендации).
 class CrossSellsSheet extends StatefulWidget {
+  /// Создаёт шит.
   const CrossSellsSheet({
     required this.crossSells,
     required this.onTap,
     super.key,
   });
+
+  /// Кросс-сейлы.
   final List<ProductCrossSell> crossSells;
+
+  /// Тап по товару.
   final void Function(String slug) onTap;
 
   @override

@@ -22,7 +22,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Настройки профиля.
 class SettingsScreen extends StatefulWidget {
+  /// Создаёт экран.
   const SettingsScreen({super.key});
 
   @override

@@ -8,7 +8,9 @@ import 'package:beauty_rosha/screens/qr/qr_offline_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 
+/// Сеть: доступность, retry, health.
 class ConnectivityService {
+  /// Singleton.
   factory ConnectivityService() => _instance;
   ConnectivityService._();
   static const _logTag = 'ConnectivityService';
@@ -26,6 +28,7 @@ class ConnectivityService {
   /// Смена сети — единственный повод делать HTTP-проверку.
   String? _lastConnectionType;
 
+  /// Инициализация (слушатель сети).
   void init(BuildContext appContext) {
     _appContext = appContext;
     _subscription = _connectivity.onConnectivityChanged.listen(
@@ -127,6 +130,7 @@ class ConnectivityService {
     }
   }
 
+  /// Повторить подключение.
   Future<void> retry() async {
     final httpOk = await _checkViaHttp(timeout: const Duration(seconds: 1));
     if (!httpOk && !_isOffline) {
@@ -172,11 +176,13 @@ class ConnectivityService {
     _overlayEntry = null;
   }
 
+  /// Подключено?
   Future<bool> isConnected() async {
     final results = await _connectivity.checkConnectivity();
     return results.any((r) => r != ConnectivityResult.none);
   }
 
+  /// Освободить.
   void dispose() {
     _subscription?.cancel();
     _showTimer?.cancel();

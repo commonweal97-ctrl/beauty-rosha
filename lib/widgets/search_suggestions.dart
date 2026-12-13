@@ -21,13 +21,19 @@ import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Подсказки поиска (история, популярные, бренды).
 class SearchSuggestions extends StatelessWidget {
+  /// Создаёт подсказки.
   const SearchSuggestions({
     required this.onOpenPage,
     required this.onApplySearch,
     super.key,
   });
+
+  /// Открыть страницу.
   final void Function(String url) onOpenPage;
+
+  /// Применить поиск.
   final VoidCallback onApplySearch;
 
   @override

@@ -7,7 +7,9 @@ import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+/// Галерея изображений товара (свайп, видео, скидка).
 class ProductGallery extends StatefulWidget {
+  /// Создаёт галерею.
   const ProductGallery({
     required this.images,
     super.key,
@@ -15,9 +17,17 @@ class ProductGallery extends StatefulWidget {
     this.videoUrl,
     this.salePercent,
   });
+
+  /// Изображения (URL).
   final List<String> images;
+
+  /// Hero-тег (анимация перехода).
   final String heroTag;
+
+  /// URL видео (если есть).
   final String? videoUrl;
+
+  /// Процент скидки (бейдж).
   final int? salePercent;
 
   @override

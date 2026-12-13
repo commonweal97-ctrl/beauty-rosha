@@ -21,7 +21,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Экран входа (телефон/email, OTP, PIN).
 class LoginScreen extends StatefulWidget {
+  /// Создаёт экран.
   const LoginScreen({super.key});
 
   @override

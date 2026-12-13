@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Выбор страны (регистрация).
 class CountrySelectScreen extends StatelessWidget {
+  /// Создаёт экран.
   const CountrySelectScreen({super.key});
 
   @override

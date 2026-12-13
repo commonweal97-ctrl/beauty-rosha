@@ -15,7 +15,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// Лист ожидания (товары).
 class WaitlistScreen extends StatefulWidget {
+  /// Создаёт экран.
   const WaitlistScreen({super.key});
 
   @override

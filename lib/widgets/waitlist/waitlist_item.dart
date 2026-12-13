@@ -16,7 +16,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+/// Элемент листа ожидания (товар + кросс-сейлы).
 class WaitlistItem extends StatelessWidget {
+  /// Создаёт элемент.
   const WaitlistItem({
     required this.item,
     required this.crossSells,
@@ -26,11 +28,23 @@ class WaitlistItem extends StatelessWidget {
     super.key,
     this.isSelected = false,
   });
+
+  /// Данные товара.
   final Map<String, dynamic> item;
+
+  /// Кросс-сейлы.
   final List<ProductCrossSell> crossSells;
+
+  /// Выбран ли.
   final bool isSelected;
+
+  /// Переключить выбор.
   final VoidCallback onToggleSelect;
+
+  /// Удалить.
   final VoidCallback onRemove;
+
+  /// Поделиться.
   final VoidCallback onShare;
 
   @override

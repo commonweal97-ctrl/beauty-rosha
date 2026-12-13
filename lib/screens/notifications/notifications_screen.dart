@@ -20,7 +20,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// Уведомления (push/системные).
 class NotificationsScreen extends StatefulWidget {
+  /// Создаёт экран.
   const NotificationsScreen({super.key});
 
   @override

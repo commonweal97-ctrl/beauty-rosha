@@ -14,6 +14,7 @@ import 'package:provider/provider.dart';
 /// Бейдж показывает количество непрочитанных сообщений поддержки
 /// (см. [SupportBadgeProvider]).
 class SupportIconWithBadge extends StatelessWidget {
+  /// Создаёт иконку поддержки с бейджем.
   const SupportIconWithBadge({
     super.key,
     this.size = 22,

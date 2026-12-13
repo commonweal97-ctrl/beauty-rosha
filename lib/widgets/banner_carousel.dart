@@ -11,8 +11,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Карусель баннеров (главная, автопрокрутка).
 class BannerCarousel extends StatefulWidget {
+  /// Создаёт карусель.
   const BannerCarousel({required this.banners, super.key});
+
+  /// Баннеры.
   final List<BannerItem> banners;
 
   @override

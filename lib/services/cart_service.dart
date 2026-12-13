@@ -4,7 +4,9 @@ import 'dart:async';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Корзина: add/remove/update/sync (`/api/cart/*`, §2.5).
 class CartService {
+  /// Добавить товар.
   static Future<Result<Map<String, dynamic>>> addToCart(
     int productId, {
     int quantity = 1,
@@ -19,6 +21,7 @@ class CartService {
     return res;
   }
 
+  /// Удалить товар.
   static Future<Result<Map<String, dynamic>>> removeFromCart(
     int productId,
   ) async {
@@ -31,6 +34,7 @@ class CartService {
     return res;
   }
 
+  /// Обновить количество.
   static Future<Result<Map<String, dynamic>>> updateQuantity(
     int productId,
     int quantity,
@@ -41,10 +45,12 @@ class CartService {
     });
   }
 
+  /// Товары корзины.
   static Future<Result<Map<String, dynamic>>> getItems() async {
     return ApiService.get('/api/cart/items');
   }
 
+  /// Удалить несколько.
   static Future<Result<Map<String, dynamic>>> removeMultiple(
     List<int> productIds,
   ) async {
@@ -53,6 +59,7 @@ class CartService {
     });
   }
 
+  /// Синхронизировать (гость → юзер).
   static Future<Result<Map<String, dynamic>>> syncCart(
     List<Map<String, dynamic>> items,
   ) async {

@@ -10,13 +10,19 @@ import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Нижняя панель карточки товара (цена + «Купить»).
 class ProductBottomBar extends StatefulWidget {
+  /// Создаёт панель.
   const ProductBottomBar({
     required this.product,
     required this.onBuyNow,
     super.key,
   });
+
+  /// Товар.
   final ProductDetail product;
+
+  /// Колбэк «Купить сейчас».
   final VoidCallback onBuyNow;
 
   @override

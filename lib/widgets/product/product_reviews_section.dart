@@ -4,8 +4,12 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
 
+/// Секция отзывов на карточке товара.
 class ProductReviewsSection extends StatelessWidget {
+  /// Создаёт секцию.
   const ProductReviewsSection({required this.reviews, super.key});
+
+  /// Отзывы.
   final List<ProductReview> reviews;
 
   String _imageUrl(String url) {

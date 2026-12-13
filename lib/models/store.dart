@@ -1,6 +1,8 @@
 import 'package:beauty_rosha/core/json_utils.dart';
 
+/// Магазин/склад (самовывоз, сроки хранения).
 class Store {
+  /// Создаёт магазин.
   const Store({
     required this.id,
     required this.name,
@@ -13,6 +15,7 @@ class Store {
     required this.pickupDate,
   });
 
+  /// Парсит из JSON (`id`, `address`, `lat`, `lon`, `work_hours`).
   factory Store.fromJson(Map<String, dynamic> json) {
     double parseDouble(dynamic v) {
       if (v == null) return 0;
@@ -33,14 +36,32 @@ class Store {
       pickupDate: json['pickup_date']?.toString() ?? '',
     );
   }
+
+  /// ID.
   final int id;
+
+  /// Название.
   final String name;
+
+  /// Адрес.
   final String address;
+
+  /// Телефон.
   final String phone;
+
+  /// Часы работы.
   final String workHours;
+
+  /// Широта.
   final double lat;
+
+  /// Долгота.
   final double lon;
+
+  /// Срок хранения, дней.
   final int storageDays;
+
+  /// Дата самовывоза.
   final String pickupDate;
 
   /// Дата самовывоза приходит с сервера (pickup_date).

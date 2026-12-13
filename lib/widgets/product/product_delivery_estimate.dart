@@ -3,8 +3,12 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
 
+/// Оценка доставки на карточке товара.
 class ProductDeliveryEstimate extends StatelessWidget {
+  /// Создаёт оценку.
   const ProductDeliveryEstimate({super.key, this.delivery});
+
+  /// Оценка доставки.
   final DeliveryEstimate? delivery;
 
   final Map<String, String> _providerLogos = const {

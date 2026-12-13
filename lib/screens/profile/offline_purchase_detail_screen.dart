@@ -15,8 +15,12 @@ import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Детали офлайн-покупки (чек).
 class OfflinePurchaseDetailScreen extends StatefulWidget {
+  /// Создаёт экран.
   const OfflinePurchaseDetailScreen({required this.purchaseId, super.key});
+
+  /// ID покупки.
   final int purchaseId;
 
   @override

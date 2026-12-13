@@ -7,7 +7,9 @@ import 'package:flutter/material.dart';
 // SHIMMER WIDGET
 // ========================================================================
 
+/// Shimmer-заглушка профиля (загрузка).
 class ProfileShimmerWidget extends StatefulWidget {
+  /// Создаёт shimmer.
   const ProfileShimmerWidget({super.key});
   @override
   State<ProfileShimmerWidget> createState() => _ProfileShimmerWidgetState();
@@ -65,13 +67,19 @@ class _ProfileShimmerWidgetState extends State<ProfileShimmerWidget>
 // ANIMATED BANNER WRAPPER
 // ========================================================================
 
+/// Обёртка анимированного баннера профиля.
 class ProfileAnimatedBannerWrapper extends StatelessWidget {
+  /// Создаёт обёртку.
   const ProfileAnimatedBannerWrapper({
     required this.child,
     required this.isLoaded,
     super.key,
   });
+
+  /// Дочерний виджет.
   final Widget child;
+
+  /// Загружено ли.
   final bool isLoaded;
 
   @override
@@ -101,7 +109,9 @@ class ProfileAnimatedBannerWrapper extends StatelessWidget {
 // PROFILE BANNER WIDGET
 // ========================================================================
 
+/// Баннер профиля (`/api/banners/profile`).
 class ProfileBanner extends StatelessWidget {
+  /// Создаёт баннер.
   const ProfileBanner({
     super.key,
     this.bannerUrl,
@@ -110,10 +120,20 @@ class ProfileBanner extends StatelessWidget {
     this.imageReady = false,
     this.onTap,
   });
+
+  /// URL картинки.
   final String? bannerUrl;
+
+  /// Дедлинк.
   final String? linkUrl;
+
+  /// Загрузка.
   final bool isLoading;
+
+  /// Картинка готова.
   final bool imageReady;
+
+  /// Тап.
   final VoidCallback? onTap;
 
   @override

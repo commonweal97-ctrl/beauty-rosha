@@ -4,11 +4,14 @@ import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Подсказка-маскот выбора города (1 раз, prefs).
 class CatCityHint {
+  /// Ключ prefs (`cat_city_hint_seen`).
   static const prefsKey = 'cat_city_hint_seen';
   static OverlayEntry? _overlayEntry;
   static bool _isShowing = false;
 
+  /// Показывает подсказку (если ещё не видел).
   static Future<void> maybeShow(
     BuildContext context, {
     required Rect cityRect,
@@ -36,6 +39,7 @@ class CatCityHint {
     }
   }
 
+  /// Сбрасывает флаг (для тестов/отладки).
   static Future<void> reset() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(prefsKey);

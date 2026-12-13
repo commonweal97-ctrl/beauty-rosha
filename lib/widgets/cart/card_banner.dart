@@ -9,7 +9,9 @@ import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Баннер Б-карты в корзине.
 class CardBanner extends StatelessWidget {
+  /// Создаёт баннер.
   const CardBanner({super.key});
 
   @override

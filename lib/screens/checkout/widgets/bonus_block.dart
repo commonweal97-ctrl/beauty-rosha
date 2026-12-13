@@ -11,7 +11,9 @@ import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Блок списания бонусов (деньги).
 class BonusBlock extends StatefulWidget {
+  /// Создаёт блок.
   const BonusBlock({super.key});
 
   @override

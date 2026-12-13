@@ -14,9 +14,12 @@ import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// QR-попап для оплаты (СБП/QR).
 class QrPopup extends StatefulWidget {
+  /// Создаёт попап.
   const QrPopup({super.key});
 
+  /// Показывает попап.
   static void show(BuildContext context) {
     final isLoggedIn = context.read<AuthProvider>().isLoggedIn;
     if (!isLoggedIn) {

@@ -14,7 +14,11 @@ class RumService {
 
   /// Для тестов (DI seam, как в ApiService.setClient).
   static void setClient(http.Client? c) => _client = c;
+
+  /// Базовый URL (тесты).
   static void setBaseUrl(String url) => _baseUrl = url;
+
+  /// Сброс (тесты).
   static void reset() {
     _client = null;
     _baseUrl = ApiConfig.baseUrl;

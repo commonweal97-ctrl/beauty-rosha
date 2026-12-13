@@ -12,7 +12,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Экран ввода OTP.
 class OtpScreen extends StatefulWidget {
+  /// Создаёт экран.
   const OtpScreen({
     required this.userId,
     super.key,
@@ -22,11 +24,23 @@ class OtpScreen extends StatefulWidget {
     this.lastName = '',
     this.phone = '',
   });
+
+  /// ID пользователя.
   final int userId;
+
+  /// Email.
   final String email;
+
+  /// Регистрация.
   final bool isRegistration;
+
+  /// Имя.
   final String firstName;
+
+  /// Фамилия.
   final String lastName;
+
+  /// Телефон.
   final String phone;
 
   @override

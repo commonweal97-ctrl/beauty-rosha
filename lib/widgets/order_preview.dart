@@ -13,13 +13,16 @@ import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Превью заказа (статус, оплата, позиции).
 class OrderPreview extends StatefulWidget {
+  /// Создаёт превью.
   const OrderPreview({super.key});
 
   @override
   State<OrderPreview> createState() => OrderPreviewState();
 }
 
+/// Состояние превью заказа.
 class OrderPreviewState extends State<OrderPreview> {
   static const _logTag = 'OrderPreview';
 
@@ -47,6 +50,7 @@ class OrderPreviewState extends State<OrderPreview> {
     refresh();
   }
 
+  /// Перезагружает заказ.
   Future<void> refresh() async {
     ApiService.invalidateCache(prefix: '/api/orders/');
     await _loadLastOrder();

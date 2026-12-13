@@ -2,6 +2,7 @@
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Город: детект/поиск/сохранение (`/api/city/*`).
 class CityService {
   static const _logTag = 'CityService';
 

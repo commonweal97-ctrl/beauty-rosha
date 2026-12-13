@@ -17,8 +17,12 @@ import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+/// Мои отзывы (вкладки: товары/вопросы).
 class ReviewsScreen extends StatefulWidget {
+  /// Создаёт экран.
   const ReviewsScreen({super.key, this.initialTab = 0});
+
+  /// Начальная вкладка.
   final int initialTab;
 
   @override

@@ -12,8 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+/// Выбор способа доставки (курьер/ПВЗ/почта).
 class DeliveryMethodSelector extends StatelessWidget {
+  /// Создаёт выбор.
   const DeliveryMethodSelector({super.key, this.city = ApiConfig.defaultCity});
+
+  /// Город.
   final String city;
 
   bool _isBryanskCity(String city) {

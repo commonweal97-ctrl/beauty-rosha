@@ -15,7 +15,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Push (FCM): инициализация, токен, обработка.
 class PushService {
+  /// Singleton.
   factory PushService() => _instance;
   PushService._();
   static const _logTag = 'PushService';
@@ -29,6 +31,7 @@ class PushService {
   String? _fcmToken;
   static bool _initialized = false;
 
+  /// FCM-токен.
   String? get fcmToken => _fcmToken;
 
   /// Колбэк, который вызывается, когда пользователь тапнул по push.
@@ -38,6 +41,7 @@ class PushService {
   /// Ссылка из push, ожидающая обработки (cold start / early hot start).
   static String? _pendingLink;
 
+  /// Инициализация (FCM, локальные уведомления).
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
@@ -64,6 +68,7 @@ class PushService {
     _setupMessageHandlers();
   }
 
+  /// Синхронизировать токен с сервером.
   Future<void> syncToken() async {
     if (_fcmToken != null) {
       await _saveTokenToServer(_fcmToken!);
@@ -380,6 +385,7 @@ class PushService {
     }
   }
 
+  /// Удалить токен (logout).
   Future<void> deleteToken() async {
     try {
       await _messaging?.deleteToken();

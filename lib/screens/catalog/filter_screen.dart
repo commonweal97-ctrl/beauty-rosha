@@ -6,36 +6,73 @@ import 'package:beauty_rosha/screens/catalog/brand_filter_screen.dart';
 import 'package:beauty_rosha/screens/catalog/color_filter_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:flutter/material.dart';
+
+/// Бренд.
 import 'package:provider/provider.dart';
 
 /// Полноэкранные «Все фильтры» (как WB).
 /// Работает через CatalogProvider (единый для каталога и поиска).
 class FilterScreen extends StatefulWidget {
+  /// Экран «Все фильтры».
   const FilterScreen({
     super.key,
     this.onApplied,
     this.categoryId,
+
+    /// Бренд.
     this.brand,
+
+    /// Цена от.
     this.priceFrom,
+
+    /// Цена до.
     this.priceTo,
+
+    /// Наличие.
     this.stock,
+
+    /// Поисковый запрос.
     this.q,
+
+    /// Цвет.
     this.color,
+
+    /// Мин. цена (диапазон).
     this.minPrice = 0,
+
+    /// Макс. цена (диапазон).
     this.maxPrice = 0,
   });
+
+  /// Колбэк после применения.
   final VoidCallback? onApplied;
+
+  /// ID категории.
   final int? categoryId;
+
+  /// Бренд.
   final String? brand;
+
+  /// Цена от.
   final double? priceFrom;
+
+  /// Цена до.
   final double? priceTo;
+
+  /// Наличие.
   final String? stock;
+
+  /// Поиск.
   final String? q;
+
+  /// Цвет.
   final String? color;
 
   /// Ozon-fix: min/max цена (RUB) — из CatalogProvider (CatalogScreen).
   /// FilterScreen не зависит от CatalogProvider, только UI.
   final double minPrice;
+
+  /// Макс. цена.
   final double maxPrice;
 
   @override

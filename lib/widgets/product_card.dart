@@ -25,15 +25,23 @@ import 'package:visibility_detector/visibility_detector.dart';
 // Транзитивный экспорт для 25 файлов, импортирующих product_card.dart ради скеллетонов
 export 'common/skeleton_box.dart';
 
+/// Карточка товара (каталог, поиск, рекомендации).
 class ProductCard extends StatefulWidget {
+  /// Создаёт карточку.
   const ProductCard({
     required this.product,
     super.key,
     this.searchQuery,
     this.searchPosition,
   });
+
+  /// Товар.
   final Product product;
+
+  /// Поисковый запрос (подсветка).
   final String? searchQuery;
+
+  /// Позиция в выдаче.
   final int? searchPosition;
 
   @override
