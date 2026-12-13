@@ -18,21 +18,9 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
   headers: {'content-type': 'application/json'},
 );
 
-http.Client _mock({
-  int points = 150,
-  int balanceStatus = 200,
-  int maxSpendRub = 100,
-}) {
+http.Client _mock({int maxSpendRub = 100}) {
   return MockClient((req) async {
-    final p = req.url.path;
-    if (p == '/api/bonus/balance') {
-      if (balanceStatus != 200) return _json({}, balanceStatus);
-      return _json({
-        'success': true,
-        'data': {'points': points, 'bonus_rate': <String, dynamic>{}},
-      });
-    }
-    if (p == '/api/bonus/check') {
+    if (req.url.path == '/api/bonus/check') {
       return _json({
         'success': true,
         'data': {'max_spend_rub': maxSpendRub, 'max_spend': maxSpendRub},
@@ -46,9 +34,10 @@ Future<void> _pump(
   WidgetTester tester, {
   FakeAuth? auth,
   FakeCheckout? co,
+  FakeBonus? bonus,
 }) async {
   await tester.pumpWidget(
-    pumpBonus(const BonusBlock(), auth: auth, checkout: co),
+    pumpBonus(const BonusBlock(), auth: auth, checkout: co, bonus: bonus),
   );
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -73,14 +62,14 @@ void main() {
 
   testWidgets('2. залогинен + баланс -> «Списать бонусы»', (tester) async {
     ApiService.setClient(_mock());
-    await _pump(tester);
+    await _pump(tester, bonus: FakeBonus(balanceValue: 150));
     expect(find.textContaining('Списать бонусы'), findsWidgets);
   });
 
   testWidgets('3. toggle Switch -> setBonusAmount', (tester) async {
     ApiService.setClient(_mock());
     final co = FakeCheckout();
-    await _pump(tester, co: co);
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 150));
     final sw = find.byType(Switch);
     expect(sw, findsWidgets);
     await tester.tap(sw.first);
@@ -88,16 +77,17 @@ void main() {
     expect(co.bonusAmounts, isNotEmpty);
   });
 
-  testWidgets('4. balance 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(balanceStatus: 500));
-    await _pump(tester);
+  testWidgets('4. balance 0 -> не крашится (нет блока)', (tester) async {
+    ApiService.setClient(_mock());
+    await _pump(tester, bonus: FakeBonus());
     expect(tester.takeException(), isNull);
+    expect(find.textContaining('Списать бонусы'), findsNothing);
   });
 
   testWidgets('5. лимит bonus/check -> toggle ставит max', (tester) async {
     ApiService.setClient(_mock());
     final co = FakeCheckout();
-    await _pump(tester, co: co);
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 150));
     await tester.tap(find.byType(Switch).first);
     await tester.pump(const Duration(milliseconds: 200));
     // bonusAmount = maxBonusRub (100) — не больше 150

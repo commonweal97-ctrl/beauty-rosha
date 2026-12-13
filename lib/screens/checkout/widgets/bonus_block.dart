@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
@@ -35,46 +36,25 @@ class _BonusBlockState extends State<BonusBlock> {
   @override
   void initState() {
     super.initState();
-    _loadBonusData();
+    _syncFromProvider();
   }
 
-  Future<void> _loadBonusData() async {
-    setState(() => _loading = true);
-
+  /// Баланс/ставка — из BonusProvider (единый источник, правило 100).
+  /// /api/bonus/balance больше не дёргаем: провайдер грузит в AppInit.
+  void _syncFromProvider() {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      AppLogger.info(_logTag, 'not logged in, skip bonus load');
-      if (!mounted) return;
       setState(() => _loading = false);
       return;
     }
-
-    AppLogger.info(_logTag, 'loading bonus...');
-    final result = await ApiService.get('/api/bonus/balance');
-
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'load bonus failed: ${result.errorOrNull?.message}',
-      );
-    } else {
-      final data = result.valueOrNull?['data'];
-      if (data is Map) {
-        final rawRate = data['bonus_rate'];
-        if (rawRate is Map) {
-          _bonusRate = BonusRate.fromJson(Map<String, dynamic>.from(rawRate));
-        }
-        _bonusAvailable = (data['points'] as num?)?.toInt() ?? 0;
-        _bonusToSpend = _bonusAvailable;
-        AppLogger.info(_logTag, 'bonus available: $_bonusAvailable');
-        await _calculateMaxBonus();
-      }
+    final bonus = context.read<BonusProvider>();
+    _bonusRate = bonus.bonusRate;
+    _bonusAvailable = bonus.balance;
+    _bonusToSpend = _bonusAvailable;
+    _loading = bonus.isLoading;
+    if (bonus.isLoaded) {
+      _calculateMaxBonus();
     }
-
-    if (!mounted) return;
-    setState(() => _loading = false);
   }
 
   void _toggleBonus(bool value) {

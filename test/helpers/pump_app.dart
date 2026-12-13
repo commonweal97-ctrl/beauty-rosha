@@ -282,6 +282,7 @@ Widget pumpBonus(
   FakeAuth? auth,
   FakeCart? cart,
   FakeCheckout? checkout,
+  FakeBonus? bonus,
 }) {
   return MultiProvider(
     providers: [
@@ -294,6 +295,9 @@ Widget pumpBonus(
       ),
       ChangeNotifierProvider<CurrencyProvider>.value(
         value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(
+        value: bonus ?? FakeBonus(),
       ),
     ],
     child: pumpApp(child),
