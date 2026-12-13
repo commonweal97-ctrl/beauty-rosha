@@ -1,3 +1,5 @@
+import 'package:beauty_rosha/core/json_utils.dart';
+
 // lib/models/category.dart
 class Category {
   final int id;
@@ -18,12 +20,12 @@ class Category {
 
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-      slug: json['slug'] ?? '',
-      imageUrl: json['image_url'],
-      iconUrl: json['icon_url'],
-      parentId: json['parent_id'],
+      id: asInt(json['id']) ?? 0,
+      name: asString(json['name']) ?? '',
+      slug: asString(json['slug']) ?? '',
+      imageUrl: asString(json['image_url']),
+      iconUrl: asString(json['icon_url']),
+      parentId: asInt(json['parent_id']),
     );
   }
 }

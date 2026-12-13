@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/banner.dart
 import '../services/cdn_service.dart';
 
@@ -23,11 +24,11 @@ class BannerItem {
 
   factory BannerItem.fromJson(Map<String, dynamic> json) {
     return BannerItem(
-      id: json['id'] ?? 0,
-      title: json['title'] ?? '',
-      imageUrl: json['image_url'] ?? '',
-      linkUrl: json['link_url'],
-      sortOrder: json['sort_order'] ?? 0,
+      id: asInt(json['id']) ?? 0,
+      title: asString(json['title']) ?? '',
+      imageUrl: asString(json['image_url']) ?? '',
+      linkUrl: asString(json['link_url']),
+      sortOrder: asInt(json['sort_order']) ?? 0,
     );
   }
 }

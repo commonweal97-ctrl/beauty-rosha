@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/mobile_menu_data.dart
 import '../config/api_config.dart';
 
@@ -16,14 +17,14 @@ class MobileMenuData {
 
   factory MobileMenuData.fromJson(Map<String, dynamic> json) {
     return MobileMenuData(
-      categories: (json['categories'] as List? ?? [])
-          .map((c) => MenuCategory.fromJson(c))
+      categories: (asList<Map<String, dynamic>>(json['categories']) ?? [])
+          .map(MenuCategory.fromJson)
           .toList(),
-      banners: (json['banners'] as List? ?? [])
-          .map((b) => MenuBanner.fromJson(b))
+      banners: (asList<Map<String, dynamic>>(json['banners']) ?? [])
+          .map(MenuBanner.fromJson)
           .toList(),
-      unreadNotifications: json['unread_notifications'] ?? 0,
-      city: json['city'] ?? ApiConfig.defaultCity,
+      unreadNotifications: asInt(json['unread_notifications']) ?? 0,
+      city: asString(json['city']) ?? ApiConfig.defaultCity,
     );
   }
 }
@@ -47,12 +48,12 @@ class MenuCategory {
 
   factory MenuCategory.fromJson(Map<String, dynamic> json) {
     return MenuCategory(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-      slug: json['slug'] ?? '',
-      imageUrl: json['image_url'],
-      iconUrl: json['icon_url'],
-      subCount: json['sub_count'] ?? 0,
+      id: asInt(json['id']) ?? 0,
+      name: asString(json['name']) ?? '',
+      slug: asString(json['slug']) ?? '',
+      imageUrl: asString(json['image_url']),
+      iconUrl: asString(json['icon_url']),
+      subCount: asInt(json['sub_count']) ?? 0,
     );
   }
 }
@@ -76,12 +77,13 @@ class MenuBanner {
 
   factory MenuBanner.fromJson(Map<String, dynamic> json) {
     return MenuBanner(
-      id: json['id'] ?? 0,
-      title: json['title'] ?? '',
-      imageUrl: json['image_url'] ?? '',
-      linkUrl: json['link_url'] ?? '',
-      bannerType: json['type'] ?? json['banner_type'] ?? 'medium',
-      sortOrder: json['sort_order'] ?? 0,
+      id: asInt(json['id']) ?? 0,
+      title: asString(json['title']) ?? '',
+      imageUrl: asString(json['image_url']) ?? '',
+      linkUrl: asString(json['link_url']) ?? '',
+      bannerType:
+          asString(json['type']) ?? asString(json['banner_type']) ?? 'medium',
+      sortOrder: asInt(json['sort_order']) ?? 0,
     );
   }
 }

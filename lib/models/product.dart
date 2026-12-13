@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/product.dart
 import 'dart:convert';
 import '../services/cdn_service.dart';
@@ -76,9 +77,9 @@ class Product {
       gallery = List<String>.from(gal.map((g) => g.toString()));
     }
 
-    final price = (json['price'] ?? 0).toDouble();
-    final salePrice = json['sale_price']?.toDouble();
-    final cardPrice = json['card_price']?.toDouble();
+    final price = asDouble(json['price']) ?? 0;
+    final salePrice = asDouble(json['sale_price']);
+    final cardPrice = asDouble(json['card_price']);
 
     String? videoUrl;
     if (json['video_url'] != null && json['video_url'].toString().isNotEmpty) {
@@ -87,38 +88,36 @@ class Product {
     }
 
     return Product(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-      slug: json['slug'] ?? '',
-      sku: json['sku'],
+      id: asInt(json['id']) ?? 0,
+      name: asString(json['name']) ?? '',
+      slug: asString(json['slug']) ?? '',
+      sku: asString(json['sku']),
       price: price,
       salePrice: salePrice,
       cardPrice: cardPrice,
-      stock: json['stock'] ?? 0,
-      mainImage: json['main_image'],
-      mainImageCard: json['main_image_card'],
-      mainImageDetail: json['main_image_detail'],
-      mainImageThumb: json['main_image_thumb'],
-      mainImageOriginal: json['main_image_original'],
+      stock: asInt(json['stock']) ?? 0,
+      mainImage: asString(json['main_image']),
+      mainImageCard: asString(json['main_image_card']),
+      mainImageDetail: asString(json['main_image_detail']),
+      mainImageThumb: asString(json['main_image_thumb']),
+      mainImageOriginal: asString(json['main_image_original']),
       isNew: json['is_new'] == true,
       gallery: gallery,
-      brand: json['brand'],
-      averageRating: (json['average_rating'] ?? 0).toDouble(),
-      reviewCount: json['review_count'] ?? 0,
+      brand: asString(json['brand']),
+      averageRating: asDouble(json['average_rating']) ?? 0,
+      reviewCount: asInt(json['review_count']) ?? 0,
       attributes: attributes,
       // Ozon-fix: badge — строка (text), fallback из badges.text (для /api/search).
       badge:
-          json['badge'] ??
-          (json['badges'] is Map ? json['badges']['text'] : null),
-      badgeColor: json['badges'] is Map
-          ? json['badges']['color']?.toString()
-          : null,
+          asString(json['badge']) ??
+          (asMap(json['badges'])?['text'])?.toString(),
+      badgeColor: (asMap(json['badges'])?['color'])?.toString(),
       videoUrl: videoUrl,
-      saleDateFrom: json['sale_date_from'] != null
-          ? DateTime.tryParse(json['sale_date_from'].toString())
+      saleDateFrom: asString(json['sale_date_from']) != null
+          ? DateTime.tryParse(asString(json['sale_date_from'])!)
           : null,
-      saleDateTo: json['sale_date_to'] != null
-          ? DateTime.tryParse(json['sale_date_to'].toString())
+      saleDateTo: asString(json['sale_date_to']) != null
+          ? DateTime.tryParse(asString(json['sale_date_to'])!)
           : null,
     );
   }

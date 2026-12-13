@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 import '../config/api_config.dart';
 
 // lib/models/support_message.dart
@@ -29,7 +30,7 @@ class SupportMessage {
   });
 
   factory SupportMessage.fromJson(Map<String, dynamic> json) {
-    final rawMessage = json['message'] ?? '';
+    final rawMessage = asString(json['message']) ?? '';
 
     String? attachmentUrl;
     String? attachmentName;
@@ -46,11 +47,11 @@ class SupportMessage {
 
     if (json['attachment_url'] != null &&
         json['attachment_url'].toString().isNotEmpty) {
-      attachmentUrl = json['attachment_url'].toString();
+      attachmentUrl = asString(json['attachment_url']);
     }
     if (json['attachment_name'] != null &&
         json['attachment_name'].toString().isNotEmpty) {
-      attachmentName = json['attachment_name'].toString();
+      attachmentName = asString(json['attachment_name']);
     }
 
     if (json['file_path'] != null && json['file_path'].toString().isNotEmpty) {
@@ -61,12 +62,13 @@ class SupportMessage {
     }
 
     return SupportMessage(
-      id: json['id'] ?? 0,
-      userId: json['user_id'],
+      id: asInt(json['id']) ?? 0,
+      userId: asInt(json['user_id']),
       message: cleanMessage.isEmpty ? null : cleanMessage,
       attachmentUrl: attachmentUrl,
       attachmentName: attachmentName,
-      createdAt: json['created_at'] ?? DateTime.now().toIso8601String(),
+      createdAt:
+          asString(json['created_at']) ?? DateTime.now().toIso8601String(),
       isMine: json['user_id'] != null,
       isPending: false,
       isFailed: false,

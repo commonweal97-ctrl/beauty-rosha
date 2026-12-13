@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/models/product_detail.dart
 import 'dart:convert';
 
@@ -87,7 +88,7 @@ class ProductDetail {
   });
 
   factory ProductDetail.fromJson(Map<String, dynamic> json) {
-    final product = json['product'] ?? json;
+    final product = asMap(json['product']) ?? json;
 
     AppLogger.info(_logTag, 'Ключи product: ${product.keys.toList()}');
     AppLogger.info(_logTag, 'sale_date_from: ${product['sale_date_from']}');
@@ -121,15 +122,15 @@ class ProductDetail {
 
     List<ProductCrossSell> crossSells = [];
     if (json['cross_sells'] is List) {
-      crossSells = (json['cross_sells'] as List)
-          .map((cs) => ProductCrossSell.fromJson(cs))
+      crossSells = (asList<Map<String, dynamic>>(json['cross_sells']) ?? [])
+          .map(ProductCrossSell.fromJson)
           .toList();
     }
 
     List<ProductCrossSell> upsells = [];
     if (json['upsells'] != null && json['upsells'] is List) {
-      upsells = (json['upsells'] as List)
-          .map((u) => ProductCrossSell.fromJson(u))
+      upsells = (asList<Map<String, dynamic>>(json['upsells']) ?? [])
+          .map(ProductCrossSell.fromJson)
           .toList();
     }
 
@@ -147,21 +148,21 @@ class ProductDetail {
 
     List<ProductReview> reviews = [];
     if (json['reviews'] is List) {
-      reviews = (json['reviews'] as List)
-          .map((r) => ProductReview.fromJson(r))
+      reviews = (asList<Map<String, dynamic>>(json['reviews']) ?? [])
+          .map(ProductReview.fromJson)
           .toList();
     }
 
     List<String> reviewPhotos = [];
     if (json['review_photos'] is List) {
-      reviewPhotos = List<String>.from(
-        json['review_photos'].map((p) => p.toString()),
-      );
+      reviewPhotos = (asList<dynamic>(json['review_photos']) ?? const [])
+          .map((p) => p.toString())
+          .toList();
     }
 
     DeliveryEstimate? delivery;
     if (json['delivery'] != null && json['delivery'] is Map) {
-      delivery = DeliveryEstimate.fromJson(json['delivery']);
+      delivery = DeliveryEstimate.fromJson(asMap(json['delivery'])!);
     }
 
     String? badge;
@@ -175,11 +176,11 @@ class ProductDetail {
       }
     }
 
-    final purchased = json['purchased'] ?? false;
-    final alreadyRated = json['already_rated'] ?? false;
+    final purchased = asBool(json['purchased']) ?? false;
+    final alreadyRated = asBool(json['already_rated']) ?? false;
     Map<String, dynamic>? purchaseItem;
     if (json['purchase_item'] is Map) {
-      purchaseItem = Map<String, dynamic>.from(json['purchase_item']);
+      purchaseItem = asMap(json['purchase_item']);
     }
 
     String? videoUrl;
@@ -190,26 +191,26 @@ class ProductDetail {
     }
 
     return ProductDetail(
-      id: product['id'] ?? 0,
-      name: product['name'] ?? '',
-      slug: product['slug'] ?? '',
-      sku: product['sku'],
-      article: product['article'],
-      price: (product['price'] ?? 0).toDouble(),
-      salePrice: product['sale_price']?.toDouble(),
-      cardPrice: product['card_price']?.toDouble(),
-      stock: product['stock'] ?? 0,
-      mainImage: product['main_image'],
-      mainImageCard: product['main_image_card'],
-      mainImageDetail: product['main_image_detail'],
-      mainImageThumb: product['main_image_thumb'],
-      mainImageOriginal: product['main_image_original'],
+      id: asInt(product['id']) ?? 0,
+      name: asString(product['name']) ?? '',
+      slug: asString(product['slug']) ?? '',
+      sku: asString(product['sku']),
+      article: asString(product['article']),
+      price: asDouble(product['price']) ?? 0,
+      salePrice: asDouble(product['sale_price']),
+      cardPrice: asDouble(product['card_price']),
+      stock: asInt(product['stock']) ?? 0,
+      mainImage: asString(product['main_image']),
+      mainImageCard: asString(product['main_image_card']),
+      mainImageDetail: asString(product['main_image_detail']),
+      mainImageThumb: asString(product['main_image_thumb']),
+      mainImageOriginal: asString(product['main_image_original']),
       gallery: gallery,
-      brand: product['brand'],
-      brandSlug: product['brand_slug'],
-      description: product['description'],
-      averageRating: (product['average_rating'] ?? 0).toDouble(),
-      reviewCount: product['review_count'] ?? 0,
+      brand: asString(product['brand']),
+      brandSlug: asString(product['brand_slug']),
+      description: asString(product['description']),
+      averageRating: asDouble(product['average_rating']) ?? 0,
+      reviewCount: asInt(product['review_count']) ?? 0,
       attributes: attributes,
       crossSells: crossSells,
       upsells: upsells,
@@ -217,7 +218,7 @@ class ProductDetail {
       variants: variants,
       reviews: reviews,
       reviewPhotos: reviewPhotos,
-      questionCount: json['question_count'] ?? 0,
+      questionCount: asInt(json['question_count']) ?? 0,
       delivery: delivery,
       badge: badge,
       badgeColor: badgeColor,
@@ -225,8 +226,8 @@ class ProductDetail {
       alreadyRated: alreadyRated,
       purchaseItem: purchaseItem,
       videoUrl: videoUrl,
-      saleDateFrom: product['sale_date_from'] != null
-          ? DateTime.tryParse(product['sale_date_from'].toString())
+      saleDateFrom: asString(product['sale_date_from']) != null
+          ? DateTime.tryParse(asString(product['sale_date_from'])!)
           : null,
       saleDateTo: product['sale_date_to'] != null
           ? DateTime.tryParse(product['sale_date_to'].toString())
@@ -429,18 +430,18 @@ class ProductCrossSell {
     }
 
     return ProductCrossSell(
-      id: json['id'] ?? 0,
-      name: json['name'] ?? '',
-      slug: json['slug'] ?? '',
-      price: (json['price'] ?? 0).toDouble(),
-      salePrice: json['sale_price']?.toDouble(),
-      cardPrice: json['card_price']?.toDouble(),
-      mainImage: json['main_image'],
-      mainImageCard: json['main_image_card'],
-      mainImageDetail: json['main_image_detail'],
-      mainImageThumb: json['main_image_thumb'],
+      id: asInt(json['id']) ?? 0,
+      name: asString(json['name']) ?? '',
+      slug: asString(json['slug']) ?? '',
+      price: asDouble(json['price']) ?? 0,
+      salePrice: asDouble(json['sale_price']),
+      cardPrice: asDouble(json['card_price']),
+      mainImage: asString(json['main_image']),
+      mainImageCard: asString(json['main_image_card']),
+      mainImageDetail: asString(json['main_image_detail']),
+      mainImageThumb: asString(json['main_image_thumb']),
       gallery: gallery,
-      stock: json['stock'] ?? 0,
+      stock: asInt(json['stock']) ?? 0,
       videoUrl: videoUrl,
     );
   }
@@ -544,19 +545,19 @@ class ProductReview {
     }
 
     return ProductReview(
-      id: json['id'] ?? 0,
-      userId: json['user_id'] ?? 0,
-      userName: json['user_name'] ?? 'Аноним',
-      rating: json['rating'] ?? 0,
-      text: json['text'],
-      pros: json['pros'],
-      cons: json['cons'],
-      video: json['video'],
-      videoPreview: json['video_preview'],
+      id: asInt(json['id']) ?? 0,
+      userId: asInt(json['user_id']) ?? 0,
+      userName: asString(json['user_name']) ?? 'Аноним',
+      rating: asInt(json['rating']) ?? 0,
+      text: asString(json['text']),
+      pros: asString(json['pros']),
+      cons: asString(json['cons']),
+      video: asString(json['video']),
+      videoPreview: asString(json['video_preview']),
       photos: photos,
-      isPinned: json['is_pinned'] == 1 || json['is_pinned'] == true,
-      pinnedAt: json['pinned_at'],
-      createdAt: json['created_at'] ?? '',
+      isPinned: asBool(json['is_pinned']) ?? false,
+      pinnedAt: asString(json['pinned_at']),
+      createdAt: asString(json['created_at']) ?? '',
     );
   }
 
@@ -578,9 +579,9 @@ class DeliveryEstimate {
 
   factory DeliveryEstimate.fromJson(Map<String, dynamic> json) {
     return DeliveryEstimate(
-      title: json['title'] ?? '',
-      subtitle: json['subtitle'] ?? '',
-      city: json['city'] ?? '',
+      title: asString(json['title']) ?? '',
+      subtitle: asString(json['subtitle']) ?? '',
+      city: asString(json['city']) ?? '',
       providers:
           (json['providers'] as List<dynamic>?)
               ?.map((e) => e.toString())

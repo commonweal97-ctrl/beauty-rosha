@@ -1,3 +1,5 @@
+import 'package:beauty_rosha/core/json_utils.dart';
+
 // lib/models/brand.dart
 class Brand {
   final int? id;
@@ -16,13 +18,11 @@ class Brand {
 
   factory Brand.fromJson(Map<String, dynamic> json) {
     return Brand(
-      id: json['id'] is int
-          ? json['id']
-          : int.tryParse(json['id']?.toString() ?? ''),
-      name: json['name'] ?? '',
-      logoUrl: json['logo_url'],
-      initials: json['initials'] ?? '',
-      isFavorite: json['is_favorite'] ?? false,
+      id: asInt(json['id']) ?? int.tryParse(json['id']?.toString() ?? ''),
+      name: asString(json['name']) ?? '',
+      logoUrl: asString(json['logo_url']),
+      initials: asString(json['initials']) ?? '',
+      isFavorite: asBool(json['is_favorite']) ?? false,
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:beauty_rosha/core/json_utils.dart';
+
 class Store {
   final int id;
   final String name;
@@ -37,16 +39,14 @@ class Store {
     }
 
     return Store(
-      id: json['id'] is int
-          ? json['id']
-          : int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      id: asInt(json['id']) ?? int.tryParse(json['id']?.toString() ?? '') ?? 0,
       name: json['name']?.toString() ?? '',
       address: json['address']?.toString() ?? '',
       phone: json['phone']?.toString() ?? '',
       workHours: json['work_hours']?.toString() ?? '',
       lat: parseDouble(json['lat']),
       lon: parseDouble(json['lng'] ?? json['lon']),
-      storageDays: json['storage_days'] is int ? json['storage_days'] : 3,
+      storageDays: asInt(json['storage_days']) ?? 3,
       pickupDate: json['pickup_date']?.toString() ?? '',
     );
   }

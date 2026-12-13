@@ -1,3 +1,5 @@
+import 'package:beauty_rosha/core/json_utils.dart';
+
 class User {
   final int id;
   final String? name;
@@ -19,13 +21,13 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id'] ?? 0,
-      name: json['name'],
-      phone: json['phone'],
-      email: json['email'],
-      role: json['role'],
-      avatar: json['avatar'],
-      fcmToken: json['fcm_token'],
+      id: asInt(json['id']) ?? 0,
+      name: asString(json['name']),
+      phone: asString(json['phone']),
+      email: asString(json['email']),
+      role: asString(json['role']),
+      avatar: asString(json['avatar']),
+      fcmToken: asString(json['fcm_token']),
     );
   }
 

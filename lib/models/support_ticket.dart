@@ -1,3 +1,5 @@
+import 'package:beauty_rosha/core/json_utils.dart';
+
 // lib/models/support_ticket.dart
 class SupportTicket {
   final int id;
@@ -18,12 +20,12 @@ class SupportTicket {
 
   factory SupportTicket.fromJson(Map<String, dynamic> json) {
     return SupportTicket(
-      id: json['id'] ?? 0,
-      subject: json['subject'] ?? 'Без темы',
-      status: json['status'] ?? 'open',
-      unread: json['unread'] ?? 0,
-      createdAt: json['created_at'] ?? '',
-      updatedAt: json['updated_at'],
+      id: asInt(json['id']) ?? 0,
+      subject: asString(json['subject']) ?? 'Без темы',
+      status: asString(json['status']) ?? 'open',
+      unread: asInt(json['unread']) ?? 0,
+      createdAt: asString(json['created_at']) ?? '',
+      updatedAt: asString(json['updated_at']),
     );
   }
 
