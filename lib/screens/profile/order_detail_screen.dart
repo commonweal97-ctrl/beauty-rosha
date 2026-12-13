@@ -101,6 +101,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (orderId <= 0) return;
 
     // Вся логика (eligibility, stage, subtitle, progress) — на бэке.
+    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+    // ignore: lines_longer_than_80_chars
     // Flutter — тонкий клиент: читает order['live_activity'] и передаёт в Swift.
     final la = order['live_activity'];
     if (la is! Map || la['eligible'] != true) {
@@ -238,7 +240,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } catch (_) {
+    } on Object catch (_) {
       return dateStr;
     }
   }
@@ -545,13 +547,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (refreshResult.isSuccess) {
       final refreshData = refreshResult.valueOrNull;
+      final nested = refreshData?['data'];
+      final nestedMap = nested is Map<String, dynamic> ? nested : null;
       final newToken =
-          refreshData?['remember_token'] ??
-          refreshData?['token'] ??
-          refreshData?['data']?['remember_token'] ??
-          refreshData?['data']?['token'] ??
+          refreshData?['remember_token'] as String? ??
+          refreshData?['token'] as String? ??
+          nestedMap?['remember_token'] as String? ??
+          nestedMap?['token'] as String? ??
           '';
-      if (newToken is String && newToken.isNotEmpty) {
+      if (newToken.isNotEmpty) {
         token = newToken;
         await prefs.setString('remember_token', token);
       }
@@ -635,7 +639,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       if (order['delivery_data'] is String) {
         try {
           deliveryData = jsonDecode(asString(order['delivery_data']) ?? '{}');
-        } catch (_) {
+        } on FormatException catch (_) {
           // Не удалось распарсить — оставляем пустым.
         }
       } else {
@@ -879,6 +883,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
+                                    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                    // ignore: lines_longer_than_80_chars
                                     '${event['date'] ?? ''} · ${event['time'] ?? ''}',
                                     style: TextStyle(
                                       fontSize: 12,
@@ -1125,7 +1131,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       if (order['delivery_data'] is String) {
         try {
           deliveryData = jsonDecode(asString(order['delivery_data']) ?? '{}');
-        } catch (_) {
+        } on FormatException catch (_) {
           // Не удалось распарсить — оставляем пустым.
         }
       } else {
@@ -1253,6 +1259,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                 ),
                               ),
+                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                              // ignore: lines_longer_than_80_chars
                               ..._items.where((item) => item['name'] != null).map((
                                 item,
                               ) {
@@ -1366,6 +1374,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                             left: 6,
                                                           ),
                                                       padding:
+                                                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                          // ignore: lines_longer_than_80_chars
                                                           const EdgeInsets.symmetric(
                                                             horizontal: 8,
                                                             vertical: 3,
@@ -1375,6 +1385,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                           0xFFE8F5E9,
                                                         ),
                                                         borderRadius:
+                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                            // ignore: lines_longer_than_80_chars
                                                             BorderRadius.circular(
                                                               6,
                                                             ),
@@ -1469,76 +1481,86 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                 children: [
                                                   if (orderStatus ==
                                                       'completed')
-                                                    (item['is_reviewed'] ==
-                                                            true)
-                                                        ? Container(
-                                                            padding:
-                                                                const EdgeInsets.symmetric(
-                                                                  horizontal:
-                                                                      14,
-                                                                  vertical: 8,
-                                                                ),
-                                                            decoration: BoxDecoration(
-                                                              color:
-                                                                  const Color(
-                                                                    0xFFF0F0F5,
-                                                                  ),
-                                                              borderRadius:
-                                                                  BorderRadius.circular(
-                                                                    10,
-                                                                  ),
+                                                    if (item['is_reviewed'] ==
+                                                        true)
+                                                      Container(
+                                                        padding:
+                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                            // ignore: lines_longer_than_80_chars
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 14,
+                                                              vertical: 8,
                                                             ),
-                                                            child: const Text(
-                                                              'Оценено',
-                                                              style: TextStyle(
-                                                                fontSize: 13,
-                                                                color: Color(
-                                                                  0xFF999999,
-                                                                ),
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
+                                                        // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                        // ignore: lines_longer_than_80_chars
+                                                        decoration: BoxDecoration(
+                                                          color: const Color(
+                                                            0xFFF0F0F5,
+                                                          ),
+                                                          borderRadius:
+                                                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                              // ignore: lines_longer_than_80_chars
+                                                              BorderRadius.circular(
+                                                                10,
                                                               ),
+                                                        ),
+                                                        child: const Text(
+                                                          'Оценено',
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            color: Color(
+                                                              0xFF999999,
                                                             ),
-                                                          )
-                                                        : GestureDetector(
-                                                            onTap: () =>
-                                                                RateProductSheet.show(
-                                                                  context,
-                                                                  item,
-                                                                  _loadDetail,
-                                                                ),
-                                                            child: Container(
-                                                              padding:
-                                                                  const EdgeInsets.symmetric(
-                                                                    horizontal:
-                                                                        14,
-                                                                    vertical: 8,
-                                                                  ),
-                                                              decoration: BoxDecoration(
-                                                                color:
-                                                                    const Color(
-                                                                      0xFFFDF2F5,
-                                                                    ),
-                                                                borderRadius:
-                                                                    BorderRadius.circular(
-                                                                      10,
-                                                                    ),
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      )
+                                                    else
+                                                      GestureDetector(
+                                                        onTap: () =>
+                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                            // ignore: lines_longer_than_80_chars
+                                                            RateProductSheet.show(
+                                                              context,
+                                                              item,
+                                                              _loadDetail,
+                                                            ),
+                                                        child: Container(
+                                                          padding:
+                                                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                              // ignore: lines_longer_than_80_chars
+                                                              const EdgeInsets.symmetric(
+                                                                horizontal: 14,
+                                                                vertical: 8,
                                                               ),
-                                                              child: const Text(
-                                                                '★ Оценить',
-                                                                style: TextStyle(
-                                                                  fontSize: 13,
-                                                                  color: Color(
-                                                                    0xFFDD1847,
-                                                                  ),
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
+                                                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                          // ignore: lines_longer_than_80_chars
+                                                          decoration: BoxDecoration(
+                                                            color: const Color(
+                                                              0xFFFDF2F5,
+                                                            ),
+                                                            borderRadius:
+                                                                // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                // ignore: lines_longer_than_80_chars
+                                                                BorderRadius.circular(
+                                                                  10,
                                                                 ),
+                                                          ),
+                                                          child: const Text(
+                                                            '★ Оценить',
+                                                            style: TextStyle(
+                                                              fontSize: 13,
+                                                              color: Color(
+                                                                0xFFDD1847,
                                                               ),
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .w600,
                                                             ),
                                                           ),
+                                                        ),
+                                                      ),
                                                   const SizedBox(width: 10),
                                                   GestureDetector(
                                                     onTap: isUnavailable
@@ -1548,8 +1570,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                                 .read<
                                                                   CartProvider
                                                                 >();
+                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                            // ignore: lines_longer_than_80_chars
                                                             final currentInCart =
+                                                                // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                // ignore: lines_longer_than_80_chars
                                                                 cart.getQuantity(
+                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                  // ignore: lines_longer_than_80_chars
                                                                   item['product_id']
                                                                       as int,
                                                                 );
@@ -1560,6 +1588,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                                 0) {
                                                               showAppleSnackBar(
                                                                 context,
+                                                                // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                // ignore: lines_longer_than_80_chars
                                                                 'Больше нельзя добавить',
                                                                 type: SnackType
                                                                     .error,
@@ -1568,22 +1598,32 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                             }
                                                             cart.addItemFull({
                                                               'product_id':
+                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                  // ignore: lines_longer_than_80_chars
                                                                   item['product_id'],
                                                               'quantity': 1,
                                                               'name':
+                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                  // ignore: lines_longer_than_80_chars
                                                                   item['name'] ??
                                                                   '',
                                                               'slug': slug,
                                                               'price':
                                                                   actualPrice,
                                                               'sale_price':
+                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                  // ignore: lines_longer_than_80_chars
                                                                   item['sale_price'],
                                                               'card_price':
+                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                  // ignore: lines_longer_than_80_chars
                                                                   item['card_price'],
                                                               'main_image':
                                                                   image,
                                                               'stock': stock,
                                                               'brand':
+                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                                  // ignore: lines_longer_than_80_chars
                                                                   item['brand'] ??
                                                                   '',
                                                               'category_id':
@@ -1593,6 +1633,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                             }, 1);
                                                             showAppleSnackBar(
                                                               context,
+                                                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                              // ignore: lines_longer_than_80_chars
                                                               'Добавлено в корзину',
                                                               type: SnackType
                                                                   .error,
@@ -1600,6 +1642,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                           },
                                                     child: Container(
                                                       padding:
+                                                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                          // ignore: lines_longer_than_80_chars
                                                           const EdgeInsets.symmetric(
                                                             horizontal: 14,
                                                             vertical: 8,
@@ -1613,6 +1657,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                                 0xFFDD1847,
                                                               ),
                                                         borderRadius:
+                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                                                            // ignore: lines_longer_than_80_chars
                                                             BorderRadius.circular(
                                                               10,
                                                             ),
@@ -1904,64 +1950,65 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (canPay)
-                      paymentMethod == 'invoice'
-                          ? Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF9E6),
-                                borderRadius: BorderRadius.circular(12),
+                      if (paymentMethod == 'invoice')
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFFFF9E6),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Row(
+                            children: [
+                              Icon(
+                                Icons.info_outline,
+                                size: 18,
+                                color: Color(0xFF856404),
                               ),
-                              child: const Row(
-                                children: [
-                                  Icon(
-                                    Icons.info_outline,
-                                    size: 18,
+                              SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'Ожидайте, с вами свяжутся для оплаты',
+                                  style: TextStyle(
+                                    fontSize: 14,
                                     color: Color(0xFF856404),
                                   ),
-                                  SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      'Ожидайте, с вами свяжутся для оплаты',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: Color(0xFF856404),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            )
-                          : _buildGradientButton(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Text(
-                                    'Оплатить ',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  _priceText(
-                                    total,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ],
+                            ],
+                          ),
+                        )
+                      else
+                        _buildGradientButton(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text(
+                                'Оплатить ',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
                               ),
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  context.colors.brand,
-                                  context.colors.brandDark,
-                                ],
+                              _priceText(
+                                total,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
                               ),
-                              shadowColor: context.colors.brand,
-                              onTap: _openPayment,
-                            ),
+                            ],
+                          ),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              context.colors.brand,
+                              context.colors.brandDark,
+                            ],
+                          ),
+                          shadowColor: context.colors.brand,
+                          onTap: _openPayment,
+                        ),
                     if (canPay && showTracking) const SizedBox(height: 8),
                     if (showTracking)
                       _buildGradientButton(
@@ -2192,8 +2239,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
                           'Кв: $apartment'
+                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                          // ignore: lines_longer_than_80_chars
                           '${(asString(floor)?.isNotEmpty ?? false) ? ', этаж: $floor' : ''}'
+                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                          // ignore: lines_longer_than_80_chars
                           '${(asString(entrance)?.isNotEmpty ?? false) ? ', подъезд: $entrance' : ''}'
+                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                          // ignore: lines_longer_than_80_chars
                           '${(asString(doorphone)?.isNotEmpty ?? false) ? ', домофон: $doorphone' : ''}',
                           style: TextStyle(
                             fontSize: 13,
@@ -2224,7 +2277,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
+                    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                    // ignore: lines_longer_than_80_chars
                     'Доставим ${_formatDeliveryDate(asString(deliveryDate) ?? '')}'
+                    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                    // ignore: lines_longer_than_80_chars
                     '${(asString(deliveryTime)?.isNotEmpty ?? false) ? ' с ${asString(deliveryTime)!.replaceAll('-', ' до ')}' : ''}',
                     style: const TextStyle(
                       fontSize: 14,
@@ -2377,6 +2434,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             const SizedBox(width: 6),
                             Text(
                               'Код выдачи: '
+                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                              // ignore: lines_longer_than_80_chars
                               '${cdekDeliveryPoint ?? yandexPickupCode ?? fivepostSecurityCode}',
                               style: TextStyle(
                                 fontSize: 13,
@@ -2412,6 +2471,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             const SizedBox(width: 6),
                             Text(
                               'Срок хранения до: '
+                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
+                              // ignore: lines_longer_than_80_chars
                               '${_formatExpirationDate(expirationDate.toString())}',
                               style: const TextStyle(
                                 fontSize: 13,
@@ -2452,7 +2513,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } catch (_) {
+    } on Object catch (_) {
       return dateStr;
     }
   }
@@ -2462,7 +2523,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     try {
       final date = DateTime.parse(dateStr);
       return '${date.day}.${date.month.toString().padLeft(2, '0')}';
-    } catch (_) {
+    } on Object catch (_) {
       return dateStr;
     }
   }
