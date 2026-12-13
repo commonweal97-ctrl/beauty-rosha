@@ -16,6 +16,8 @@ import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:beauty_rosha/screens/catalog/filter_screen.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/catalog_brand_header.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/catalog_search_header.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -23,7 +25,6 @@ import 'package:beauty_rosha/services/filters_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:beauty_rosha/widgets/search_bar.dart';
 import 'package:beauty_rosha/widgets/search_results.dart';
 import 'package:beauty_rosha/widgets/search_suggestions.dart';
 import 'package:flutter/material.dart';
@@ -175,14 +176,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
         _loadBrandId(widget.initialBrand!);
         _loadBrandLogo(widget.initialBrand!);
       } else {
-        catalog.loadProducts(context);
-        catalog.loadCategories();
-        catalog.loadBrands();
+        catalog
+          ..loadProducts(context)
+          ..loadCategories()
+          ..loadBrands();
       }
 
       if (widget.initialSort != null) {
-        catalog.setSort(widget.initialSort!);
-        catalog.refreshProducts();
+        catalog
+          ..setSort(widget.initialSort!)
+          ..refreshProducts();
       }
 
       if (catalog.stock == 'all') {
@@ -220,9 +223,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
     try {
       final catalog = context.read<CatalogProvider>();
 
-      final existingIds = <int>{};
-      existingIds.addAll(catalog.products.map((p) => p.id));
-      existingIds.addAll(_alsoProducts.map((p) => p.id));
+      final existingIds = <int>{}
+        ..addAll(catalog.products.map((p) => p.id))
+        ..addAll(_alsoProducts.map((p) => p.id));
 
       var newProducts = <Product>[];
       var hasMoreFromApi = true;
@@ -290,7 +293,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
           _alsoHasMore = hasMoreFromApi;
         }
       });
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadAlsoProducts failed', e, st);
       if (!mounted) return;
       setState(() {
@@ -803,7 +806,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         var h = hex.replaceAll('#', '');
         if (h.length == 3) h = h.split('').map((c) => '$c$c').join();
         color = Color(int.parse('FF$h', radix: 16));
-      } catch (_) {}
+      } on FormatException catch (_) {}
     }
 
     return GestureDetector(
@@ -860,7 +863,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final search = context.read<SearchProvider>();
     final searchController = TextEditingController();
 
-    // Ozon-fix: в режиме поиска — бренды из выборки (FiltersService.brands с q).
+    // Ozon-fix: в режиме поиска — бренды из выборки
+    // (FiltersService.brands с q).
     List<Brand> brands;
     if (search.isSearching) {
       final list = await FiltersService.brands(
@@ -893,7 +897,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
       brands = catalog.brandsList;
     }
     if (!mounted) return;
-    // Ozon-fix: query — ВНЕ StatefulBuilder, иначе setSheetState сбрасывает поиск.
+    // Ozon-fix: query — ВНЕ StatefulBuilder,
+    // иначе setSheetState сбрасывает поиск.
     var query = '';
 
     unawaited(
@@ -1368,8 +1373,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   Future<void> _showFiltersSheet() async {
     final catalog = context.read<CatalogProvider>();
-    // Ozon-fix: FilterScreen возвращает FilterResult (свой локальный state),
-    // CatalogScreen применяет к СВОЕМУ (shell) catalog → loadProducts (API с фильтрами).
+    // Ozon-fix: FilterScreen возвращает FilterResult
+    // (свой локальный state), CatalogScreen применяет
+    // к СВОЕМУ (shell) catalog → loadProducts (API с фильтрами).
     final result = await MainShell.push<FilterResult?>(
       context,
       FilterScreen(
@@ -1600,92 +1606,36 @@ class _CatalogScreenState extends State<CatalogScreen> {
                         child: _buildSearchBody(),
                       ),
                       // Кастомный header (красный, анимированный).
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeOutCubic,
-                        height: topPadding + headerHeight,
-                        decoration: BoxDecoration(color: context.colors.brand),
-                        child: SafeArea(
-                          bottom: false,
-                          child: Column(
-                            children: [
-                              // Верхняя панель (стрелка + иконки) — при результатах.
-                              AnimatedSize(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeOutCubic,
-                                child: isResults
-                                    ? Row(
-                                        children: [
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.arrow_back,
-                                              color: Colors.white,
-                                            ),
-                                            onPressed: () {
-                                              // Ozon-fix: из результатов — вернуться к подсказкам.
-                                              final search = context
-                                                  .read<SearchProvider>();
-                                              _hadResultsBeforeFocus = false;
-                                              search.resetResults();
-                                            },
-                                          ),
-                                          const Spacer(),
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.swap_vert,
-                                              color: Colors.white,
-                                            ),
-                                            onPressed: _showSortSheet,
-                                          ),
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.tune,
-                                              color: Colors.white,
-                                            ),
-                                            onPressed: _showFiltersSheet,
-                                          ),
-                                        ],
-                                      )
-                                    : const SizedBox.shrink(),
-                              ),
-                              // SearchBar (всегда).
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  0,
-                                  16,
-                                  12,
-                                ),
-                                child: AppSearchBar(
-                                  showCancel: !isResults,
-                                  onFocus: () {
-                                    final search = context
-                                        .read<SearchProvider>();
-                                    if (search.isSearching) {
-                                      _hadResultsBeforeFocus = true;
-                                    }
-                                  },
-                                  onCancel: () {
-                                    final search = context
-                                        .read<SearchProvider>();
-                                    if (_hadResultsBeforeFocus) {
-                                      // Были результаты до фокуса — вернуться к результатам.
-                                      _hadResultsBeforeFocus = false;
-                                      search.performSearch(search.query);
-                                    } else {
-                                      // Фокус без результатов — назад.
-                                      setState(() => _isSearchActive = false);
-                                      search.clearSearch();
-                                      if (Navigator.canPop(context)) {
-                                        Navigator.pop(context);
-                                      }
-                                    }
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                      CatalogSearchHeader(
+                        topPadding: topPadding,
+                        headerHeight: headerHeight,
+                        isResults: isResults,
+                        onBack: () {
+                          final search = context.read<SearchProvider>();
+                          _hadResultsBeforeFocus = false;
+                          search.resetResults();
+                        },
+                        onSort: _showSortSheet,
+                        onFilters: _showFiltersSheet,
+                        onFocus: () {
+                          final search = context.read<SearchProvider>();
+                          if (search.isSearching) {
+                            _hadResultsBeforeFocus = true;
+                          }
+                        },
+                        onCancel: () {
+                          final search = context.read<SearchProvider>();
+                          if (_hadResultsBeforeFocus) {
+                            _hadResultsBeforeFocus = false;
+                            search.performSearch(search.query);
+                          } else {
+                            setState(() => _isSearchActive = false);
+                            search.clearSearch();
+                            if (Navigator.canPop(context)) {
+                              Navigator.pop(context);
+                            }
+                          }
+                        },
                       ),
                     ],
                   );
@@ -1724,161 +1674,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                         final isFav =
                                             brandId != null &&
                                             favProvider.isFavorite(brandId);
-                                        return Container(
-                                          margin: const EdgeInsets.symmetric(),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 10,
+                                        return CatalogBrandHeader(
+                                          brandName: catalog.brand!,
+                                          total: catalog.total,
+                                          brandId: brandId,
+                                          isFavorite: isFav,
+                                          isLoadingFav: favProvider.isLoading(
+                                            brandId!,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: context.colors.surface,
-                                            borderRadius: BorderRadius.circular(
-                                              12,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.black.withValues(
-                                                  alpha: 0.04,
-                                                ),
-                                                blurRadius: 8,
-                                                offset: const Offset(0, 2),
-                                              ),
-                                            ],
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                width: 42,
-                                                height: 42,
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      context.colors.surfaceAlt,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                ),
-                                                child:
-                                                    brandLogo != null &&
-                                                        brandLogo.isNotEmpty
-                                                    ? ImageLoader(
-                                                        imageUrl: brandLogo,
-                                                        width: 42,
-                                                        height: 42,
-                                                        borderRadius: 8,
-                                                        errorIcon:
-                                                            Icons.business,
-                                                        errorIconSize: 16,
-                                                      )
-                                                    : Center(
-                                                        child: Text(
-                                                          catalog
-                                                                  .brand!
-                                                                  .isNotEmpty
-                                                              ? catalog.brand!
-                                                                    .substring(
-                                                                      0,
-                                                                      min(
-                                                                        2,
-                                                                        catalog
-                                                                            .brand!
-                                                                            .length,
-                                                                      ),
-                                                                    )
-                                                                    .toUpperCase()
-                                                              : '?',
-                                                          style: TextStyle(
-                                                            fontSize: 14,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                            color: context
-                                                                .colors
-                                                                .textMuted,
-                                                          ),
-                                                        ),
-                                                      ),
-                                              ),
-                                              const SizedBox(width: 12),
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  mainAxisSize:
-                                                      MainAxisSize.min,
-                                                  children: [
-                                                    Text(
-                                                      catalog.brand!,
-                                                      style: TextStyle(
-                                                        fontSize: 15,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        color: context
-                                                            .colors
-                                                            .textPrimary,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      '${catalog.total} '
-                                                      '${_pluralItems(catalog.total)}',
-                                                      style: TextStyle(
-                                                        fontSize: 12,
-                                                        color: context
-                                                            .colors
-                                                            .textMuted,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              if (brandId != null)
-                                                GestureDetector(
-                                                  onTap: () => favProvider
-                                                      .toggle(brandId!),
-                                                  child: Container(
-                                                    width: 36,
-                                                    height: 36,
-                                                    decoration: BoxDecoration(
-                                                      color: isFav
-                                                          ? context
-                                                                .colors
-                                                                .brandLight
-                                                          : context
-                                                                .colors
-                                                                .surfaceAlt,
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                    child:
-                                                        favProvider.isLoading(
-                                                          brandId,
-                                                        )
-                                                        ? SizedBox(
-                                                            width: 16,
-                                                            height: 16,
-                                                            child:
-                                                                CircularProgressIndicator(
-                                                                  strokeWidth:
-                                                                      2,
-                                                                  color: context
-                                                                      .colors
-                                                                      .brand,
-                                                                ),
-                                                          )
-                                                        : Icon(
-                                                            isFav
-                                                                ? Icons.favorite
-                                                                : Icons
-                                                                      .favorite_border,
-                                                            size: 18,
-                                                            color: isFav
-                                                                ? context
-                                                                      .colors
-                                                                      .brand
-                                                                : context
-                                                                      .colors
-                                                                      .textDisabled,
-                                                          ),
-                                                  ),
-                                                ),
-                                            ],
-                                          ),
+                                          brandLogo: brandLogo,
+                                          onToggleFav: () =>
+                                              favProvider.toggle(brandId!),
+                                          pluralItems: _pluralItems,
                                         );
                                       },
                                     ),
