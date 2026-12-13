@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/city_picker.dart
 import 'dart:async';
 
@@ -30,7 +31,7 @@ class _CityPickerState extends State<CityPicker> {
   String? _locationError;
   Timer? _debounceTimer;
 
-  final _popularCities = List.from([
+  final _popularCities = <Map<String, dynamic>>[
     {'city': 'Москва', 'country': 'Россия'},
     {'city': ApiConfig.defaultCity, 'country': 'Россия'},
     {'city': 'Санкт-Петербург', 'country': 'Россия'},
@@ -40,7 +41,7 @@ class _CityPickerState extends State<CityPicker> {
     {'city': 'Гомель', 'country': 'Беларусь'},
     {'city': 'Астана', 'country': 'Казахстан'},
     {'city': 'Алматы', 'country': 'Казахстан'},
-  ]);
+  ];
 
   @override
   void initState() {
@@ -463,8 +464,8 @@ class _CityPickerState extends State<CityPicker> {
             spacing: 8,
             runSpacing: 8,
             children: _popularCities.map((item) {
-              final cityName = item['city']!;
-              final countryName = item['country']!;
+              final cityName = asString(item['city']) ?? '';
+              final countryName = asString(item['country']) ?? 'Россия';
               final isSelected =
                   cityName.toLowerCase() == currentCity.toLowerCase();
 

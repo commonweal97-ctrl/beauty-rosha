@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/qr_popup.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -68,7 +69,10 @@ class _QrPopupState extends State<QrPopup> {
 
       if (_cardData?['card_number'] != null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('cached_qr_card', _cardData!['card_number']);
+        await prefs.setString(
+          'cached_qr_card',
+          asString(_cardData!['card_number']) ?? '',
+        );
       }
     } catch (e, st) {
       AppLogger.error(_logTag, 'loadData failed', e, st);
@@ -166,7 +170,7 @@ class _QrPopupState extends State<QrPopup> {
   Widget _buildContent() {
     final isGuest = _cardData?['is_guest'] == true;
     final hasCard = _cardData?['has_card'] == true;
-    final cardNumber = _cardData?['card_number'];
+    final cardNumber = asString(_cardData?['card_number']);
     final currency = context.watch<CurrencyProvider>();
 
     if (_error != null) {
@@ -369,7 +373,11 @@ class _QrPopupState extends State<QrPopup> {
     );
   }
 
-  Widget _buildConditionRow(String number, String text, dynamic currency) {
+  Widget _buildConditionRow(
+    String number,
+    String text,
+    CurrencyProvider currency,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -408,7 +416,7 @@ class _QrPopupState extends State<QrPopup> {
     );
   }
 
-  List<TextSpan> _parseConditionText(String text, dynamic currency) {
+  List<TextSpan> _parseConditionText(String text, CurrencyProvider currency) {
     final spans = <TextSpan>[];
     final parts = text.split(currency.symbol);
 
@@ -565,7 +573,7 @@ class _QrPopupState extends State<QrPopup> {
       MaterialPageRoute(
         builder: (_) => PaymentWebViewScreen(
           paymentUrl: url,
-          orderId: orderId,
+          orderId: asInt(orderId) ?? 0,
           authToken: token,
           baseUrl: ApiService.baseUrl,
         ),

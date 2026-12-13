@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/search_suggestions.dart
 //
 // SearchSuggestions — список подсказок (Ozon-уровень).
@@ -81,7 +82,7 @@ class SearchSuggestions extends StatelessWidget {
                               padding: const EdgeInsets.only(right: 8),
                               child: _buildChip(
                                 context,
-                                p is String ? p : p['query'] ?? '',
+                                p is String ? p : asString(p['query']) ?? '',
                                 search,
                                 isPopular: true,
                               ),
@@ -172,9 +173,9 @@ class SearchSuggestions extends StatelessWidget {
     FavoriteBrandsProvider favProvider,
     SearchProvider search,
   ) {
-    final text = s['text'] ?? '';
-    final type = s['type'] ?? '';
-    final logo = s['logo'] ?? '';
+    final text = asString(s['text']) ?? '';
+    final type = asString(s['type']) ?? '';
+    final logo = asString(s['logo']) ?? '';
     int? brandId;
     final rawBrandId = s['brand_id'];
     if (rawBrandId is int && rawBrandId > 0) {

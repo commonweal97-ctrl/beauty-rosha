@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/bonus_history_popup.dart
 import 'package:flutter/material.dart';
 
@@ -84,11 +85,8 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
       return;
     }
 
-    final items = (data['items'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
-    final total = data['total'] ?? 0;
+    final items = asList<Map<String, dynamic>>(data['items']) ?? const [];
+    final total = asInt(data['total']) ?? 0;
 
     setState(() {
       _history.addAll(items);
@@ -117,10 +115,8 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
     if (data is! Map) return;
 
     setState(() {
-      _expiringBatches = (data['batches'] as List? ?? const [])
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList();
+      _expiringBatches =
+          asList<Map<String, dynamic>>(data['batches']) ?? const [];
     });
   }
 
@@ -239,9 +235,9 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   }
 
   Widget _buildExpiringCard(Map<String, dynamic> batch) {
-    final amount = batch['amount'] ?? 0;
-    final daysLeft = batch['days_left'] ?? 0;
-    final expiresAt = batch['expires_at'] ?? '';
+    final amount = asInt(batch['amount']) ?? 0;
+    final daysLeft = asInt(batch['days_left']) ?? 0;
+    final expiresAt = asString(batch['expires_at']) ?? '';
     final formattedDate = _formatExpiryDate(expiresAt);
 
     return Container(
@@ -359,11 +355,11 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   }
 
   Widget _buildHistoryItem(Map<String, dynamic> item) {
-    final amount = item['amount'] ?? 0;
+    final amount = asInt(item['amount']) ?? 0;
     final isPositive = amount > 0;
-    final reason = item['reason'] ?? '';
-    final createdAt = item['created_at'] ?? '';
-    final orderId = item['order_id'];
+    final reason = asString(item['reason']) ?? '';
+    final createdAt = asString(item['created_at']) ?? '';
+    final orderId = asString(item['order_id']);
 
     final formattedDate = _formatDate(createdAt);
     final icon = isPositive

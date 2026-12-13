@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/rate_product_sheet.dart
 import 'dart:io';
 
@@ -66,9 +67,9 @@ class _RateProductSheetState extends State<RateProductSheet> {
 
     if (_isEdit) {
       _rating = (widget.item['existing_rating'] ?? 5) as int;
-      _prosController.text = widget.item['existing_pros'] ?? '';
-      _consController.text = widget.item['existing_cons'] ?? '';
-      _textController.text = widget.item['existing_text'] ?? '';
+      _prosController.text = asString(widget.item['existing_pros']) ?? '';
+      _consController.text = asString(widget.item['existing_cons']) ?? '';
+      _textController.text = asString(widget.item['existing_text']) ?? '';
     } else {
       if (_getCommentBonus() == 0 &&
           _getPhotoBonus() == 0 &&
@@ -226,7 +227,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
 
       final response = result.valueOrNull ?? const {};
       final data = response['data'];
-      final bonusEarned = (data is Map ? data['bonus_earned'] : null) ?? 0;
+      final bonusEarned = asInt(data is Map ? data['bonus_earned'] : null) ?? 0;
       final message = (response['message'] as String?) ?? '';
 
       widget.onRated();
@@ -264,9 +265,8 @@ class _RateProductSheetState extends State<RateProductSheet> {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     final item = widget.item;
 
-    final existingPhotos = (_isEdit && item['existing_photos'] is List)
-        ? List<String>.from(item['existing_photos'])
-        : <String>[];
+    final existingPhotos =
+        asList<String>(item['existing_photos']) ?? <String>[];
     final existingVideo = (_isEdit && item['existing_video'] is String)
         ? item['existing_video'] as String
         : null;
@@ -321,7 +321,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          item['brand'] ?? 'Без бренда',
+                          asString(item['brand']) ?? 'Без бренда',
                           style: TextStyle(
                             fontSize: 14,
                             color: context.colors.textMuted,
@@ -329,7 +329,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          item['name'] ?? '',
+                          asString(item['name']) ?? '',
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,

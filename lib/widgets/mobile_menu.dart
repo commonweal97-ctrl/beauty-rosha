@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/mobile_menu.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -99,10 +100,11 @@ class _MobileMenuState extends State<MobileMenu> {
     final result = await MobileMenuService.getSubcategories(category.id);
 
     if (mounted && result != null) {
-      final List subJson = result['subcategories'] ?? [];
-      final subcategories = subJson
-          .map((s) => MenuCategory.fromJson(s))
-          .toList();
+      final subcategories =
+          asList<Map<String, dynamic>>(
+            result['subcategories'],
+          )?.map(MenuCategory.fromJson).toList() ??
+          [];
 
       if (subcategories.isEmpty) {
         setState(() => _loadingCategories = false);

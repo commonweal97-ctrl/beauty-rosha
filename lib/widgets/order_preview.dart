@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/order_preview.dart
 import 'dart:convert';
 
@@ -214,10 +215,10 @@ class OrderPreviewState extends State<OrderPreview> {
     final data = _parseDeliveryData(order);
     switch (method) {
       case 'pickup-point':
-        return data['point_address'] ?? '';
+        return asString(data['point_address']) ?? '';
       case 'courier':
-        final date = data['delivery_date'] ?? '';
-        final time = data['delivery_time'] ?? '';
+        final date = asString(data['delivery_date']) ?? '';
+        final time = asString(data['delivery_time']) ?? '';
         if (date.isNotEmpty && time.isNotEmpty) {
           final d = DateTime.tryParse(date);
           if (d != null) {
@@ -225,7 +226,7 @@ class OrderPreviewState extends State<OrderPreview> {
                 '${d.month.toString().padLeft(2, '0')} $time';
           }
         }
-        return data['address'] ?? '';
+        return asString(data['address']) ?? '';
       case 'pickup-store':
         return StoreService.getDefaultAddress();
       default:
@@ -417,8 +418,8 @@ class OrderPreviewState extends State<OrderPreview> {
     final statusColor = _getStatusColor(order);
     final deliveryLabel = _getDeliveryLabel(order);
     final deliverySubtitle = _getDeliverySubtitle(order);
-    final dateText = _formatDate(order['created_at'] ?? '');
-    final timeText = _formatTime(order['created_at'] ?? '');
+    final dateText = _formatDate(asString(order['created_at']) ?? '');
+    final timeText = _formatTime(asString(order['created_at']) ?? '');
     final data = _parseDeliveryData(order);
     final provider = (data['provider'] ?? '').toString().toUpperCase();
 

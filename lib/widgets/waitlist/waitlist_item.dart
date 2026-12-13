@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/widgets/waitlist/waitlist_item.dart
 import 'package:flutter/material.dart';
 import '../common/gradient_button.dart';
@@ -38,14 +39,14 @@ class WaitlistItem extends StatelessWidget {
     final pid = item['id'] as int;
     final name = item['name'] as String? ?? '';
     final brand = item['brand'] as String? ?? '';
-    final price = (item['price'] ?? 0).toDouble();
-    final salePrice = item['sale_price']?.toDouble();
-    final cardPrice = item['card_price']?.toDouble();
+    final price = asDouble(item['price']) ?? 0;
+    final salePrice = asDouble(item['sale_price']);
+    final cardPrice = asDouble(item['card_price']);
     final mainImage = item['main_image'] as String?;
     final slug = item['slug'] as String? ?? '';
     final stock = item['stock'] as int? ?? 0;
     final inStock = stock > 0;
-    final rating = (item['average_rating'] ?? 0).toDouble();
+    final rating = asDouble(item['average_rating']) ?? 0;
     final reviewCount = item['review_count'] as int? ?? 0;
     final attributes = _extractAttributes();
 
