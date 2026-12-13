@@ -493,8 +493,9 @@ class DeliveryMethodSelector extends StatelessWidget {
               ),
             );
         if (point != null) {
-          checkout.setDeliveryMethod('pickup-point');
-          checkout.setSelectedPickupPoint(point);
+          checkout
+            ..setDeliveryMethod('pickup-point')
+            ..setSelectedPickupPoint(point);
         }
       },
       child: Container(

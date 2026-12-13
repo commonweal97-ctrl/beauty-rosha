@@ -63,8 +63,9 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
         _isFree = _deliveryCost == 0;
       });
 
-      checkout.setCourierAddress(_address);
-      checkout.setCourierReady(ready: true);
+      checkout
+        ..setCourierAddress(_address)
+        ..setCourierReady(ready: true);
 
       AppLogger.info(
         _logTag,
@@ -192,15 +193,16 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     if (mounted) {
       final checkout = context.read<CheckoutProvider>();
 
-      final mergedData = Map<String, String>.from(checkout.courierData);
-      mergedData.addAll(data);
+      final mergedData = Map<String, String>.from(checkout.courierData)
+        ..addAll(data);
       AppLogger.info(
         _logTag,
         'saveAddressAndFetchCost: saving mergedData=$mergedData to provider',
       );
-      checkout.setCourierData(mergedData);
-      checkout.setCourierAddress(address);
-      checkout.setCourierReady(ready: true);
+      checkout
+        ..setCourierData(mergedData)
+        ..setCourierAddress(address)
+        ..setCourierReady(ready: true);
     }
 
     AppLogger.info(_logTag, 'saveAddressAndFetchCost: saving to server...');
