@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/service/service_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -52,7 +53,7 @@ class _ServiceScreenState extends State<ServiceScreen>
       (d) => d['value'] == _selectedDate,
       orElse: () => {'slots': <String>[]},
     );
-    return List<String>.from(row['slots'] ?? []);
+    return asList<String>(row['slots']) ?? [];
   }
 
   // 🔥 Единый источник цен — /api/service/prices
@@ -105,17 +106,17 @@ class _ServiceScreenState extends State<ServiceScreen>
 
     setState(() {
       _sharpening = List<Map<String, dynamic>>.from(
-        (data['sharpening'] as List? ?? []).map(
-          (e) => Map<String, dynamic>.from(e as Map),
+        (asList<Map<String, dynamic>>(data['sharpening']) ?? []).map(
+          (e) => Map<String, dynamic>.from(e),
         ),
       );
       _repairs = List<Map<String, dynamic>>.from(
-        (data['repairs'] as List? ?? []).map(
-          (e) => Map<String, dynamic>.from(e as Map),
+        (asList<Map<String, dynamic>>(data['repairs']) ?? []).map(
+          (e) => Map<String, dynamic>.from(e),
         ),
       );
-      _courierPrices = Map<String, dynamic>.from(data['courier'] ?? {});
-      _contact = Map<String, dynamic>.from(data['contact'] ?? {});
+      _courierPrices = asMap(data['courier']) ?? {};
+      _contact = asMap(data['contact']) ?? {};
     });
   }
 
@@ -181,7 +182,7 @@ class _ServiceScreenState extends State<ServiceScreen>
             'value': d['value'] as String,
             'label': d['display'] as String,
             'chip_label': d['chip_label'] as String,
-            'slots': List<String>.from(d['slots'] ?? []),
+            'slots': asList<String>(d['slots']) ?? [],
           },
         )
         .toList();
@@ -190,7 +191,7 @@ class _ServiceScreenState extends State<ServiceScreen>
     _selectedDate = null;
     _selectedTime = null;
     for (final d in _dates) {
-      final slots = List<String>.from(d['slots'] ?? []);
+      final slots = asList<String>(d['slots']) ?? [];
       if (slots.isNotEmpty) {
         _selectedDate = d['value'] as String;
         _selectedTime = slots.first;
@@ -921,7 +922,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                       padding: EdgeInsets.only(right: 6),
                                       child: GestureDetector(
                                         onTap: () => setState(() {
-                                          _selectedDate = d['value'];
+                                          _selectedDate = asString(d['value']);
                                           _selectedTime =
                                               _availableTimes.isNotEmpty
                                               ? _availableTimes[0]
@@ -947,7 +948,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                             ),
                                           ),
                                           child: Text(
-                                            d['chip_label']!,
+                                            asString(d['chip_label']) ?? '',
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
