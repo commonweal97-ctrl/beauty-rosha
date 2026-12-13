@@ -607,3 +607,29 @@ Widget pumpPickupMap(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// FilterScreen: только pumpApp (локальное состояние).
+Widget _filtersProviders(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<FavoriteBrandsProvider>.value(
+        value: FakeFavoriteBrands(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+Widget pumpFilter(Widget child) => _filtersProviders(child);
+
+/// BrandFilterScreen.
+Widget pumpBrandFilter(Widget child) => _filtersProviders(child);
+
+/// ColorFilterScreen.
+Widget pumpColorFilter(Widget child) => _filtersProviders(child);
+
+/// PhotoViewScreen.
+Widget pumpPhotoView(Widget child) => pumpApp(child);
