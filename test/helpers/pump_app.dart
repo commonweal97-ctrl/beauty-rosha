@@ -546,3 +546,27 @@ Widget pumpProductQuestions(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// UpdateRequiredScreen: без провайдеров.
+Widget pumpUpdateRequired(Widget child) => pumpApp(child);
+
+/// ServiceScreen: auth/currency/city/support/notification/wishlist фейки.
+Widget pumpService(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
+      ChangeNotifierProvider<NotificationProvider>.value(
+        value: FakeNotification(),
+      ),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+    ],
+    child: pumpApp(child),
+  );
+}
