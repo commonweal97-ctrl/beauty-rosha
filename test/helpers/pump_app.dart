@@ -507,3 +507,18 @@ Widget pumpThankYou(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// CountrySelectScreen: без провайдеров (Stateless).
+Widget pumpCountrySelect(Widget child) => pumpApp(child);
+
+/// CallVerificationScreen: auth фейк.
+Widget pumpCallVerification(Widget child, {FakeAuth? auth}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<AuthProvider>.value(
+        value: auth ?? FakeAuth(),
+      ),
+    ],
+    child: pumpApp(child),
+  );
+}
