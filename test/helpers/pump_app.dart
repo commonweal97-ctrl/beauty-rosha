@@ -20,6 +20,7 @@ import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/providers/menu_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/banner_provider.dart';
 import 'fakes.dart';
 
 /// Прод-тема приложения (ThemeExtension AppColors) — как в main.dart.
@@ -556,6 +557,36 @@ Widget pumpService(Widget child) {
         value: FakeNotification(),
       ),
       ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+    ],
+    child: pumpApp(child),
+  );
+}
+
+/// HomeScreen: rec/banner/cart/wishlist/auth/currency/city фейки.
+Widget pumpHome(Widget child, {FakeHomeRec? rec, FakeBanner? banner}) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<HomeRecommendationProvider>.value(
+        value: rec ?? FakeHomeRec(),
+      ),
+      ChangeNotifierProvider<BannerProvider>.value(
+        value: banner ?? FakeBanner(),
+      ),
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<NotificationProvider>.value(
+        value: FakeNotification(),
+      ),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
     ],
     child: pumpApp(child),
   );

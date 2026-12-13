@@ -16,6 +16,9 @@ import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/providers/menu_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/banner_provider.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/models/banner.dart';
 
 /// Фейк CartProvider для widget-тестов (деньги: детерминированный finalTotal).
 class FakeCart extends CartProvider {
@@ -345,4 +348,34 @@ class FakeCheckout extends CheckoutProvider {
 class FakeMenu extends MenuProvider {
   @override
   void close() {}
+}
+
+/// Фейк BannerProvider (баннеры/loading без сети).
+class FakeBanner extends BannerProvider {
+  FakeBanner({this.items = const [], this.loading = false});
+  final List<BannerItem> items;
+  final bool loading;
+  @override
+  List<BannerItem> get banners => items;
+  @override
+  bool get isLoading => loading;
+  @override
+  Future<void> loadBanners({bool forceRefresh = false}) async {}
+  @override
+  Future<void> refresh() async {}
+}
+
+/// Фейк HomeRecommendationProvider (products/loading без сети).
+class FakeHomeRec extends HomeRecommendationProvider {
+  FakeHomeRec({this.items = const [], this.loading = false});
+  final List<Product> items;
+  final bool loading;
+  @override
+  List<Product> get products => items;
+  @override
+  bool get isLoading => loading;
+  @override
+  Future<void> loadRecommendations() async {}
+  @override
+  Future<void> refresh() async {}
 }
