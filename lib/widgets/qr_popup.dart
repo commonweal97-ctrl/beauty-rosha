@@ -2,6 +2,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
@@ -56,8 +57,10 @@ class _QrPopupState extends State<QrPopup> {
 
   Future<void> _loadData() async {
     try {
+      final bonusProvider = context.read<BonusProvider>();
       final status = await LoyaltyService.getStatus();
-      final bonus = await _loadBonusBalance();
+      await bonusProvider.loadBalance(forceRefresh: true);
+      final bonus = bonusProvider.balance;
 
       if (!mounted) return;
 
@@ -74,7 +77,7 @@ class _QrPopupState extends State<QrPopup> {
           asString(_cardData!['card_number']) ?? '',
         );
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadData failed', e, st);
 
       final prefs = await SharedPreferences.getInstance();
@@ -94,25 +97,6 @@ class _QrPopupState extends State<QrPopup> {
         _loading = false;
       });
     }
-  }
-
-  Future<int> _loadBonusBalance() async {
-    final result = await ApiService.get('/api/bonus/balance');
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadBonusBalance failed: ${result.errorOrNull?.message}',
-      );
-      return 0;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) return 0;
-
-    final balance = data['points'] ?? 0;
-    if (balance is int) return balance;
-    return int.tryParse(balance.toString()) ?? 0;
   }
 
   @override
@@ -297,27 +281,29 @@ class _QrPopupState extends State<QrPopup> {
             style: TextStyle(fontSize: 14, color: context.colors.textMuted),
           ),
           const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: context.colors.surfaceAlt,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                _buildConditionRow(
-                  '1',
-                  'Соберите заказ от ${currency.formatConverted(5000)} ${currency.symbol} — карта активируется автоматически',
-                  currency,
+          Builder(
+            builder: (context) {
+              final cond1 =
+                  'Соберите заказ от ${currency.formatConverted(5000)} '
+                  '${currency.symbol} — карта активируется автоматически';
+              final cond2 =
+                  'Или активируйте мгновенно за '
+                  '${currency.formatConverted(499)} ${currency.symbol}';
+              return Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: context.colors.surfaceAlt,
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                const SizedBox(height: 12),
-                _buildConditionRow(
-                  '2',
-                  'Или активируйте мгновенно за ${currency.formatConverted(499)} ${currency.symbol}',
-                  currency,
+                child: Column(
+                  children: [
+                    _buildConditionRow('1', cond1, currency),
+                    const SizedBox(height: 12),
+                    _buildConditionRow('2', cond2, currency),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
           const SizedBox(height: 20),
           SizedBox(
@@ -524,15 +510,16 @@ class _QrPopupState extends State<QrPopup> {
     final refreshResult = await ApiService.post('/api/auth/refresh-token', {});
 
     if (refreshResult.isSuccess) {
-      final refreshData = refreshResult.valueOrNull;
+      final refreshData = asMap(refreshResult.valueOrNull);
+      final dataMap = asMap(refreshData?['data']);
       final newToken =
-          refreshData?['remember_token'] ??
-          refreshData?['token'] ??
-          refreshData?['data']?['remember_token'] ??
-          refreshData?['data']?['token'] ??
+          asString(refreshData?['remember_token']) ??
+          asString(refreshData?['token']) ??
+          asString(dataMap?['remember_token']) ??
+          asString(dataMap?['token']) ??
           '';
 
-      if (newToken is String && newToken.isNotEmpty) {
+      if (newToken.isNotEmpty) {
         token = newToken;
         await prefs.setString('remember_token', token);
         AppLogger.info(_logTag, 'QR token refreshed');
