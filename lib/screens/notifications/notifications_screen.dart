@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/notifications/notifications_screen.dart
 import 'dart:async';
 
@@ -111,15 +112,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       if (!mounted) return;
 
       if (result['success'] == true && result['data'] != null) {
-        final data = result['data'];
-        final rawList = data['notifications'];
+        final data = asMap(result['data']);
+        final rawList = data?['notifications'];
 
-        final notifications = rawList is List
-            ? rawList
-                  .whereType<Map>()
-                  .map((n) => Map<String, dynamic>.from(n))
-                  .toList()
-            : <Map<String, dynamic>>[];
+        final notifications =
+            asList<Map<String, dynamic>>(rawList) ?? <Map<String, dynamic>>[];
 
         setState(() {
           if (_page == 1) {
@@ -127,7 +124,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
           } else {
             _notifications.addAll(notifications);
           }
-          _hasMore = data['has_more'] ?? false;
+          _hasMore = asBool(data?['has_more']) ?? false;
           if (_hasMore) _page++;
           _isLoading = false;
         });
@@ -526,10 +523,10 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     final notificationId = _getNotificationId(notification);
     final isDeleting = _deletingIds.contains(notificationId);
     final isUnread = notification['is_read'] != true;
-    final date = _formatDate(notification['created_at'] ?? '');
-    final title = notification['title'] ?? '';
-    final message = notification['message'] ?? '';
-    final type = notification['type'] ?? 'system';
+    final date = _formatDate(asString(notification['created_at']) ?? '');
+    final title = asString(notification['title']) ?? '';
+    final message = asString(notification['message']) ?? '';
+    final type = asString(notification['type']) ?? 'system';
     final hasLink = (notification['link'] as String?)?.isNotEmpty == true;
 
     return AnimatedContainer(
