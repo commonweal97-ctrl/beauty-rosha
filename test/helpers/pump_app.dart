@@ -296,9 +296,7 @@ Widget pumpBonus(
       ChangeNotifierProvider<CurrencyProvider>.value(
         value: FakeCurrency('RUB', 1),
       ),
-      ChangeNotifierProvider<BonusProvider>.value(
-        value: bonus ?? FakeBonus(),
-      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: bonus ?? FakeBonus()),
     ],
     child: pumpApp(child),
   );
