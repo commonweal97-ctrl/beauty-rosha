@@ -13,8 +13,11 @@ import 'package:flutter/material.dart';
 /// отступы 28 по бокам, drag handle. Картинка — внутри контейнера
 /// со своими скруглениями (не на всю ширину шита).
 class AppPopupBannerSheet extends StatelessWidget {
+  /// Создаёт [AppPopupBannerSheet].
   const AppPopupBannerSheet({required this.banner, super.key});
   static const _logTag = 'AppPopupBannerSheet';
+
+  /// Баннер (из /api/banners/app-popup).
   final AppPopupBanner banner;
 
   @override
@@ -122,7 +125,7 @@ class AppPopupBannerSheet extends StatelessWidget {
                     if (link.isEmpty) return;
                     try {
                       DeepLinkHandler.handleUri(Uri.parse(link));
-                    } catch (e, st) {
+                    } on Exception catch (e, st) {
                       AppLogger.error(
                         _logTag,
                         'CTA handle failed for "$link": $e',

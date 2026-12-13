@@ -59,8 +59,12 @@ const Duration _kProfileLoadTimeout = Duration(seconds: 15);
 
 enum _LoadPhase { idle, loading, loaded }
 
+/// Профиль пользователя (табы: заказы, бонусы, настройки).
 class ProfileScreen extends StatefulWidget {
+  /// Создаёт [ProfileScreen].
   const ProfileScreen({super.key, this.initialTab});
+
+  /// Начальный таб (deep-link).
   final String? initialTab;
 
   @override
@@ -339,7 +343,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   Future<void> _safeRefreshRecommendations() async {
     try {
       await context.read<ProfileRecommendationProvider>().refresh();
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'refresh recommendations failed', e, st);
     }
   }
@@ -347,7 +351,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   Future<void> _safeRefreshOrderPreview() async {
     try {
       await _orderPreviewKey.currentState?.refresh();
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'refresh order preview failed', e, st);
     }
   }
@@ -384,7 +388,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       await _loadAllParts().timeout(_kProfileLoadTimeout);
     } on TimeoutException {
       AppLogger.warning(_logTag, 'Profile load timed out, showing partial');
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'Profile load failed', e, st);
     }
 
@@ -409,7 +413,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (!rec.isLoaded && !rec.isLoading) {
         await rec.loadRecommendations();
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadRecommendations failed', e, st);
     }
   }
@@ -419,7 +423,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       await ApiService.loadCookies();
       ApiService.invalidateCache(prefix: '/api/orders/');
       ApiService.invalidateCache(prefix: '/api/profile/');
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'prepareSession failed', e);
     }
   }
@@ -550,13 +554,13 @@ class _ProfileScreenState extends State<ProfileScreen>
           _favoriteBrandsCount = fb;
         });
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
   }
 
   Future<void> _safeProviderCall(Future<void> Function() call) async {
     try {
       await call();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'provider call failed', e);
     }
   }
@@ -694,7 +698,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }
@@ -798,6 +802,16 @@ class _ProfileScreenState extends State<ProfileScreen>
   // ============================================================
   //  BUILD
   // ============================================================
+
+  String get _favoriteBrandsSubtitle =>
+      '$_favoriteBrandsCount ${_pluralizeBrands(_favoriteBrandsCount)}';
+
+  String _expiringText(List<Map<String, dynamic>> batches) {
+    if (batches.isEmpty) return '';
+    final amount = asInt(batches.first['amount']) ?? 0;
+    final date = _formatExpiryDate(asString(batches.first['expires_at']) ?? '');
+    return '$amount сгорят $date';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1081,7 +1095,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Отслеживайте заказы, копите бонусы\nи сохраняйте любимые товары',
+                  'Отслеживайте заказы, копите бонусы\n'
+                  'и сохраняйте любимые товары',
                   style: TextStyle(
                     fontSize: 14,
                     color: context.colors.textMuted,
@@ -1154,7 +1169,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                             Uri.parse('https://vk.ru/im?sel=-211300534'),
                             mode: LaunchMode.externalApplication,
                           );
-                        } catch (_) {}
+                        } on Exception catch (_) {}
                       },
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
@@ -1522,7 +1537,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                               const SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  '${asInt(expiringBatches.first['amount']) ?? 0} сгорят ${_formatExpiryDate(asString(expiringBatches.first['expires_at']) ?? '')}',
+                                  _expiringText(expiringBatches),
                                   style: TextStyle(
                                     color: context.colors.textPrimary,
                                     fontSize: 11,
@@ -1761,8 +1776,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             const ProfileDivider(),
             ProfileMenuItem(
               title: 'Любимые бренды',
-              subtitle:
-                  '$_favoriteBrandsCount ${_pluralizeBrands(_favoriteBrandsCount)}',
+              subtitle: _favoriteBrandsSubtitle,
               onTap: () =>
                   _handleRestrictedAction(const FavoriteBrandsScreen()),
             ),

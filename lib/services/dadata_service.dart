@@ -1,15 +1,18 @@
 // lib/services/dadata_service.dart
 // D-4 (Flutter F-1): Dadata SUGGESTIONS 403 -> свой backend /api/address/suggest (Photon)
-// Формат совместим с Dadata (value, data.city, data.geo_lat) — вызывающий код не меняем.
+// Формат Dadata (value, data.city, data.geo_lat) — код не меняем.
 // Токен Dadata убран (правило 79: утечка в APK).
 import 'dart:convert';
 
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:http/http.dart' as http;
 
+/// Подсказки адресов через Dadata (GET /api/address/suggest).
 class DadataService {
   static const _path = '/api/address/suggest';
 
+  /// Подсказки адресов по строке.
   static Future<List<Map<String, dynamic>>> suggest(String query) async {
     if (query.length < 3) return [];
 
@@ -22,19 +25,21 @@ class DadataService {
           .timeout(const Duration(seconds: 6));
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final items = (data['data'] as List?) ?? [];
+        final data =
+            asMap(jsonDecode(response.body)) ?? const <String, dynamic>{};
+        final items = asList<dynamic>(data['data']) ?? [];
         return items.map((s) {
-          final d = (s['data'] as Map?) ?? const {};
+          final sMap = asMap(s) ?? const <String, dynamic>{};
+          final d = asMap(sMap['data']) ?? const <String, dynamic>{};
           return {
-            'value': (s['value'] ?? s['display'] ?? '').toString(),
-            'city': (d['city'] ?? s['city'] ?? '').toString(),
+            'value': (sMap['value'] ?? sMap['display'] ?? '').toString(),
+            'city': (d['city'] ?? sMap['city'] ?? '').toString(),
             'lat': d['geo_lat']?.toString(),
             'lon': d['geo_lon']?.toString(),
           };
         }).toList();
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
     return [];
   }
 }

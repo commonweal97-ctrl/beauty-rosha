@@ -2,11 +2,13 @@
 import 'dart:async';
 
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/services.dart';
 
 /// Сервис для работы с уведомлениями.
 class NotificationService {
+  /// Singleton-фабрика [NotificationService].
   factory NotificationService() => _instance;
   NotificationService._internal();
   static const _logTag = 'NotificationService';
@@ -26,6 +28,7 @@ class NotificationService {
   // ПОЛУЧЕНИЕ УВЕДОМЛЕНИЙ
   // ========================================================================
 
+  /// Постраничный список уведомлений (GET /api/notifications).
   Future<Map<String, dynamic>> getNotifications({
     int page = 1,
     int limit = 20,
@@ -48,7 +51,7 @@ class NotificationService {
     }
 
     final response = result.valueOrNull ?? const {};
-    final unread = response['data']?['unread'];
+    final unread = asMap(response['data'])?['unread'];
     if (unread != null) {
       final count = _parseInt(unread);
       _updateCachedUnreadCount(count);
@@ -61,6 +64,7 @@ class NotificationService {
   // КОЛИЧЕСТВО НЕПРОЧИТАННЫХ
   // ========================================================================
 
+  /// Непрочитанных (кэш 10с, GET /api/notifications/unread-count).
   Future<int> getUnreadCount() async {
     if (_isCacheValid()) return _cachedUnreadCount!;
 
@@ -89,7 +93,7 @@ class NotificationService {
         return fallback;
       }
 
-      final countData = result.valueOrNull?['data']?['count'] ?? 0;
+      final countData = asMap(result.valueOrNull?['data'])?['count'] ?? 0;
       final count = _parseInt(countData);
       _updateCachedUnreadCount(count);
       _resolvePendingRequests(count);
@@ -99,6 +103,7 @@ class NotificationService {
     }
   }
 
+  /// Принудительно обновить непрочитанные (без кэша).
   Future<int> refreshUnreadCount() async {
     _invalidateCache();
     return getUnreadCount();
@@ -108,6 +113,7 @@ class NotificationService {
   // ИЗМЕНЕНИЕ СТАТУСА
   // ========================================================================
 
+  /// Отметить одно уведомление прочитанным (POST /read).
   Future<bool> markAsRead(dynamic notificationId) async {
     final id = _parseId(notificationId);
     if (id == null) return false;
@@ -134,6 +140,7 @@ class NotificationService {
     return true;
   }
 
+  /// Отметить все прочитанными (POST /read, все).
   Future<bool> markAllAsRead() async {
     final result = await ApiService.post('/api/notifications/read', {
       'all': true,
@@ -156,6 +163,7 @@ class NotificationService {
   // УДАЛЕНИЕ
   // ========================================================================
 
+  /// Удалить одно уведомление (DELETE /delete).
   Future<bool> deleteNotification(dynamic notificationId) async {
     final id = _parseId(notificationId);
     if (id == null) return false;
@@ -176,6 +184,7 @@ class NotificationService {
     return true;
   }
 
+  /// Удалить несколько уведомлений (DELETE /delete, batch).
   Future<bool> deleteNotifications(List<int> ids) async {
     if (ids.isEmpty) return false;
 
@@ -203,15 +212,16 @@ class NotificationService {
   Future<void> _setBadge(int count) async {
     try {
       await _channel.invokeMethod('setBadge', count);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'setBadge($count) failed', e);
     }
   }
 
+  /// Сбросить бейдж приложения (MethodChannel /sync-badge).
   Future<void> clearBadge() async {
     try {
       await _channel.invokeMethod('clearBadge');
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'clearBadge failed', e);
     }
   }
@@ -223,7 +233,7 @@ class NotificationService {
   /// Извлекает `unread_count` из ответа, обновляет кэш и badge.
   /// Используется во всех мутирующих методах.
   Future<void> _applyServerCount(Map<String, dynamic>? response) async {
-    final raw = response?['data']?['unread_count'] ?? 0;
+    final raw = asMap(response?['data'])?['unread_count'] ?? 0;
     final count = _parseInt(raw);
     _updateCachedUnreadCount(count);
     await _setBadge(count);

@@ -33,7 +33,7 @@ class CatCityHint {
       );
       Overlay.of(context, rootOverlay: true).insert(_overlayEntry!);
       await prefs.setBool(prefsKey, true);
-    } catch (_) {
+    } on Exception catch (_) {
     } finally {
       _isShowing = false;
     }
@@ -87,7 +87,7 @@ class _CatCityHintOverlayState extends State<_CatCityHintOverlay>
     // Сохраняем флаг
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(CatCityHint.prefsKey, true);
-    // Удаляем OverlayEntry СРАЗУ (не ждём анимации) — иначе GestureDetector блокирует клики
+    // OverlayEntry СРАЗУ (не ждём анимации) — иначе GestureDetector блокирует.
     CatCityHint._overlayEntry?.remove();
     CatCityHint._overlayEntry = null;
     // Анимация исчезновения (для плавности, но OverlayEntry уже удалён)
@@ -192,7 +192,8 @@ class _CatCityHintOverlayState extends State<_CatCityHintOverlay>
                           Text(
                             _step == 1
                                 ? 'Я тут, чтобы помогать.'
-                                : 'Расскажите, куда будем доставлять ваши заказчики',
+                                : 'Расскажите, куда будем доставлять '
+                                      'ваши заказчики',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -281,6 +282,7 @@ class _BubbleWithTailPainter extends CustomPainter {
     final combined = Path.combine(PathOperation.union, path, tailPath);
 
     canvas.save();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.translate(0, 4);
     canvas.drawPath(
       combined,

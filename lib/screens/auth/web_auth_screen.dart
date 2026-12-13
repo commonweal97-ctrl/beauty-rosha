@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 3. Поллит /api/auth/app-poll?state=... каждые 3 сек
 /// 4. При confirmed — возвращает {remember_token, user} через Navigator.pop
 class WebAuthScreen extends StatefulWidget {
+  /// Создаёт [WebAuthScreen].
   const WebAuthScreen({super.key});
 
   @override
@@ -29,8 +30,8 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
   static const _pollInterval = Duration(seconds: 3);
   static const _maxPollTime = Duration(minutes: 10);
 
-  String? _state;
-  String? _confirmUrl;
+  late String? _state;
+  late String? _confirmUrl;
   String? _error;
   bool _loading = true;
   bool _confirmed = false;
@@ -81,7 +82,7 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
       });
 
       _pollTimer = Timer.periodic(_pollInterval, (_) => _poll());
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'init failed', e, st);
       if (!mounted) return;
       setState(() {
@@ -131,7 +132,7 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
         if (!mounted) return;
         setState(() => _error = 'Ссылка истекла. Попробуйте снова.');
       }
-    } catch (e) {
+    } on Exception catch (_) {
       // Тихо — следующий poll через 3 сек
     }
   }
@@ -147,7 +148,8 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
     var id = prefs.getString(key);
     if (id == null || id.isEmpty) {
       id =
-          'dev_${DateTime.now().millisecondsSinceEpoch}_${DateTime.now().microsecond}';
+          'dev_${DateTime.now().millisecondsSinceEpoch}_'
+          '${DateTime.now().microsecond}';
       await prefs.setString(key, id);
     }
     return id;

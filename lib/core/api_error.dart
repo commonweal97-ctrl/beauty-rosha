@@ -26,6 +26,8 @@ sealed class ApiError implements Exception {
   bool get isRetryable => false;
 
   @override
+  // Type.toString() — только для логов/ошибок
+  // ignore: no_runtimetype_tostring (Type для логов)
   String toString() => '$runtimeType: $message';
 }
 

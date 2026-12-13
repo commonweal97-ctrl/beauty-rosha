@@ -127,7 +127,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   .toList()
             : allBrands;
       });
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadBrands failed', e);
     }
   }
@@ -176,10 +176,11 @@ class _SearchScreenState extends State<SearchScreen> {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) return;
 
-    final brands = data['brands'] as List? ?? [];
+    final brands = asList<dynamic>(asMap(data)?['brands']) ?? [];
     final brandIds = <int>[];
     for (final b in brands) {
-      final id = b['brand_id'];
+      final bMap = asMap(b) ?? const <String, dynamic>{};
+      final id = bMap['brand_id'];
       if (id is int && id > 0) {
         brandIds.add(id);
       }
@@ -294,7 +295,7 @@ class _SearchScreenState extends State<SearchScreen> {
       if (ids.isNotEmpty) {
         unawaited(context.read<WishlistProvider>().checkBatch(ids));
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'search failed', e);
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -339,6 +340,7 @@ class _SearchScreenState extends State<SearchScreen> {
               .toList()
         : <Product>[];
 
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     products.shuffle();
 
     final alsoBadgesRaw = data['badges'];

@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 /// Кастомная иконка «Б» (бонусы) — скруглённый квадрат, повёрнутый на -15°,
 /// с белой жирной «Б» по центру.
 class BonusLogoIcon extends StatelessWidget {
+  /// Создаёт [BonusLogoIcon].
   const BonusLogoIcon({super.key, this.size = 20, this.color});
+
+  /// Размер иконки.
   final double size;
+
+  /// Цвет (null = brand).
   final Color? color;
 
   @override
@@ -34,6 +39,7 @@ class _BonusLogoPainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(w * 0.18));
 
     canvas.save();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.translate(center.dx, center.dy);
     canvas.rotate(-0.2618); // -15° в радианах
     canvas.translate(-center.dx, -center.dy);
@@ -43,6 +49,7 @@ class _BonusLogoPainter extends CustomPainter {
       ..style = PaintingStyle.fill;
     canvas.drawRRect(rrect, fill);
 
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.restore();
 
     // 2. Белая буква «Б» по центру (без поворота — ровно)

@@ -205,7 +205,7 @@ class _OtpScreenState extends State<OtpScreen> {
       );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'verify failed', e, st);
       if (mounted) setState(() => _error = 'Ошибка соединения');
     } finally {

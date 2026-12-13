@@ -295,7 +295,7 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 14),
       child: Row(
         children: [
-          // Цены горизонтально: актуальная крупная слева, старая зачёркнутая справа
+          // Цены: актуальная крупная слева, старая зачёркнутая справа.
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,

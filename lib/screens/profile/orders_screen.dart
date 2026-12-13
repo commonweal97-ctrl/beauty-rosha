@@ -46,7 +46,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
   void dispose() {
     try {
       context.read<OrderRefreshProvider>().removeListener(_onOrderChanged);
-    } catch (_) {}
+    } on Exception catch (_) {}
     _scrollController.dispose();
     super.dispose();
   }
@@ -71,7 +71,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         _groupedOrders = grouped;
         _isLoading = false;
       });
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadOrders failed', e, st);
       if (!mounted) return;
       setState(() => _isLoading = false);
@@ -135,7 +135,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         if (deliveryData is String) {
           try {
             data = asMap(jsonDecode(asString(deliveryData) ?? '{}')) ?? {};
-          } catch (_) {
+          } on Exception catch (_) {
             // Не удалось распарсить — оставляем пустым.
           }
         }
@@ -168,7 +168,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }
@@ -179,7 +179,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       final date = DateTime.parse(dateStr);
       return '${date.hour.toString().padLeft(2, '0')}:'
           '${date.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
+    } on Exception catch (_) {
       return '';
     }
   }
@@ -209,7 +209,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
         final key = '${months[date.month - 1]} ${date.year}';
         grouped.putIfAbsent(key, () => []);
         grouped[key]!.add(order);
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     final sortedEntries = grouped.entries.toList()
@@ -392,7 +392,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final deliveryText = _getDeliveryText(order);
     final dateText = _formatDate(asString(order['created_at']) ?? '');
     final timeText = _formatTime(asString(order['created_at']) ?? '');
-    // 🔥 Первая картинка заказа — заполняется OrdersService (batch-details, main_image_thumb)
+    // Первая картинка заказа — OrdersService (batch-details, main_image_thumb).
     final image = asString(order['_first_image']);
 
     final deliveryData = order['delivery_data'];
@@ -400,7 +400,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     if (deliveryData is String) {
       try {
         data = asMap(jsonDecode(deliveryData)) ?? {};
-      } catch (_) {
+      } on Exception catch (_) {
         // Не удалось распарсить — оставляем пустым.
       }
     } else if (deliveryData is Map) {

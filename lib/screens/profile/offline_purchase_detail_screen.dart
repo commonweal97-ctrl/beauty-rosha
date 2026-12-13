@@ -81,7 +81,7 @@ class _OfflinePurchaseDetailScreenState
         if (decoded is List) {
           return decoded.whereType<Map<String, dynamic>>().toList();
         }
-      } catch (_) {
+      } on Exception catch (_) {
         // Штатный fallback — не удалось распарсить строку.
       }
     }
@@ -115,7 +115,7 @@ class _OfflinePurchaseDetailScreenState
         'декабря',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }

@@ -159,7 +159,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
         if (decoded is List) {
           return decoded.whereType<Map<String, dynamic>>().toList();
         }
-      } catch (_) {
+      } on Exception catch (_) {
         // Штатный fallback — не удалось распарсить строку.
       }
     }
@@ -207,7 +207,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
         final key = '${months[date.month - 1]} ${date.year}';
         grouped.putIfAbsent(key, () => []);
         grouped[key]!.add(purchase);
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     return grouped.entries
@@ -446,7 +446,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '$formattedDate · $itemCount ${_pluralItems(itemCount)}',
+                          '$formattedDate · $itemCount '
+                          '${_pluralItems(itemCount)}',
                           style: TextStyle(
                             fontSize: 13,
                             color: context.colors.textMuted,
@@ -548,7 +549,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
       final date = DateTime.parse(dateStr);
       return '${date.day.toString().padLeft(2, '0')}.'
           '${date.month.toString().padLeft(2, '0')}.${date.year}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }

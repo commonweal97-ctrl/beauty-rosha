@@ -9,6 +9,7 @@ class ProfileRefreshProvider extends ChangeNotifier {
   /// Тик запроса обновления.
   int get tick => _tick;
 
+  /// Запрашивает обновление профиля (notifyListeners).
   void requestRefresh() {
     _tick++;
     notifyListeners();

@@ -4,14 +4,20 @@ import 'package:flutter/material.dart';
 
 /// Диалог подтверждения отмены заказа (аналог Web-попапа).
 class CancelOrderDialog extends StatelessWidget {
+  /// Создаёт [CancelOrderDialog].
   const CancelOrderDialog({
     required this.orderId,
     required this.info,
     super.key,
   });
+
+  /// ID заказа.
   final int orderId;
+
+  /// Информация об отмене (total, delivery).
   final CancellationInfo info;
 
+  /// Показывает диалог; true = отменено.
   static Future<bool> show(
     BuildContext context,
     int orderId,
@@ -97,7 +103,8 @@ class CancelOrderDialog extends StatelessWidget {
           ],
           const TextSpan(
             text:
-                ' в связи с тем, что услуги доставки частично были оказаны. Оставшиеся ',
+                ' в связи с тем, что услуги доставки частично были оказаны. '
+                'Оставшиеся ',
           ),
           TextSpan(text: info.formatMoney(info.refund), style: refundStyle),
           const TextSpan(text: ' вернутся в течение '),

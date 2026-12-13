@@ -32,7 +32,7 @@ class CityHintAnimation {
       );
       // Флаг ставим после успешного показа
       await prefs.setBool(_prefsKey, true);
-    } catch (_) {
+    } on Exception catch (_) {
       // При ошибке — флаг не ставим
     }
   }

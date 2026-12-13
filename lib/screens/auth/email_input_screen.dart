@@ -69,7 +69,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
           builder: (_) => OtpScreen(userId: widget.userId, email: email),
         ),
       );
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'continue failed', e, st);
       if (mounted) setState(() => _error = 'Ошибка соединения');
     } finally {

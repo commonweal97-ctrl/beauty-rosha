@@ -12,6 +12,7 @@ export 'common/skeleton_box.dart'; // транзитивный экспорт д
 /// Универсальный загрузчик изображений со скелетоном и фолбэком.
 
 class ImageLoader extends StatefulWidget {
+  /// Создаёт [ImageLoader].
   const ImageLoader({
     super.key,
     this.imageUrl,
@@ -96,7 +97,7 @@ class _ImageLoaderState extends State<ImageLoader> {
       if (mounted) {
         setState(() => _cachedUrl = url);
       }
-    } catch (e) {
+    } on Exception catch (_) {
       if (mounted) setState(() => _hasError = true);
     }
   }

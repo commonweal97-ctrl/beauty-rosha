@@ -20,14 +20,14 @@ class CameraService {
         if (result.stdout.toString().trim() == 'x86_64') {
           return false;
         }
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     // Для реальных устройств и Android — камера доступна
     return true;
   }
 
-  /// Снимок или выбор из галереи (`source`). Возвращает [FileWithMeta] или null.
+  /// Снимок/галерея (`source`). Возвращает [FileWithMeta] или null.
   Future<FileWithMeta?> pickImage(
     ImageSource source, {
     int imageQuality = 80,
@@ -43,6 +43,8 @@ class CameraService {
       if (xFile == null) return null;
 
       final file = File(xFile.path);
+      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
+      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
       if (!await file.exists()) {
         throw const CameraException(
           code: CameraErrorCode.fileNotFound,
@@ -57,7 +59,7 @@ class CameraService {
         name: xFile.name,
         sizeInBytes: sizeInBytes,
       );
-    } catch (e) {
+    } on Exception catch (e) {
       throw CameraException(
         code: CameraErrorCode.unknown,
         message: 'Не удалось получить изображение',

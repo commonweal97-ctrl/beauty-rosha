@@ -8,7 +8,7 @@ class AnalyticsService {
   static FirebaseAnalytics? get _analytics {
     try {
       return FirebaseAnalytics.instance;
-    } catch (_) {
+    } on Exception catch (_) {
       // Firebase ещё не готов — просто скипаем аналитику
       return null;
     }

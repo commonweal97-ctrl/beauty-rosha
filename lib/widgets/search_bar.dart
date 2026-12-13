@@ -13,7 +13,9 @@ import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Строка поиска с cancel-кнопкой (каталог, home).
 class AppSearchBar extends StatefulWidget {
+  /// Создаёт [AppSearchBar].
   const AppSearchBar({
     super.key,
     this.showCancel = false,

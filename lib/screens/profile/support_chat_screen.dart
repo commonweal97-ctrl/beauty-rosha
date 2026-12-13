@@ -268,7 +268,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       if (sentId > 0) {
         _lastMessageId = sentId.toString();
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'sendMessage unexpected error', e, st);
       _markMessageFailed(text);
     }
@@ -353,7 +353,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
           );
         }
       });
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'retrySend unexpected error', e, st);
       _markMessageFailed(text);
     }
@@ -520,7 +520,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       await _loadMessages();
     } on CameraException catch (e) {
       if (mounted) _showError(e);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'handleImagePick failed', e, st);
       if (mounted) {
         _showError(
@@ -561,7 +561,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       final date = DateTime.parse(dateStr.replaceFirst(' ', 'T'));
       return '${date.hour.toString().padLeft(2, '0')}:'
           '${date.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
+    } on Exception catch (_) {
       return '';
     }
   }
@@ -571,7 +571,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       final d1 = DateTime.parse(date1.replaceFirst(' ', 'T'));
       final d2 = DateTime.parse(date2.replaceFirst(' ', 'T'));
       return d1.day != d2.day || d1.month != d2.month || d1.year != d2.year;
-    } catch (_) {
+    } on Exception catch (_) {
       return false;
     }
   }
@@ -928,7 +928,7 @@ class _DateDivider extends StatelessWidget {
         label = '${d.day} ${months[d.month - 1]}';
         if (d.year != now.year) label += ' ${d.year}';
       }
-    } catch (_) {
+    } on Exception catch (_) {
       return const SizedBox.shrink();
     }
 
@@ -1268,6 +1268,7 @@ class _HeadsetIconPainter extends CustomPainter {
     final scaleY = size.height / 24;
     canvas.scale(scaleX, scaleY);
 
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawPath(
       Path()
         ..moveTo(3, 18)

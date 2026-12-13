@@ -36,7 +36,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
     // 🔥 Предзагрузка баннеров (чтобы не мигало при возврате).
     // Для 1 баннера не нужна: единственный слайд не «возвращается»,
-    // а precacheImage держит pending image stream (лишняя работа + мешает тестам).
+    // precacheImage держит pending stream (лишняя работа + мешает тестам).
     if (widget.banners.length > 1) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;

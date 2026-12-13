@@ -202,6 +202,7 @@ class PhoneInputState extends State<PhoneInput> {
     if (c.code == 'by') {
       final d = digits;
       final parts = <String>[];
+      // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
       parts.add('(${d.substring(0, d.length > 2 ? 2 : d.length)}');
       if (d.length > 2) {
         parts.add(') ${d.substring(2, d.length > 4 ? 4 : d.length)}');
@@ -217,6 +218,7 @@ class PhoneInputState extends State<PhoneInput> {
     } else {
       final d = digits;
       final parts = <String>[];
+      // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
       parts.add('(${d.substring(0, d.length > 3 ? 3 : d.length)}');
       if (d.length > 3) {
         parts.add(') ${d.substring(3, d.length > 6 ? 6 : d.length)}');

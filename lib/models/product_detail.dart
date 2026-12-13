@@ -68,7 +68,7 @@ class ProductDetail {
         if (decoded is List) {
           gallery = List<String>.from(decoded.map((g) => g.toString()));
         }
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     Map<String, dynamic>? attributes;
@@ -81,7 +81,7 @@ class ProductDetail {
         if (decoded is Map) {
           attributes = Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     var crossSells = <ProductCrossSell>[];
@@ -675,7 +675,7 @@ class ProductReview {
         if (decoded is List) {
           photos = List<String>.from(decoded.map((ph) => ph.toString()));
         }
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     return ProductReview(

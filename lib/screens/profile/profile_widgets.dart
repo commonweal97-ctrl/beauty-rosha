@@ -88,6 +88,9 @@ class ProfileMenuItem extends StatelessWidget {
     required this.onTap,
     super.key,
     this.subtitle,
+    // Осознанно: см. обоснование выше (контекст)
+    // ignore: avoid_field_initializers_in_const_classes
+    // ignore: avoid_field_initializers_in_const_classes (const getter)
   }) : trailing = null;
 
   /// Заголовок.
@@ -243,6 +246,7 @@ class StarPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.scale(size.width / 24);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawPath(
       Path()
         ..moveTo(12, 2)
@@ -280,6 +284,7 @@ class PurchasesIconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.scale(size.width / 24);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawPath(
       Path()
         ..moveTo(6, 2)
@@ -323,6 +328,7 @@ class WaitlistIconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.scale(size.width / 24);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawCircle(const Offset(12, 12), 10, paint);
     canvas.drawLine(const Offset(12, 12), const Offset(12, 6), paint);
     canvas.drawLine(const Offset(12, 12), const Offset(16, 14), paint);

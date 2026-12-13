@@ -416,7 +416,10 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                       ),
                                       const SizedBox(height: 8),
                                       Text(
-                                        'Добавляйте товары, которых нет в наличии,\nчтобы узнать об их поступлении первыми',
+                                        'Добавляйте товары, которых нет '
+                                        'в наличии,\n'
+                                        'чтобы узнать об их поступлении '
+                                        'первыми',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 13,

@@ -4,15 +4,23 @@ import 'dart:async';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Таймер обратного отсчёта до конца акции.
 class SaleCountdownTimer extends StatefulWidget {
+  /// Создаёт [SaleCountdownTimer].
   const SaleCountdownTimer({
     required this.saleEndDate,
     super.key,
     this.saleStartDate,
     this.compact = false,
   });
+
+  /// Дата окончания акции.
   final DateTime saleEndDate;
+
+  /// Дата начала (для проверки «акция ещё не началась»).
   final DateTime? saleStartDate;
+
+  /// Компактный вид (маленький шрифт).
   final bool compact;
 
   @override
@@ -230,8 +238,13 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
     final seconds = d.inSeconds % 60;
 
     if (days > 0) {
-      return '$days дн ${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+      return '$days дн '
+          '${hours.toString().padLeft(2, '0')}:'
+          '${minutes.toString().padLeft(2, '0')}:'
+          '${seconds.toString().padLeft(2, '0')}';
     }
-    return '${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+    return '${hours.toString().padLeft(2, '0')}:'
+        '${minutes.toString().padLeft(2, '0')}:'
+        '${seconds.toString().padLeft(2, '0')}';
   }
 }

@@ -17,9 +17,11 @@ class FeatureFlagService {
   static const Duration _ttl = Duration(seconds: 60);
 
   /// Подменяет HTTP-клиент (тесты).
+  // ignore: use_setters_to_change_properties (семантика API)
   static void setClient(http.Client? c) => _client = c;
 
   /// Меняет базовый URL.
+  // ignore: use_setters_to_change_properties (семантика API)
   static void setBaseUrl(String url) => _baseUrl = url;
 
   /// Сбрасывает кэш флагов (тесты).
@@ -59,7 +61,7 @@ class FeatureFlagService {
       for (final e in parsed.entries) {
         await prefs.setBool('ff:${e.key}', e.value);
       }
-    } catch (_) {
+    } on Exception catch (_) {
       // fire-and-forget
     }
   }

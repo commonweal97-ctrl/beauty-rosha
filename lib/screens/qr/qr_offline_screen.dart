@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// QR-код Б-карты (офлайн, кэш).
 class QrOfflineScreen extends StatefulWidget {
+  /// Создаёт [QrOfflineScreen].
   const QrOfflineScreen({super.key});
 
   @override
@@ -41,7 +43,7 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
           _qrData = null;
         });
       }
-    } catch (_) {
+    } on Exception catch (_) {
       if (mounted) {
         setState(() {
           _hasCard = false;
@@ -148,7 +150,8 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Не удалось загрузить страницу, попробуйте обновить её.',
+                        'Не удалось загрузить страницу, '
+                        'попробуйте обновить её.',
                         style: TextStyle(
                           color: Colors.white70,
                           fontSize: _hasCard ? 13 : 17,
@@ -180,7 +183,8 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 30),
                   child: Text(
-                    'Б•Карта доступна для начисления и списания. Проверьте подключение и обновите страницу.',
+                    'Б•Карта доступна для начисления и списания. '
+                    'Проверьте подключение и обновите страницу.',
                     style: TextStyle(
                       color: Colors.white70,
                       fontSize: 15,

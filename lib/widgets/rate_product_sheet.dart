@@ -15,15 +15,22 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// Bottom-sheet оценки товара (звёзды + отзыв).
 class RateProductSheet extends StatefulWidget {
+  /// Создаёт [RateProductSheet].
   const RateProductSheet({
     required this.item,
     required this.onRated,
     super.key,
   });
+
+  /// Данные покупки (product_id, name, image...).
   final Map<String, dynamic> item;
+
+  /// Колбэк после успешной оценки.
   final VoidCallback onRated;
 
+  /// Показывает sheet; возвращает true, если оценено.
   static Future<bool?> show(
     BuildContext context,
     Map<String, dynamic> item,
@@ -247,7 +254,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
           backgroundColor: context.colors.brand,
         ),
       );
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'submit unexpected error', e, st);
       if (mounted) {
         showAppleSnackBar(context, 'Ошибка соединения', type: SnackType.error);
@@ -255,6 +262,12 @@ class _RateProductSheetState extends State<RateProductSheet> {
     } finally {
       if (mounted) setState(() => _isSending = false);
     }
+  }
+
+  String _receivedText(dynamic dateRaw) {
+    final date = (dateRaw ?? '').toString();
+    if (date.length >= 10) return 'Получен: ${date.substring(0, 10)}';
+    return 'Получен: Офлайн-покупка';
   }
 
   @override
@@ -337,7 +350,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                         Text(
                           _isEdit
                               ? 'Редактирование отзыва'
-                              : 'Получен: ${(item['order_date'] ?? '').toString().length >= 10 ? item['order_date'].toString().substring(0, 10) : 'Офлайн-покупка'}',
+                              : _receivedText(item['order_date']),
                           style: TextStyle(
                             fontSize: 13,
                             color: context.colors.textMuted,

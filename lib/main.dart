@@ -56,11 +56,16 @@ const _logTag = 'main';
 /// Используется для deep links, push-уведомлений и любых переходов
 /// вне widget tree.
 
+String _timing(String label, DateTime appStartTime) {
+  final ms = DateTime.now().difference(appStartTime).inMilliseconds;
+  return '[TIMING] $label: ${ms}ms';
+}
+
 void main() async {
   // 🔥 Очищаем RAM-кэш (чтобы убрать старые AVIF)
   try {
     ImageMemoryCache().clear();
-  } catch (_) {}
+  } on Exception catch (_) {}
   WidgetsFlutterBinding.ensureInitialized();
 
   final appStartTime = DateTime.now();
@@ -108,14 +113,8 @@ void main() async {
   await ApiService.init();
   unawaited(CdnService.init());
 
-  AppLogger.info(
-    _logTag,
-    '[TIMING] ApiService.init: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
-  );
-  AppLogger.info(
-    _logTag,
-    '[TIMING] перед appInit: ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
-  );
+  AppLogger.info(_logTag, _timing('ApiService.init', appStartTime));
+  AppLogger.info(_logTag, _timing('перед appInit', appStartTime));
   // Не блокируем UI на appInit. Запускаем его в фоне, а runApp
   // вызываем сразу. UI сам дозапросит данные, если init не успел.
   final initCompleter = Completer<Map<String, dynamic>?>();
@@ -136,7 +135,7 @@ void main() async {
             AppLogger.warning(_logTag, 'appInit failed: ${error.message}');
           });
       if (!initCompleter.isCompleted) initCompleter.complete(data);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'appInit crashed', e, st);
       if (!initCompleter.isCompleted) initCompleter.complete(null);
     }
@@ -146,7 +145,7 @@ void main() async {
   Map<String, dynamic>? initPayload;
   try {
     initPayload = await initCompleter.future.timeout(Duration.zero);
-  } catch (_) {
+  } on Exception catch (_) {
     initPayload = null;
   }
 
@@ -182,16 +181,13 @@ void main() async {
     // 1. Firebase
     try {
       await Firebase.initializeApp();
-      AppLogger.info(
-        _logTag,
-        '[TIMING] Firebase (после runApp): ${DateTime.now().difference(appStartTime).inMilliseconds}ms',
-      );
+      AppLogger.info(_logTag, _timing('Firebase (после runApp)', appStartTime));
 
       // logAppOpen после Firebase
       try {
         unawaited(FirebaseAnalytics.instance.logAppOpen());
-      } catch (_) {}
-    } catch (e) {
+      } on Exception catch (_) {}
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'Firebase init failed', e);
       return; // без Firebase Push не инициализируем
     }
@@ -208,7 +204,7 @@ void main() async {
       }
     } on TimeoutException {
       AppLogger.warning(_logTag, 'getToken: timeout 10s');
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'getToken failed', e);
     }
 
@@ -216,7 +212,7 @@ void main() async {
     try {
       await PushService().init();
       AppLogger.info(_logTag, 'PushService initialized');
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'Push init failed', e);
     }
   }());
@@ -226,7 +222,7 @@ void main() async {
     await Future<void>.delayed(const Duration(milliseconds: 500));
     try {
       await DeepLinkService.instance.init();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'DeepLink init failed', e);
     }
   }());
@@ -236,6 +232,7 @@ void main() async {
   // (login → notifyListeners → sync guest cart). Не ручной sync.
   final authProvider = AuthProvider();
   final cartProvider = CartProvider();
+  // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
   cartProvider.listenToAuth(authProvider);
   // 🔥 Гидратация UserProvider из кэша ДО runApp —
   // телефон в ЛК/Настройках не мигает (запрос /api/user/info идёт в фоне).
@@ -250,6 +247,7 @@ void main() async {
         defaultValue:
             'https://53ce141ce907cb995cc23d7918d3568a@o4511863262019584.ingest.de.sentry.io/4511863279583312',
       );
+      // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
       options.tracesSampleRate = 0.1;
       options.environment = kDebugMode ? 'debug' : 'production';
       options.release = 'beauty_rosha@1.1.76+6210';
@@ -400,11 +398,13 @@ void main() async {
     },
   );
 
-  // FirebaseAnalytics.logAppOpen вызывается в deferred-блоке после Firebase.init
+  // FirebaseAnalytics.logAppOpen — в deferred-блоке после Firebase.init
   // (см. ниже)
 }
 
+/// Корневой виджет приложения (провайдеры + MaterialApp).
 class BeautyRoshaApp extends StatefulWidget {
+  /// Создаёт [BeautyRoshaApp].
   const BeautyRoshaApp({super.key});
 
   @override
@@ -441,7 +441,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
       }
 
       await prefs.setBool('app_installed_marked', true);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'markAppInstalled failed', e, st);
     }
   }

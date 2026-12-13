@@ -131,8 +131,8 @@ class PromotionService {
     final allUnits = <Map<String, dynamic>>[];
     for (final item in group) {
       final qty = item['quantity'] as int;
-      final price = (item['price'] ?? 0).toDouble();
-      final effectivePrice = (item['effective_price'] ?? price).toDouble();
+      final price = asNum(item['price']) ?? 0;
+      final effectivePrice = asNum(item['effective_price']) ?? price.toDouble();
       for (var i = 0; i < qty; i++) {
         allUnits.add({
           'product_id': item['product_id'],

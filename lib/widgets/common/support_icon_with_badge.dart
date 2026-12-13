@@ -10,7 +10,7 @@ import 'package:provider/provider.dart';
 
 /// Единая иконка поддержки с бейджем непрочитанных.
 ///
-/// Используется во всех местах, где раньше был "голый" `Icon(Icons.support_agent)`.
+/// Везде, где раньше был "голый" Icon(Icons.support_agent).
 /// Бейдж показывает количество непрочитанных сообщений поддержки
 /// (см. [SupportBadgeProvider]).
 class SupportIconWithBadge extends StatelessWidget {

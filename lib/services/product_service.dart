@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Товары (детали, cross-sells, upsells, просмотры).
 class ProductService {
   static const _logTag = 'ProductService';
 
@@ -37,7 +38,7 @@ class ProductService {
         'getDetail("$slug"): delivery=${map['delivery']}',
       );
       return ProductDetail.fromJson(map);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'getDetail("$slug") parse failed', e, st);
       return null;
     }

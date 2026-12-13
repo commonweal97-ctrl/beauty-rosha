@@ -6,8 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Экран «Требуется обновление приложения».
 class UpdateRequiredScreen extends StatefulWidget {
+  /// Создаёт [UpdateRequiredScreen].
   const UpdateRequiredScreen({super.key, this.onDismiss});
+
+  /// Колбэк закрытия (если разрешено).
   final VoidCallback? onDismiss;
 
   @override
@@ -82,7 +86,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
                   installer.toLowerCase().contains('ru.store'));
         });
       }
-    } catch (_) {
+    } on Exception catch (_) {
       if (mounted) setState(() => _isRuStore = false);
     }
   }

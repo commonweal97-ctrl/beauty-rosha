@@ -49,10 +49,11 @@ class FlutterErrorService {
 
       if (kDebugMode) {
         debugPrint(
-          '[$_logTag] sent ${response.statusCode}: ${message.substring(0, message.length > 80 ? 80 : message.length)}',
+          '[$_logTag] sent ${response.statusCode}: '
+          '${message.substring(0, message.length > 80 ? 80 : message.length)}',
         );
       }
-    } catch (e) {
+    } on Exception catch (e) {
       // Тихо: лог-канал не должен ронять приложение.
       if (kDebugMode) debugPrint('[$_logTag] send failed: $e');
     }

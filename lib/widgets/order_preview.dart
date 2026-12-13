@@ -41,7 +41,7 @@ class OrderPreviewState extends State<OrderPreview> {
   void dispose() {
     try {
       context.read<OrderRefreshProvider>().removeListener(_onOrderChanged);
-    } catch (_) {}
+    } on Exception catch (_) {}
     super.dispose();
   }
 
@@ -178,7 +178,7 @@ class OrderPreviewState extends State<OrderPreview> {
       final d = order['delivery_data'];
       if (d is String) return jsonDecode(d) as Map<String, dynamic>;
       if (d is Map) return Map<String, dynamic>.from(d);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'parseDeliveryData failed', e);
     }
     return {};
@@ -272,7 +272,7 @@ class OrderPreviewState extends State<OrderPreview> {
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }
@@ -283,7 +283,7 @@ class OrderPreviewState extends State<OrderPreview> {
       final date = DateTime.parse(dateStr);
       return '${date.hour.toString().padLeft(2, '0')}:'
           '${date.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
+    } on Exception catch (_) {
       return '';
     }
   }

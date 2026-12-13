@@ -130,14 +130,14 @@ class AppReviewService {
         return true;
       }
       return false;
-    } catch (_) {
+    } on Exception catch (_) {
       return false;
     }
   }
 
   /// Открыть форму обратной связи (если «Не нравится»).
   static Future<void> openFeedback() async {
-    // TODO: заменить на реальный URL формы / почты
+    // TODO(user): : заменить на реальный URL формы / почты
     final url = Uri.parse(
       'mailto:support@бьютироща.рф?subject=Отзыв%20о%20приложении',
     );
@@ -155,7 +155,7 @@ class AppReviewService {
       if (installer == null || installer.isEmpty) return false;
       return installer.toLowerCase().contains('rustore') ||
           installer.toLowerCase().contains('ru.store');
-    } catch (_) {
+    } on Exception catch (_) {
       return false;
     }
   }

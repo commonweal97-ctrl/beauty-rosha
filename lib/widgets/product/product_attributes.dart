@@ -2,15 +2,23 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Характеристики товара (ключ-значение).
 class ProductAttributes extends StatelessWidget {
+  /// Создаёт [ProductAttributes].
   const ProductAttributes({
     required this.attributes,
     super.key,
     this.sku,
     this.onShowAll,
   });
+
+  /// Характеристики (из API).
   final Map<String, dynamic> attributes;
+
+  /// SKU товара.
   final String? sku;
+
+  /// Тап «Показать все» (если характеристик много).
   final VoidCallback? onShowAll;
 
   // Маппинг ключей атрибутов на русские названия

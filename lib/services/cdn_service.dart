@@ -1,12 +1,13 @@
 // lib/services/cdn_service.dart
 import 'dart:async';
 import 'dart:convert';
-
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Выбор CDN/main по скорости, построение URL картинок/видео.
 class CdnService {
   static const _logTag = 'CdnService';
 
@@ -14,7 +15,10 @@ class CdnService {
   // КОНСТАНТЫ
   // ========================================================================
 
+  /// Основной URL API (origin).
   static const String mainBaseUrl = ApiConfig.baseUrl;
+
+  /// URL CDN.
   static const String cdnBaseUrl = ApiConfig.cdnUrl;
 
   /// Тестовый файл для замера скорости.
@@ -60,7 +64,7 @@ class CdnService {
       if (!_initCompleter!.isCompleted) {
         _initCompleter!.complete();
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'init failed', e);
       _nearestBaseUrl = mainBaseUrl;
       if (!_initCompleter!.isCompleted) {
@@ -97,7 +101,7 @@ class CdnService {
       // 4. Финальный fallback
       _nearestBaseUrl = mainBaseUrl;
       await _saveToCache(mainBaseUrl);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'doInit failed', e);
       _nearestBaseUrl = mainBaseUrl;
     }
@@ -123,7 +127,7 @@ class CdnService {
 
       if (cdnTime * _cdnAdvantageFactor < mainTime) return cdnBaseUrl;
       return mainBaseUrl;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'measureBothServers failed', e);
       return null;
     }
@@ -146,7 +150,7 @@ class CdnService {
       if (response.statusCode >= 400) return 99999;
 
       return stopwatch.elapsedMilliseconds;
-    } catch (e) {
+    } on Exception catch (_) {
       stopwatch.stop();
       return 99999;
     }
@@ -165,7 +169,8 @@ class CdnService {
 
       if (response.statusCode != 200) return null;
 
-      final data = jsonDecode(response.body);
+      final data =
+          asMap(jsonDecode(response.body)) ?? const <String, dynamic>{};
       if (data['success'] != true) return null;
       final d = data['data'];
       if (d is! Map) return null;
@@ -176,7 +181,7 @@ class CdnService {
 
       final isNearMain = _nearMainRegions.any(searchString.contains);
       return isNearMain ? mainBaseUrl : cdnBaseUrl;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'detectByIp failed', e);
       return null;
     }
@@ -234,7 +239,7 @@ class CdnService {
       if (cached != mainBaseUrl && cached != cdnBaseUrl) return null;
 
       return cached;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed', e);
       return null;
     }
@@ -248,7 +253,7 @@ class CdnService {
         'cdn_base_url_ts',
         DateTime.now().millisecondsSinceEpoch,
       );
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'saveToCache failed', e);
     }
   }
@@ -263,7 +268,7 @@ class CdnService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('cdn_base_url');
       await prefs.remove('cdn_base_url_ts');
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'refreshNearest/clearCache failed', e);
     }
 
@@ -276,9 +281,13 @@ class CdnService {
 
   static String get _baseUrl => _nearestBaseUrl ?? mainBaseUrl;
 
+  /// Текущий базовый URL (main или CDN).
   static String get currentBaseUrl => _baseUrl;
+
+  /// Используется ли CDN сейчас.
   static bool get isUsingCdn => _baseUrl == cdnBaseUrl;
 
+  /// URL картинки через CDN (или main, если CDN недоступен).
   static String imageUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) return url;
@@ -286,6 +295,7 @@ class CdnService {
     return '$_baseUrl/$url';
   }
 
+  /// URL картинки через main (fallback, если CDN не сработал).
   static String imageUrlFallback(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) {
@@ -295,6 +305,7 @@ class CdnService {
     return '$mainBaseUrl/$url';
   }
 
+  /// URL видео через CDN.
   static String videoUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) {

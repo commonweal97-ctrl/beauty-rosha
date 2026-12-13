@@ -3,10 +3,12 @@ import 'package:beauty_rosha/widgets/cat_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Подсказка-маскот при активации Б-карты (bottom-sheet).
 class CatBCardHint {
   static const _prefsKey = 'cat_bcard_hint_seen';
   static bool _isShowing = false;
 
+  /// Показывает подсказку (один раз, флаг в prefs).
   static Future<void> maybeShow(BuildContext context) async {
     if (!context.mounted) return;
     if (_isShowing) return;
@@ -27,12 +29,13 @@ class CatBCardHint {
         pageBuilder: (ctx, _, _) => const _CatBCardHintOverlay(),
       );
       await prefs.setBool(_prefsKey, true);
-    } catch (_) {
+    } on Exception catch (_) {
     } finally {
       _isShowing = false;
     }
   }
 
+  /// Сбрасывает флаг показа (для тестов / повторного показа).
   static Future<void> reset() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefsKey);
@@ -148,7 +151,8 @@ class _CatBCardHintOverlayState extends State<_CatBCardHintOverlay>
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Все цены в нашем магазине для вас теперь по уникальной цене.',
+                            'Все цены в нашем магазине для вас '
+                            'теперь по уникальной цене.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
@@ -210,6 +214,7 @@ class _BubbleWithTailPainter extends CustomPainter {
     final combined = Path.combine(PathOperation.union, path, tailPath);
 
     canvas.save();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.translate(0, 4);
     canvas.drawPath(
       combined,

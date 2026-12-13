@@ -78,7 +78,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
       if (!mounted) return;
       _hasBiometric = deviceHasBiometric && biometricEnabled;
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadData failed', e, st);
     }
 
@@ -99,7 +99,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setBool('biometric_enabled', true);
         }
-      } catch (e) {
+      } on Exception catch (e) {
         AppLogger.warning(_logTag, 'biometric authenticate failed', e);
         if (mounted) setState(() => _hasBiometric = false);
       } finally {

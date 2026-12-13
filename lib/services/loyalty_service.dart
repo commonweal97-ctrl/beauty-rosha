@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Программа лояльности (Б-карта, активация, статус).
 class LoyaltyService {
   static const _logTag = 'LoyaltyService';
 

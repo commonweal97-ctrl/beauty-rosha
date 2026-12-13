@@ -9,7 +9,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+/// SliverGrid-делегат с фиксированной высотой контента (карточки товаров).
 class AdaptiveProductGridDelegate extends SliverGridDelegate {
+  /// Создаёт [AdaptiveProductGridDelegate].
   const AdaptiveProductGridDelegate({
     this.crossAxisCount = 2,
     this.crossAxisSpacing = 1,
@@ -17,12 +19,23 @@ class AdaptiveProductGridDelegate extends SliverGridDelegate {
     this.contentHeight = 90,
     this.imageAspect = 1.35,
   });
+
+  /// Колонок (2 по умолчанию).
   final int crossAxisCount;
+
+  /// Отступ между колонками.
   final double crossAxisSpacing;
+
+  /// Отступ между рядами.
   final double mainAxisSpacing;
+
+  /// Высота контента под картинкой (~90px).
   final double contentHeight;
+
+  /// Aspect ratio картинки (1.35 = 1350/1000).
   final double imageAspect;
 
+  /// Вычисляет layout по constraints (высота = imageAspect*width + content).
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final totalCrossSpacing = crossAxisSpacing * (crossAxisCount - 1);
@@ -41,6 +54,7 @@ class AdaptiveProductGridDelegate extends SliverGridDelegate {
     );
   }
 
+  /// Пересчитывать, если изменился любой параметр.
   @override
   bool shouldRelayout(AdaptiveProductGridDelegate oldDelegate) {
     return oldDelegate.crossAxisCount != crossAxisCount ||

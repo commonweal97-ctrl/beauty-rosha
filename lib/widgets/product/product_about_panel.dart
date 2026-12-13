@@ -3,8 +3,12 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
 
+/// Панель «О товаре» (описание, характеристики).
 class ProductAboutPanel extends StatelessWidget {
+  /// Создаёт [ProductAboutPanel].
   const ProductAboutPanel({required this.product, super.key});
+
+  /// Товар (детали).
   final ProductDetail product;
 
   static const _labels = {

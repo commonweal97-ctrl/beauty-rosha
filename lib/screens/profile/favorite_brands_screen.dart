@@ -234,7 +234,8 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                                             ),
                                             const SizedBox(height: 4),
                                             Text(
-                                              'Добавляйте бренды в избранное через поиск',
+                                              'Добавляйте бренды в избранное '
+                                              'через поиск',
                                               style: TextStyle(
                                                 fontSize: 13,
                                                 color:

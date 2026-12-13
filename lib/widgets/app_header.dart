@@ -30,7 +30,7 @@ class AppHeader extends StatefulWidget {
   /// Смещение скролла (для sticky).
   final double scrollOffset;
 
-  /// Внешний ключ на блок города — если нужен для spotlight (CityHintAnimation).
+  /// Внешний ключ на блок города (для spotlight CityHintAnimation).
   /// Если null — используется локальный (внутренний) ключ.
   final GlobalKey? cityKey;
 
@@ -40,11 +40,11 @@ class AppHeader extends StatefulWidget {
   /// Rect блока города на экране (для spotlight) —
   /// берётся из текущего AppHeader (через GlobalKey, переданный снаружи).
   static Rect? get cityRect {
-    final ctx = _currentCityKey?.currentContext;
+    late final ctx = _currentCityKey?.currentContext;
     if (ctx == null) return null;
-    final box = ctx.findRenderObject();
+    late final box = ctx.findRenderObject();
     if (box is! RenderBox) return null;
-    final topLeft = box.localToGlobal(Offset.zero);
+    late final topLeft = box.localToGlobal(Offset.zero);
     return topLeft & box.size;
   }
 
@@ -53,16 +53,16 @@ class AppHeader extends StatefulWidget {
 }
 
 class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
-  final GlobalKey _localCityKey = GlobalKey();
+  late final GlobalKey _localCityKey = GlobalKey();
   GlobalKey get _cityKey => widget.cityKey ?? _localCityKey;
 
   bool _isInitialized = false;
   bool? _lastAuthState;
 
   // Анимация бонусов
-  AnimationController? _bonusAnimController;
-  Animation<double>? _bonusAnimation;
-  int _displayBonus = 0;
+  late AnimationController _bonusAnimController;
+  late Animation<double> _bonusAnimation;
+  late int _displayBonus;
   bool _bonusAnimationStarted = false;
 
   @override
@@ -75,10 +75,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 1200),
     );
     _bonusAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _bonusAnimController!,
-        curve: Curves.easeOutCubic,
-      ),
+      CurvedAnimation(parent: _bonusAnimController, curve: Curves.easeOutCubic),
     );
 
     _loadUnreadCount();
@@ -123,12 +120,12 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
 
       final targetBalance = context.read<BonusProvider>().balance;
 
-      _bonusAnimController!.forward(from: 0);
+      _bonusAnimController.forward(from: 0);
 
-      _bonusAnimation!.addListener(() {
+      _bonusAnimation.addListener(() {
         if (mounted) {
           setState(() {
-            _displayBonus = (targetBalance * _bonusAnimation!.value).round();
+            _displayBonus = (targetBalance * _bonusAnimation.value).round();
           });
         }
       });
@@ -225,7 +222,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _bonusAnimController?.dispose();
+    _bonusAnimController.dispose();
     super.dispose();
   }
 

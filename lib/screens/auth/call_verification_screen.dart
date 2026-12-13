@@ -13,7 +13,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// Экран подтверждения телефона звонком (без OTP).
 class CallVerificationScreen extends StatefulWidget {
+  /// Создаёт [CallVerificationScreen].
   const CallVerificationScreen({
     required this.phone,
     required this.userId,
@@ -23,11 +25,23 @@ class CallVerificationScreen extends StatefulWidget {
     this.firstName = '',
     this.lastName = '',
   });
+
+  /// Номер телефона (для звонка).
   final String phone;
+
+  /// ID пользователя.
   final int userId;
+
+  /// Email (для регистрации).
   final String email;
+
+  /// true = регистрация (новый юзер), false = смена номера.
   final bool isRegistration;
+
+  /// Имя.
   final String firstName;
+
+  /// Фамилия.
   final String lastName;
 
   @override
@@ -123,7 +137,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
 
         await _performLogin();
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'checkVerification failed', e);
     } finally {
       _isChecking = false;
@@ -195,7 +209,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
       );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loginByCall failed', e, st);
       if (mounted) {
         setState(() {
@@ -265,7 +279,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
         token: token,
       );
       Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'registerByCall failed', e, st);
       if (mounted) {
         setState(() {
@@ -389,7 +403,8 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Звонок будет сброшен после первого гудка — вход осуществится автоматически',
+                      'Звонок будет сброшен после первого гудка — '
+                      'вход осуществится автоматически',
                       style: TextStyle(
                         fontSize: 13,
                         color: context.colors.textMuted,

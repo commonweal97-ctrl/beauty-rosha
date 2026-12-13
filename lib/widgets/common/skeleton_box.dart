@@ -4,22 +4,31 @@ import 'package:flutter/material.dart';
 /// Единый источник скеллетонов по всему проекту.
 ///
 /// Заменяет дубли: ShimmerBox (product_card.dart + image_loader.dart),
-/// ProductCardSkeleton, BannerSkeleton, QuickActionsSkeleton (product_card.dart).
+/// ProductCardSkeleton, BannerSkeleton, QuickActionsSkeleton
+/// (см. product_card.dart).
 ///
 /// Размеры ДОЛЖНЫ совпадать с реальными элементами — иначе скачок (CLS):
 /// - ProductCardSkeleton → AspectRatio(1000/1350) как ProductCard;
 /// - BannerSkeleton → height: 160 как BannerCarousel.
 
 /// Базовый shimmer-блок. Алиас ShimmerBox (обратная совместимость).
+/// Skeleton-заглушка (мерцающий прямоугольник).
 class SkeletonBox extends StatefulWidget {
+  /// Создаёт [SkeletonBox].
   const SkeletonBox({
     super.key,
     this.height,
     this.width,
     this.borderRadius = 8,
   });
+
+  /// Высота (null = по контенту).
   final double? height;
+
+  /// Ширина (null = по контенту).
   final double? width;
+
+  /// Радиус скругления.
   final double borderRadius;
   @override
   State<SkeletonBox> createState() => _SkeletonBoxState();
@@ -69,7 +78,9 @@ class _SkeletonBoxState extends State<SkeletonBox>
 
 /// Скеллетон карточки товара — ТОЧНО как ProductCard:
 /// AspectRatio(1000/1350) для изображения + текстовые плейсхолдеры.
+/// Skeleton карточки товара.
 class ProductCardSkeleton extends StatelessWidget {
+  /// Создаёт [ProductCardSkeleton].
   const ProductCardSkeleton({super.key});
   @override
   Widget build(BuildContext context) => Container(
@@ -94,8 +105,11 @@ class ProductCardSkeleton extends StatelessWidget {
   );
 }
 
-/// Скеллетон баннера — ТОЧНО height: 160, как BannerCarousel (banner_carousel.dart:193, 221).
+/// Скеллетон баннера — ТОЧНО height: 160, как BannerCarousel
+/// (banner_carousel.dart:193, 221).
+/// Skeleton баннера.
 class BannerSkeleton extends StatelessWidget {
+  /// Создаёт [BannerSkeleton].
   const BannerSkeleton({super.key});
   @override
   Widget build(BuildContext context) => Container(
@@ -104,8 +118,11 @@ class BannerSkeleton extends StatelessWidget {
   );
 }
 
-/// Скеллетон быстрых действий — 5 элементов по 60x60 (центральный), 28x28 + 40x10 (крайние).
+/// Скеллетон быстрых действий — 5 элементов по 60x60 (центральный),
+/// 28x28 + 40x10 (крайние).
+/// Skeleton быстрых действий.
 class QuickActionsSkeleton extends StatelessWidget {
+  /// Создаёт [QuickActionsSkeleton].
   const QuickActionsSkeleton({super.key});
   @override
   Widget build(BuildContext context) => Padding(

@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 
 /// Полноэкранный выбор цвета (как WB): поиск + сетка + футер.
 /// Цвета — с сервера (/api/filters/colors) по текущим фильтрам.
+/// Экран выбора цвета (фильтр каталога).
 class ColorFilterScreen extends StatefulWidget {
+  /// Создаёт [ColorFilterScreen].
   const ColorFilterScreen({
     super.key,
     this.selected,
@@ -15,11 +17,23 @@ class ColorFilterScreen extends StatefulWidget {
     this.priceTo,
     this.stock,
   });
+
+  /// Выбранный цвет (null = все).
   final String? selected;
+
+  /// Бренд (для фильтра цветов).
   final String? brand;
+
+  /// ID категории.
   final int? categoryId;
+
+  /// Цена от.
   final double? priceFrom;
+
+  /// Цена до.
   final double? priceTo;
+
+  /// Наличие.
   final String? stock;
 
   @override
@@ -49,7 +63,7 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
       var h = hex.replaceAll('#', '');
       if (h.length == 3) h = h.split('').map((c) => '$c$c').join();
       return Color(int.parse('FF$h', radix: 16));
-    } catch (_) {
+    } on Exception catch (_) {
       return Colors.grey;
     }
   }

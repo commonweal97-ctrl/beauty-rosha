@@ -12,6 +12,7 @@
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
+/// Логгер приложения (info/warning/error + тег).
 class AppLogger {
   AppLogger._();
 
@@ -42,7 +43,7 @@ class AppLogger {
     if (!_crashlyticsAvailable) return;
     try {
       fn();
-    } catch (_) {
+    } on Exception catch (_) {
       _crashlyticsAvailable = false;
     }
   }

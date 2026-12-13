@@ -12,6 +12,7 @@
 ///   "subunit_label": "4 копейки" }
 /// ```
 class BonusRate {
+  /// Создаёт [BonusRate] (все поля из API `bonus_rate`).
   const BonusRate({
     required this.amount,
     required this.currency,
@@ -22,6 +23,7 @@ class BonusRate {
     this.subunitLabel,
   });
 
+  /// Парсит [BonusRate] из JSON ответа API.
   factory BonusRate.fromJson(Map<String, dynamic> json) {
     return BonusRate(
       amount: (json['amount'] as num?)?.toDouble() ?? 0.0,
@@ -34,9 +36,16 @@ class BonusRate {
     );
   }
 
+  /// Сколько <валюты> в 1 бонусе (напр. 0.04 BYN, 1 RUB).
   final double amount;
+
+  /// Код валюты (RUB / BYN / KZT).
   final String currency;
+
+  /// Знаков после запятой для отображения.
   final int decimals;
+
+  /// Символ валюты (₽ / BYN / ₸).
   final String symbol;
 
   /// «0.04 BYN» / «6 ₸» / «1 ₽».
@@ -53,6 +62,7 @@ class BonusRate {
   String get displayLabel =>
       subunitLabel != null ? '1 бонус ≈ $subunitLabel' : label;
 
+  /// Сериализация в JSON (обратно [BonusRate.fromJson]).
   Map<String, dynamic> toJson() => {
     'amount': amount,
     'currency': currency,

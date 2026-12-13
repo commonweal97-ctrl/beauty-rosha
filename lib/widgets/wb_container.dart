@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 
 /// Белая карточка (как у WB) — для профиля
 class WBContainer extends StatelessWidget {
+  /// Создаёт [WBContainer].
   const WBContainer({required this.child, super.key, this.padding});
+
+  /// Дочерний виджет.
   final Widget child;
+
+  /// Внутренние отступы.
   final EdgeInsetsGeometry? padding;
 
   @override

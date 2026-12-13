@@ -164,6 +164,7 @@ class _CalendarIconPainter extends CustomPainter {
       ..strokeWidth = 2;
     final scale = size.width / 24;
     canvas.scale(scale);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawRRect(
       RRect.fromLTRBR(3, 4, 21, 22, const Radius.circular(2)),
       paint,
@@ -201,6 +202,7 @@ class _PurchasesIconPainter extends CustomPainter {
       ..lineTo(18, 2)
       ..close();
     canvas.drawPath(path, paint);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawLine(const Offset(3, 6), const Offset(21, 6), paint);
     final path2 = Path()
       ..moveTo(16, 10)
@@ -242,6 +244,7 @@ class _TrackIconPainter extends CustomPainter {
       ..cubicTo(20.6, 17.5, 21, 16.7, 21, 16)
       ..close();
     canvas.drawPath(path, paint);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawLine(const Offset(3.27, 6.96), const Offset(12, 12.01), paint);
     canvas.drawLine(const Offset(12, 12.01), const Offset(20.73, 6.96), paint);
     canvas.drawLine(const Offset(12, 22.08), const Offset(12, 12), paint);

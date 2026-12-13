@@ -12,6 +12,13 @@ int? asInt(Object? v) {
   return null;
 }
 
+/// `Object?` → `num?` (int/double/String-число, иначе null).
+num? asNum(Object? v) {
+  if (v is num) return v;
+  if (v is String) return num.tryParse(v);
+  return null;
+}
+
 /// `Object?` → `double?` (null, если не `num`).
 double? asDouble(Object? v) {
   if (v is double) return v;

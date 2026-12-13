@@ -80,7 +80,7 @@ class PushPermissionService {
   }
 
   /// Сохраняет флаг, что пользователь согласился на пуши.
-  static Future<void> setPermissionGranted(bool value) async {
+  static Future<void> setPermissionGranted({required bool value}) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_keyPermissionGranted, value);
   }
@@ -91,7 +91,7 @@ class PushPermissionService {
       final messaging = FirebaseMessaging.instance;
       final settings = await messaging.getNotificationSettings();
       return _mapAuthorizationStatus(settings.authorizationStatus);
-    } catch (e) {
+    } on Exception catch (_) {
       return PushPermissionStatus.unknown;
     }
   }
@@ -116,7 +116,7 @@ class PushPermissionService {
             settings.authorizationStatus == AuthorizationStatus.provisional;
 
         if (granted) {
-          await setPermissionGranted(true);
+          await setPermissionGranted(value: true);
         }
 
         return granted;
@@ -125,12 +125,12 @@ class PushPermissionService {
       if (currentStatus.authorizationStatus == AuthorizationStatus.authorized ||
           currentStatus.authorizationStatus ==
               AuthorizationStatus.provisional) {
-        await setPermissionGranted(true);
+        await setPermissionGranted(value: true);
         return true;
       }
 
       return false;
-    } catch (e) {
+    } on Exception catch (_) {
       return false;
     }
   }
@@ -153,7 +153,7 @@ class PushPermissionService {
       }
 
       return false;
-    } catch (e) {
+    } on Exception catch (_) {
       return false;
     }
   }
@@ -249,9 +249,18 @@ class PushPermissionService {
 
 /// Статус разрешений на push-уведомления.
 enum PushPermissionStatus {
+  /// Разрешение получено.
   authorized,
+
+  /// Отклонено пользователем.
   denied,
+
+  /// Ещё не спрашивали.
   notDetermined,
+
+  /// Временное разрешение (iOS).
   provisional,
+
+  /// Неизвестно (ошибка).
   unknown,
 }

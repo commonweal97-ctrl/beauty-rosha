@@ -48,7 +48,7 @@ class CardActivationAnimation {
       );
       // Флаг: запоминаем ДЛЯ ЭТОЙ карты (номер)
       await prefs.setString(_prefsKey, cardNumber);
-    } catch (_) {
+    } on Exception catch (_) {
       // При ошибке показа — флаг не ставим, попробуем при следующем входе
     }
   }

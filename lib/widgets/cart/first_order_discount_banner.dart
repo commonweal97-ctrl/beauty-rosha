@@ -9,8 +9,10 @@ import 'package:provider/provider.dart';
 /// Баннер скидки на первый заказ в приложении.
 ///
 /// Архитектура:
-/// - Слушает CartProvider через Consumer и автоматически обновляется при изменении корзины
-/// - Использует единый PriceFormatter (context.formatPrice) и CurrencyProvider для конвертации
+/// - Слушает CartProvider через Consumer и автоматически обновляется
+///   при изменении корзины.
+/// - Использует единый PriceFormatter (context.formatPrice)
+///   и CurrencyProvider для конвертации.
 class FirstOrderDiscountBanner extends StatelessWidget {
   /// Баннер скидки первого заказа (деньги).
   const FirstOrderDiscountBanner({super.key});
@@ -82,7 +84,8 @@ class FirstOrderDiscountBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Не упустите возможность - добавьте товары! Она действует лишь раз.',
+                        'Не упустите возможность - добавьте товары! '
+                        'Она действует лишь раз.',
                         style: TextStyle(
                           fontSize: 11,
                           color: context.colors.textSecondary,
@@ -161,7 +164,9 @@ class FirstOrderDiscountBanner extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Скидка равна 5% от суммы корзины и не может превышать $maxDiscountText. Скидка суммируется с другими акциями и предложениями.',
+                'Скидка равна 5% от суммы корзины и не может превышать '
+                '$maxDiscountText. Скидка суммируется с другими акциями '
+                'и предложениями.',
                 style: TextStyle(
                   fontSize: 14,
                   color: context.colors.textSecondary,

@@ -22,7 +22,7 @@ import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-// Транзитивный экспорт для 25 файлов, импортирующих product_card.dart ради скеллетонов
+// Транзитивный экспорт для 25 файлов (импорт ради скеллетонов).
 export 'common/skeleton_box.dart';
 
 /// Карточка товара (каталог, поиск, рекомендации).
@@ -85,7 +85,7 @@ class _ProductCardState extends State<ProductCard> {
   Future<void> _precacheWithRetry(String url, int attempts) async {
     try {
       await precacheImage(CachedNetworkImageProvider(url), context);
-    } catch (_) {
+    } on Exception catch (_) {
       if (attempts > 1) {
         Future<void>.delayed(
           const Duration(seconds: 1),
@@ -153,7 +153,7 @@ class _ProductCardState extends State<ProductCard> {
         retry: false,
         timeout: const Duration(seconds: 3),
       );
-    } catch (_) {
+    } on Exception catch (_) {
       // Не ломаем UX, если логирование упало
     }
   }
@@ -248,8 +248,8 @@ class _ProductCardState extends State<ProductCard> {
                                 ? images[imageIndex]
                                 : product.imageUrl;
 
-                            // Если это main_image (первая картинка) — берём готовый card-размер
-                            // из API (main_image_card). Иначе — обычный URL галереи.
+                            // Если main_image — берём готовый card-размер
+                            // из API (main_image_card). Иначе — обычный URL.
                             final isMain =
                                 imageIndex == 0 || url == product.mainImage;
                             final cdnUrl =
@@ -669,7 +669,9 @@ class _ProductCardState extends State<ProductCard> {
                               const SizedBox(width: 3),
                               Flexible(
                                 child: Text(
-                                  '${product.averageRating.toStringAsFixed(1)} • ${product.reviewCount} ${_pluralReviews(product.reviewCount)}',
+                                  '${product.averageRating.toStringAsFixed(1)}'
+                                  ' • ${product.reviewCount} '
+                                  '${_pluralReviews(product.reviewCount)}',
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: context.colors.textMuted,
@@ -760,7 +762,7 @@ class _ProductCardState extends State<ProductCard> {
       var c = hex.replaceFirst('#', '');
       if (c.length == 6) c = 'FF$c';
       return Color(int.parse(c, radix: 16));
-    } catch (_) {
+    } on Exception catch (_) {
       return context.colors.brand;
     }
   }
@@ -940,6 +942,7 @@ class _CartIconPainter extends CustomPainter {
     final scale = size.width / 24;
     canvas.scale(scale);
 
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawCircle(const Offset(8, 20.5), 2, paint);
     canvas.drawCircle(const Offset(19, 20.5), 2, paint);
 

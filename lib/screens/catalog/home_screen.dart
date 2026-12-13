@@ -11,7 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// Главный экран (баннеры, популярные, рекомендации).
 class HomeScreen extends StatefulWidget {
+  /// Создаёт [HomeScreen].
   const HomeScreen({super.key});
 
   @override

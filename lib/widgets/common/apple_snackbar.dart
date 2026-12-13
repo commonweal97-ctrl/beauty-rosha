@@ -3,16 +3,28 @@ import 'package:flutter/material.dart';
 
 /// Тип уведомления (Ozon/Apple-style).
 /// Определяет accent / icon / badge автоматически.
-enum SnackType { info, success, warn, error }
+enum SnackType {
+  /// Информационное сообщение.
+  info,
+
+  /// Успех.
+  success,
+
+  /// Предупреждение.
+  warn,
+
+  /// Ошибка.
+  error,
+}
 
 /// Apple-style верхний баннер: белая «пилюля», скруглённые углы,
 /// усиленная тень, чёрный жирный текст. Выезжает СВЕРХУ.
 ///
 /// Использование:
 ///   showAppleSnackBar(context, 'Оплата не завершена', type: SnackType.error);
-///   showAppleSnackBar(context, 'Добавлено в корзину', type: SnackType.success);
+///   showAppleSnackBar(context, 'Добавлено в корзину',
 ///   // Override (опционально):
-///   showAppleSnackBar(context, 'Своё', accent: Color(0xFFFF0000), icon: Icons.star);
+///   showAppleSnackBar(context, 'Своё', accent: Color(0xFFFF0000),
 void showAppleSnackBar(
   BuildContext context,
   String message, {
@@ -249,6 +261,7 @@ class _WarnBadge extends StatelessWidget {
   }
 }
 
+/// Показывает Apple-style диалог; true = подтверждено.
 Future<bool?> showAppleDialog(
   BuildContext context, {
   required String title,

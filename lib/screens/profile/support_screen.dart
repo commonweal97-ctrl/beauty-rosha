@@ -85,7 +85,7 @@ class _SupportScreenState extends State<SupportScreen> {
   void _openTicket(SupportTicket ticket) {
     try {
       context.read<MenuProvider>().close();
-    } catch (_) {
+    } on Exception catch (_) {
       // Меню может быть не подключено — не критично.
     }
 
@@ -373,7 +373,7 @@ class _SupportScreenState extends State<SupportScreen> {
                                     createdAt: DateTime.now().toIso8601String(),
                                   );
                                   _openTicket(ticket);
-                                } catch (e, st) {
+                                } on Exception catch (e, st) {
                                   AppLogger.error(
                                     _logTag,
                                     'create-ticket unexpected error',
@@ -433,7 +433,7 @@ class _SupportScreenState extends State<SupportScreen> {
 
       return '${date.day.toString().padLeft(2, '0')}.'
           '${date.month.toString().padLeft(2, '0')}.${date.year}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }
@@ -444,7 +444,7 @@ class _SupportScreenState extends State<SupportScreen> {
       final date = DateTime.parse(dateStr.replaceFirst(' ', 'T'));
       return '${date.hour.toString().padLeft(2, '0')}:'
           '${date.minute.toString().padLeft(2, '0')}';
-    } catch (_) {
+    } on Exception catch (_) {
       return '';
     }
   }
@@ -533,7 +533,8 @@ class _SupportScreenState extends State<SupportScreen> {
                                               ),
                                               const SizedBox(height: 6),
                                               Text(
-                                                'Создайте обращение — мы поможем',
+                                                'Создайте обращение — '
+                                                'мы поможем',
                                                 style: TextStyle(
                                                   fontSize: 14,
                                                   color:

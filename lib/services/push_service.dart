@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/navigation.dart';
 import 'package:beauty_rosha/providers/support_badge_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -60,7 +61,7 @@ class PushService {
       if (_fcmToken != null) {
         unawaited(_saveTokenToServer(_fcmToken!));
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'getToken failed', e);
     }
 
@@ -88,7 +89,7 @@ class PushService {
       }
 
       return 'unknown';
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'getDeviceId failed', e);
       return 'unknown';
     }
@@ -114,7 +115,7 @@ class PushService {
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('fcm_token', token);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'saveTokenToServer failed', e);
     }
   }
@@ -208,7 +209,7 @@ class PushService {
         ctx,
         listen: false,
       ).increment(count: count);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'support badge update failed: $e');
     }
   }
@@ -264,7 +265,8 @@ class PushService {
         sentDate.isEmpty) {
       AppLogger.info(
         _logTag,
-        'push-click: skip (type=$type, target_id=$targetId, sent_date=$sentDate)',
+        'push-click: skip (type=$type, target_id=$targetId, '
+        'sent_date=$sentDate)',
       );
       return;
     }
@@ -371,10 +373,10 @@ class PushService {
         link = data['link'] as String?;
 
         if (link == null || link.isEmpty) {
-          link = data['data']?['link'] as String?;
+          link = asString(asMap(data['data'])?['link']);
         }
       }
-    } catch (_) {
+    } on Exception catch (_) {
       if (payload.startsWith('/') || payload.startsWith('http')) {
         link = payload;
       }
@@ -392,7 +394,7 @@ class PushService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('fcm_token');
       _fcmToken = null;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'deleteToken failed', e);
     }
   }

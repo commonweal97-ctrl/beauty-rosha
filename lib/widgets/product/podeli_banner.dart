@@ -4,9 +4,15 @@ import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/product/podeli_sheet.dart';
 import 'package:flutter/material.dart';
 
+/// Баннер «Подели» (оплата частями).
 class PodeliBanner extends StatelessWidget {
+  /// Создаёт [PodeliBanner].
   const PodeliBanner({required this.price, super.key, this.productImage});
+
+  /// Цена товара.
   final double price;
+
+  /// Картинка товара (для превью).
   final String? productImage;
 
   double get _monthlyPayment => (price / 4).roundToDouble();
@@ -20,7 +26,7 @@ class PodeliBanner extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Container(
-          margin: const EdgeInsets.symmetric(),
+          margin: EdgeInsets.zero,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: context.colors.surface,

@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 ///     onTap: () {},
 ///   )
 class AppListTile extends StatelessWidget {
+  /// Создаёт [AppListTile].
   const AppListTile({
     required this.title,
     super.key,
@@ -24,16 +25,27 @@ class AppListTile extends StatelessWidget {
     this.showChevron = true,
     this.showDivider = false,
   });
+
+  /// Заголовок.
   final String title;
+
+  /// Подзаголовок (описание).
   final String? subtitle;
+
+  /// Иконка/виджет слева.
   final Widget? leading;
+
+  /// Виджет справа (если задан, chevron не рисуется).
   final Widget? trailing;
+
+  /// Обработчик тапа.
   final VoidCallback? onTap;
 
   /// Показать стрелку chevron_right справа (если trailing не задан)
   final bool showChevron;
 
   /// Разделитель снизу
+  /// Показать разделитель снизу.
   final bool showDivider;
 
   @override

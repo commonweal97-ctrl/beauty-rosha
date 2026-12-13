@@ -14,13 +14,19 @@ import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 
+/// Полноэкранный просмотр фото товара (свайп).
 class PhotoViewScreen extends StatefulWidget {
+  /// Создаёт [PhotoViewScreen].
   const PhotoViewScreen({
     required this.images,
     super.key,
     this.initialIndex = 0,
   });
+
+  /// Список URL картинок.
   final List<String> images;
+
+  /// Начальный индекс (0 = первая).
   final int initialIndex;
 
   @override
@@ -245,7 +251,8 @@ class _PhotoViewScreenState extends State<PhotoViewScreen>
                             Expanded(
                               child: Center(
                                 child: Text(
-                                  '${_currentIndex + 1} из ${widget.images.length}',
+                                  '${_currentIndex + 1} '
+                                  'из ${widget.images.length}',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,

@@ -11,7 +11,10 @@ import 'package:flutter/material.dart';
 /// - Анимации появления/исчезновения
 /// - Делегирование всей бизнес-логики в PushPermissionService
 class PushPermissionDialog extends StatefulWidget {
+  /// Создаёт [PushPermissionDialog].
   const PushPermissionDialog({super.key, this.onDismiss});
+
+  /// Колбэк закрытия диалога.
   final VoidCallback? onDismiss;
 
   @override
@@ -254,4 +257,13 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
 }
 
 /// Результат взаимодействия с диалогом
-enum PushDialogResult { enable, later, dismiss }
+enum PushDialogResult {
+  /// Пользователь разрешил пуши.
+  enable,
+
+  /// Отложил (напомнить позже).
+  later,
+
+  /// Закрыл/отклонил.
+  dismiss,
+}

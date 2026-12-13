@@ -12,7 +12,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// История просмотренных товаров.
 class ViewedProductsScreen extends StatefulWidget {
+  /// Создаёт [ViewedProductsScreen].
   const ViewedProductsScreen({super.key});
 
   @override

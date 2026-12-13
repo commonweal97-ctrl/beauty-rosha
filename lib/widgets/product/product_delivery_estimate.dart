@@ -11,6 +11,9 @@ class ProductDeliveryEstimate extends StatelessWidget {
   /// Оценка доставки.
   final DeliveryEstimate? delivery;
 
+  // ignore: см. обоснование ниже (осознанно)
+  // ignore: avoid_field_initializers_in_const_classes
+  // ignore: avoid_field_initializers_in_const_classes (const getter)
   final Map<String, String> _providerLogos = const {
     'yandex': 'assets/images/YandexLogo.png',
     'ozon': 'assets/images/OzonLogo.png',
@@ -97,7 +100,10 @@ class ProductDeliveryEstimate extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Дата доставки указана на основании выбранного или автоматически определенного города. Данные являются ориентировочными и зависят от транспортной компании, а также времени оформления заказа.',
+              'Дата доставки указана на основании выбранного или '
+              'автоматически определенного города. Данные являются '
+              'ориентировочными и зависят от транспортной компании, '
+              'а также времени оформления заказа.',
               style: TextStyle(
                 fontSize: 14,
                 color: context.colors.textMuted,

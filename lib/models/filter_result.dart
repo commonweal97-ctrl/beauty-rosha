@@ -1,15 +1,16 @@
 // lib/models/filter_result.dart
-//
-// FilterResult — VO (value object) для результата выбора фильтров в FilterScreen.
-//
-// Ozon-уровень: FilterScreen НЕ трогает CatalogProvider (никаких setBrand/setColor).
-// Хранит локальное состояние, при «Применить» → Navigator.pop(FilterResult).
-// CatalogScreen применяет результат к СВОЕМУ (shell) catalog → loadProducts.
-//
-// Поля соответствуют фильтрам API /api/products:
-//   category_id, brand, color, stock, price_from, price_to.
 
+/// VO (value object) для результата выбора фильтров в FilterScreen.
+///
+/// Ozon-уровень: FilterScreen НЕ трогает CatalogProvider
+/// (никаких setBrand/setColor). Хранит локальное состояние, при
+/// «Применить» → Navigator.pop(FilterResult). CatalogScreen применяет
+/// результат к СВОЕМУ (shell) catalog → loadProducts.
+///
+/// Поля соответствуют фильтрам API /api/products:
+/// category_id, brand, color, stock, price_from, price_to.
 class FilterResult {
+  /// Создаёт [FilterResult] (все фильтры опциональны).
   const FilterResult({
     this.categoryId,
     this.brand,
@@ -27,11 +28,22 @@ class FilterResult {
       stock = null,
       priceFrom = null,
       priceTo = null;
+
+  /// ID категории (null = все).
   final int? categoryId;
+
+  /// Бренд (null = все).
   final String? brand;
+
+  /// Цвет (null = все).
   final String? color;
+
+  /// Наличие: 'all' | 'in_stock' | 'out_of_stock' (null = по умолчанию).
   final String? stock; // 'all' | 'in_stock' | 'out_of_stock'
+  /// Цена от (null = без ограничения).
   final double? priceFrom;
+
+  /// Цена до (null = без ограничения).
   final double? priceTo;
 
   /// Есть ли активные фильтры (для UI: счётчик / подсветка кнопки).

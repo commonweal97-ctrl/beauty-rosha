@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 ///   AppCard(child: Text('Привет'))
 ///   AppCard(onTap: () {}, padding: AppSpacing.cardCompact, child: ...)
 class AppCard extends StatelessWidget {
+  /// Создаёт [AppCard].
   const AppCard({
     required this.child,
     super.key,
@@ -60,6 +61,8 @@ class AppCard extends StatelessWidget {
     this.borderColor,
     this.borderWidth = 1,
   }) : padding = EdgeInsets.zero;
+
+  /// Содержимое карточки.
   final Widget child;
 
   /// Отступ внутри. По умолчанию AppSpacing.card (16)
@@ -82,6 +85,8 @@ class AppCard extends StatelessWidget {
 
   /// Обводка (опционально)
   final Color? borderColor;
+
+  /// Толщина рамки.
   final double borderWidth;
 
   @override

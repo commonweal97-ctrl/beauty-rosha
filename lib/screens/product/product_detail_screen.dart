@@ -41,8 +41,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+/// Детальная страница товара.
 class ProductDetailScreen extends StatefulWidget {
+  /// Создаёт [ProductDetailScreen].
   const ProductDetailScreen({required this.slug, super.key});
+
+  /// URL-slug товара.
   final String slug;
 
   @override
@@ -62,7 +66,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final Map<String, double> _savedOffsets = {};
 
   // 🔥 Оригинальный товар и его crossSells — галерея НЕ меняется при навигации
-  // 🔥 Якорь для блока кросс-селлов внизу (фиксация по группе; обновляется при смене группы)
+  // Якорь кросс-селлов (фиксация по группе; обновляется при смене).
   ProductDetail? _anchorProduct;
   List<ProductCrossSell> _anchorCrossSells = const [];
   double _headerOpacity = 0;
@@ -134,7 +138,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             );
             _tabsHeaderY = position.dy;
           }
-        } catch (_) {
+        } on Exception catch (_) {
           // Не удалось вычислить позицию — пропускаем.
         }
       }
@@ -196,8 +200,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     _safeSetState(() {
       _product = product;
       _loading = false;
-      // 🔥 Якорь для блока кросс-селлов: фиксируем при первой загрузке или при переходе
-      //    на товар, которого нет в текущей фиксации (смена группы объёма) — новая фиксация.
+      // Якорь кросс-селлов: фиксируем при первой загрузке / переходе
+      //    на товар вне текущей фиксации (смена группы) — новая фиксация.
       if (product != null) {
         if (_anchorProduct == null) {
           _anchorProduct = product;
@@ -311,9 +315,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     _safeSetState(() => _alsoLoading = true);
 
-    final existingIds = <int>{};
-    existingIds.add(_product!.id);
-    existingIds.addAll(_alsoProducts.map((p) => p.id));
+    final existingIds = <int>{}
+      ..add(_product!.id)
+      ..addAll(_alsoProducts.map((p) => p.id));
 
     var newProducts = <Product>[];
     var hasMoreFromApi = true;
@@ -428,14 +432,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (!mounted) return;
     await cart.syncFromServer();
 
-    cart.toggleAll(selectAll: false);
-    cart.toggleItem(productId);
+    cart
+      ..toggleAll(selectAll: false)
+      ..toggleItem(productId);
 
     if (!mounted) return;
     // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
     unawaited(
       MainShell.push<void>(context, CheckoutScreen(productIds: [productId])),
     );
+  }
+
+  String? _shortDescription(String? html) {
+    if (html == null) return null;
+    final text = html.replaceAll(RegExp('<[^>]+>'), '');
+    final cut = text.length > 120 ? text.substring(0, 120) : text;
+    return '$cut...';
   }
 
   @override
@@ -451,7 +463,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        // До скролла (прозрачный хедер): иконки по теме (белые в тёмной, чёрные в светлой)
+        // До скролла (прозрачный хедер): иконки по теме (белые/чёрные).
         // При скролле (красный хедер): всегда белые иконки
         statusBarIconBrightness: isTransparent
             ? (isDarkTheme ? Brightness.light : Brightness.dark)
@@ -531,12 +543,13 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   /// 🔥 Блок кросс-селлов внизу: фиксирован по группе (anchor), рамка едет.
-  /// Внутри группы — список стабилен. При смене группы — новая фиксация (в _loadProduct).
+  /// Внутри группы — стабилен. При смене — новая фиксация (в _loadProduct).
   List<ProductCrossSell> get _displayCrossSells {
     final anchor = _anchorProduct;
     if (anchor == null) return _anchorCrossSells;
 
     final items = <ProductCrossSell>[];
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     items.add(
       ProductCrossSell(
         id: anchor.id,
@@ -785,7 +798,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                       .replaceAll(RegExp('<[^>]+>'), '')
                                       .length >
                                   120
-                              ? '${product.description!.replaceAll(RegExp('<[^>]+>'), '').substring(0, 120)}...'
+                              ? (_shortDescription(product.description) ?? '')
                               : product.description!.replaceAll(
                                   RegExp('<[^>]+>'),
                                   '',
@@ -832,7 +845,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       var colorStr = hex.replaceFirst('#', '');
       if (colorStr.length == 6) colorStr = 'FF$colorStr';
       return Color(int.parse(colorStr, radix: 16));
-    } catch (_) {
+    } on Exception catch (_) {
       return context.colors.brand;
     }
   }

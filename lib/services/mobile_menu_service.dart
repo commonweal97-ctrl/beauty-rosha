@@ -4,6 +4,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/mobile_menu_data.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Мобильное меню (категории, подкатегории, баннеры).
 class MobileMenuService {
   static const _logTag = 'MobileMenuService';
 
@@ -27,7 +28,7 @@ class MobileMenuService {
 
     try {
       return MobileMenuData.fromJson(Map<String, dynamic>.from(data));
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'getMenuData parse failed', e, st);
       return _emptyMenuData();
     }

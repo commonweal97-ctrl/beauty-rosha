@@ -150,7 +150,10 @@ class CatalogService {
     if (data is! List) return [];
 
     return data
-        .map((b) => b is String ? b : (b['name'] ?? b['brand'] ?? ''))
+        .map(
+          (b) =>
+              b is String ? b : (asMap(b)?['name'] ?? asMap(b)?['brand'] ?? ''),
+        )
         .cast<String>()
         .toList();
   }

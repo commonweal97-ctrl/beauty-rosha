@@ -6,7 +6,9 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
+/// Умная загрузка картинок (ограничение конкурентности, retry, кэш).
 class SmartImageLoader {
+  /// Singleton-фабрика.
   factory SmartImageLoader() => _instance;
   SmartImageLoader._internal();
   static const _logTag = 'SmartImageLoader';
@@ -41,10 +43,14 @@ class SmartImageLoader {
   bool _isProcessing = false;
 
   // Максимальное количество одновременных загрузок
+  /// Максимум одновременных загрузок.
   static const int maxConcurrent = 3;
+
+  /// Количество повторов при ошибке.
   static const int maxRetries = 2;
 
   // Кэш-менеджер
+  /// Кэш-менеджер (flutter_cache_manager).
   static final DefaultCacheManager cacheManager = DefaultCacheManager();
 
   int _activeLoads = 0;
@@ -111,7 +117,7 @@ class SmartImageLoader {
       if (completer != null && !completer.isCompleted) {
         completer.complete();
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'image load failed: ${task.url}', e);
 
       final completer = _completers[task.url];
@@ -133,7 +139,7 @@ class SmartImageLoader {
       try {
         await cacheManager.getSingleFile(url);
         return;
-      } catch (e) {
+      } on Exception catch (_) {
         attempts++;
         if (attempts >= maxRetries) rethrow;
         // Экспоненциальная задержка между ретраями
@@ -161,7 +167,7 @@ class SmartImageLoader {
   Future<File?> getCachedFile(String url) async {
     try {
       return await cacheManager.getSingleFile(url);
-    } catch (e) {
+    } on Exception catch (_) {
       return null;
     }
   }

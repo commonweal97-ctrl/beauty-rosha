@@ -298,7 +298,7 @@ class _FilterScreenState extends State<FilterScreen> {
                   child: OutlinedButton(
                     onPressed: () {
                       setState(() {
-                        // Ozon-fix: категория — контекст (CatalogScreen), НЕ фильтр.
+                        // Ozon-fix: категория — контекст (CatalogScreen).
                         // «Сбросить» сбрасывает только brand/color/stock/price.
                         _brand = null;
                         _color = null;
@@ -330,7 +330,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      // Ozon-fix: возвращаем результат — CatalogScreen применит к СВОЕМУ catalog.
+                      // Ozon-fix: результат — CatalogScreen применит к catalog.
                       Navigator.pop(
                         context,
                         FilterResult(

@@ -131,7 +131,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         });
         return;
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadNotifications failed', e);
     }
 
@@ -307,7 +307,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         unawaited(_refreshNotifications());
         _showErrorSnackbar('Не удалось удалить уведомление');
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'confirmDelete failed', e);
       if (mounted) {
         unawaited(_refreshNotifications());

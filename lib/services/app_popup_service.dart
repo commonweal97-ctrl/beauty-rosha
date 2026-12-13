@@ -1,12 +1,10 @@
 // lib/services/app_popup_service.dart
-import 'package:beauty_rosha/screens/main_shell.dart' show MainShell;
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/app_popup_banner.dart';
-import 'package:beauty_rosha/widgets/app_popup_banner_sheet.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/app_popup_banner_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Сервис pop-up баннеров приложения.
 ///
@@ -85,7 +83,7 @@ class AppPopupService {
   }
 
   /// Полный цикл: загрузить → выбрать → показать bottom-sheet → отметить.
-  /// Вызывать из [MainShell.initState] → [WidgetsBinding.addPostFrameCallback].
+  /// Вызывать из MainShell.initState → WidgetsBinding.addPostFrameCallback.
   static Future<void> showIfNeeded(BuildContext context) async {
     if (_isShowing || !context.mounted) return;
     _isShowing = true;
@@ -104,7 +102,7 @@ class AppPopupService {
       );
 
       await markShown(next.id);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'showIfNeeded failed: $e', st);
     } finally {
       _isShowing = false;

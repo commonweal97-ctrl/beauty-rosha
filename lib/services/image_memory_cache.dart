@@ -6,7 +6,9 @@
 
 import 'package:flutter/foundation.dart';
 
+/// LRU-кэш картинок в памяти (для ImageLoader).
 class ImageMemoryCache {
+  /// Singleton-фабрика.
   factory ImageMemoryCache() => _instance;
   ImageMemoryCache._internal();
   static final ImageMemoryCache _instance = ImageMemoryCache._internal();

@@ -87,7 +87,9 @@ class SearchSuggestions extends StatelessWidget {
                               padding: const EdgeInsets.only(right: 8),
                               child: _buildChip(
                                 context,
-                                p is String ? p : asString(p['query']) ?? '',
+                                p is String
+                                    ? p
+                                    : asString(asMap(p)?['query']) ?? '',
                                 search,
                                 isPopular: true,
                               ),
@@ -174,10 +176,11 @@ class SearchSuggestions extends StatelessWidget {
 
   Widget _buildSuggestionItem(
     BuildContext context,
-    dynamic s,
+    dynamic sRaw,
     FavoriteBrandsProvider favProvider,
     SearchProvider search,
   ) {
+    final s = asMap(sRaw) ?? const <String, dynamic>{};
     final text = asString(s['text']) ?? '';
     final type = asString(s['type']) ?? '';
     final logo = asString(s['logo']) ?? '';
@@ -427,7 +430,7 @@ class SearchSuggestions extends StatelessWidget {
         onTap: () {
           FocusScope.of(
             context,
-          ).unfocus(); // Ozon-fix: убрать фокус, чтобы SearchBar синхронизировался
+          ).unfocus(); // Ozon-fix: убрать фокус (SearchBar синхронизируется).
           search.performSearch(text);
           onApplySearch();
         },

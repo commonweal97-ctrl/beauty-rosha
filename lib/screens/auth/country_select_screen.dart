@@ -99,7 +99,7 @@ class CountrySelectScreen extends StatelessWidget {
     // Отправляем валюту на сервер
     try {
       await ApiService.post('/api/currency/set', {'currency': currency});
-    } catch (_) {}
+    } on Exception catch (_) {}
 
     if (context.mounted) {
       Navigator.of(context).pushReplacement(

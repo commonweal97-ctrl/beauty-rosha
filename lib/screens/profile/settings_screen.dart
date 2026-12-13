@@ -33,6 +33,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   static const _logTag = 'SettingsScreen';
+  static final _nonPhone = RegExp('[^0-9+]');
 
   bool _vibrationEnabled = true;
 
@@ -317,7 +318,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               }
                               if (ctx.mounted) Navigator.pop(ctx);
                             }
-                          } catch (e, st) {
+                          } on Exception catch (e, st) {
                             AppLogger.error(
                               _logTag,
                               'change-email unexpected error',
@@ -595,8 +596,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               );
               if (!ctx.mounted) return false;
               if (confirm.isSuccess) {
-                final newPhone = (confirm.valueOrNull?['data']?['phone'] ?? '')
-                    .toString();
+                final newPhone =
+                    (asMap(asMap(confirm.valueOrNull)?['data'])?['phone'] ?? '')
+                        .toString();
                 if (mounted && newPhone.isNotEmpty) {
                   context.read<UserProvider>().updatePhone(newPhone);
                 }
@@ -612,7 +614,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 });
                 return false;
               }
-            } catch (_) {
+            } on Exception catch (_) {
               return false;
             }
           }
@@ -713,12 +715,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         const SizedBox(height: 10),
                         GestureDetector(
                           onTap: () async {
-                            final url = Uri.parse(
-                              'tel:${callTo.replaceAll(RegExp('[^0-9+]'), '')}',
-                            );
+                            final telClean = callTo.replaceAll(_nonPhone, '');
+                            final url = Uri.parse('tel:$telClean');
                             try {
                               await launchUrl(url);
-                            } catch (_) {}
+                            } on Exception catch (_) {}
                           },
                           child: Text(
                             callTo,
@@ -876,14 +877,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   if (data is Map && data['call_to'] != null) {
                                     callTo = data['call_to'].toString();
                                   }
-                                  // 🔥 Сохраняем полный номер ДО скрытия PhoneInput
+                                  // Сохраняем номер ДО скрытия PhoneInput
                                   phoneForVerify = inputState.digitsOnly;
                                   setSheetState(() {
                                     step = 2;
                                     isVerifying = false;
                                   });
                                   startPolling();
-                                } catch (e, st) {
+                                } on Exception catch (e, st) {
                                   AppLogger.error(
                                     _logTag,
                                     'change-phone error',
@@ -896,13 +897,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   });
                                 }
                               } else {
-                                // Просто открываем звонок — polling сам подхватит
-                                final url = Uri.parse(
-                                  'tel:${callTo.replaceAll(RegExp('[^0-9+]'), '')}',
+                                // Открываем звонок — polling сам подхватит
+                                final telClean = callTo.replaceAll(
+                                  _nonPhone,
+                                  '',
                                 );
+                                final url = Uri.parse('tel:$telClean');
                                 try {
                                   await launchUrl(url);
-                                } catch (_) {}
+                                } on Exception catch (_) {}
                               }
                             },
                       style: ElevatedButton.styleFrom(
@@ -990,7 +993,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           duration: const Duration(seconds: 2),
         ),
       );
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'clearCache failed', e, st);
       if (!mounted) return;
       navigator.pop();
@@ -1025,7 +1028,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         content: Text(
-          'Будут удалены сохранённые данные заказов, корзины и изображений. Это может ускорить работу приложения.',
+          'Будут удалены сохранённые данные заказов, корзины и изображений. '
+          'Это может ускорить работу приложения.',
           style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
         ),
         actions: [
@@ -1385,7 +1389,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 AppListTile(
                                   title: 'Вибрация',
                                   subtitle:
-                                      'Телефон будет реагировать вибрацией на важные события',
+                                      'Телефон будет реагировать вибрацией '
+                                      'на важные события',
                                   trailing: Switch(
                                     value: _vibrationEnabled,
                                     onChanged: _toggleVibration,
@@ -1589,7 +1594,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
         ),
         content: Text(
-          'Вы уверены, что хотите удалить профиль? Это действие нельзя отменить.',
+          'Вы уверены, что хотите удалить профиль? '
+          'Это действие нельзя отменить.',
           style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
         ),
         actions: [

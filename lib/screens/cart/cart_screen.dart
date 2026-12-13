@@ -61,6 +61,7 @@ class _CartScreenState extends State<CartScreen> {
     super.initState();
     AnalyticsService.logScreen('cart');
     final cart = context.read<CartProvider>();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     cart.addListener(_onCartChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -81,7 +82,7 @@ class _CartScreenState extends State<CartScreen> {
   void dispose() {
     try {
       context.read<CartProvider>().removeListener(_onCartChanged);
-    } catch (_) {}
+    } on Exception catch (_) {}
     _mainScrollController.dispose();
     super.dispose();
   }
@@ -108,6 +109,21 @@ class _CartScreenState extends State<CartScreen> {
 
   String _formatPricePlain(double price) {
     return context.formatPricePlain(price);
+  }
+
+  String _formatShareItems(
+    List<Map<String, dynamic>> items,
+    CurrencyProvider currency,
+  ) {
+    return items
+        .map((i) {
+          final name = i['name'] ?? '';
+          final price = _formatPricePlain(
+            asDouble(i['card_price']) ?? asDouble(i['price']) ?? 0,
+          );
+          return '$name — $price ${currency.symbol}';
+        })
+        .join('\n');
   }
 
   String _pluralItems(int n) {
@@ -140,12 +156,8 @@ class _CartScreenState extends State<CartScreen> {
         .toList();
     final currency = context.read<CurrencyProvider>();
     final text = selectedItems.isNotEmpty
-        ? 'Моя корзина в Б•Роща:\n'
-              '${selectedItems.map((i) => '${i['name']} — '
-                  '${_formatPricePlain(asDouble(i['card_price']) ?? asDouble(i['price']) ?? 0)} '
-                  '${currency.symbol}').join('\n')}'
-        : 'Моя корзина в Б•Роща — '
-              '${ApiConfig.baseUrl}/cart';
+        ? 'Моя корзина в Б•Роща:\n${_formatShareItems(selectedItems, currency)}'
+        : 'Моя корзина в Б•Роща — ${ApiConfig.baseUrl}/cart';
     SharePlus.instance.share(
       ShareParams(text: text, sharePositionOrigin: rect),
     );

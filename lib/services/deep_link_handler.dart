@@ -16,6 +16,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Обработчик deeplink-ов (навигация по URL).
 class DeepLinkHandler {
   static const _logTag = 'DeepLinkHandler';
 
@@ -226,7 +227,8 @@ class DeepLinkHandler {
   ) async {
     AppLogger.info(
       _logTag,
-      'web-auth: _handleWebAuth START, token=${token.length > 8 ? token.substring(0, 8) : token}',
+      'web-auth: _handleWebAuth START, '
+      'token=${token.length > 8 ? token.substring(0, 8) : token}',
     );
 
     // Сохраняем AuthProvider ДО await (фикс use_build_context_synchronously)
@@ -234,18 +236,18 @@ class DeepLinkHandler {
     try {
       final ctx = appNavigatorKey.currentContext;
       authProvider = ctx?.read<AuthProvider>();
-    } catch (_) {}
+    } on Exception catch (_) {}
 
     try {
       await ApiService.setCookie('remember_token=$token');
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.error(_logTag, 'setCookie failed', e, StackTrace.current);
     }
     try {
       if (authProvider != null) {
         await authProvider.checkAuth();
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.error(_logTag, 'checkAuth failed', e, StackTrace.current);
     }
     // Только теперь — закрываем все экраны до root
@@ -262,7 +264,7 @@ class DeepLinkHandler {
   static void _popToRoot(NavigatorState navState) {
     try {
       navState.popUntil((route) => route.isFirst);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'popUntil failed', e);
     }
   }

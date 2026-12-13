@@ -5,7 +5,9 @@ import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:flutter/material.dart';
 
+/// Блок рейтинга и отзывов товара.
 class ProductRatingSection extends StatefulWidget {
+  /// Создаёт [ProductRatingSection].
   const ProductRatingSection({
     required this.product,
     super.key,
@@ -13,9 +15,17 @@ class ProductRatingSection extends StatefulWidget {
     this.onReviewsTap,
     this.onQuestionsTap,
   });
+
+  /// Товар (детали).
   final ProductDetail product;
+
+  /// Фото из отзывов.
   final List<String> reviewPhotos;
+
+  /// Тап «Отзывы».
   final VoidCallback? onReviewsTap;
+
+  /// Тап «Вопросы».
   final VoidCallback? onQuestionsTap;
 
   @override
@@ -91,7 +101,8 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
                             ],
                           ),
                           Text(
-                            '${product.reviewCount} ${_pluralReviews(product.reviewCount)}',
+                            '${product.reviewCount} '
+                            '${_pluralReviews(product.reviewCount)}',
                             style: TextStyle(
                               fontSize: 13,
                               color: context.colors.textMuted,
@@ -401,11 +412,7 @@ class _ProductRatingSectionState extends State<ProductRatingSection> {
             if (isExpanded) ...[
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () {
-                  if (widget.onReviewsTap != null) {
-                    widget.onReviewsTap!();
-                  }
-                },
+                onTap: () => widget.onReviewsTap?.call(),
                 child: Text(
                   'Перейти к отзывам',
                   style: TextStyle(

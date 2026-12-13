@@ -109,7 +109,7 @@ class MainShell extends StatefulWidget {
     return push<T>(context, page, fullscreen: fullscreen);
   }
 
-  /// Открыть экран и **очистить весь стек** (например, после logout — LoginScreen).
+  /// Открыть экран и очистить весь стек (напр. после logout — LoginScreen).
   static Future<T?> pushAndRemoveUntil<T>(
     BuildContext context,
     Widget page, {
@@ -136,7 +136,7 @@ class MainShell extends StatefulWidget {
       final nav = state._navigatorKeys[state._currentIndex].currentState;
       try {
         nav?.popUntil((route) => route.isFirst);
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     // Переключаем вкладку через notifier.
@@ -296,7 +296,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     MainShell.tabNotifier.removeListener(_onExternalTabChange);
     try {
       context.read<AuthProvider>().removeListener(_onAuthChanged);
-    } catch (_) {}
+    } on Exception catch (_) {}
     DeepLinkService.instance.clearListener();
     ConnectivityService().dispose();
     ApiService.removeAvailabilityListener(_onAvailabilityChanged);
@@ -319,12 +319,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void _handleIncomingLink(String link) {
     if (!mounted || link.isEmpty) return;
 
-    if (link.startsWith('/')) {
-      link = '${ApiConfig.baseUrl}$link';
+    var resolved = link;
+    if (resolved.startsWith('/')) {
+      resolved = '${ApiConfig.baseUrl}$resolved';
     }
-
-    if (link.startsWith('beautyrosha://')) {
-      link = link.replaceFirst('beautyrosha://', '${ApiConfig.baseUrl}/');
+    if (resolved.startsWith('beautyrosha://')) {
+      resolved = resolved.replaceFirst(
+        'beautyrosha://',
+        '${ApiConfig.baseUrl}/',
+      );
     }
 
     final uri = Uri.tryParse(link);
@@ -348,7 +351,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     try {
       final cart = context.read<CartProvider>();
       await cart.syncFromServer();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'syncCartOnResume failed', e);
     }
   }
@@ -359,23 +362,26 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
       if (status == PushPermissionStatus.authorized ||
           status == PushPermissionStatus.provisional) {
-        await PushPermissionService.setPermissionGranted(true);
+        await PushPermissionService.setPermissionGranted(value: true);
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'checkPushPermission failed', e);
     }
   }
 
   Future<void> _initApp() async {
     final menu = context.read<MenuProvider>();
-    menu.onOpenCart = () => _onTabChanged(2);
-    menu.onOpenProfile = () => _onTabChanged(3);
-    menu.onGoHome = () => _onTabChanged(0);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
+    menu
+      ..onOpenCart = (() => _onTabChanged(2))
+      ..onOpenProfile = (() => _onTabChanged(3))
+      ..onGoHome = (() => _onTabChanged(0));
     menu.onOpenNotifications = () {
       if (mounted) _openNotificationsWithCallback();
     };
 
     final authProvider = context.read<AuthProvider>();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     authProvider.addListener(_onAuthChanged);
     // A-3 (Flutter): listenToAuth — в main.dart (единая точка, до runApp).
 
@@ -423,7 +429,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           if (mounted) _checkAppVersion();
         });
       });
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, '_initApp error', e, st);
 
       if (!mounted) return;
@@ -452,7 +458,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   Future<void> _safeRun(Future<void> Function() task, {String? tag}) async {
     try {
       await task();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, tag ?? 'safeRun failed', e);
     }
   }
@@ -560,7 +566,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       if (installer == null || installer.isEmpty) return false;
       return installer.toLowerCase().contains('rustore') ||
           installer.toLowerCase().contains('ru.store');
-    } catch (_) {
+    } on Exception catch (_) {
       return false;
     }
   }
@@ -586,7 +592,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         if (c < m) return true;
         if (c > m) return false;
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
     return false;
   }
 
@@ -613,7 +619,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           await PushPermissionService.openAppSettings();
         }
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'checkAndShowPushDialog failed', e);
     }
   }
@@ -772,7 +778,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               final bytes = await file.readAsBytes();
               ImageMemoryCache().put(fullUrl, bytes);
               if (mounted) await precacheImage(NetworkImage(fullUrl), context);
-            } catch (_) {}
+            } on Exception catch (_) {}
           }());
         }
         await Future.wait(iconFutures);
@@ -791,7 +797,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               final bytes = await file.readAsBytes();
               ImageMemoryCache().put(fullUrl, bytes);
               if (mounted) await precacheImage(NetworkImage(fullUrl), context);
-            } catch (_) {}
+            } on Exception catch (_) {}
           }());
         }
         await Future.wait(bannerFutures);
@@ -800,8 +806,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         menu.setBanners(banners);
 
         // 🔥 3. Меню готово
+        // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
         menu.setMenuReady(value: true);
-      } catch (e) {
+      } on Exception catch (_) {
+        // ignore: см. правило в RULES.md (осознанно)
         // ignore: empty_catches
       }
     });

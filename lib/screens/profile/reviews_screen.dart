@@ -139,6 +139,13 @@ class _ReviewsScreenState extends State<ReviewsScreen>
     );
   }
 
+  String _receivedText(String date) {
+    if (date.length >= 10) {
+      return 'Получен: ${date.substring(0, 10)}';
+    }
+    return 'Получен: Офлайн-покупка';
+  }
+
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
@@ -716,7 +723,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Получен: ${date.length >= 10 ? date.substring(0, 10) : 'Офлайн-покупка'}',
+                    _receivedText(date),
                     style: TextStyle(
                       fontSize: 12,
                       color: context.colors.textMuted,
@@ -955,8 +962,10 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                             const SizedBox(height: 4),
                             Text(
                               statusClass == 'answered'
-                                  ? 'Другие покупатели смогут прочитать его в карточке товара'
-                                  : 'Продавец получит ваш вопрос и постарается ответить в течение 3 дней',
+                                  ? 'Другие покупатели смогут прочитать его '
+                                        'в карточке товара'
+                                  : 'Продавец получит ваш вопрос и постарается '
+                                        'ответить в течение 3 дней',
                               style: TextStyle(
                                 fontSize: 12,
                                 color: context.colors.textMuted,

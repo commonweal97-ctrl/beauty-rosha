@@ -10,7 +10,9 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// Прогресс до бесплатной доставки (2 этапа: ozon/other).
 class FreeDeliveryProgressBar extends StatelessWidget {
+  /// Создаёт [FreeDeliveryProgressBar].
   const FreeDeliveryProgressBar({super.key});
 
   static const Color _ozonColor = Color(0xFF005BFF);

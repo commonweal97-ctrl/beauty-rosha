@@ -87,7 +87,7 @@ class _SmartImageState extends State<SmartImage> {
           _cachedUrl = url;
         });
       }
-    } catch (e) {
+    } on Exception catch (_) {
       if (mounted) {
         setState(() {
           _hasError = true;

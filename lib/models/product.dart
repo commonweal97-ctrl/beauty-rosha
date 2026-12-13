@@ -48,7 +48,7 @@ class Product {
         if (decoded is Map) {
           attributes = Map<String, dynamic>.from(decoded);
         }
-      } catch (_) {}
+      } on Exception catch (_) {}
     }
 
     var gallery = <String>[];

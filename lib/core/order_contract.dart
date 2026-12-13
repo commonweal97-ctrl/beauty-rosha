@@ -6,7 +6,7 @@
 //
 // Единая точка парсинга: checkout_button, cart_screen, product_detail_screen.
 
-/// Достаёт order_id из ответа API. Приоритет: data.order_id -> order_id (корень).
+/// order_id из ответа API. Приоритет: data.order_id -> order_id (корень).
 /// Возвращает null, если поля нет или оно не парсится в int.
 int? extractOrderId(Map<dynamic, dynamic>? response) {
   if (response == null) return null;

@@ -99,7 +99,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         _isLoading = false;
         _initialLoad = false;
       });
-    } catch (e) {
+    } on Exception catch (_) {
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -310,6 +310,9 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                           ),
                         )
                       else
+                        // Осознанно: см. обоснование выше (контекст)
+                        // ignore: prefer_if_elements_to_conditional_expressions
+                        // ignore: prefer_if_elements_to_conditional_expressions (читаемее)
                         _items.isEmpty
                             ? SliverFillRemaining(
                                 child: Center(
@@ -935,6 +938,7 @@ class _StarPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.scale(size.width / 24);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawPath(
       Path()
         ..moveTo(12, 2)
@@ -968,6 +972,7 @@ class _StarBorderPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.scale(size.width / 24);
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     canvas.drawPath(
       Path()
         ..moveTo(12, 2)

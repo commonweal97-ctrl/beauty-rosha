@@ -5,7 +5,9 @@ import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/widgets/product/product_delivery_estimate.dart';
 import 'package:flutter/material.dart';
 
+/// Блок информации о товаре (описание, бренд, отзывы, доставка).
 class ProductInfoSection extends StatefulWidget {
+  /// Создаёт [ProductInfoSection].
   const ProductInfoSection({
     required this.product,
     required this.onAboutTap,
@@ -16,12 +18,26 @@ class ProductInfoSection extends StatefulWidget {
     this.onQuestionsTap,
     this.delivery,
   });
+
+  /// Товар (детали).
   final ProductDetail product;
+
+  /// Тап «О товаре» (описание).
   final VoidCallback onAboutTap;
+
+  /// Тап по бренду (переход в каталог бренда).
   final VoidCallback? onBrandTap;
+
+  /// Фото из отзывов (превью).
   final List<String> reviewPhotos;
+
+  /// Тап «Отзывы».
   final VoidCallback? onReviewsTap;
+
+  /// Тап «Вопросы».
   final VoidCallback? onQuestionsTap;
+
+  /// Оценка доставки (сроки/стоимость).
   final DeliveryEstimate? delivery;
 
   @override
@@ -47,6 +63,13 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
       return 'Недостатки: ${review.cons!.trim()}';
     }
     return '';
+  }
+
+  String? _shortDescription(String? html) {
+    if (html == null) return null;
+    final text = html.replaceAll(RegExp('<[^>]+>'), '');
+    final cut = text.length > 120 ? text.substring(0, 120) : text;
+    return '$cut...';
   }
 
   @override
@@ -100,7 +123,8 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
                             ],
                           ),
                           Text(
-                            '${product.reviewCount} ${_pluralReviews(product.reviewCount)}',
+                            '${product.reviewCount} '
+                            '${_pluralReviews(product.reviewCount)}',
                             style: TextStyle(
                               fontSize: 13,
                               color: context.colors.textMuted,
@@ -315,7 +339,7 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
                               .replaceAll(RegExp('<[^>]+>'), '')
                               .length >
                           120
-                      ? '${product.description!.replaceAll(RegExp('<[^>]+>'), '').substring(0, 120)}...'
+                      ? (_shortDescription(product.description) ?? '')
                       : product.description!.replaceAll(RegExp('<[^>]+>'), ''),
                   style: TextStyle(
                     fontSize: 14,
@@ -486,11 +510,7 @@ class _ProductInfoSectionState extends State<ProductInfoSection> {
             if (isExpanded) ...[
               const SizedBox(height: 8),
               GestureDetector(
-                onTap: () {
-                  if (widget.onReviewsTap != null) {
-                    widget.onReviewsTap!();
-                  }
-                },
+                onTap: () => widget.onReviewsTap?.call(),
                 child: Text(
                   'Перейти к отзывам',
                   style: TextStyle(

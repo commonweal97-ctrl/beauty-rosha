@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Сервисные заявки (курьер, цены, магазины).
 class ServiceService {
   static Map<String, dynamic>? _cachedPrices;
   static DateTime? _cacheTime;
@@ -48,6 +49,7 @@ class ServiceService {
     _cacheTime = null;
   }
 
+  /// Отправляет заявку на курьера (POST /api/service/courier-request).
   static Future<Result<Map<String, dynamic>>> submitCourierRequest({
     required String address,
     required String date,

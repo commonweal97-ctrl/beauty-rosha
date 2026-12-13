@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 ///     child: AppCard(child: Text('...')),
 ///   )
 class AppSection extends StatelessWidget {
+  /// Создаёт [AppSection].
   const AppSection({
     required this.child,
     super.key,

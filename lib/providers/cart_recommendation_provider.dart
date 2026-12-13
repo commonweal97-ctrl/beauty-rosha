@@ -7,6 +7,7 @@ import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 
+/// Рекомендации для корзины (постранично, GET /api/recommendations).
 class CartRecommendationProvider extends ChangeNotifier {
   static const _logTag = 'CartRecommendationProvider';
 
@@ -18,9 +19,16 @@ class CartRecommendationProvider extends ChangeNotifier {
   bool _disposed = false;
   final int _seed = Random().nextInt(1000000);
 
+  /// Загруженные товары.
   List<Product> get products => _products;
+
+  /// Идёт загрузка.
   bool get isLoading => _isLoading;
+
+  /// Есть ещё страницы.
   bool get hasMore => _hasMore;
+
+  /// Первая страница загружена.
   bool get isLoaded => _isLoaded;
 
   @override
@@ -33,6 +41,7 @@ class CartRecommendationProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Загружает следующую страницу рекомендаций.
   Future<void> loadRecommendations() async {
     if (_isLoading || !_hasMore) return;
 
@@ -104,6 +113,7 @@ class CartRecommendationProvider extends ChangeNotifier {
     if (_hasMore) _page++;
   }
 
+  /// Сбрасывает состояние (продукты, пагинация).
   void reset() {
     _products = [];
     _page = 1;
@@ -113,6 +123,7 @@ class CartRecommendationProvider extends ChangeNotifier {
     _safeNotify();
   }
 
+  /// Перезагружает с нуля (reset + load).
   Future<void> refresh() async {
     reset();
     await loadRecommendations();

@@ -6,7 +6,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 class DeliveryService {
   static const _logTag = 'DeliveryService';
 
-  /// Расписание курьерской доставки: 7 дат × готовые слоты (сервер — единый источник).
+  /// Расписание курьерской доставки: 7 дат × слоты (сервер — источник).
   /// cutoff 17:30, исключения и прошедшие слоты уже учтены на сервере.
   static Future<List<Map<String, dynamic>>> courierSlots() async {
     final result = await ApiService.get('/api/delivery/courier-slots');

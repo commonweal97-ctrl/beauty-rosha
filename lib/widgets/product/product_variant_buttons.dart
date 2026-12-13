@@ -5,14 +5,21 @@ import 'package:flutter/material.dart';
 /// Кнопки переключения объёма (как на WB).
 /// Показываются только если [variants].length >= 2.
 class ProductVariantButtons extends StatelessWidget {
+  /// Создаёт [ProductVariantButtons].
   const ProductVariantButtons({
     required this.variants,
     required this.currentId,
     required this.onSelect,
     super.key,
   });
+
+  /// Варианты (объём/цвет).
   final List<VariantItem> variants;
+
+  /// Выбранный вариант.
   final int currentId;
+
+  /// Колбэк выбора варианта.
   final void Function(VariantItem variant) onSelect;
 
   @override

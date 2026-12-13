@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 /// Полноэкранный выбор бренда (как WB): поиск + список в одну колонку.
 /// Бренды — из CatalogProvider (уже загружены).
 class BrandFilterScreen extends StatefulWidget {
+  /// Создаёт [BrandFilterScreen].
   const BrandFilterScreen({
     super.key,
     this.selected,
@@ -17,11 +18,23 @@ class BrandFilterScreen extends StatefulWidget {
     this.stock,
     this.q,
   });
+
+  /// Выбранный бренд (null = все).
   final String? selected;
+
+  /// ID категории (для фильтра брендов).
   final int? categoryId;
+
+  /// Цена от.
   final double? priceFrom;
+
+  /// Цена до.
   final double? priceTo;
+
+  /// Наличие.
   final String? stock;
+
+  /// Поисковый запрос.
   final String? q;
 
   @override
@@ -240,6 +253,7 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
+                      // ignore: см. правило в RULES.md (осознанно)
                       // ignore: avoid_print
                       print('DEBUG BrandFilterScreen pop _selected=$_selected');
                       Navigator.pop(context, _selected ?? '');
@@ -275,7 +289,7 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
     return GestureDetector(
       onTap: onTap,
       // Ozon-fix: Container с Image/Text не всегда hitTest (deferToChild).
-      // Тап «проходил сквозь» — _selected не устанавливался, pop(''), бренд = null.
+      // Тап «сквозь» — _selected не ставился, pop(''), бренд = null.
       behavior: HitTestBehavior.opaque,
       child: Container(
         width: double.infinity,

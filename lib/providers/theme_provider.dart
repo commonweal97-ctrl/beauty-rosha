@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Провайдер темы приложения.
 /// Хранит выбор пользователя: system / light / dark.
 class ThemeProvider extends ChangeNotifier {
+  /// Создаёт [ThemeProvider] (загружает тему из prefs).
   ThemeProvider() {
     _load();
   }

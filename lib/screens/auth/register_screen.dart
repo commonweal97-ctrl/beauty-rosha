@@ -429,7 +429,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
       );
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'register failed', e, st);
       if (mounted) setState(() => _error = 'Ошибка соединения');
     } finally {
@@ -681,7 +681,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            'Хочу получать новости, акции и специальные предложения',
+                            'Хочу получать новости, акции '
+                            'и специальные предложения',
                             style: TextStyle(
                               fontSize: 13,
                               color: Colors.grey[600],

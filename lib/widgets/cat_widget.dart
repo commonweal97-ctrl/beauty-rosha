@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' as rive;
 
+/// Rive-маскот (кот) с анимацией.
 class CatWidget extends StatefulWidget {
+  /// Создаёт [CatWidget].
   const CatWidget({super.key, this.size = 200, this.onTap});
 
   /// Rive (нативная FFI) не работает в unit-тестах — тесты ставят false.
   static bool riveEnabled = true;
+
+  /// Размер виджета.
   final double size;
+
+  /// Обработчик тапа.
   final VoidCallback? onTap;
 
   @override
@@ -43,7 +49,7 @@ class _CatWidgetState extends State<CatWidget> {
           _tapTrigger = vmi.trigger('tap');
         });
       }
-    } catch (e) {
+    } on Exception catch (e) {
       if (mounted) setState(() => _error = 'err: $e');
     }
   }

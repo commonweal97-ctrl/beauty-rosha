@@ -18,6 +18,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 class DeepLinkService {
   DeepLinkService._();
 
+  /// Singleton-экземпляр.
   static final DeepLinkService instance = DeepLinkService._();
 
   static const _logTag = 'DeepLinkService';
@@ -48,7 +49,7 @@ class DeepLinkService {
         AppLogger.info(_logTag, 'Cold start link: $initialLink');
         _enqueue(initialLink);
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'getInitialLink failed', e, st);
     }
 
@@ -104,6 +105,7 @@ class DeepLinkService {
     _onLinkReceived = null;
   }
 
+  /// Освобождает подписки (deeplink stream).
   Future<void> dispose() async {
     await _subscription?.cancel();
     _subscription = null;

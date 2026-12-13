@@ -119,7 +119,8 @@ class _CityPickerState extends State<CityPicker> {
               : '';
 
           final key =
-              '${name.toLowerCase()}|${region.toLowerCase()}|${country.toLowerCase()}';
+              '${name.toLowerCase()}|'
+              '${region.toLowerCase()}|${country.toLowerCase()}';
           if (seen.add(key)) {
             merged.add({'name': name, 'region': region, 'country': country});
           }
@@ -133,7 +134,7 @@ class _CityPickerState extends State<CityPicker> {
             _isSearching = false;
           });
         }
-      } catch (_) {
+      } on Exception catch (_) {
         if (mounted) setState(() => _isSearching = false);
       }
     });
@@ -208,7 +209,7 @@ class _CityPickerState extends State<CityPicker> {
             ? 'Россия'
             : detectedCountry,
       );
-    } catch (_) {
+    } on Exception catch (_) {
       if (mounted) {
         setState(() {
           _isDetectingLocation = false;

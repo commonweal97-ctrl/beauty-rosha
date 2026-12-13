@@ -45,12 +45,16 @@ sealed class Result<T> {
   /// Выполнить действие при успехе (для side effects).
   Result<T> onSuccess(void Function(T value) action) {
     if (this is Success<T>) action((this as Success<T>).value);
+    // Fluent API: возврат this — осознанно
+    // ignore: avoid_returning_this
+    // ignore: avoid_returning_this (fluent API)
     return this;
   }
 
   /// Выполнить действие при ошибке (для side effects).
   Result<T> onFailure(void Function(ApiError error) action) {
     if (this is Failure<T>) action((this as Failure<T>).error);
+    // ignore: avoid_returning_this (fluent API)
     return this;
   }
 }

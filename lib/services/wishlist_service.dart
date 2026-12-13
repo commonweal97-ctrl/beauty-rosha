@@ -5,7 +5,9 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Избранное (список, add, remove).
 class WishlistService {
+  /// Постраничный список избранного.
   static Future<Result<Map<String, dynamic>>> getItems({
     int page = 1,
     int limit = 20,
@@ -27,6 +29,7 @@ class WishlistService {
     return ApiService.get('/api/wishlist/items?$queryString');
   }
 
+  /// Добавить товар в избранное.
   static Future<Result<Map<String, dynamic>>> add(int productId) async {
     final res = await ApiService.post('/api/wishlist/add', {
       'product_id': productId,
@@ -37,6 +40,7 @@ class WishlistService {
     return res;
   }
 
+  /// Удалить товар из избранного.
   static Future<Result<Map<String, dynamic>>> remove(int productId) async {
     final res = await ApiService.post('/api/wishlist/remove', {
       'product_id': productId,
@@ -85,7 +89,7 @@ class WishlistService {
     });
 
     if (result.isFailure) return null;
-    return result.valueOrNull?['data']?['count'] as int?;
+    return asInt(asMap(result.valueOrNull?['data'])?['count']);
   }
 
   /// Пакетное удаление. Возвращает новое количество.
@@ -97,7 +101,7 @@ class WishlistService {
     });
 
     if (result.isFailure) return null;
-    return result.valueOrNull?['data']?['count'] as int?;
+    return asInt(asMap(result.valueOrNull?['data'])?['count']);
   }
 
   /// Возвращает `true`, если товар в избранном.
@@ -126,6 +130,6 @@ class WishlistService {
         'entity_type': 'product',
         'entity_id': productId,
       });
-    } catch (_) {}
+    } on Exception catch (_) {}
   }
 }

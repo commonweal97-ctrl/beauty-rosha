@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 /// Кнопка "Наверх", которая появляется только после остановки скролла
 /// на расстоянии [threshold] пикселей от верха.
 class ScrollToTopButton extends StatefulWidget {
+  /// Создаёт [ScrollToTopButton].
   const ScrollToTopButton({
     required this.scrollController,
     super.key,
@@ -87,7 +88,7 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> {
           });
         }
       });
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'onScroll failed', e);
     }
   }
@@ -111,7 +112,7 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> {
     _scrollEndTimer?.cancel();
     try {
       widget.scrollController.removeListener(_onScroll);
-    } catch (_) {}
+    } on Exception catch (_) {}
     super.dispose();
   }
 

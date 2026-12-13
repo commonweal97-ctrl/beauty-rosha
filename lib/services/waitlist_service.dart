@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Лист ожидания (товар снова в наличии).
 class WaitlistService {
   /// Количество товаров в листе ожидания. При ошибке — `0`.
   static Future<int> getCount() async {
@@ -15,6 +16,7 @@ class WaitlistService {
     return asInt(asMap(result.valueOrNull?['data'])?['count']) ?? 0;
   }
 
+  /// Постраничный список ожидания.
   static Future<Result<Map<String, dynamic>>> getItems({
     int page = 1,
     int limit = 20,
@@ -91,6 +93,7 @@ class WaitlistService {
     return result.isSuccess;
   }
 
+  /// Cross-sells для листа ожидания.
   static Future<Result<Map<String, dynamic>>> getCrossSells(
     List<int> productIds,
   ) async {

@@ -3,7 +3,9 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:flutter/material.dart';
 
+/// Баннер «вы уже покупали / оцените товар».
 class ProductPurchasedBanner extends StatefulWidget {
+  /// Создаёт [ProductPurchasedBanner].
   const ProductPurchasedBanner({
     required this.productId,
     required this.item,
@@ -11,10 +13,17 @@ class ProductPurchasedBanner extends StatefulWidget {
     this.purchased = false,
     this.alreadyRated = false,
   });
+
+  /// ID товара.
   final int productId;
+
+  /// Данные покупки (из истории заказов).
   final Map<String, dynamic> item;
   // 🔥 НОВОЕ: флаги из ProductDetail, чтобы не делать лишний запрос
+  /// Уже куплен (флаг из ProductDetail).
   final bool purchased;
+
+  /// Уже оценён (флаг из ProductDetail).
   final bool alreadyRated;
 
   @override

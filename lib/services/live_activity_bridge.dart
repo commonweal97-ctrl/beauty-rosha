@@ -1,12 +1,14 @@
 import 'dart:io';
 import 'package:flutter/services.dart';
 
+/// Live Activity iOS (заказ в статус-баре).
 class LiveActivityBridge {
   static const MethodChannel _channel = MethodChannel(
     'beautyrosha/live_activity',
   );
   static bool _loggingInitialized = false;
 
+  /// Инициализация логирования ActivityKit.
   static void initLogging() {
     if (_loggingInitialized) return;
     _loggingInitialized = true;
@@ -15,6 +17,7 @@ class LiveActivityBridge {
     });
   }
 
+  /// Синхронизирует статус заказа в Live Activity.
   static Future<bool> syncOrderActivity(Map<String, dynamic> state) async {
     initLogging();
     if (!Platform.isIOS) return false;
@@ -26,6 +29,7 @@ class LiveActivityBridge {
     }
   }
 
+  /// Завершает Live Activity заказа.
   static Future<bool> stopOrderActivity(int orderId) async {
     initLogging();
     if (!Platform.isIOS) return false;

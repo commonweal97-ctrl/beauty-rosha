@@ -13,9 +13,11 @@ class RumService {
   static String _baseUrl = ApiConfig.baseUrl;
 
   /// Для тестов (DI seam, как в ApiService.setClient).
+  // ignore: use_setters_to_change_properties (семантика API)
   static void setClient(http.Client? c) => _client = c;
 
   /// Базовый URL (тесты).
+  // ignore: use_setters_to_change_properties (семантика API)
   static void setBaseUrl(String url) => _baseUrl = url;
 
   /// Сброс (тесты).
@@ -56,7 +58,7 @@ class RumService {
       if (resp.statusCode >= 400) {
         // fire-and-forget: не падаем, не логируем шум
       }
-    } catch (_) {
+    } on Exception catch (_) {
       // fire-and-forget
     }
   }

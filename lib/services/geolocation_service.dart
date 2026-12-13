@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:geolocator/geolocator.dart';
 
+/// Геолокация (определение города, разрешения).
 class GeolocationService {
   static const _logTag = 'GeolocationService';
 

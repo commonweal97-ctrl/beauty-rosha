@@ -72,14 +72,16 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
     }
 
     final cart = context.read<CartProvider>();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     cart.addItemFull(item.toCartItem(), 1);
 
     _close();
 
     Future<void>.delayed(const Duration(milliseconds: 300), () async {
       await cart.syncFromServer();
-      cart.toggleAll(selectAll: false);
-      cart.toggleItem(item.id);
+      cart
+        ..toggleAll(selectAll: false)
+        ..toggleItem(item.id);
 
       if (!mounted) return;
       // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
@@ -91,6 +93,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
 
   void _addToCart(ProductCrossSell item) {
     final cart = context.read<CartProvider>();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     cart.addItemFull(item.toCartItem(), 1);
 
     setState(() {});

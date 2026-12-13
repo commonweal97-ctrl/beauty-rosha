@@ -1,4 +1,6 @@
+/// Отображение цены товара: скидка / карта / обычная (VO).
 class ProductPriceDisplay {
+  /// Создаёт [ProductPriceDisplay].
   const ProductPriceDisplay({
     required this.primaryPrice,
     required this.strikethroughSecondary,
@@ -8,6 +10,7 @@ class ProductPriceDisplay {
     this.discountAmount,
   });
 
+  /// Резолвит отображение из цен: sale > card > regular (Ozon-way).
   factory ProductPriceDisplay.resolve({
     required double regularPrice,
     required bool hasActiveCard,
@@ -43,10 +46,22 @@ class ProductPriceDisplay {
           : null,
     );
   }
+
+  /// Основная цена (крупная).
   final double primaryPrice;
+
+  /// Зачёркнутая цена (если есть).
   final double? secondaryPrice;
+
+  /// Зачёркивать secondary.
   final bool strikethroughSecondary;
+
+  /// Это акционная цена (sale).
   final bool isSale;
+
+  /// Показывать иконку Б-карты.
   final bool showCardIcon;
+
+  /// Сумма скидки (если есть).
   final double? discountAmount;
 }

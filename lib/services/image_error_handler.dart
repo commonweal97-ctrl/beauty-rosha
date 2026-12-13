@@ -1,9 +1,11 @@
 // lib/services/image_error_handler.dart
 import 'package:flutter/foundation.dart';
 
+/// Глобальный обработчик ошибок загрузки картинок.
 class ImageErrorHandler {
   static bool _initialized = false;
 
+  /// Регистрирует глобальные обработчики (FlutterError.onError).
   static void init() {
     if (_initialized) return;
     _initialized = true;

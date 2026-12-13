@@ -67,7 +67,8 @@ class SearchService {
         if (p is Map) {
           AppLogger.warning(
             'SearchService',
-            'RAW ${p['slug']} price=${p['price']} card_price=${p['card_price']}',
+            'RAW ${p['slug']} price=${p['price']} '
+                'card_price=${p['card_price']}',
           );
         }
       }

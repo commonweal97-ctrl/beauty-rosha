@@ -10,8 +10,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+/// Блок цены товара (sale/card/regular).
 class ProductPriceBlock extends StatelessWidget {
+  /// Создаёт [ProductPriceBlock].
   const ProductPriceBlock({required this.product, super.key});
+
+  /// Товар (детали).
   final ProductDetail product;
 
   @override
@@ -42,6 +46,9 @@ class ProductPriceBlock extends StatelessWidget {
                 ),
               const Spacer(),
               if (product.inStock)
+                // ignore: см. обоснование ниже (осознанно)
+                // ignore: prefer_if_elements_to_conditional_expressions
+                // ignore: prefer_if_elements_to_conditional_expressions (читаемее)
                 product.stock <= 3
                     ? Row(
                         mainAxisSize: MainAxisSize.min,

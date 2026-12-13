@@ -466,7 +466,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
       } else {
         return '${_pad(date.day)}.${_pad(date.month)}.${date.year}';
       }
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }
@@ -490,7 +490,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]}';
-    } catch (_) {
+    } on Exception catch (_) {
       return dateStr;
     }
   }

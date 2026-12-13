@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/banner.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Баннеры главной/профиля/app-popup (GET /api/banners/*).
 class BannerService {
   static const _logTag = 'BannerService';
 

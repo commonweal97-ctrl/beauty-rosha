@@ -6,7 +6,9 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Список уведомлений пользователя.
 class NotificationsScreen extends StatefulWidget {
+  /// Создаёт [NotificationsScreen].
   const NotificationsScreen({super.key});
 
   @override
@@ -165,7 +167,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     icon: Icons.local_shipping_outlined,
                     title: 'Статус заказа',
                     subtitle:
-                        'Сообщим, когда заказ привезут в пункт выдачи или передадут курьеру',
+                        'Сообщим, когда заказ привезут в пункт выдачи '
+                        'или передадут курьеру',
                     emailKey: 'order_status_email',
                     emailValue: _orderStatusEmail,
                     pushKey: 'order_status_push',

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 /// Баннер Б-карты в корзине.
+@immutable
 class CardBanner extends StatelessWidget {
   /// Создаёт баннер.
   const CardBanner({super.key});
@@ -147,6 +148,7 @@ class CardBanner extends StatelessWidget {
   }
 }
 
+@immutable
 class _CardBannerData {
   const _CardBannerData({
     required this.hasCard,

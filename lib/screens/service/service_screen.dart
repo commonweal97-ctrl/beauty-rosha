@@ -162,7 +162,7 @@ class _ServiceScreenState extends State<ServiceScreen>
             duration: const Duration(milliseconds: 500),
             curve: Curves.easeInOut,
           );
-        } catch (_) {
+        } on Exception catch (_) {
           // Игнорируем ошибки при переключении
         }
       }
@@ -302,7 +302,7 @@ class _ServiceScreenState extends State<ServiceScreen>
         _success = true;
         _loading = false;
       });
-    } catch (_) {
+    } on Exception catch (_) {
       if (!mounted) return;
       showAppleSnackBar(context, 'Ошибка соединения');
       setState(() => _loading = false);
@@ -328,6 +328,11 @@ class _ServiceScreenState extends State<ServiceScreen>
     _pageController.dispose();
     _carouselAnimController?.dispose();
     super.dispose();
+  }
+
+  String _courierNote() {
+    return asString(_courierPrices['combinedNote']) ??
+        '0 руб при заказе от 4 000 руб';
   }
 
   @override
@@ -744,8 +749,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                     border: Border.all(color: context.colors.border),
                   ),
                   child: Text(
-                    'Забор + доставка: ${_courierPrices['combined'] ?? '800 руб'}\n'
-                    '${_courierPrices['combinedNote'] ?? '0 руб при заказе от 4 000 руб'}',
+                    'Забор + доставка: '
+                    '${_courierPrices['combined'] ?? '800 руб'}\n'
+                    '${_courierNote()}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -1060,7 +1066,8 @@ class _ServiceScreenState extends State<ServiceScreen>
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
                                   child: Text(
-                                    'Введите адрес в Брянске для выбора даты и времени',
+                                    'Введите адрес в Брянске '
+                                    'для выбора даты и времени',
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: context.colors.textMuted,
@@ -1102,7 +1109,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                                     child: Text.rich(
                                       TextSpan(
                                         text:
-                                            'Согласен с правилами и условиями забора и доставки инструмента, а также ',
+                                            'Согласен с правилами и условиями '
+                                            'забора '
+                                            'и доставки инструмента, а также ',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: context.colors.textMuted,

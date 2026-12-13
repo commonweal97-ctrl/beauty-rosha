@@ -10,13 +10,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+/// Экран ввода PIN-кода.
 class PinLoginScreen extends StatefulWidget {
+  /// Создаёт [PinLoginScreen].
   const PinLoginScreen({
     required this.userId,
     required this.onForgotPin,
     super.key,
   });
+
+  /// ID пользователя.
   final int userId;
+
+  /// Колбэк «Забыли PIN» (→ OTP).
   final VoidCallback onForgotPin;
 
   @override
@@ -110,7 +116,7 @@ class _PinLoginScreenState extends State<PinLoginScreen> {
       );
 
       Navigator.of(context).popUntil((route) => route.isFirst);
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'verifyPin unexpected error', e, st);
       if (mounted) {
         setState(() {

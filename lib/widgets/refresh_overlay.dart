@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 /// Переиспользуемый оверлей-прелоадер для pull-to-refresh
 /// Показывается поверх контента при обновлении данных
 class RefreshOverlay extends StatelessWidget {
+  /// Создаёт [RefreshOverlay].
   const RefreshOverlay({
     required this.visible,
     super.key,

@@ -2,6 +2,7 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
+/// Магазины/ПВЗ (список, дефолт, города).
 class StoreService {
   static Store? _cachedStore;
   static DateTime? _lastFetch;
@@ -25,7 +26,7 @@ class StoreService {
         _lastFetch = DateTime.now();
         return _cachedStore;
       }
-    } catch (e) {
+    } on Exception catch (_) {
       // В случае ошибки возвращаем кэш (если есть) или null
       if (_cachedStore != null) return _cachedStore;
     }
@@ -54,11 +55,11 @@ class StoreService {
         for (final json in list) {
           try {
             result.add(Store.fromJson(json as Map<String, dynamic>));
-          } catch (_) {}
+          } on Exception catch (_) {}
         }
         return result;
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
     return [];
   }
 }

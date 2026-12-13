@@ -1,8 +1,12 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
+/// Диалог отмены оплаты (ожидание банка / отмена).
 class CancelPaymentDialog extends StatelessWidget {
+  /// Создаёт [CancelPaymentDialog].
   const CancelPaymentDialog({super.key, this.isWaitingForBank = false});
+
+  /// Ожидание ответа банка (текст/кнопки).
   final bool isWaitingForBank;
 
   @override
@@ -44,8 +48,10 @@ class CancelPaymentDialog extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               isWaitingForBank
-                  ? 'Вы перешли в банк для оплаты. Если вы уже оплатили, подождите несколько секунд.'
-                  : 'Если вы закроете окно, заказ не будет оплачен. Вы сможете вернуться к оплате позже в деталях заказа.',
+                  ? 'Вы перешли в банк для оплаты. Если вы уже оплатили, '
+                        'подождите несколько секунд.'
+                  : 'Если вы закроете окно, заказ не будет оплачен. '
+                        'Вы сможете вернуться к оплате позже в деталях заказа.',
               style: TextStyle(
                 fontSize: 14,
                 color: context.colors.textSecondary,

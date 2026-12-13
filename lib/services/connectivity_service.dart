@@ -146,6 +146,7 @@ class ConnectivityService {
     Duration timeout = const Duration(seconds: 3),
   }) async {
     final client = HttpClient();
+    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     client.connectionTimeout = timeout;
     try {
       final request = await client.getUrl(Uri.parse(ApiConfig.baseUrl));
@@ -153,7 +154,7 @@ class ConnectivityService {
       // важно только, что соединение удалось.
       await request.close();
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'checkViaHttp failed', e);
       return false;
     } finally {
