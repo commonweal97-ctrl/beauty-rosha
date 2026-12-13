@@ -61,7 +61,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       });
 
       checkout.setCourierAddress(_address);
-      checkout.setCourierReady(true);
+      checkout.setCourierReady(ready: true);
 
       AppLogger.info(
         _logTag,
@@ -198,7 +198,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
       );
       checkout.setCourierData(mergedData);
       checkout.setCourierAddress(address);
-      checkout.setCourierReady(true);
+      checkout.setCourierReady(ready: true);
     }
 
     AppLogger.info(_logTag, 'saveAddressAndFetchCost: saving to server...');

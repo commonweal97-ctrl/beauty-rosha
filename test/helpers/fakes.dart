@@ -322,7 +322,7 @@ class FakeCheckout extends CheckoutProvider {
   }
 
   @override
-  void setCourierReady(bool ready) {
+  void setCourierReady({required bool ready}) {
     courierReadyValue = ready;
   }
 

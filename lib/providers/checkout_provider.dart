@@ -1,14 +1,18 @@
 // lib/providers/checkout_provider.dart
+import 'dart:async';
+
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/order_contract.dart';
+import 'package:beauty_rosha/models/pickup_point.dart';
+import 'package:beauty_rosha/models/store.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/crashlytics_service.dart';
 import 'package:flutter/material.dart';
-import '../models/pickup_point.dart';
 
-import '../core/app_logger.dart';
-import '../models/store.dart';
-import '../services/api_service.dart';
-import '../services/crashlytics_service.dart';
-import '../core/order_contract.dart';
-
+/// Провайдер checkout: черновик заказа (ensureDraft), доставка, оплата,
+/// server-totals (total/bonus/methods/limits).
 class CheckoutProvider extends ChangeNotifier {
+  /// Лог-тег провайдера.
   static const _logTag = 'CheckoutProvider';
 
   int? _orderId;
@@ -20,7 +24,8 @@ class CheckoutProvider extends ChangeNotifier {
   Store? _selectedStore;
   PickupPoint? _selectedPickupPoint;
   double _bonusAmount = 0;
-  // Серверные данные (P1 server-totals): если есть — приоритет над локальным расчётом.
+  // Серверные данные (P1 server-totals): если есть — приоритет
+  // над локальным расчётом.
   double? _serverTotal;
   int? _bonusAvailable;
   List<String>? _methodsAvailable;
@@ -30,38 +35,68 @@ class CheckoutProvider extends ChangeNotifier {
   String _courierAddress = '';
   Map<String, String> _courierData = {};
 
+  /// Текущий ID черновика заказа (null — ещё не создан).
   int? get orderId => _orderId;
+
+  /// Способ доставки (pickup-store / pickup-point / courier).
   String get deliveryMethod => _deliveryMethod;
+
+  /// Стоимость доставки (RUB).
   double get deliveryCost => _deliveryCost;
+
+  /// Способ оплаты (card / split / podeli / cod / ...).
   String get paymentMethod => _paymentMethod;
+
+  /// Выбранный магазин (pickup-store).
   Store? get selectedStore => _selectedStore;
+
+  /// Выбранный пункт выдачи (pickup-point).
   PickupPoint? get selectedPickupPoint => _selectedPickupPoint;
+
+  /// Сумма списания бонусов (RUB).
   double get bonusAmount => _bonusAmount;
+
+  /// Server-totals: total с сервера (приоритет над локальным).
   double? get serverTotal => _serverTotal;
+
+  /// Server-totals: доступные бонусы (RUB).
   int? get bonusAvailable => _bonusAvailable;
+
+  /// Server-totals: доступные методы оплаты.
   List<String>? get methodsAvailable => _methodsAvailable;
+
+  /// Server-totals: лимиты (podeli_max/split_max).
   Map<String, dynamic>? get limits => _limits;
+
+  /// Данные заказа (detail).
   Map<String, dynamic>? get orderData => _orderData;
+
+  /// Курьер: готов (адрес валиден).
   bool get courierReady => _courierReady;
+
+  /// Курьер: адрес.
   String get courierAddress => _courierAddress;
+
+  /// Курьер: данные (дата/время/подъезд/...).
   Map<String, String> get courierData => _courierData;
 
+  /// Инициализация от deep-link (orderId): загрузка данных заказа.
   void init(int orderId) {
     _orderId = orderId;
 
     CrashlyticsService.log('Checkout started: order $orderId');
 
-    _loadOrderData();
+    unawaited(_loadOrderData());
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_deliveryMethod == 'pickup-point') {
-        _refreshPickupPointCost();
+        unawaited(_refreshPickupPointCost());
       }
     });
   }
 
   /// Единственная точка initiate (мега-правило: сервер — источник логики).
-  /// productIds — из cart.checkedIds / [productId] / [crossSellId].
+  /// productIds — из cart.checkedIds / productId / crossSellId.
   /// Идемпотентно: если _orderId есть и forceRecalc=false — no-op.
   Future<bool> ensureDraft(
     List<int> productIds, {
@@ -94,10 +129,11 @@ class CheckoutProvider extends ChangeNotifier {
     return true;
   }
 
+  /// Перезагрузка данных заказа (после PRICE_CHANGED).
   Future<void> reload() async {
     if (_orderId == null) return;
 
-    CrashlyticsService.log('Checkout reload: order $_orderId');
+    unawaited(CrashlyticsService.log('Checkout reload: order $_orderId'));
 
     try {
       await _loadOrderData();
@@ -107,7 +143,7 @@ class CheckoutProvider extends ChangeNotifier {
       }
 
       notifyListeners();
-    } catch (e, stackTrace) {
+    } on Exception catch (e, stackTrace) {
       await CrashlyticsService.recordError(
         e,
         stackTrace,
@@ -147,17 +183,18 @@ class CheckoutProvider extends ChangeNotifier {
       _orderData = null;
     }
 
-    CrashlyticsService.log('Order data loaded: $_orderId');
+    unawaited(CrashlyticsService.log('Order data loaded: $_orderId'));
     notifyListeners();
   }
 
+  /// Обновить сумму корзины (для расчёта доставки ПВЗ).
   void updateCartTotal(double cartTotal) {
     if (cartTotal <= 0) return;
     if (_cartTotal == cartTotal && _selectedPickupPoint != null) return;
     _cartTotal = cartTotal;
 
     if (_deliveryMethod == 'pickup-point') {
-      _refreshPickupPointCost();
+      unawaited(_refreshPickupPointCost());
     }
   }
 
@@ -187,6 +224,7 @@ class CheckoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Выбрать способ доставки.
   void setDeliveryMethod(String method) {
     if (_deliveryMethod == method) return;
     _deliveryMethod = method;
@@ -197,7 +235,7 @@ class CheckoutProvider extends ChangeNotifier {
       _deliveryCost = 0;
       _selectedPickupPoint = null;
     } else if (method == 'pickup-point') {
-      _refreshPickupPointCost();
+      unawaited(_refreshPickupPointCost());
     } else if (method == 'courier') {
       _deliveryCost = 0;
     }
@@ -217,12 +255,14 @@ class CheckoutProvider extends ChangeNotifier {
     });
   }
 
+  /// Установить стоимость доставки.
   void setDeliveryCost(double cost) {
     if (_deliveryCost == cost) return;
     _deliveryCost = cost;
     notifyListeners();
   }
 
+  /// Выбрать способ оплаты.
   void setPaymentMethod(String method) {
     if (_paymentMethod == method) return;
     _paymentMethod = method;
@@ -245,6 +285,7 @@ class CheckoutProvider extends ChangeNotifier {
     });
   }
 
+  /// Выбрать магазин (pickup-store).
   void setSelectedStore(Store store) {
     _selectedStore = store;
 
@@ -267,6 +308,7 @@ class CheckoutProvider extends ChangeNotifier {
     });
   }
 
+  /// Выбрать пункт выдачи (pickup-point).
   void setSelectedPickupPoint(PickupPoint point) {
     _selectedPickupPoint = point;
     _deliveryCost = point.deliveryCost;
@@ -276,6 +318,7 @@ class CheckoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Установить сумму списания бонусов.
   void setBonusAmount(double amount) {
     _bonusAmount = amount;
 
@@ -284,17 +327,20 @@ class CheckoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setCourierReady(bool ready) {
+  /// Курьер: отметить готовность.
+  void setCourierReady({required bool ready}) {
     _courierReady = ready;
     notifyListeners();
   }
 
+  /// Установить адрес курьера.
   void setCourierAddress(String address) {
     _courierAddress = address;
     _courierData['address'] = address;
     notifyListeners();
   }
 
+  /// Установить данные курьера (адрес/дата/время/...).
   void setCourierData(Map<String, String> data) {
     _courierData = Map<String, String>.from(data);
     _courierAddress = data['address'] ?? _courierAddress;
