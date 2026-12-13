@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/waitlist_service.dart
 import '../core/result.dart';
 import 'api_service.dart';
@@ -11,7 +12,7 @@ class WaitlistService {
     );
 
     if (result.isFailure) return 0;
-    return result.valueOrNull?['data']?['count'] ?? 0;
+    return asInt(asMap(result.valueOrNull?['data'])?['count']) ?? 0;
   }
 
   static Future<Result<Map<String, dynamic>>> getItems({
@@ -38,7 +39,7 @@ class WaitlistService {
     );
 
     if (result.isFailure) return false;
-    return result.valueOrNull?['data']?['in_waitlist'] ?? false;
+    return asBool(asMap(result.valueOrNull?['data'])?['in_waitlist']) ?? false;
   }
 
   /// Пакетная проверка. При ошибке — пустая Map.

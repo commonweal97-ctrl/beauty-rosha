@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/promotion_service.dart
 import '../core/app_logger.dart';
 import 'api_service.dart';
@@ -66,9 +67,9 @@ class PromotionService {
     List<Map<String, dynamic>> items,
   ) {
     final groups = <String, List<Map<String, dynamic>>>{};
-    final promoProducts = List<int>.from(promo['products'] ?? []);
-    final categories = List<int>.from(promo['categories'] ?? []);
-    final brands = List<String>.from(promo['brands'] ?? []);
+    final promoProducts = asList<int>(promo['products']) ?? [];
+    final categories = asList<int>(promo['categories']) ?? [];
+    final brands = asList<String>(promo['brands']) ?? [];
 
     for (final item in items) {
       final pid = item['product_id'] as int;

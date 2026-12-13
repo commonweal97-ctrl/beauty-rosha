@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/catalog_service.dart
 import '../core/app_logger.dart';
 import '../models/product.dart';
@@ -112,7 +113,7 @@ class CatalogService {
           badges.add({
             'product_id': int.tryParse(key.toString()),
             'text': value['text'],
-            ...value,
+            ...Map<String, dynamic>.from(value),
           });
         }
       });
@@ -126,11 +127,11 @@ class CatalogService {
 
     return CatalogResult(
       products: products,
-      total: data['total'] ?? 0,
-      minPrice: (data['meta']?['min_price'] ?? 0).toDouble(),
-      maxPrice: (data['meta']?['max_price'] ?? 0).toDouble(),
-      page: data['page'] ?? 1,
-      pages: data['pages'] ?? 1,
+      total: asInt(data['total']) ?? 0,
+      minPrice: asDouble(asMap(data['meta'])?['min_price']) ?? 0,
+      maxPrice: asDouble(asMap(data['meta'])?['max_price']) ?? 0,
+      page: asInt(data['page']) ?? 1,
+      pages: asInt(data['pages']) ?? 1,
       badges: badges,
     );
   }

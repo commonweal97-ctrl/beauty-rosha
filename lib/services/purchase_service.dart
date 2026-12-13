@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/purchase_service.dart
 import '../core/api_error.dart';
 import '../core/app_logger.dart';
@@ -12,8 +13,8 @@ class PurchasedProduct {
 
   factory PurchasedProduct.fromJson(Map<String, dynamic> json) {
     return PurchasedProduct(
-      product: Product.fromJson(json['product'] ?? {}),
-      purchaseInfo: PurchaseInfo.fromJson(json['purchase_info'] ?? {}),
+      product: Product.fromJson(asMap(json['product']) ?? {}),
+      purchaseInfo: PurchaseInfo.fromJson(asMap(json['purchase_info']) ?? {}),
     );
   }
 }
@@ -41,14 +42,14 @@ class PurchaseInfo {
 
   factory PurchaseInfo.fromJson(Map<String, dynamic> json) {
     return PurchaseInfo(
-      orderId: json['order_id'] ?? 0,
-      orderDate: json['order_date'] ?? '',
-      quantity: json['quantity'] ?? 1,
-      pricePaid: (json['price_paid'] ?? 0).toDouble(),
-      isOffline: json['is_offline'] ?? false,
-      canRate: json['can_rate'] ?? false,
-      userRating: json['user_rating']?.toDouble(),
-      reviewId: json['review_id'],
+      orderId: asInt(json['order_id']) ?? 0,
+      orderDate: asString(json['order_date']) ?? '',
+      quantity: asInt(json['quantity']) ?? 1,
+      pricePaid: asDouble(json['price_paid']) ?? 0,
+      isOffline: asBool(json['is_offline']) ?? false,
+      canRate: asBool(json['can_rate']) ?? false,
+      userRating: asDouble(json['user_rating']),
+      reviewId: asInt(json['review_id']),
     );
   }
 }
@@ -66,9 +67,9 @@ class PurchaseStats {
 
   factory PurchaseStats.fromJson(Map<String, dynamic> json) {
     return PurchaseStats(
-      totalItems: json['total_items'] ?? 0,
-      ratedCount: json['rated_count'] ?? 0,
-      unratedCount: json['unrated_count'] ?? 0,
+      totalItems: asInt(json['total_items']) ?? 0,
+      ratedCount: asInt(json['rated_count']) ?? 0,
+      unratedCount: asInt(json['unrated_count']) ?? 0,
     );
   }
 }
@@ -112,11 +113,9 @@ class PurchasesResponse {
     return PurchasesResponse(
       items: uniqueItems,
       total: uniqueItems.length,
-      hasMore: json['has_more'] ?? false,
-      stats: PurchaseStats.fromJson(json['stats'] ?? {}),
-      badges: json['badges'] is Map
-          ? Map<String, dynamic>.from(json['badges'] as Map)
-          : null,
+      hasMore: asBool(json['has_more']) ?? false,
+      stats: PurchaseStats.fromJson(asMap(json['stats']) ?? {}),
+      badges: asMap(json['badges']) ?? {},
     );
   }
 }

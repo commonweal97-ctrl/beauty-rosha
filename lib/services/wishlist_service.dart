@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/wishlist_service.dart
 import 'dart:async';
 
@@ -106,7 +107,7 @@ class WishlistService {
       '/api/wishlist/check?product_id=$productId',
     );
     if (result.isFailure) return false;
-    return result.valueOrNull?['data']?['in_wishlist'] ?? false;
+    return asBool(asMap(result.valueOrNull?['data'])?['in_wishlist']) ?? false;
   }
 
   /// Возвращает количество товаров в избранном.
@@ -114,7 +115,7 @@ class WishlistService {
   static Future<int> getCount() async {
     final result = await ApiService.get('/api/wishlist/count');
     if (result.isFailure) return 0;
-    return result.valueOrNull?['data']?['count'] ?? 0;
+    return asInt(asMap(result.valueOrNull?['data'])?['count']) ?? 0;
   }
 
   /// Fire-and-forget: лог действия → /api/log/action (шаг 5c).

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 import '../models/store.dart';
 import 'api_service.dart';
 
@@ -18,7 +19,9 @@ class StoreService {
       final response = await ApiService.get('/api/stores/default');
       if (response.valueOrNull?['success'] == true &&
           response.valueOrNull?['store'] != null) {
-        _cachedStore = Store.fromJson(response.valueOrNull?['store']);
+        _cachedStore = Store.fromJson(
+          asMap(response.valueOrNull?['store']) ?? {},
+        );
         _lastFetch = DateTime.now();
         return _cachedStore;
       }

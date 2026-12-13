@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/services/deep_link_service.dart
 import 'dart:async';
 
@@ -59,7 +60,12 @@ class DeepLinkService {
         _enqueue(uri);
       },
       onError: (e, st) {
-        AppLogger.error(_logTag, 'uriLinkStream error', e, st);
+        AppLogger.error(
+          _logTag,
+          'uriLinkStream error',
+          e as Object?,
+          st as StackTrace?,
+        );
       },
     );
 
