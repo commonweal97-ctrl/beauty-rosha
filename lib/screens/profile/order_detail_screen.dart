@@ -6,13 +6,18 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/address_details_text.dart';
+import 'package:beauty_rosha/screens/profile/widgets/delivery_date_text.dart';
+import 'package:beauty_rosha/screens/profile/widgets/expiration_date_text.dart';
+import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
+import 'package:beauty_rosha/screens/profile/widgets/pickup_code_text.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/live_activity_bridge.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
@@ -22,7 +27,6 @@ import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
-import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -101,9 +105,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (orderId <= 0) return;
 
     // Вся логика (eligibility, stage, subtitle, progress) — на бэке.
-    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-    // ignore: lines_longer_than_80_chars
-    // Flutter — тонкий клиент: читает order['live_activity'] и передаёт в Swift.
+    // Flutter — тонкий клиент: читает order['live_activity']
+    // и передаёт в Swift.
     final la = order['live_activity'];
     if (la is! Map || la['eligible'] != true) {
       await LiveActivityBridge.stopOrderActivity(orderId);
@@ -826,6 +829,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     final event = entry.value;
                     final isActive = entry.key == 0;
                     final isLast = entry.key == history.length - 1;
+                    final eventStr =
+                        '${event['date'] ?? ''} · ${event['time'] ?? ''}';
                     return IntrinsicHeight(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -883,9 +888,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
-                                    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                    // ignore: lines_longer_than_80_chars
-                                    '${event['date'] ?? ''} · ${event['time'] ?? ''}',
+                                    eventStr,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: isActive
@@ -1259,435 +1262,221 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                 ),
                               ),
-                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                              // ignore: lines_longer_than_80_chars
-                              ..._items.where((item) => item['name'] != null).map((
-                                item,
-                              ) {
-                                final price = _parseDouble(item['price']);
-                                final salePrice = item['sale_price'] != null
-                                    ? _parseDouble(item['sale_price'])
-                                    : null;
-                                final cardPrice = item['card_price'] != null
-                                    ? _parseDouble(item['card_price'])
-                                    : null;
+                              ..._items
+                                  .where((item) => item['name'] != null)
+                                  .map((item) {
+                                    final price = _parseDouble(item['price']);
+                                    const strikeThrough =
+                                        TextDecoration.lineThrough;
+                                    final salePrice = item['sale_price'] != null
+                                        ? _parseDouble(item['sale_price'])
+                                        : null;
+                                    final cardPrice = item['card_price'] != null
+                                        ? _parseDouble(item['card_price'])
+                                        : null;
 
-                                double actualPrice;
-                                if (salePrice != null && salePrice < price) {
-                                  actualPrice = salePrice.roundToDouble();
-                                } else if (cardPrice != null &&
-                                    cardPrice < price) {
-                                  actualPrice = cardPrice.roundToDouble();
-                                } else {
-                                  actualPrice = price.roundToDouble();
-                                }
+                                    double actualPrice;
+                                    if (salePrice != null &&
+                                        salePrice < price) {
+                                      actualPrice = salePrice.roundToDouble();
+                                    } else if (cardPrice != null &&
+                                        cardPrice < price) {
+                                      actualPrice = cardPrice.roundToDouble();
+                                    } else {
+                                      actualPrice = price.roundToDouble();
+                                    }
 
-                                final qty = _parseInt(item['quantity']);
-                                final freeQty = _parseInt(
-                                  item['free_quantity'],
-                                );
-                                final isFree = freeQty > 0 || price == 0.0;
-                                final imageRaw =
-                                    item['main_image_detail'] ??
-                                    item['main_image_card'] ??
-                                    item['main_image'] ??
-                                    '';
-                                final image = imageRaw.toString().replaceAll(
-                                  'main.webp',
-                                  'main_card.webp',
-                                );
-                                final slug = asString(item['slug']) ?? '';
-                                final displayPrice = isFree
-                                    ? 0.0
-                                    : actualPrice * qty;
-                                final stock = _parseInt(item['stock']);
-                                final isUnavailable =
-                                    !(item['is_active'] == true ||
-                                        item['is_active'] == 1 ||
-                                        item['is_active'] == null) ||
-                                    stock <= 0;
+                                    final qty = _parseInt(item['quantity']);
+                                    final freeQty = _parseInt(
+                                      item['free_quantity'],
+                                    );
+                                    final isFree = freeQty > 0 || price == 0.0;
+                                    final imageRaw =
+                                        item['main_image_detail'] ??
+                                        item['main_image_card'] ??
+                                        item['main_image'] ??
+                                        '';
+                                    final image = imageRaw
+                                        .toString()
+                                        .replaceAll(
+                                          'main.webp',
+                                          'main_card.webp',
+                                        );
+                                    final slug = asString(item['slug']) ?? '';
+                                    final displayPrice = isFree
+                                        ? 0.0
+                                        : actualPrice * qty;
+                                    final stock = _parseInt(item['stock']);
+                                    final isUnavailable =
+                                        !(item['is_active'] == true ||
+                                            item['is_active'] == 1 ||
+                                            item['is_active'] == null) ||
+                                        stock <= 0;
 
-                                return InkWell(
-                                  onTap: slug.isNotEmpty
-                                      ? () => Navigator.of(context).push(
-                                          MaterialPageRoute<void>(
-                                            builder: (_) =>
-                                                ProductDetailScreen(slug: slug),
+                                    return InkWell(
+                                      onTap: slug.isNotEmpty
+                                          ? () => Navigator.of(context).push(
+                                              MaterialPageRoute<void>(
+                                                builder: (_) =>
+                                                    ProductDetailScreen(
+                                                      slug: slug,
+                                                    ),
+                                              ),
+                                            )
+                                          : null,
+                                      child: Container(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          12,
+                                          14,
+                                          12,
+                                          14,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          border: Border(
+                                            top: BorderSide(
+                                              color: context.colors.border,
+                                            ),
                                           ),
-                                        )
-                                      : null,
-                                  child: Container(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      12,
-                                      14,
-                                      12,
-                                      14,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        top: BorderSide(
-                                          color: context.colors.border,
                                         ),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        ImageLoader(
-                                          imageUrl: image,
-                                          width: 80,
-                                          height: 106,
-                                          borderRadius: 12,
-                                        ),
-                                        const SizedBox(width: 14),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            ImageLoader(
+                                              imageUrl: image,
+                                              width: 80,
+                                              height: 106,
+                                              borderRadius: 12,
+                                            ),
+                                            const SizedBox(width: 14),
+                                            Expanded(
+                                              child: Column(
                                                 crossAxisAlignment:
                                                     CrossAxisAlignment.start,
                                                 children: [
-                                                  Expanded(
-                                                    child: Text(
-                                                      asString(item['name']) ??
-                                                          '',
-                                                      style: TextStyle(
-                                                        fontSize: 15,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                        color: context
-                                                            .colors
-                                                            .textPrimary,
-                                                      ),
-                                                      maxLines: 2,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                    ),
-                                                  ),
-                                                  if (isFree)
-                                                    Container(
-                                                      margin:
-                                                          const EdgeInsets.only(
-                                                            left: 6,
-                                                          ),
-                                                      padding:
-                                                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                          // ignore: lines_longer_than_80_chars
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 8,
-                                                            vertical: 3,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color: const Color(
-                                                          0xFFE8F5E9,
-                                                        ),
-                                                        borderRadius:
-                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                            // ignore: lines_longer_than_80_chars
-                                                            BorderRadius.circular(
-                                                              6,
-                                                            ),
-                                                      ),
-                                                      child: const Text(
-                                                        'Бесплатно',
-                                                        style: TextStyle(
-                                                          fontSize: 11,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          color: Color(
-                                                            0xFF2E7D32,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 6),
-                                              Row(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.baseline,
-                                                textBaseline:
-                                                    TextBaseline.alphabetic,
-                                                children: [
-                                                  if (isFree)
-                                                    const Text(
-                                                      'Бесплатно',
-                                                      style: TextStyle(
-                                                        fontSize: 16,
-                                                        fontWeight:
-                                                            FontWeight.w700,
-                                                        color: Color(
-                                                          0xFF2E7D32,
-                                                        ),
-                                                      ),
-                                                    )
-                                                  else
-                                                    _priceText(
-                                                      displayPrice,
-                                                      fontSize: 18,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                      color: const Color(
-                                                        0xFFDD1847,
-                                                      ),
-                                                    ),
-                                                  if (!isFree &&
-                                                      actualPrice < price) ...[
-                                                    const SizedBox(width: 8),
-                                                    _priceText(
-                                                      price * qty,
-                                                      fontSize: 13,
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      color: const Color(
-                                                        0xFF999999,
-                                                      ),
-                                                      decoration: TextDecoration
-                                                          .lineThrough,
-                                                    ),
-                                                    const Text(
-                                                      '',
-                                                      style: TextStyle(
-                                                        fontSize: 0,
-                                                        color: Color(
-                                                          0xFF999999,
-                                                        ),
-                                                        decoration:
-                                                            TextDecoration
-                                                                .lineThrough,
-                                                        decorationColor: Color(
-                                                          0xFF999999,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                  const SizedBox(width: 12),
-                                                  Text(
-                                                    '$qty шт.',
-                                                    style: TextStyle(
-                                                      fontSize: 14,
-                                                      color: context
-                                                          .colors
-                                                          .textMuted,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 8),
-                                              Row(
-                                                children: [
-                                                  if (orderStatus ==
-                                                      'completed')
-                                                    if (item['is_reviewed'] ==
-                                                        true)
-                                                      Container(
-                                                        padding:
-                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                            // ignore: lines_longer_than_80_chars
-                                                            const EdgeInsets.symmetric(
-                                                              horizontal: 14,
-                                                              vertical: 8,
-                                                            ),
-                                                        // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                        // ignore: lines_longer_than_80_chars
-                                                        decoration: BoxDecoration(
-                                                          color: const Color(
-                                                            0xFFF0F0F5,
-                                                          ),
-                                                          borderRadius:
-                                                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                              // ignore: lines_longer_than_80_chars
-                                                              BorderRadius.circular(
-                                                                10,
-                                                              ),
-                                                        ),
-                                                        child: const Text(
-                                                          'Оценено',
+                                                  Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          asString(
+                                                                item['name'],
+                                                              ) ??
+                                                              '',
                                                           style: TextStyle(
-                                                            fontSize: 13,
+                                                            fontSize: 15,
+                                                            fontWeight:
+                                                                FontWeight.w600,
+                                                            color: context
+                                                                .colors
+                                                                .textPrimary,
+                                                          ),
+                                                          maxLines: 2,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      ),
+                                                      if (isFree)
+                                                        const FreeBadge(),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 6),
+                                                  Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .baseline,
+                                                    textBaseline:
+                                                        TextBaseline.alphabetic,
+                                                    children: [
+                                                      if (isFree)
+                                                        const Text(
+                                                          'Бесплатно',
+                                                          style: TextStyle(
+                                                            fontSize: 16,
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                            color: Color(
+                                                              0xFF2E7D32,
+                                                            ),
+                                                          ),
+                                                        )
+                                                      else
+                                                        _priceText(
+                                                          displayPrice,
+                                                          fontSize: 18,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          color: const Color(
+                                                            0xFFDD1847,
+                                                          ),
+                                                        ),
+                                                      if (!isFree &&
+                                                          actualPrice <
+                                                              price) ...[
+                                                        const SizedBox(
+                                                          width: 8,
+                                                        ),
+                                                        _priceText(
+                                                          price * qty,
+                                                          fontSize: 13,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          color: const Color(
+                                                            0xFF999999,
+                                                          ),
+                                                          decoration:
+                                                              strikeThrough,
+                                                        ),
+                                                        const Text(
+                                                          '',
+                                                          style: TextStyle(
+                                                            fontSize: 0,
                                                             color: Color(
                                                               0xFF999999,
                                                             ),
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                      )
-                                                    else
-                                                      GestureDetector(
-                                                        onTap: () =>
-                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                            // ignore: lines_longer_than_80_chars
-                                                            RateProductSheet.show(
-                                                              context,
-                                                              item,
-                                                              _loadDetail,
-                                                            ),
-                                                        child: Container(
-                                                          padding:
-                                                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                              // ignore: lines_longer_than_80_chars
-                                                              const EdgeInsets.symmetric(
-                                                                horizontal: 14,
-                                                                vertical: 8,
-                                                              ),
-                                                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                          // ignore: lines_longer_than_80_chars
-                                                          decoration: BoxDecoration(
-                                                            color: const Color(
-                                                              0xFFFDF2F5,
-                                                            ),
-                                                            borderRadius:
-                                                                // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                // ignore: lines_longer_than_80_chars
-                                                                BorderRadius.circular(
-                                                                  10,
+                                                            decoration:
+                                                                strikeThrough,
+                                                            decorationColor:
+                                                                Color(
+                                                                  0xFF999999,
                                                                 ),
                                                           ),
-                                                          child: const Text(
-                                                            '★ Оценить',
-                                                            style: TextStyle(
-                                                              fontSize: 13,
-                                                              color: Color(
-                                                                0xFFDD1847,
-                                                              ),
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                            ),
-                                                          ),
                                                         ),
-                                                      ),
-                                                  const SizedBox(width: 10),
-                                                  GestureDetector(
-                                                    onTap: isUnavailable
-                                                        ? null
-                                                        : () {
-                                                            final cart = context
-                                                                .read<
-                                                                  CartProvider
-                                                                >();
-                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                            // ignore: lines_longer_than_80_chars
-                                                            final currentInCart =
-                                                                // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                // ignore: lines_longer_than_80_chars
-                                                                cart.getQuantity(
-                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                  // ignore: lines_longer_than_80_chars
-                                                                  item['product_id']
-                                                                      as int,
-                                                                );
-                                                            final maxCanAdd =
-                                                                stock -
-                                                                currentInCart;
-                                                            if (maxCanAdd <=
-                                                                0) {
-                                                              showAppleSnackBar(
-                                                                context,
-                                                                // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                // ignore: lines_longer_than_80_chars
-                                                                'Больше нельзя добавить',
-                                                                type: SnackType
-                                                                    .error,
-                                                              );
-                                                              return;
-                                                            }
-                                                            cart.addItemFull({
-                                                              'product_id':
-                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                  // ignore: lines_longer_than_80_chars
-                                                                  item['product_id'],
-                                                              'quantity': 1,
-                                                              'name':
-                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                  // ignore: lines_longer_than_80_chars
-                                                                  item['name'] ??
-                                                                  '',
-                                                              'slug': slug,
-                                                              'price':
-                                                                  actualPrice,
-                                                              'sale_price':
-                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                  // ignore: lines_longer_than_80_chars
-                                                                  item['sale_price'],
-                                                              'card_price':
-                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                  // ignore: lines_longer_than_80_chars
-                                                                  item['card_price'],
-                                                              'main_image':
-                                                                  image,
-                                                              'stock': stock,
-                                                              'brand':
-                                                                  // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                                  // ignore: lines_longer_than_80_chars
-                                                                  item['brand'] ??
-                                                                  '',
-                                                              'category_id':
-                                                                  null,
-                                                              'unavailable':
-                                                                  false,
-                                                            }, 1);
-                                                            showAppleSnackBar(
-                                                              context,
-                                                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                              // ignore: lines_longer_than_80_chars
-                                                              'Добавлено в корзину',
-                                                              type: SnackType
-                                                                  .error,
-                                                            );
-                                                          },
-                                                    child: Container(
-                                                      padding:
-                                                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                          // ignore: lines_longer_than_80_chars
-                                                          const EdgeInsets.symmetric(
-                                                            horizontal: 14,
-                                                            vertical: 8,
-                                                          ),
-                                                      decoration: BoxDecoration(
-                                                        color: isUnavailable
-                                                            ? const Color(
-                                                                0xFFE0E0E0,
-                                                              )
-                                                            : const Color(
-                                                                0xFFDD1847,
-                                                              ),
-                                                        borderRadius:
-                                                            // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                                                            // ignore: lines_longer_than_80_chars
-                                                            BorderRadius.circular(
-                                                              10,
-                                                            ),
-                                                      ),
-                                                      child: Text(
-                                                        'В корзину',
+                                                      ],
+                                                      const SizedBox(width: 12),
+                                                      Text(
+                                                        '$qty шт.',
                                                         style: TextStyle(
-                                                          fontSize: 13,
-                                                          color: isUnavailable
-                                                              ? const Color(
-                                                                  0xFF999999,
-                                                                )
-                                                              : Colors.white,
-                                                          fontWeight:
-                                                              FontWeight.w600,
+                                                          fontSize: 14,
+                                                          color: context
+                                                              .colors
+                                                              .textMuted,
                                                         ),
                                                       ),
-                                                    ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  OrderItemActions(
+                                                    item: item,
+                                                    orderStatus: orderStatus,
+                                                    slug: slug,
+                                                    actualPrice: actualPrice,
+                                                    image: image,
+                                                    stock: stock,
+                                                    isUnavailable:
+                                                        isUnavailable,
+                                                    onLoadDetail: _loadDetail,
                                                   ),
                                                 ],
                                               ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              }),
+                                      ),
+                                    );
+                                  }),
                             ],
                           ),
                         ),
@@ -2235,24 +2024,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     if ((asString(apartment)?.isNotEmpty ?? false) ||
                         (asString(floor)?.isNotEmpty ?? false) ||
                         (asString(entrance)?.isNotEmpty ?? false))
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          'Кв: $apartment'
-                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                          // ignore: lines_longer_than_80_chars
-                          '${(asString(floor)?.isNotEmpty ?? false) ? ', этаж: $floor' : ''}'
-                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                          // ignore: lines_longer_than_80_chars
-                          '${(asString(entrance)?.isNotEmpty ?? false) ? ', подъезд: $entrance' : ''}'
-                          // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                          // ignore: lines_longer_than_80_chars
-                          '${(asString(doorphone)?.isNotEmpty ?? false) ? ', домофон: $doorphone' : ''}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
+                      AddressDetailsText(
+                        apartment: apartment,
+                        floor: floor,
+                        entrance: entrance,
+                        doorphone: doorphone,
+                        color: context.colors.textMuted,
                       ),
                   ],
                 ),
@@ -2276,17 +2053,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     color: context.colors.brand,
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                    // ignore: lines_longer_than_80_chars
-                    'Доставим ${_formatDeliveryDate(asString(deliveryDate) ?? '')}'
-                    // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                    // ignore: lines_longer_than_80_chars
-                    '${(asString(deliveryTime)?.isNotEmpty ?? false) ? ' с ${asString(deliveryTime)!.replaceAll('-', ' до ')}' : ''}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  DeliveryDateText(
+                    deliveryDate: deliveryDate,
+                    deliveryTime: deliveryTime,
+                    formatDate: _formatDeliveryDate,
                   ),
                 ],
               ),
@@ -2432,16 +2202,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               color: context.colors.brand,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              'Код выдачи: '
-                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                              // ignore: lines_longer_than_80_chars
-                              '${cdekDeliveryPoint ?? yandexPickupCode ?? fivepostSecurityCode}',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.brand,
-                              ),
+                            PickupCodeText(
+                              code:
+                                  (cdekDeliveryPoint ??
+                                          yandexPickupCode ??
+                                          fivepostSecurityCode)
+                                      as String?,
+                              color: context.colors.brand,
                             ),
                           ],
                         ),
@@ -2469,15 +2236,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               color: Color(0xFF856404),
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              'Срок хранения до: '
-                              // reason: длинный отступ (глубоко вложенный виджет) / интерполяция
-                              // ignore: lines_longer_than_80_chars
-                              '${_formatExpirationDate(expirationDate.toString())}',
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: Color(0xFF856404),
+                            ExpirationDateText(
+                              formattedDate: _formatExpirationDate(
+                                expirationDate.toString(),
                               ),
                             ),
                           ],
