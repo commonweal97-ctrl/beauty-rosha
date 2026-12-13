@@ -473,3 +473,13 @@ Widget pumpPin(Widget child, {FakeAuth? auth}) {
     child: pumpApp(child),
   );
 }
+
+/// StoreMapScreen: city фейк (flutter_map — без провайдеров обычно).
+Widget pumpStoreMap(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+    ],
+    child: pumpApp(child),
+  );
+}
