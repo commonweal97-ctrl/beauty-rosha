@@ -420,27 +420,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     cart.toggleAll(false);
     cart.toggleItem(productId);
 
-    final result = await ApiService.post('/api/orders/initiate', {
-      'product_ids': [productId],
-    });
-
     if (!mounted) return;
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'buyNow/initiate failed: ${result.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) return;
-
-    final orderId = data['order_id'];
-    if (orderId is! int) return;
-
-    MainShell.push(context, CheckoutScreen(orderId: orderId));
+    // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
+    MainShell.push(context, CheckoutScreen(productIds: [productId]));
   }
 
   @override

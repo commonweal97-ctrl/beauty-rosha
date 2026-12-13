@@ -25,9 +25,13 @@ import '../../core/app_colors.dart';
 import '../../core/price_formatter.dart';
 
 class CheckoutScreen extends StatefulWidget {
-  final int orderId;
+  /// Deep-link (push): готовый черновик.
+  final int? orderId;
 
-  const CheckoutScreen({super.key, required this.orderId});
+  /// Из корзины / «Купить сейчас» / cross-sell: ensureDraft создаст черновик.
+  final List<int>? productIds;
+
+  const CheckoutScreen({super.key, this.orderId, this.productIds});
 
   @override
   State<CheckoutScreen> createState() => _CheckoutScreenState();
@@ -39,15 +43,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   @override
   void initState() {
     super.initState();
-    AnalyticsService.logScreen('checkout_${widget.orderId}');
+    AnalyticsService.logScreen('checkout_${widget.orderId ?? 'new'}');
 
     _preloadMapTiles();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       final checkout = context.read<CheckoutProvider>();
       final cart = context.read<CartProvider>();
 
-      checkout.init(widget.orderId);
+      if (widget.orderId != null) {
+        checkout.init(widget.orderId!);
+      } else if (widget.productIds != null) {
+        final ok = await checkout.ensureDraft(widget.productIds!);
+        if (!ok || !mounted) return;
+      }
 
       if (cart.finalTotal > 0) {
         checkout.updateCartTotal(cart.finalTotal);

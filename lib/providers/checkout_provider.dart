@@ -6,6 +6,7 @@ import '../core/app_logger.dart';
 import '../models/store.dart';
 import '../services/api_service.dart';
 import '../services/crashlytics_service.dart';
+import '../core/order_contract.dart';
 
 class CheckoutProvider extends ChangeNotifier {
   static const _logTag = 'CheckoutProvider';
@@ -48,6 +49,7 @@ class CheckoutProvider extends ChangeNotifier {
   void init(int orderId) {
     _orderId = orderId;
 
+
     CrashlyticsService.log('Checkout started: order $orderId');
 
     _loadOrderData();
@@ -57,6 +59,37 @@ class CheckoutProvider extends ChangeNotifier {
         _refreshPickupPointCost();
       }
     });
+  }
+
+  /// Единственная точка initiate (мега-правило: сервер — источник логики).
+  /// productIds — из cart.checkedIds / [productId] / [crossSellId].
+  /// Идемпотентно: если _orderId есть и forceRecalc=false — no-op.
+  Future<bool> ensureDraft(List<int> productIds, {bool forceRecalc = false}) async {
+    if (productIds.isEmpty) return false;
+    if (_orderId != null && !forceRecalc) return true;
+
+    final result = await ApiService.post('/api/orders/initiate', {
+      'product_ids': productIds,
+      'payment_method': _paymentMethod,
+      if (forceRecalc) 'force_recalc': true,
+    });
+    if (result.isFailure) {
+      AppLogger.warning(
+        _logTag,
+        'ensureDraft failed: ${result.errorOrNull?.message}',
+      );
+      return false;
+    }
+    final map = result.valueOrNull;
+    final data = map?['data'];
+    if (data is! Map) return false;
+
+    setFromInitiate(data);
+    final id = extractOrderId(map);
+    if (id == null) return false;
+    _orderId = id;
+    notifyListeners();
+    return true;
   }
 
   Future<void> reload() async {

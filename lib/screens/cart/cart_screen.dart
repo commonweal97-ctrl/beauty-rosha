@@ -29,7 +29,6 @@ import '../main_shell.dart';
 import '../product/product_detail_screen.dart';
 import '../../widgets/common/gradient_button.dart';
 import '../../core/price_formatter.dart';
-import '../../widgets/common/apple_snackbar.dart';
 import '../../config/api_config.dart';
 
 class CartScreen extends StatefulWidget {
@@ -194,66 +193,17 @@ class _CartScreenState extends State<CartScreen> {
     setState(() {});
   }
 
-  Future<void> _proceedToCheckout(CartProvider cart) async {
+  void _proceedToCheckout(CartProvider cart) {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
       MainShell.push(context, const LoginScreen());
       return;
     }
-    if (!mounted) return;
-
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      useRootNavigator: true,
-      builder: (_) =>
-          Center(child: CircularProgressIndicator(color: context.colors.brand)),
+    // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
+    MainShell.push(
+      context,
+      CheckoutScreen(productIds: cart.checkedIds.toList()),
     );
-
-    final result = await ApiService.post('/api/orders/initiate', {
-      'product_ids': cart.checkedIds.toList(),
-    });
-
-    if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pop();
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'proceedToCheckout failed: ${result.errorOrNull?.message}',
-      );
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            result.errorOrNull?.userMessage ?? 'Ошибка создания заказа',
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
-      showAppleSnackBar(
-        context,
-        'Ошибка создания заказа',
-        type: SnackType.error,
-      );
-      return;
-    }
-
-    final orderId = data['order_id'];
-    if (orderId is! int) {
-      showAppleSnackBar(
-        context,
-        'Ошибка создания заказа',
-        type: SnackType.error,
-      );
-      return;
-    }
-
-    MainShell.push(context, CheckoutScreen(orderId: orderId));
   }
 
   @override

@@ -4,14 +4,12 @@ import '../common/gradient_button.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_logger.dart';
 import '../../models/product_detail.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/cart_provider.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/checkout/checkout_screen.dart';
 import '../../screens/main_shell.dart';
-import '../../services/api_service.dart';
 import '../../core/app_colors.dart';
 import '../../core/price_formatter.dart';
 import '../../widgets/common/apple_snackbar.dart';
@@ -32,7 +30,6 @@ class CrossSellsSheet extends StatefulWidget {
 }
 
 class _CrossSellsSheetState extends State<CrossSellsSheet> {
-  static const _logTag = 'CrossSellsSheet';
 
   late ProductCrossSell _selectedItem;
   final DraggableScrollableController _draggableController =
@@ -80,26 +77,9 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
       cart.toggleAll(false);
       cart.toggleItem(item.id);
 
-      final result = await ApiService.post('/api/orders/initiate', {
-        'product_ids': [item.id],
-      });
-
       if (!mounted) return;
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'buyNow/initiate failed: ${result.errorOrNull?.message}',
-        );
-        return;
-      }
-
-      final data = result.valueOrNull?['data'];
-      if (data is! Map) return;
-
-      final orderId = data['order_id'];
-      if (orderId is! int) return;
-
-      MainShell.push(context, CheckoutScreen(orderId: orderId));
+      // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
+      MainShell.push(context, CheckoutScreen(productIds: [item.id]));
     });
   }
 

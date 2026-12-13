@@ -189,40 +189,24 @@ class _CheckoutButtonState extends State<CheckoutButton> {
         break;
     }
 
+    // Единая точка initiate (ensureDraft). Идемпотентно: если CheckoutScreen
+    // уже создал черновик — no-op; иначе создаст с payment_method.
     final checkedIds = cart.checkedIds.toList();
-    final initiateResult = await ApiService.post('/api/orders/initiate', {
-      'product_ids': checkedIds,
-      'payment_method': checkout.paymentMethod,
-    });
-
+    final draftOk = await checkout.ensureDraft(checkedIds);
     if (!mounted) return;
-
-    if (initiateResult.isFailure) {
+    if (!draftOk) {
       setState(() => _isLoading = false);
       showAppleSnackBar(
         context,
-        initiateResult.errorOrNull?.userMessage ?? 'Ошибка обновления заказа',
+        'Ошибка создания черновика',
         type: SnackType.error,
       );
       return;
     }
-
-    final initiateData = initiateResult.valueOrNull?['data'];
-    if (initiateData is! Map) {
+    final actualOrderId = checkout.orderId;
+    if (actualOrderId == null) {
       setState(() => _isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Ошибка обновления заказа')));
-      return;
-    }
-
-    checkout.setFromInitiate(initiateData);
-    final actualOrderId = initiateData['order_id'];
-    if (actualOrderId is! int) {
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Ошибка обновления заказа')));
+      showAppleSnackBar(context, 'Ошибка создания черновика', type: SnackType.error);
       return;
     }
 
@@ -294,31 +278,19 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
         if (!mounted) return;
 
-        final reinitResult = await ApiService.post('/api/orders/initiate', {
-          'product_ids': cart.checkedIds.toList(),
-          'force_recalc': true,
-          'payment_method': checkout.paymentMethod,
-        });
-
+        final reinitOk = await checkout.ensureDraft(
+          cart.checkedIds.toList(),
+          forceRecalc: true,
+        );
         if (!mounted) return;
-
-        if (reinitResult.isSuccess) {
-          final reinitData = reinitResult.valueOrNull?['data'];
-          final newOrderId = reinitData is Map ? reinitData['order_id'] : null;
-
-          if (newOrderId is int) {
-            if (newOrderId != actualOrderId) {
-              checkout.init(newOrderId);
-            } else {
-              await checkout.reload();
-            }
+        if (reinitOk) {
+          if (checkout.orderId != actualOrderId) {
+            checkout.init(checkout.orderId!);
+          } else {
+            await checkout.reload();
           }
         } else {
-          AppLogger.warning(
-            _logTag,
-            'reinit after PRICE_CHANGED failed: '
-            '${reinitResult.errorOrNull?.message}',
-          );
+          AppLogger.warning(_logTag, 'reinit after PRICE_CHANGED failed');
         }
         return;
       }
