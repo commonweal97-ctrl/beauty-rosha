@@ -98,8 +98,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final data = await SearchService.getSuggestions('', brand: _brand);
     if (!mounted) return;
     setState(() {
-      _popular = asList<Map<String, dynamic>>(data?['popular']) ?? [];
-      _history = asList<String>(data?['history']) ?? [];
+      _popular = asList<Map<String, dynamic>>(data['popular']) ?? [];
+      _history = asList<String>(data['history']) ?? [];
     });
   }
 
@@ -158,9 +158,9 @@ class _SearchScreenState extends State<SearchScreen> {
       if (_searchController.text != value) return;
       setState(() {
         _isSearching = false; // Ozon-fix: при вводе — подсказки, не результаты
-        _suggestions = asList<Map<String, dynamic>>(data?['suggestions']) ?? [];
-        _history = asList<String>(data?['history']) ?? [];
-        _popular = asList<Map<String, dynamic>>(data?['popular']) ?? [];
+        _suggestions = asList<Map<String, dynamic>>(data['suggestions']) ?? [];
+        _history = asList<String>(data['history']) ?? [];
+        _popular = asList<Map<String, dynamic>>(data['popular']) ?? [];
       });
       _checkFavoriteBrands(data);
     });
@@ -220,8 +220,8 @@ class _SearchScreenState extends State<SearchScreen> {
       final productsRaw = data['products'];
       final products = productsRaw is List
           ? productsRaw
-                .whereType<Map>()
-                .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+                .whereType<Map<String, dynamic>>()
+                .map(Product.fromJson)
                 .toList()
           : <Product>[];
 
@@ -272,7 +272,7 @@ class _SearchScreenState extends State<SearchScreen> {
         } else {
           _products.addAll(products);
         }
-        _total = asInt(data?['total']) ?? 0;
+        _total = asInt(data['total']) ?? 0;
         _hasMore = _products.length < _total && _total > 0;
         _isLoading = false;
         if (_hasMore) _page++;
@@ -328,8 +328,8 @@ class _SearchScreenState extends State<SearchScreen> {
     final productsRaw = data['products'];
     final products = productsRaw is List
         ? productsRaw
-              .whereType<Map>()
-              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .whereType<Map<String, dynamic>>()
+              .map(Product.fromJson)
               .toList()
         : <Product>[];
 
@@ -401,7 +401,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void _showPriceSheet() {
     _priceFromController.text = _priceFrom?.toString() ?? '';
     _priceToController.text = _priceTo?.toString() ?? '';
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
@@ -531,7 +531,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void _showBrandSheet() {
     final TextEditingController brandSearch = TextEditingController();
     List<Brand> filteredBrands = List.from(_brandsList);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -756,7 +756,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showStockSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
@@ -1097,7 +1097,7 @@ class _SearchScreenState extends State<SearchScreen> {
       case '/service':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const ServiceScreen()),
+          MaterialPageRoute<void>(builder: (_) => const ServiceScreen()),
         );
         return;
       default:
@@ -1232,7 +1232,7 @@ class _SearchScreenState extends State<SearchScreen> {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (_) => CatalogScreen(initialBrand: text),
               ),
             );

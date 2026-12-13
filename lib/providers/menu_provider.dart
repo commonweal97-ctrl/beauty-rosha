@@ -1,13 +1,13 @@
 // lib/providers/menu_provider.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/models/mobile_menu_data.dart';
+import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/services/image_memory_cache.dart';
+import 'package:beauty_rosha/services/mobile_menu_service.dart';
 import 'package:flutter/material.dart';
-
-import '../models/mobile_menu_data.dart';
-import '../services/mobile_menu_service.dart';
-import '../services/image_memory_cache.dart';
-import '../services/cdn_service.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import '../config/api_config.dart';
 
+/// Провайдер мобильного меню: открытие, данные, preload иконок.
 class MenuProvider extends ChangeNotifier {
   bool _isOpen = false;
   bool _isLoading = false;
@@ -15,35 +15,53 @@ class MenuProvider extends ChangeNotifier {
   bool _isMenuReady = false;
   MobileMenuData? _data;
 
+  /// Колбэк: открыть уведомления.
   VoidCallback? onOpenNotifications;
+
+  /// Колбэк: открыть профиль.
   VoidCallback? onOpenProfile;
+
+  /// Колбэк: открыть корзину.
   VoidCallback? onOpenCart;
+
+  /// Колбэк: на главную.
   VoidCallback? onGoHome;
 
+  /// Меню открыто.
   bool get isOpen => _isOpen;
+
+  /// Загрузка меню.
   bool get isLoading => _isLoading;
+
+  /// Preload иконок.
   bool get isIconsPreloading => _isIconsPreloading;
+
+  /// Меню готово (данные).
   bool get isMenuReady => _isMenuReady;
 
-  void setMenuReady(bool value) {
+  /// Установить готовность меню.
+  void setMenuReady({required bool value}) {
     if (_isMenuReady != value) {
       _isMenuReady = value;
       notifyListeners();
     }
   }
 
+  /// Данные меню (null — не загружено).
   MobileMenuData? get data => _data;
 
-  void setIconsPreloading(bool value) {
+  /// Установить preload иконок.
+  void setIconsPreloading({required bool value}) {
     if (_isIconsPreloading != value) {
       _isIconsPreloading = value;
       notifyListeners();
     }
   }
 
+  /// Установить данные из init.
   void setFromInit(List<Map<String, dynamic>> menuData) {
     _data = MobileMenuData(
-      categories: menuData.map((c) => MenuCategory.fromJson(c)).toList(),
+      categories: menuData.map(MenuCategory.fromJson).toList(),
       banners: _data?.banners ?? [],
       unreadNotifications: _data?.unreadNotifications ?? 0,
       city: _data?.city ?? ApiConfig.defaultCity,
@@ -51,6 +69,7 @@ class MenuProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Переключить открытие меню.
   void toggle() {
     if (_isOpen) {
       _isOpen = false;
@@ -60,11 +79,13 @@ class MenuProvider extends ChangeNotifier {
     }
   }
 
+  /// Закрыть меню.
   void close() {
     _isOpen = false;
     notifyListeners();
   }
 
+  /// Загрузить меню (данные + preload).
   Future<void> loadMenu() async {
     _isLoading = true;
     notifyListeners();
@@ -106,13 +127,13 @@ class MenuProvider extends ChangeNotifier {
             final file = await DefaultCacheManager().getSingleFile(fullUrl);
             final bytes = await file.readAsBytes();
             ImageMemoryCache().put(fullUrl, bytes);
-          } catch (e) {
-            // ignore: empty_catches
+          } on Exception catch (_) {
+            // ignore: empty_catches — кэш не критичен
           }
         }
       }
-    } catch (_) {
-      // ignore: empty_catches
+    } on Exception catch (_) {
+      // ignore: empty_catches — preload не критичен
     }
   }
 

@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// A-6: локальное хранилище корзины (prefs). Чистые функции:
 /// принимают items/details, возвращают Map/List. Без state/notifyListeners.
+/// Локальное хранилище корзины (SharedPreferences): save/load/saveCount.
 class CartLocalStorage {
+  /// Сохранить корзину в prefs (items/details).
   static Future<void> save(
     String key,
     Map<int, int> items,
@@ -36,6 +38,7 @@ class CartLocalStorage {
     await prefs.setString(key, jsonEncode(cartData));
   }
 
+  /// Загрузить корзину из prefs (null — нет/битые данные).
   static Future<List<Map<String, dynamic>>?> load(String key) async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(key);
@@ -43,11 +46,12 @@ class CartLocalStorage {
     final raw = jsonDecode(saved);
     if (raw is! List) return null;
     return raw
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
+        .whereType<Map<String, dynamic>>()
+        .map(Map<String, dynamic>.from)
         .toList();
   }
 
+  /// Сохранить счётчик корзины (badge).
   static Future<void> saveCount(String key, int count) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(key, count);

@@ -209,7 +209,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _showCountryPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.white,
       useRootNavigator: true,
@@ -412,7 +412,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => OtpScreen(
             userId: 0,
             email: email,

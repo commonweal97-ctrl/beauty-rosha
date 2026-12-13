@@ -165,7 +165,7 @@ class _BonusBlockState extends State<BonusBlock> {
   void _editBonus() {
     final controller = TextEditingController(text: _bonusToSpend.toString());
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,

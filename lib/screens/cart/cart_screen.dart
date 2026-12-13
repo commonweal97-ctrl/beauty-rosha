@@ -197,11 +197,11 @@ class _CartScreenState extends State<CartScreen> {
   void _proceedToCheckout(CartProvider cart) {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
     // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
-    MainShell.push(
+    MainShell.push<void>(
       context,
       CheckoutScreen(productIds: cart.checkedIds.toList()),
     );
@@ -278,7 +278,8 @@ class _CartScreenState extends State<CartScreen> {
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
-                  onPressed: () => MainShell.push(context, const HomeScreen()),
+                  onPressed: () =>
+                      MainShell.push<void>(context, const HomeScreen()),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.colors.brand,
                     foregroundColor: Colors.white,
@@ -422,7 +423,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   void _openCityPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
@@ -565,7 +566,7 @@ class _CartScreenState extends State<CartScreen> {
                           if (cart.checkedIds.isEmpty) return;
                           final auth = context.read<AuthProvider>();
                           if (!auth.isLoggedIn) {
-                            MainShell.push(context, const LoginScreen());
+                            MainShell.push<void>(context, const LoginScreen());
                             return;
                           }
                           final ids = cart.checkedIds.toList();
@@ -750,7 +751,7 @@ class _CartScreenState extends State<CartScreen> {
     void toggleWishlist() {
       HapticService.light();
       if (!auth.isLoggedIn) {
-        MainShell.push(context, const LoginScreen());
+        MainShell.push<void>(context, const LoginScreen());
         return;
       }
       final wishlist = context.read<WishlistProvider>();
@@ -788,7 +789,7 @@ class _CartScreenState extends State<CartScreen> {
       HapticService.medium();
       setState(() => _removingItems.add(pid));
       _closeAllSwipes();
-      Future.delayed(const Duration(milliseconds: 300), () {
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
         cart.removeItem(pid);
         if (mounted) setState(() => _removingItems.remove(pid));
       });
@@ -890,7 +891,7 @@ class _CartScreenState extends State<CartScreen> {
                       setState(() => _swipeOffsets[pid] = 0);
                       return;
                     }
-                    MainShell.push(
+                    MainShell.push<void>(
                       context,
                       ProductDetailScreen(slug: item['slug'] as String? ?? ''),
                     );

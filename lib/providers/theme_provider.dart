@@ -8,11 +8,12 @@ class ThemeProvider extends ChangeNotifier {
 
   ThemeMode _mode = ThemeMode.system;
 
-  ThemeMode get mode => _mode;
-
   ThemeProvider() {
     _load();
   }
+
+  /// Текущий режим темы.
+  ThemeMode get mode => _mode;
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -23,6 +24,7 @@ class ThemeProvider extends ChangeNotifier {
     }
   }
 
+  /// Установить режим темы (с сохранением).
   Future<void> setMode(ThemeMode mode) async {
     if (_mode == mode) return;
     _mode = mode;

@@ -563,7 +563,7 @@ class ApiService {
               '429 on $path, retrying in ${delay.inMilliseconds}ms '
               '(attempt ${attempt + 1}/$maxAttempts)',
             );
-            await Future.delayed(delay);
+            await Future<void>.delayed(delay);
             continue;
           }
 
@@ -638,7 +638,7 @@ class ApiService {
   /// 500ms → 1s → 2s → 4s, максимум 10s.
   static Future<void> _backoff(int attempt) async {
     final ms = (500 * (1 << attempt)).clamp(500, 10000);
-    await Future.delayed(Duration(milliseconds: ms));
+    await Future<void>.delayed(Duration(milliseconds: ms));
   }
 
   /// 🔥 Backoff для 429: если есть Retry-After — уважаем его,
@@ -989,7 +989,7 @@ class ApiService {
   /// 🔥 Предзагрузка иконок категорий (для мгновенного открытия меню).
   /// Вызывается после успешного appInit, грузит иконки в фоновом режиме.
   static void _precacheCategoryIcons(Map<String, dynamic> response) {
-    Future.delayed(const Duration(seconds: 1), () async {
+    Future<void>.delayed(const Duration(seconds: 1), () async {
       try {
         final data = response['data'];
         if (data is! Map) return;

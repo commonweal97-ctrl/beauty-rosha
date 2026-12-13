@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 class OrderRefreshProvider extends ChangeNotifier {
   int _refreshCount = 0;
 
+  /// Кол-во запросов на обновление.
   int get refreshCount => _refreshCount;
 
   /// Вызвать при создании/изменении заказа — обновит OrderPreview и OrdersScreen

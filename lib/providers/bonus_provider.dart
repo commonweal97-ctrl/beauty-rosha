@@ -1,11 +1,11 @@
 // lib/providers/bonus_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/bonus_rate.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
-import '../core/bonus_rate.dart';
-
+/// Провайдер бонусов: balance, bonusRate, expiring batches.
 class BonusProvider extends ChangeNotifier {
   static const _logTag = 'BonusProvider';
 
@@ -24,14 +24,25 @@ class BonusProvider extends ChangeNotifier {
   static const String _cacheTimeKey = 'cached_bonus_balance_time';
   static const int _cacheTtlSeconds = 300; // 5 минут
 
+  /// Баланс бонусов (RUB).
   int get balance => _balance;
 
   /// Курс бонуса (из API `bonus_rate`). Fallback — 1 ₽.
   BonusRate get bonusRate => _bonusRate ?? BonusRate.fallbackRub;
+
+  /// Загрузка баланса.
   bool get isLoading => _isLoading;
+
+  /// Баланс загружен.
   bool get isLoaded => _isLoaded;
+
+  /// Батчи, истекающие скоро.
   List<Map<String, dynamic>> get expiringBatches => _expiringBatches;
+
+  /// Сумма истекающих скоро.
   int get totalExpiringSoon => _totalExpiringSoon;
+
+  /// Загрузка истекающих.
   bool get isExpiringLoading => _isExpiringLoading;
 
   /// Загрузка баланса с кешированием.
@@ -52,10 +63,10 @@ class BonusProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    bool loaded = false;
+    var loaded = false;
 
     try {
-      for (int attempt = 0; attempt < 3; attempt++) {
+      for (var attempt = 0; attempt < 3; attempt++) {
         final result = await ApiService.get(
           '/api/bonus/balance',
           forceRefresh: true,
@@ -64,7 +75,7 @@ class BonusProvider extends ChangeNotifier {
         if (result.isSuccess) {
           final data = result.valueOrNull?['data'];
           if (data is Map) {
-            _balance = data['points'] ?? 0;
+            _balance = (data['points'] as int?) ?? 0;
             final rawRate = data['bonus_rate'];
             if (rawRate is Map) {
               _bonusRate = BonusRate.fromJson(
@@ -85,9 +96,9 @@ class BonusProvider extends ChangeNotifier {
           );
         }
 
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(milliseconds: 500));
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.error(_logTag, 'loadBalance unexpected error', e);
     }
 
@@ -125,11 +136,11 @@ class BonusProvider extends ChangeNotifier {
     } else {
       final data = result.valueOrNull?['data'];
       if (data is Map) {
-        _expiringBatches = (data['batches'] as List? ?? const [])
-            .whereType<Map>()
-            .map((e) => Map<String, dynamic>.from(e))
+        _expiringBatches = (data['batches'] as List<dynamic>? ?? <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(Map<String, dynamic>.from)
             .toList();
-        _totalExpiringSoon = data['total_expiring_soon'] ?? 0;
+        _totalExpiringSoon = (data['total_expiring_soon'] as int?) ?? 0;
 
         AppLogger.info(
           _logTag,
@@ -175,7 +186,7 @@ class BonusProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove(_cacheKey);
       await prefs.remove(_cacheTimeKey);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'clearCache prefs failed', e);
     }
 
@@ -194,7 +205,7 @@ class BonusProvider extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_cacheKey, balance);
       await prefs.setInt(_cacheTimeKey, DateTime.now().millisecondsSinceEpoch);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'saveToCache failed', e);
     }
   }
@@ -212,7 +223,7 @@ class BonusProvider extends ChangeNotifier {
       }
 
       return prefs.getInt(_cacheKey);
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed', e);
       return null;
     }

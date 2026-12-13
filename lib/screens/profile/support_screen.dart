@@ -70,12 +70,12 @@ class _SupportScreenState extends State<SupportScreen> {
     }
 
     final ticketsRaw = data['tickets'];
-    final ticketsData = ticketsRaw is List ? ticketsRaw : const [];
+    final ticketsData = ticketsRaw is List ? ticketsRaw : const <dynamic>[];
 
     setState(() {
       _tickets = ticketsData
-          .whereType<Map>()
-          .map((t) => SupportTicket.fromJson(Map<String, dynamic>.from(t)))
+          .whereType<Map<String, dynamic>>()
+          .map(SupportTicket.fromJson)
           .toList();
       _isLoading = false;
     });
@@ -90,7 +90,9 @@ class _SupportScreenState extends State<SupportScreen> {
 
     Navigator.of(context, rootNavigator: true)
         .push(
-          MaterialPageRoute(builder: (_) => SupportChatScreen(ticket: ticket)),
+          MaterialPageRoute<void>(
+            builder: (_) => SupportChatScreen(ticket: ticket),
+          ),
         )
         .then((_) => _loadTickets());
   }
@@ -101,7 +103,7 @@ class _SupportScreenState extends State<SupportScreen> {
     String? errorText;
     bool isSubmitting = false;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

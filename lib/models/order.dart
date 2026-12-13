@@ -54,7 +54,7 @@ class Order {
     // items: List<Map> | []
     final itemsRaw = json['items'];
     final List<Map<String, dynamic>> items = itemsRaw is List
-        ? itemsRaw.whereType<Map>().map(Map<String, dynamic>.from).toList()
+        ? itemsRaw.whereType<Map<String, dynamic>>().toList()
         : const [];
 
     // delivery_data: Map | JSON-строка | null

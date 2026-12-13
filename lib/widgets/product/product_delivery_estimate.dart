@@ -17,7 +17,7 @@ class ProductDeliveryEstimate extends StatelessWidget {
   };
 
   void _showDeliveryInfo(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

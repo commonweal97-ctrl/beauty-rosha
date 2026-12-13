@@ -97,7 +97,7 @@ class _CatCityHintOverlayState extends State<_CatCityHintOverlay>
     // 2. Открываем CityPicker через корневой Navigator приложения
     //    (как в шапке, но с явным rootNavigator)
     final navState = Navigator.of(context, rootNavigator: true);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: navState.context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

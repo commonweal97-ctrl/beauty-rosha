@@ -110,10 +110,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
 
     final itemsRaw = data['questions'];
     final items = itemsRaw is List
-        ? itemsRaw
-              .whereType<Map>()
-              .map((q) => Map<String, dynamic>.from(q))
-              .toList()
+        ? itemsRaw.whereType<Map<String, dynamic>>().toList()
         : <Map<String, dynamic>>[];
 
     setState(() {
@@ -135,14 +132,14 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
   void _showAskQuestionDialog() {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
 
     final TextEditingController controller = TextEditingController();
     final formKey = GlobalKey<FormState>();
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

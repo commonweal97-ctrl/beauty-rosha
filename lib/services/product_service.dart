@@ -83,8 +83,8 @@ class ProductService {
     final products = (data['products'] as List?) ?? const [];
 
     return products
-        .whereType<Map>()
-        .map((p) => ProductCrossSell.fromJson(Map<String, dynamic>.from(p)))
+        .whereType<Map<String, dynamic>>()
+        .map(ProductCrossSell.fromJson)
         .toList();
   }
 }

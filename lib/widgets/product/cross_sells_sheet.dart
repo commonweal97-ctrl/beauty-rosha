@@ -17,7 +17,7 @@ import '../../config/api_config.dart';
 
 class CrossSellsSheet extends StatefulWidget {
   final List<ProductCrossSell> crossSells;
-  final Function(String slug) onTap;
+  final void Function(String slug) onTap;
 
   const CrossSellsSheet({
     super.key,
@@ -52,7 +52,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
     Navigator.of(context, rootNavigator: true).pop();
 
     if (shouldNavigate) {
-      Future.delayed(const Duration(milliseconds: 300), () {
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
         widget.onTap(slug);
       });
     }
@@ -62,7 +62,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
       _close();
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
 
@@ -71,14 +71,14 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
 
     _close();
 
-    Future.delayed(const Duration(milliseconds: 300), () async {
+    Future<void>.delayed(const Duration(milliseconds: 300), () async {
       await cart.syncFromServer();
-      cart.toggleAll(false);
+      cart.toggleAll(selectAll: false);
       cart.toggleItem(item.id);
 
       if (!mounted) return;
       // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
-      MainShell.push(context, CheckoutScreen(productIds: [item.id]));
+      MainShell.push<void>(context, CheckoutScreen(productIds: [item.id]));
     });
   }
 

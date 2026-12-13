@@ -118,7 +118,7 @@ class _AppleTopBannerState extends State<_AppleTopBanner>
 
     _ctrl.forward();
 
-    Future.delayed(widget.duration, () async {
+    Future<void>.delayed(widget.duration, () async {
       if (!mounted) return;
       await _ctrl.reverse();
       if (mounted) {

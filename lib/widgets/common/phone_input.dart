@@ -200,7 +200,7 @@ class PhoneInputState extends State<PhoneInput> {
   }
 
   void _openCountryPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.colors.surface,
       useRootNavigator: true,

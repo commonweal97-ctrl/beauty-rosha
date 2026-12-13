@@ -1,10 +1,10 @@
 // lib/providers/user_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
-
+/// Провайдер пользователя: phone/email/name (профиль).
 class UserProvider extends ChangeNotifier {
   static const _logTag = 'UserProvider';
 
@@ -20,10 +20,19 @@ class UserProvider extends ChangeNotifier {
   String? _error;
   bool _hydrated = false;
 
+  /// Телефон.
   String get phone => _phone;
+
+  /// Email.
   String get email => _email;
+
+  /// Имя.
   String get name => _name;
+
+  /// Загрузка.
   bool get isLoading => _isLoading;
+
+  /// Ошибка последней операции.
   String? get error => _error;
 
   /// Синхронная гидратация из SharedPreferences — вызывать на старте,
@@ -48,6 +57,7 @@ class UserProvider extends ChangeNotifier {
     await prefs.setString(_kName, _name);
   }
 
+  /// Загрузить данные пользователя (API, кэш).
   Future<void> loadUserData({bool forceRefresh = false}) async {
     if (!_hydrated) await hydrateFromCache();
 
@@ -85,12 +95,14 @@ class UserProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Обновить email (persist).
   void updateEmail(String newEmail) {
     _email = newEmail;
     _persist();
     notifyListeners();
   }
 
+  /// Обновить телефон (persist).
   void updatePhone(String newPhone) {
     _phone = newPhone;
     _persist();

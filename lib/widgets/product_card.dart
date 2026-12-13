@@ -79,7 +79,7 @@ class _ProductCardState extends State<ProductCard> {
       await precacheImage(CachedNetworkImageProvider(url), context);
     } catch (_) {
       if (attempts > 1) {
-        Future.delayed(
+        Future<void>.delayed(
           const Duration(seconds: 1),
           () => _precacheWithRetry(url, attempts - 1),
         );
@@ -206,7 +206,10 @@ class _ProductCardState extends State<ProductCard> {
       child: GestureDetector(
         onTap: () {
           _logSearchClick();
-          MainShell.push(context, ProductDetailScreen(slug: product.slug));
+          MainShell.push<void>(
+            context,
+            ProductDetailScreen(slug: product.slug),
+          );
         },
         child: ClipRect(
           child: Container(
@@ -363,7 +366,10 @@ class _ProductCardState extends State<ProductCard> {
                             key: ValueKey('pc_wishlist_${product.id}'),
                             onTap: () {
                               if (!auth.isLoggedIn) {
-                                MainShell.push(context, const LoginScreen());
+                                MainShell.push<void>(
+                                  context,
+                                  const LoginScreen(),
+                                );
                                 return;
                               }
                               HapticService.selection();

@@ -1,25 +1,31 @@
 // lib/providers/wishlist_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/wishlist_service.dart';
 import 'package:flutter/material.dart';
 
-import '../core/app_logger.dart';
-import '../services/wishlist_service.dart';
-
+/// Провайдер избранного: ids, count, batch check.
 class WishlistProvider extends ChangeNotifier {
   static const _logTag = 'WishlistProvider';
 
   final Map<int, bool> _wishlist = {};
   int _count = 0;
 
+  /// Карта productId -> в избранном.
   Map<int, bool> get wishlist => _wishlist;
+
+  /// Кол-во избранных.
   int get count => _count;
 
+  /// Товар в избранном?
   bool isInWishlist(int productId) => _wishlist[productId] ?? false;
 
-  void setInWishlist(int productId, bool value) {
+  /// Установить wishlist-флаг товара.
+  void setInWishlist(int productId, {required bool value}) {
     _wishlist[productId] = value;
     notifyListeners();
   }
 
+  /// Загрузить кол-во (сервер).
   Future<void> loadCount() async {
     _count = await WishlistService.getCount();
     notifyListeners();
@@ -31,6 +37,7 @@ class WishlistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Пакетная проверка (ids).
   Future<void> checkBatch(List<int> productIds) async {
     if (productIds.isEmpty) return;
 
@@ -72,7 +79,8 @@ class WishlistProvider extends ChangeNotifier {
     }
 
     // Синхронизируем count с сервером (если сервер вернул data.count)
-    final serverCount = result.valueOrNull?['data']?['count'];
+    final serverCount =
+        (result.valueOrNull?['data'] as Map<String, dynamic>?)?['count'];
     if (serverCount is int && serverCount != _count) {
       _count = serverCount;
       notifyListeners();

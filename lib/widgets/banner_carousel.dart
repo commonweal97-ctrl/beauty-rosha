@@ -130,7 +130,9 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
     if (path == '/profile' && fragment.isNotEmpty) {
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ProfileScreen(initialTab: fragment)),
+        MaterialPageRoute<void>(
+          builder: (_) => ProfileScreen(initialTab: fragment),
+        ),
       );
       return;
     }
@@ -138,16 +140,16 @@ class _BannerCarouselState extends State<BannerCarousel> {
     if (path == '/profile') {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+      ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
       return;
     }
 
     // /search?q=... — открываем SearchScreen с initialQuery (единый источник: backend link_url)
     if (path == '/search') {
       final q = uri.queryParameters['q'] ?? uri.queryParameters['search'] ?? '';
-      Navigator.of(
-        context,
-      ).push(MaterialPageRoute(builder: (_) => CatalogScreen(searchQuery: q)));
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => CatalogScreen(searchQuery: q)),
+      );
       return;
     }
 
@@ -186,7 +188,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
     }
 
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => ChangeNotifierProvider(
           create: (_) => CatalogProvider(),
           child: CatalogScreen(

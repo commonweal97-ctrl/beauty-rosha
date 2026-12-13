@@ -199,7 +199,7 @@ class SearchSuggestions extends StatelessWidget {
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (_) => CatalogScreen(initialBrand: text),
               ),
             );

@@ -42,8 +42,8 @@ class AppPopupService {
     if (banners is! List) return [];
 
     return banners
-        .whereType<Map>()
-        .map((json) => AppPopupBanner.fromJson(Map<String, dynamic>.from(json)))
+        .whereType<Map<String, dynamic>>()
+        .map(AppPopupBanner.fromJson)
         .toList();
   }
 

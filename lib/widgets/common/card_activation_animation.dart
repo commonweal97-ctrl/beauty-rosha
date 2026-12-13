@@ -117,7 +117,7 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
 
   Future<void> _runSequence() async {
     await _fadeIn.forward(); // затемнение страницы
-    await Future.delayed(const Duration(milliseconds: 400));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
     if (!mounted) return;
 
     await _shake.forward(); // дрожание замка
@@ -125,7 +125,7 @@ class _CardActivationOverlayState extends State<_CardActivationOverlay>
 
     setState(() => _lockOpened = true);
     await _open.forward(); // открытие замка
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
     await _fadeOut.forward(); // всё обратно

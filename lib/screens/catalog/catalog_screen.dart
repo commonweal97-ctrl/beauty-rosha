@@ -85,7 +85,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final data = result.valueOrNull?['data'];
     if (data is! List) return;
 
-    for (final b in data.whereType<Map>()) {
+    for (final b in data.whereType<Map<String, dynamic>>()) {
       if (b['name'].toString().toLowerCase() == brandName.toLowerCase()) {
         final id = b['id'];
         final brandId = id is int ? id : int.tryParse(id?.toString() ?? '');
@@ -115,7 +115,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final data = result.valueOrNull?['data'];
     if (data is! List) return;
 
-    for (final b in data.whereType<Map>()) {
+    for (final b in data.whereType<Map<String, dynamic>>()) {
       if (b['name'].toString().toLowerCase() == brandName.toLowerCase()) {
         final logo = (b['logo_url'] ?? b['image_url'] ?? '').toString();
         final id = b['id'];
@@ -253,8 +253,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
           hasMoreFromApi = asBool(asMap(data)?['has_more']) == true;
 
           final allProducts = productsJson
-              .whereType<Map>()
-              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .whereType<Map<String, dynamic>>()
+              .map(Product.fromJson)
               .toList();
           newProducts = allProducts
               .where((p) => !existingIds.contains(p.id))
@@ -333,7 +333,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
       {'key': 'price_desc', 'label': 'Дороже'},
       {'key': 'newest', 'label': 'Новинки'},
     ];
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
@@ -438,7 +438,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ? currency.convert(catalog.priceTo!).toStringAsFixed(0)
         : '';
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -568,7 +568,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     List<Map<String, dynamic>> allColors = [];
     String query = '';
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -884,7 +884,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     // Ozon-fix: query — ВНЕ StatefulBuilder, иначе setSheetState сбрасывает поиск.
     String query = '';
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -1185,7 +1185,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final catalog = context.read<CatalogProvider>();
     final search = context.read<SearchProvider>();
     final currentStock = search.isSearching ? search.stock : catalog.stock;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
@@ -1313,14 +1313,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
         final data = result.valueOrNull?['data'];
         if (data is List) {
           filteredCategories = data
-              .whereType<Map>()
-              .map((c) => Category.fromJson(Map<String, dynamic>.from(c)))
+              .whereType<Map<String, dynamic>>()
+              .map(Category.fromJson)
               .toList();
         }
       }
     }
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -2078,7 +2078,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 class _CategorySheetContent extends StatefulWidget {
   final int? currentCategoryId;
   final List<Category> allCategories;
-  final Function(int?) onSelect;
+  final void Function(int?) onSelect;
 
   const _CategorySheetContent({
     required this.currentCategoryId,
@@ -2159,15 +2159,11 @@ class _CategorySheetContentState extends State<_CategorySheetContent> {
 
     final subJson =
         asList<Map<String, dynamic>>(asMap(data)?['subcategories']) ?? [];
-    if (subJson is! List) {
-      setState(() => _loadingSubcategories[parentId] = false);
-      return;
-    }
 
     setState(() {
       _subcategoriesCache[parentId] = subJson
-          .whereType<Map>()
-          .map((s) => Category.fromJson(Map<String, dynamic>.from(s)))
+          .whereType<Map<String, dynamic>>()
+          .map(Category.fromJson)
           .toList();
       _expandedCategories[parentId] = true;
       _loadingSubcategories[parentId] = false;

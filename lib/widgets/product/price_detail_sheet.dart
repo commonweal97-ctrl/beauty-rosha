@@ -22,7 +22,7 @@ class PriceDetailSheet extends StatelessWidget {
     required double fullPrice,
     required bool hasCard,
   }) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,

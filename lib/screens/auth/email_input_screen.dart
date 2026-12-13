@@ -61,7 +61,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => OtpScreen(userId: widget.userId, email: email),
         ),
       );

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/main.dart
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -157,7 +158,7 @@ void main() async {
       initPayload['success'] == true &&
       initPayload['data'] is Map) {
     final data = initPayload['data'] as Map<String, dynamic>;
-    currencyProvider.setFromInit(data['currency'] ?? 'RUB');
+    currencyProvider.currency = asString(data['currency']) ?? 'RUB';
     unawaited(currencyProvider.init());
   } else {
     unawaited(currencyProvider.init());
@@ -174,7 +175,7 @@ void main() async {
   // DeepLink — независимо, параллельно.
   unawaited(() async {
     // Ждём 2 секунды, чтобы UI успел отрисоваться без нагрузки Firebase
-    await Future.delayed(const Duration(milliseconds: 2000));
+    await Future<void>.delayed(const Duration(milliseconds: 2000));
 
     // 1. Firebase
     try {
@@ -220,7 +221,7 @@ void main() async {
 
   // DeepLink — параллельно Firebase (не зависит)
   unawaited(() async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     try {
       await DeepLinkService.instance.init();
     } catch (e) {
@@ -281,8 +282,8 @@ void main() async {
                     initPayload['data'] is Map) {
                   final data = initPayload['data'] as Map<String, dynamic>;
                   provider.setFromInit(
-                    data['city'] ?? ApiConfig.defaultCity,
-                    data['country'] ?? 'Россия',
+                    asString(data['city']) ?? ApiConfig.defaultCity,
+                    asString(data['country']) ?? 'Россия',
                   );
                 }
                 return provider;
@@ -342,7 +343,7 @@ void main() async {
                   if (data['banners'] is List &&
                       (data['banners'] as List).isNotEmpty) {
                     provider.setFromInit(
-                      List<Map<String, dynamic>>.from(data['banners']),
+                      asList<Map<String, dynamic>>(data['banners']) ?? [],
                     );
                   }
                 }
@@ -359,7 +360,7 @@ void main() async {
                   if (data['menu'] is List &&
                       (data['menu'] as List).isNotEmpty) {
                     provider.setFromInit(
-                      List<Map<String, dynamic>>.from(data['menu']),
+                      asList<Map<String, dynamic>>(data['menu']) ?? [],
                     );
                   }
                 }
@@ -421,7 +422,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
       final alreadyMarked = prefs.getBool('app_installed_marked') ?? false;
       if (alreadyMarked) return;
 
-      await Future.delayed(const Duration(seconds: 2));
+      await Future<void>.delayed(const Duration(seconds: 2));
       if (!mounted) return;
 
       final authProvider = context.read<AuthProvider>();
@@ -506,7 +507,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
           ),
         );
       }
-      return MaterialPageRoute(builder: (_) => const SizedBox.shrink());
+      return MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink());
     }
 
     final isKnownPrefix =
@@ -525,6 +526,6 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
 
     Future.microtask(() => DeepLinkHandler.handleUri(uri));
 
-    return MaterialPageRoute(builder: (_) => const SizedBox.shrink());
+    return MaterialPageRoute<void>(builder: (_) => const SizedBox.shrink());
   }
 }

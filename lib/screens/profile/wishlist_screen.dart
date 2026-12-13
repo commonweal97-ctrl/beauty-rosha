@@ -106,15 +106,15 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     final itemsRaw = data['items'];
     final items = itemsRaw is List
-        ? itemsRaw.whereType<Map>().toList()
-        : <Map>[];
+        ? itemsRaw.whereType<Map<String, dynamic>>().toList()
+        : <Map<String, dynamic>>[];
 
     final products = items
         .map(
           (item) => Product.fromJson({
             ...Map<String, dynamic>.from(item),
             'brand': item['brand'] ?? '',
-            'gallery': [],
+            'gallery': <dynamic>[],
           }),
         )
         .toList();
@@ -532,7 +532,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
   }
 
   void _showSortSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,

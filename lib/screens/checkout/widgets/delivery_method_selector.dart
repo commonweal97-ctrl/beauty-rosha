@@ -418,7 +418,7 @@ class DeliveryMethodSelector extends StatelessWidget {
       onTap: () async {
         final store = await Navigator.of(context, rootNavigator: true)
             .push<Store>(
-              MaterialPageRoute(
+              MaterialPageRoute<Store>(
                 builder: (_) =>
                     StoreMapScreen(selectedStore: checkout.selectedStore),
               ),
@@ -482,7 +482,7 @@ class DeliveryMethodSelector extends StatelessWidget {
       onTap: () async {
         final point = await Navigator.of(context, rootNavigator: true)
             .push<PickupPoint>(
-              MaterialPageRoute(builder: (_) => PickupMapScreen()),
+              MaterialPageRoute<PickupPoint>(builder: (_) => PickupMapScreen()),
             );
         if (point != null) {
           checkout.setDeliveryMethod('pickup-point');

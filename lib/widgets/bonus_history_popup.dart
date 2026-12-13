@@ -21,7 +21,7 @@ class BonusHistoryPopup extends StatefulWidget {
   // ========================================================================
 
   static void show(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

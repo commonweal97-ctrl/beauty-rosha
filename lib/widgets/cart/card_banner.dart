@@ -40,7 +40,7 @@ class CardBanner extends StatelessWidget {
     return GestureDetector(
       onTap: () {
         if (!isLoggedIn) {
-          MainShell.push(context, const LoginScreen());
+          MainShell.push<void>(context, const LoginScreen());
           return;
         }
         QrPopup.show(context);

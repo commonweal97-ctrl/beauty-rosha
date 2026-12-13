@@ -271,16 +271,16 @@ class DeepLinkHandler {
 
   static void _push(NavigatorState navState, Widget screen, {int delayMs = 0}) {
     if (delayMs <= 0) {
-      navState.push(MaterialPageRoute(builder: (_) => screen));
+      navState.push(MaterialPageRoute<void>(builder: (_) => screen));
       return;
     }
-    Future.delayed(Duration(milliseconds: delayMs), () {
+    Future<void>.delayed(Duration(milliseconds: delayMs), () {
       final current = appNavigatorKey.currentState;
       if (current == null) {
         AppLogger.warning(_logTag, 'Navigator gone before push');
         return;
       }
-      current.push(MaterialPageRoute(builder: (_) => screen));
+      current.push(MaterialPageRoute<void>(builder: (_) => screen));
     });
   }
 }

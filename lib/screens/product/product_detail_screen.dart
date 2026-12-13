@@ -219,7 +219,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       if (product.allImages.isNotEmpty) {
         SmartImageLoader().load(product.imageUrlDetail, priority: 0);
 
-        Future.delayed(const Duration(milliseconds: 500), () {
+        Future<void>.delayed(const Duration(milliseconds: 500), () {
           if (_disposed || !mounted) return;
           for (final image in product.allImages.skip(1).take(3)) {
             SmartImageLoader().load(CdnService.imageUrl(image), priority: 80);
@@ -284,7 +284,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   void _showAboutPanel() {
     if (_product == null) return;
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -294,7 +294,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void _navigateToBrand(String brand) {
-    MainShell.push(context, CatalogScreen(initialBrand: brand));
+    MainShell.push<void>(context, CatalogScreen(initialBrand: brand));
   }
 
   Future<void> _loadAlsoProducts() async {
@@ -328,8 +328,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         final data = result.valueOrNull?['data'];
         final productsJson = _extractProductList(data);
         final allProducts = productsJson
-            .whereType<Map>()
-            .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+            .whereType<Map<String, dynamic>>()
+            .map(Product.fromJson)
             .toList();
         newProducts = allProducts
             .where((p) => !existingIds.contains(p.id))
@@ -359,8 +359,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         hasMoreFromApi = data is Map && data['has_more'] == true;
 
         final allProducts = productsJson
-            .whereType<Map>()
-            .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+            .whereType<Map<String, dynamic>>()
+            .map(Product.fromJson)
             .toList();
         newProducts = allProducts
             .where((p) => !existingIds.contains(p.id))
@@ -404,7 +404,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     if (_product == null) return;
 
     if (!context.read<AuthProvider>().isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
 
@@ -413,16 +413,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     cart.addItemFull(_product!.toCartItem(), 1);
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     await cart.syncFromServer();
 
-    cart.toggleAll(false);
+    cart.toggleAll(selectAll: false);
     cart.toggleItem(productId);
 
     if (!mounted) return;
     // Черновик создаёт CheckoutScreen (ensureDraft) — единая точка initiate.
-    MainShell.push(context, CheckoutScreen(productIds: [productId]));
+    MainShell.push<void>(context, CheckoutScreen(productIds: [productId]));
   }
 
   @override
@@ -696,7 +696,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 child: ProductRatingSection(
                   product: product,
                   reviewPhotos: product.reviewPhotos,
-                  onReviewsTap: () => MainShell.push(
+                  onReviewsTap: () => MainShell.push<void>(
                     context,
                     ProductReviewsScreen(
                       productId: product.id,
@@ -705,7 +705,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       averageRating: product.averageRating,
                     ),
                   ),
-                  onQuestionsTap: () => MainShell.push(
+                  onQuestionsTap: () => MainShell.push<void>(
                     context,
                     ProductQuestionsScreen(
                       productId: product.id,
@@ -1086,7 +1086,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               HapticService.medium();
                               final auth = context.read<AuthProvider>();
                               if (!auth.isLoggedIn) {
-                                MainShell.push(context, const LoginScreen());
+                                MainShell.push<void>(
+                                  context,
+                                  const LoginScreen(),
+                                );
                                 return;
                               }
                               wishlist.toggle(_product!.id);

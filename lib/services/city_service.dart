@@ -30,10 +30,7 @@ class CityService {
     final data = result.valueOrNull?['data'];
     if (data is! List) return [];
 
-    final cities = data
-        .whereType<Map>()
-        .map((c) => Map<String, dynamic>.from(c))
-        .toList();
+    final cities = data.whereType<Map<String, dynamic>>().toList();
 
     AppLogger.info(
       _logTag,

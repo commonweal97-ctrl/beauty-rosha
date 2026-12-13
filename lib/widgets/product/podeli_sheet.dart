@@ -19,7 +19,7 @@ class PodeliSheet extends StatelessWidget {
     required double price,
     String? productImage,
   }) {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,

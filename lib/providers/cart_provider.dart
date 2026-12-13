@@ -1,33 +1,54 @@
 // lib/providers/cart_provider.dart
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart/cart_card_status.dart';
+import 'package:beauty_rosha/providers/cart/cart_local_storage.dart';
+import 'package:beauty_rosha/providers/cart/cart_promotions.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/cart_service.dart';
+import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/services/promotion_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/app_logger.dart';
-import '../core/result.dart';
-import '../services/api_service.dart';
-import '../services/cart_service.dart';
-import 'cart/cart_local_storage.dart';
-import 'cart/cart_card_status.dart';
-import 'cart/cart_promotions.dart';
-import '../services/crashlytics_service.dart';
-import '../services/promotion_service.dart';
-import 'auth_provider.dart';
-
+/// Функция добавления в корзину (seam).
 typedef CartFnAdd =
     Future<Result<Map<String, dynamic>>> Function(
       int productId, {
       int quantity,
     });
+
+/// Функция обновления количества (seam).
 typedef CartFnUpdate =
     Future<Result<Map<String, dynamic>>> Function(int productId, int quantity);
+
+/// Функция удаления из корзины (seam).
 typedef CartFnRemove =
     Future<Result<Map<String, dynamic>>> Function(int productId);
+
+/// Функция удаления нескольких (seam).
 typedef CartFnRemoveMulti =
     Future<Result<Map<String, dynamic>>> Function(List<int> ids);
 
+/// Провайдер корзины: items/details, тоталы, promotions, гостевая/серверная.
 class CartProvider extends ChangeNotifier {
+  /// Создать провайдер (seam для тестов).
+  CartProvider({
+    CartFnAdd? addToCartFn,
+    CartFnUpdate? updateQuantityFn,
+    CartFnRemove? removeFromCartFn,
+    CartFnRemoveMulti? removeMultipleFn,
+  }) : _addToCartFn = addToCartFn ?? CartService.addToCart,
+       _updateQuantityFn = updateQuantityFn ?? CartService.updateQuantity,
+       _removeFromCartFn = removeFromCartFn ?? CartService.removeFromCart,
+       _removeMultipleFn = removeMultipleFn ?? CartService.removeMultiple {
+    _loadLocalCartSync();
+  }
+
   static const _logTag = 'CartProvider';
 
   final Map<int, int> _items = {};
@@ -56,8 +77,13 @@ class CartProvider extends ChangeNotifier {
 
   Set<int> _checkedIds = {};
 
+  /// Товары: productId -> quantity.
   Map<int, int> get items => _items;
+
+  /// Детали товаров (product data).
   Map<int, Map<String, dynamic>> get details => _details;
+
+  /// Загружена (счётчик).
   bool get loaded => _loaded;
 
   /// 🔥 ШАГ 4: `isFullyLoaded` — true только после `loadFullCart`.
@@ -65,30 +91,61 @@ class CartProvider extends ChangeNotifier {
   /// `CartScreen` использует это, чтобы понять, нужно ли догружать promotions.
   bool get isFullyLoaded => _fullyLoaded;
 
+  /// Общее количество (шт) — badge.
   int get totalCount => _totalCount;
+
+  /// Итоговая сумма (с учётом скидок/акций).
   double get finalTotal => _finalTotal;
+
+  /// Скидка по Б-карте.
   double get cardDiscount => _cardDiscount;
+
+  /// Скидка по акциям.
   double get promoDiscount => _promoDiscount;
+
+  /// Скидка первого заказа.
   double get firstOrderDiscount => _firstOrderDiscount;
+
+  /// Инфо о скидке первого заказа.
   Map<String, dynamic>? get firstOrderInfo => _firstOrderInfo;
+
+  /// Сумма со скидками (без доставки).
   double get totalPrice => _totalPrice;
+
+  /// Сумма без скидок (старая).
   double get totalOldPrice => _totalOldPrice;
+
+  /// Есть Б-карта.
   bool get hasCard => _hasCard;
+
+  /// Статус Б-карты (loyalty).
   String? get cardStatus => _cardStatus;
+
+  /// Бесплатные товары (2+1 и т.п.).
   Map<int, int> get freeItemsMap => _freeItemsMap;
+
+  /// Товары с акциями.
   List<Map<String, dynamic>> get promoProducts => _promoProducts;
+
+  /// Отмеченные товары (для оформления).
   Set<int> get checkedIds => _checkedIds;
+
+  /// Количество товара в корзине (0 — нет).
   int getQuantity(int productId) => _items[productId] ?? 0;
+
+  /// Товар в корзине?
   bool isInCart(int productId) => _items.containsKey(productId);
 
+  /// Товар отмечен для оформления?
   bool isItemChecked(int productId) => _checkedIds.contains(productId);
 
+  /// Все доступные товары отмечены?
   bool get allChecked {
     final available = _details.keys
         .where(
           (id) =>
               !(_details[id]?['unavailable'] == true ||
-                  (_details[id]?['stock'] ?? 0) <= 0),
+                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
         )
         .toSet();
     return available.isNotEmpty && _checkedIds.length == available.length;
@@ -96,24 +153,14 @@ class CartProvider extends ChangeNotifier {
 
   static const String _localCartKey = 'guest_cart_items';
 
-  CartProvider({
-    CartFnAdd? addToCartFn,
-    CartFnUpdate? updateQuantityFn,
-    CartFnRemove? removeFromCartFn,
-    CartFnRemoveMulti? removeMultipleFn,
-  }) : _addToCartFn = addToCartFn ?? CartService.addToCart,
-       _updateQuantityFn = updateQuantityFn ?? CartService.updateQuantity,
-       _removeFromCartFn = removeFromCartFn ?? CartService.removeFromCart,
-       _removeMultipleFn = removeMultipleFn ?? CartService.removeMultiple {
-    _loadLocalCartSync();
-  }
-
+  /// Освободить ресурсы (listener).
   @override
   void dispose() {
     _disposed = true;
     super.dispose();
   }
 
+  /// Слушать смену авторизации (гостевая корзина -> сервер).
   void listenToAuth(AuthProvider auth) {
     if (_authListenerAdded) return;
     _authListenerAdded = true;
@@ -148,7 +195,7 @@ class CartProvider extends ChangeNotifier {
             'sync on login failed: ${result.errorOrNull?.message}',
           );
         }
-      } catch (e, stackTrace) {
+      } on Exception catch (e, stackTrace) {
         await CrashlyticsService.recordError(
           e,
           stackTrace,
@@ -169,17 +216,18 @@ class CartProvider extends ChangeNotifier {
       final saved = prefs.getString(_localCartKey);
       if (saved != null && saved.isNotEmpty) {
         try {
-          final List<dynamic> cartData = jsonDecode(saved);
+          final cartData = jsonDecode(saved) as List<dynamic>;
           for (final item in cartData) {
-            final pid = item['product_id'] as int;
-            _items[pid] = item['quantity'] as int;
-            _details[pid] = Map<String, dynamic>.from(item);
+            final itemMap = item as Map<dynamic, dynamic>;
+            final pid = itemMap['product_id'] as int;
+            _items[pid] = itemMap['quantity'] as int;
+            _details[pid] = Map<String, dynamic>.from(itemMap);
           }
           _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
           _loaded = true;
           _initCheckedIds();
           if (!_disposed) notifyListeners();
-        } catch (e) {
+        } on Exception catch (e) {
           AppLogger.warning(_logTag, 'loadLocalCartSync parse failed', e);
           _loaded = true;
           _initCheckedIds();
@@ -198,17 +246,18 @@ class CartProvider extends ChangeNotifier {
         .where(
           (id) =>
               !(_details[id]?['unavailable'] == true ||
-                  (_details[id]?['stock'] ?? 0) <= 0),
+                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
         )
         .toSet();
   }
 
-  void toggleAll(bool selectAll) {
+  /// Отметить/снять все доступные товары.
+  void toggleAll({required bool selectAll}) {
     final available = _details.keys
         .where(
           (id) =>
               !(_details[id]?['unavailable'] == true ||
-                  (_details[id]?['stock'] ?? 0) <= 0),
+                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
         )
         .toSet();
     _checkedIds = selectAll ? available : {};
@@ -216,6 +265,7 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Переключить отметку товара.
   void toggleItem(int productId) {
     if (_checkedIds.contains(productId)) {
       _checkedIds.remove(productId);
@@ -229,10 +279,12 @@ class CartProvider extends ChangeNotifier {
   /// 🔥 ШАГ 4: лёгкая загрузка — только `/api/cart/items`.
   /// Нужна на старте для бейджа `totalCount` в BottomNav.
   /// НЕ тянет promotions и loyalty/status.
+  /// Загрузить счётчик корзины (badge).
   Future<void> loadCartCount() async {
     // Гонка при старте: main_shell запускает loadCookies/checkAuth/loadCartCount
     // параллельно (Future.wait), и POST /api/cart/items уходил БЕЗ cookie → 401.
-    // loadCookies идемпотентен (_cookiesLoadingFuture ??=), повторно не читает prefs.
+    // loadCookies идемпотентен (_cookiesLoadingFuture ??=),
+    // повторно не читает prefs.
     await ApiService.loadCookies();
     await _loadLocalCart();
 
@@ -259,8 +311,8 @@ class CartProvider extends ChangeNotifier {
       return;
     }
 
-    final bool isAuthenticated = data['is_authenticated'] ?? false;
-    final List<dynamic> serverItems = data['items'] ?? [];
+    final isAuthenticated = (data['is_authenticated'] as bool?) ?? false;
+    final serverItems = (data['items'] as List<dynamic>?) ?? <dynamic>[];
 
     if (isAuthenticated && serverItems.isNotEmpty) {
       _items.clear();
@@ -317,6 +369,7 @@ class CartProvider extends ChangeNotifier {
 
   /// 🔥 ШАГ 4: тяжёлая загрузка — `/api/cart/items` + promotions
   /// + loyalty/status. Вызывается из `CartScreen` и при `reload`.
+  /// Загрузить полную корзину (items/details).
   Future<void> loadFullCart() async {
     await _loadLocalCart();
 
@@ -350,8 +403,8 @@ class CartProvider extends ChangeNotifier {
       return;
     }
 
-    final bool isAuthenticated = data['is_authenticated'] ?? false;
-    final List<dynamic> serverItems = data['items'] ?? [];
+    final isAuthenticated = (data['is_authenticated'] as bool?) ?? false;
+    final serverItems = (data['items'] as List<dynamic>?) ?? <dynamic>[];
 
     if (isAuthenticated && serverItems.isNotEmpty) {
       _items.clear();
@@ -422,6 +475,7 @@ class CartProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Синхронизировать корзину с сервером.
   Future<void> syncFromServer() async {
     if (_items.isEmpty) return;
 
@@ -438,7 +492,7 @@ class CartProvider extends ChangeNotifier {
     final data = result.valueOrNull?['data'];
     if (data is! Map) return;
 
-    final List<dynamic> serverItems = data['items'] ?? [];
+    final serverItems = (data['items'] as List<dynamic>?) ?? <dynamic>[];
 
     _items.clear();
     _details.clear();
@@ -455,7 +509,7 @@ class CartProvider extends ChangeNotifier {
         .where(
           (id) =>
               !(_details[id]?['unavailable'] == true ||
-                  (_details[id]?['stock'] ?? 0) <= 0),
+                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
         )
         .toSet();
 
@@ -493,6 +547,7 @@ class CartProvider extends ChangeNotifier {
     await _saveLocalCart();
   }
 
+  /// Сбросить корзину (logout).
   void reset() {
     _items.clear();
     _details.clear();
@@ -524,7 +579,7 @@ class CartProvider extends ChangeNotifier {
     final ids = productIds ?? _items.keys.toList();
     if (ids.isEmpty) return;
 
-    final Map<String, int> quantities = {};
+    final quantities = <String, int>{};
     for (final id in ids) {
       quantities[id.toString()] = _items[id] ?? 1;
     }
@@ -533,19 +588,20 @@ class CartProvider extends ChangeNotifier {
     if (promoData == null) return;
 
     final pricesRaw = promoData['prices'];
-    final bool isGuest = promoData['is_guest'] ?? false;
+    final isGuest = (promoData['is_guest'] as bool?) ?? false;
 
-    _totalPrice = (promoData['total_price'] ?? 0).toDouble();
-    _totalOldPrice = (promoData['total_old_price'] ?? 0).toDouble();
-    _promoDiscount = (promoData['promo_discount'] ?? 0).toDouble();
-    _firstOrderDiscount = (promoData['first_order_discount'] ?? 0).toDouble();
-    _firstOrderInfo = promoData['first_order_info'];
-    _finalTotal = (promoData['final_total'] ?? 0).toDouble();
+    _totalPrice = ((promoData['total_price'] as num?) ?? 0).toDouble();
+    _totalOldPrice = ((promoData['total_old_price'] as num?) ?? 0).toDouble();
+    _promoDiscount = ((promoData['promo_discount'] as num?) ?? 0).toDouble();
+    _firstOrderDiscount = ((promoData['first_order_discount'] as num?) ?? 0)
+        .toDouble();
+    _firstOrderInfo = promoData['first_order_info'] as Map<String, dynamic>?;
+    _finalTotal = ((promoData['final_total'] as num?) ?? 0).toDouble();
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
 
     _updateCardState(
-      isGuest ? false : (promoData['has_card'] ?? false),
-      isGuest ? 0 : (promoData['card_discount'] ?? 0).toDouble(),
+      !isGuest && ((promoData['has_card'] as bool?) ?? false),
+      isGuest ? 0 : ((promoData['card_discount'] as num?) ?? 0).toDouble(),
     );
 
     _freeItemsMap.clear();
@@ -561,8 +617,8 @@ class CartProvider extends ChangeNotifier {
     final pp = promoData['promo_products'];
     if (pp is List) {
       _promoProducts = pp
-          .whereType<Map>()
-          .map((e) => Map<String, dynamic>.from(e))
+          .whereType<Map<String, dynamic>>()
+          .map(Map<String, dynamic>.from)
           .toList();
     }
 
@@ -571,16 +627,20 @@ class CartProvider extends ChangeNotifier {
         final pid = entry.key.toString();
         if (pricesRaw.containsKey(pid)) {
           final priceData = pricesRaw[pid];
-          if (priceData is Map) {
-            entry.value['price'] = (priceData['price'] ?? entry.value['price'])
-                .toDouble();
-            entry.value['sale_price'] = priceData['sale_price']?.toDouble();
-            entry.value['card_price'] = priceData['card_price']?.toDouble();
-            entry.value['free_qty'] = priceData['free_qty'] ?? 0;
+          if (priceData is Map<String, dynamic>) {
+            entry.value['price'] =
+                ((priceData['price'] as num?) ?? (entry.value['price'] as num))
+                    .toDouble();
+            entry.value['sale_price'] = (priceData['sale_price'] as num?)
+                ?.toDouble();
+            entry.value['card_price'] = (priceData['card_price'] as num?)
+                ?.toDouble();
+            entry.value['free_qty'] = (priceData['free_qty'] as int?) ?? 0;
             entry.value['paid_qty'] =
-                priceData['paid_qty'] ?? entry.value['quantity'];
+                (priceData['paid_qty'] as int?) ??
+                (entry.value['quantity'] as int);
             entry.value['total_with_promo'] =
-                (priceData['total_with_promo'] ?? 0).toDouble();
+                ((priceData['total_with_promo'] as num?) ?? 0).toDouble();
           }
         }
       }
@@ -594,6 +654,7 @@ class CartProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Добавить товар (полные данные product).
   void addItemFull(Map<String, dynamic> productData, int quantity) {
     final pid = productData['product_id'] as int;
     final stock = (productData['stock'] ?? 0) as int;
@@ -610,7 +671,7 @@ class CartProvider extends ChangeNotifier {
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
 
     if (!(_details[pid]?['unavailable'] == true ||
-        (_details[pid]?['stock'] ?? 0) <= 0)) {
+        ((_details[pid]?['stock'] as num?) ?? 0) <= 0)) {
       _checkedIds.add(pid);
     }
 
@@ -646,6 +707,7 @@ class CartProvider extends ChangeNotifier {
     });
   }
 
+  /// Пересчитать локально (без сервера) по отмеченным.
   void recalculateLocal(Set<int> checkedIds) {
     _checkedIds = checkedIds;
 
@@ -667,42 +729,47 @@ class CartProvider extends ChangeNotifier {
     _loadPromotions(checkedIds.toList());
   }
 
+  /// Обновить количество (clamp по stock).
   Future<void> updateQuantity(int productId, int newQty) async {
     final stock = (_details[productId]?['stock'] ?? 0) as int;
-    if (stock > 0 && newQty > stock) {
-      newQty = stock;
-    }
-    if (newQty <= 0) {
+    final effectiveQty = stock > 0 && newQty > stock ? stock : newQty;
+    if (effectiveQty <= 0) {
       _items.remove(productId);
       _details.remove(productId);
       _checkedIds.remove(productId);
 
-      CrashlyticsService.log('Removed from cart: product $productId');
+      unawaited(
+        CrashlyticsService.log('Removed from cart: product $productId'),
+      );
     } else {
-      _items[productId] = newQty;
+      _items[productId] = effectiveQty;
       if (_details.containsKey(productId)) {
-        _details[productId]!['quantity'] = newQty;
+        _details[productId]!['quantity'] = effectiveQty;
       }
 
-      CrashlyticsService.log(
-        'Updated cart quantity: product $productId, qty $newQty',
+      unawaited(
+        CrashlyticsService.log(
+          'Updated cart quantity: product $productId, qty $effectiveQty',
+        ),
       );
     }
     await _saveToCache();
     notifyListeners();
 
-    _updateQuantityFn(productId, newQty).then((result) {
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'updateQuantity($productId) failed: '
-          '${result.errorOrNull?.message}',
-        );
-      }
-    });
+    unawaited(
+      _updateQuantityFn(productId, effectiveQty).then((result) {
+        if (result.isFailure) {
+          AppLogger.warning(
+            _logTag,
+            'updateQuantity($productId) failed: '
+            '${result.errorOrNull?.message}',
+          );
+        }
+      }),
+    );
 
     if (_items.isNotEmpty && _checkedIds.isNotEmpty) {
-      _loadPromotions(_checkedIds.toList());
+      unawaited(_loadPromotions(_checkedIds.toList()));
     } else if (_checkedIds.isEmpty) {
       _finalTotal = 0;
       _totalCount = 0;
@@ -710,6 +777,7 @@ class CartProvider extends ChangeNotifier {
     }
   }
 
+  /// Удалить товар (с пересчётом).
   Future<void> removeItem(int productId) async {
     _items.remove(productId);
     _details.remove(productId);
@@ -717,22 +785,24 @@ class CartProvider extends ChangeNotifier {
     await _saveToCache();
     notifyListeners();
 
-    CrashlyticsService.log('Removed from cart: product $productId');
+    unawaited(CrashlyticsService.log('Removed from cart: product $productId'));
 
-    _removeFromCartFn(productId).then((result) {
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'removeFromCart($productId) failed: '
-          '${result.errorOrNull?.message}',
-        );
-      }
-    });
+    unawaited(
+      _removeFromCartFn(productId).then((result) {
+        if (result.isFailure) {
+          AppLogger.warning(
+            _logTag,
+            'removeFromCart($productId) failed: '
+            '${result.errorOrNull?.message}',
+          );
+        }
+      }),
+    );
 
     if (_items.isNotEmpty) {
       _checkedIds.isNotEmpty
-          ? _loadPromotions(_checkedIds.toList())
-          : _loadPromotions();
+          ? unawaited(_loadPromotions(_checkedIds.toList()))
+          : unawaited(_loadPromotions());
     } else {
       _totalPrice = 0;
       _totalOldPrice = 0;
@@ -750,6 +820,7 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Удалить товар без пересчёта (silent).
   Future<void> removeItemSilent(int productId) async {
     _items.remove(productId);
     _details.remove(productId);
@@ -770,6 +841,7 @@ class CartProvider extends ChangeNotifier {
     }
   }
 
+  /// Удалить несколько товаров.
   Future<void> removeMultiple(List<int> productIds) async {
     if (productIds.isEmpty) return; // guard: пустой список — no-op (Bug-2 fix)
     for (final pid in productIds) {
@@ -804,6 +876,7 @@ class CartProvider extends ChangeNotifier {
     }
   }
 
+  /// Удалить товар (API) и обновить.
   Future<void> removeFromCart(int productId) async {
     _items.remove(productId);
     _details.remove(productId);
@@ -811,17 +884,19 @@ class CartProvider extends ChangeNotifier {
     await _saveToCache();
     notifyListeners();
 
-    CrashlyticsService.log('Removed from cart: product $productId');
+    unawaited(CrashlyticsService.log('Removed from cart: product $productId'));
 
-    _removeFromCartFn(productId).then((result) {
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'removeFromCart($productId) failed: '
-          '${result.errorOrNull?.message}',
-        );
-      }
-    });
+    unawaited(
+      _removeFromCartFn(productId).then((result) {
+        if (result.isFailure) {
+          AppLogger.warning(
+            _logTag,
+            'removeFromCart($productId) failed: '
+            '${result.errorOrNull?.message}',
+          );
+        }
+      }),
+    );
 
     if (_items.isEmpty) {
       _totalPrice = 0;
@@ -837,14 +912,15 @@ class CartProvider extends ChangeNotifier {
       _checkedIds.clear();
     } else {
       _checkedIds.isNotEmpty
-          ? _loadPromotions(_checkedIds.toList())
-          : _loadPromotions();
+          ? unawaited(_loadPromotions(_checkedIds.toList()))
+          : unawaited(_loadPromotions());
     }
 
     await _saveToCache();
     notifyListeners();
   }
 
+  /// Добавить товар (API).
   void addItem(int productId, int quantity) {
     if (quantity <= 0) return;
     _items[productId] = (_items[productId] ?? 0) + quantity;
@@ -852,10 +928,12 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Добавить 1 шт (alias).
   void addToCart(int productId) {
     addItem(productId, 1);
   }
 
+  /// Очистить корзину.
   void clearCart() {
     _items.clear();
     _details.clear();

@@ -155,7 +155,7 @@ class _ProductGalleryState extends State<ProductGallery> {
 
     Navigator.of(context)
         .push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => Scaffold(
               backgroundColor: Colors.black,
               body: SafeArea(
@@ -240,7 +240,7 @@ class _ProductGalleryState extends State<ProductGallery> {
           onTap: () {
             if (_currentPage != _videoIndex && widget.images.isNotEmpty) {
               Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   fullscreenDialog: true,
                   builder: (_) => PhotoViewScreen(
                     images: widget.images

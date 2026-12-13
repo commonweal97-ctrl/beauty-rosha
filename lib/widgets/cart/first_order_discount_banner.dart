@@ -139,7 +139,7 @@ class FirstOrderDiscountBanner extends StatelessWidget {
     final formattedMax = currency.formatConverted(_maxDiscountRub);
     final maxDiscountText = '$formattedMax ${currency.symbol}';
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => Center(
         child: Container(

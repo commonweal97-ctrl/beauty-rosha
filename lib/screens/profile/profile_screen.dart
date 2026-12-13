@@ -167,14 +167,14 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (!mounted) return;
       final ctx = _cardTileKey.currentContext;
       if (ctx == null) {
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
         if (!mounted) return;
         _scheduleCardActivationAnimation(attempt: attempt + 1);
         return;
       }
       final box = ctx.findRenderObject();
       if (box is! RenderBox) {
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
         if (!mounted) return;
         _scheduleCardActivationAnimation(attempt: attempt + 1);
         return;
@@ -476,7 +476,11 @@ class _ProfileScreenState extends State<ProfileScreen>
       return;
     }
 
-    final banners = asList<Map<String, dynamic>>(asMap(result.valueOrNull?['data'])?['banners']) ?? const [];
+    final banners =
+        asList<Map<String, dynamic>>(
+          asMap(result.valueOrNull?['data'])?['banners'],
+        ) ??
+        const [];
     if (banners.isEmpty) {
       setState(() => _bannerLoading = false);
       return;
@@ -513,11 +517,13 @@ class _ProfileScreenState extends State<ProfileScreen>
 
       if (!mounted) return;
       result.onSuccess((data) {
-        final list = asList<Map<String, dynamic>>(asMap(data['data'])?['products']) ?? const [];
+        final list =
+            asList<Map<String, dynamic>>(asMap(data['data'])?['products']) ??
+            const [];
         setState(() {
           _viewedProducts = list.map((p) => Product.fromJson(p)).toList();
         });
-        Future.delayed(const Duration(milliseconds: 300), () {
+        Future<void>.delayed(const Duration(milliseconds: 300), () {
           if (mounted) _resetViewedAutoScroll();
         });
       });
@@ -581,7 +587,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       if (err is BusinessError) return result;
 
       if (i < maxAttempts - 1) {
-        await Future.delayed(Duration(milliseconds: 500 * (i + 1)));
+        await Future<void>.delayed(Duration(milliseconds: 500 * (i + 1)));
       }
     }
     return last ?? Result.failure(UnknownError('Exhausted retries for $path'));
@@ -627,7 +633,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     stream.addListener(_bannerImageListener!);
 
-    Future.delayed(const Duration(seconds: 5), () {
+    Future<void>.delayed(const Duration(seconds: 5), () {
       if (mounted && _bannerLoading && !_bannerImageReady) {
         setState(() {
           _bannerLoading = false;
@@ -739,27 +745,27 @@ class _ProfileScreenState extends State<ProfileScreen>
   void _openNotifications() {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
-    MainShell.push(context, const NotificationsScreen());
+    MainShell.push<void>(context, const NotificationsScreen());
   }
 
   void _openSupport() {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
-    MainShell.push(context, const SupportScreen());
+    MainShell.push<void>(context, const SupportScreen());
   }
 
-  void _openSettings() => MainShell.push(context, const SettingsScreen());
+  void _openSettings() => MainShell.push<void>(context, const SettingsScreen());
 
   void _openCardPopup() {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
     QrPopup.show(context);
@@ -768,10 +774,10 @@ class _ProfileScreenState extends State<ProfileScreen>
   void _handleRestrictedAction(Widget screen) {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
-    MainShell.push(context, screen);
+    MainShell.push<void>(context, screen);
   }
 
   @override
@@ -1113,7 +1119,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                     child: InkWell(
-                      onTap: () => MainShell.push(context, const LoginScreen()),
+                      onTap: () =>
+                          MainShell.push<void>(context, const LoginScreen()),
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
@@ -1254,7 +1261,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     _blinkTimer = Timer(delay, () {
       if (!mounted) return;
       setState(() => _isBlinking = true);
-      Future.delayed(const Duration(milliseconds: 100), () {
+      Future<void>.delayed(const Duration(milliseconds: 100), () {
         if (!mounted) return;
         setState(() => _isBlinking = false);
         _scheduleBlink();
@@ -1423,7 +1430,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 onTap: () {
                   final auth = context.read<AuthProvider>();
                   if (!auth.isLoggedIn) {
-                    MainShell.push(context, LoginScreen());
+                    MainShell.push<void>(context, LoginScreen());
                     return;
                   }
                   BonusHistoryPopup.show(context);
@@ -1883,7 +1890,7 @@ class _ProfileScreenState extends State<ProfileScreen>
           onPressed: () async {
             await context.read<AuthProvider>().logout();
             if (!mounted) return;
-            MainShell.pushAndRemoveUntil(
+            MainShell.pushAndRemoveUntil<void>(
               context,
               const LoginScreen(),
               keepRoot: true,

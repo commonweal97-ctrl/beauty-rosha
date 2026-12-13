@@ -91,14 +91,14 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!userExists) {
         Navigator.push(
           context,
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => RegisterScreen(identifier: identifier, type: type),
           ),
         );
         return;
       }
 
-      final userId = asInt(existsData?['user_id']) ?? 0;
+      final userId = asInt(existsData['user_id']) ?? 0;
 
       final userResult = await ApiService.checkUser(identifier, type);
       if (!mounted) return;
@@ -116,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final hasEmail = asBool(userData?['has_email']) ?? false;
       final userName = asString(userData?['user_name']) ?? '';
       final methods = asMap(userData?['methods']) ?? {};
-      final hasPin = methods is Map && methods['pin'] == true;
+      final hasPin = methods['pin'] == true;
 
       final prefs = await SharedPreferences.getInstance();
       final biometricEnabled = prefs.getBool('biometric_enabled') ?? false;
@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           Navigator.push(
             context,
-            MaterialPageRoute(
+            MaterialPageRoute<void>(
               builder: (_) => PinLoginScreen(
                 userId: userId,
                 onForgotPin: () {
@@ -155,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
         if (mounted) {
           Navigator.push(
             context,
-            MaterialPageRoute(
+            MaterialPageRoute<void>(
               builder: (_) =>
                   EmailInputScreen(userId: userId, phone: identifier),
             ),
@@ -183,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => OtpScreen(
           userId: userId,
           email: email,

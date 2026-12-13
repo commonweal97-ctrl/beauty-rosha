@@ -129,8 +129,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
 
     if (data is Map && data['reviews'] is List) {
       items = (data['reviews'] as List)
-          .whereType<Map>()
-          .map((r) => Map<String, dynamic>.from(r))
+          .whereType<Map<String, dynamic>>()
           .toList();
 
       final total = data['total'];
@@ -138,10 +137,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
         _totalReviews = total;
       }
     } else if (data is List) {
-      items = data
-          .whereType<Map>()
-          .map((r) => Map<String, dynamic>.from(r))
-          .toList();
+      items = data.whereType<Map<String, dynamic>>().toList();
       _totalReviews = items.length;
     }
 
@@ -177,7 +173,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
   }
 
   void _showSortSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
@@ -681,8 +677,8 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
       final userName = _formatUserName(review['user_name']?.toString());
       final rating = asInt(review['rating']) ?? 5;
       final photos = review['photos'] is List
-          ? asList<String>(review['photos']) ?? []
-          : [];
+          ? asList<String>(review['photos']) ?? <String>[]
+          : <String>[];
       final video = review['video']?.toString();
       final preview = review['video_preview']?.toString();
       final productImage = review['product_image']?.toString();
@@ -759,7 +755,7 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
     if (initialIndex < 0) initialIndex = 0;
 
     Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) =>
             FullscreenMediaViewer(items: items, initialIndex: initialIndex),
       ),

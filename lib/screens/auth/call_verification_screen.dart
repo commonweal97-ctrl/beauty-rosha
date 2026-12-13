@@ -249,7 +249,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
           '${widget.firstName} ${widget.lastName}';
       final email = asString(userData?['email']) ?? widget.email;
 
-      if (token is String && token.isNotEmpty) {
+      if (token.isNotEmpty) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('remember_token', token);
         await ApiService.setCookie('remember_token=$token');
@@ -264,7 +264,7 @@ class _CallVerificationScreenState extends State<CallVerificationScreen> {
         userId: userId,
         name: name,
         email: email,
-        token: token is String ? token : '',
+        token: token,
       );
       Navigator.of(context).popUntil((route) => route.isFirst);
     } catch (e, st) {

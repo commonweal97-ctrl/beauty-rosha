@@ -71,19 +71,13 @@ class _OfflinePurchaseDetailScreenState
   List<Map<String, dynamic>> _parseItems(Object? items) {
     if (items == null) return [];
     if (items is List) {
-      return items
-          .whereType<Map>()
-          .map((i) => Map<String, dynamic>.from(i))
-          .toList();
+      return items.whereType<Map<String, dynamic>>().toList();
     }
     if (items is String) {
       try {
         final decoded = jsonDecode(items);
         if (decoded is List) {
-          return decoded
-              .whereType<Map>()
-              .map((i) => Map<String, dynamic>.from(i))
-              .toList();
+          return decoded.whereType<Map<String, dynamic>>().toList();
         }
       } catch (_) {
         // Штатный fallback — не удалось распарсить строку.
@@ -336,7 +330,7 @@ class _OfflinePurchaseDetailScreenState
                                         GestureDetector(
                                           onTap: () {
                                             if (slug.isNotEmpty) {
-                                              MainShell.push(
+                                              MainShell.push<void>(
                                                 context,
                                                 ProductDetailScreen(slug: slug),
                                               );
@@ -525,7 +519,7 @@ class _OfflinePurchaseDetailScreenState
             Padding(
               padding: EdgeInsets.only(right: 8),
               child: GestureDetector(
-                onTap: () => MainShell.push(context, SupportScreen()),
+                onTap: () => MainShell.push<void>(context, SupportScreen()),
                 child: Container(
                   width: 44,
                   height: 44,

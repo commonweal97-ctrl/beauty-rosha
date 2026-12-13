@@ -100,8 +100,8 @@ class FakeAuth extends AuthProvider {
   }
 
   @override
-  void setLoggedIn(
-    bool value, {
+  void setLoggedIn({
+    required bool isLoggedIn,
     int? userId,
     String? name,
     String? phone,
@@ -110,7 +110,7 @@ class FakeAuth extends AuthProvider {
   }) {
     setLoggedInCount++;
     super.setLoggedIn(
-      value,
+      isLoggedIn: isLoggedIn,
       userId: userId,
       name: name,
       phone: phone,

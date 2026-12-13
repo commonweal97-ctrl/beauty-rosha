@@ -1,8 +1,7 @@
 // lib/providers/waitlist_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/waitlist_service.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../services/waitlist_service.dart';
 
 class WaitlistProvider extends ChangeNotifier {
   static const _logTag = 'WaitlistProvider';
@@ -10,12 +9,17 @@ class WaitlistProvider extends ChangeNotifier {
   final Map<int, bool> _waitlist = {};
   int _count = 0;
 
+  /// Текущая карта waitlist.
   Map<int, bool> get waitlist => _waitlist;
+
+  /// Кол-во в waitlist.
   int get count => _count;
 
+  /// Товар в waitlist?
   bool isInWaitlist(int productId) => _waitlist[productId] ?? false;
 
-  void setInWaitlist(int productId, bool value) {
+  /// Установить waitlist-флаг.
+  void setInWaitlist(int productId, {required bool value}) {
     _waitlist[productId] = value;
     notifyListeners();
   }
@@ -25,6 +29,7 @@ class WaitlistProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Установить начальное кол-во.
   void setInitialCount(int count) {
     _count = count;
     notifyListeners();

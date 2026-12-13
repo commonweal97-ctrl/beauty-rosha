@@ -6,7 +6,7 @@ import '../core/app_colors.dart';
 
 class BottomNav extends StatefulWidget {
   final int currentIndex;
-  final Function(int) onTap;
+  final void Function(int) onTap;
   final int cartCount;
 
   const BottomNav({

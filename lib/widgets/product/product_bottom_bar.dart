@@ -255,7 +255,7 @@ class _ProductBottomBarState extends State<ProductBottomBar> {
                     HapticService.medium();
                     final auth = context.read<AuthProvider>();
                     if (!auth.isLoggedIn) {
-                      MainShell.push(context, const LoginScreen());
+                      MainShell.push<void>(context, const LoginScreen());
                       return;
                     }
                     context.read<WaitlistProvider>().toggle(widget.product.id);

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/providers/cart_recommendation_provider.dart
 import 'dart:math';
 
@@ -48,8 +49,8 @@ class CartRecommendationProvider extends ChangeNotifier {
     if (_disposed) return;
 
     if (mainResult.isSuccess) {
-      final data = mainResult.valueOrNull?['data'];
-      if (data is Map) {
+      final data = asMap(mainResult.valueOrNull?['data']);
+      if (data != null) {
         _applyProductsFromData(data);
         _isLoading = false;
         _safeNotify();
@@ -80,8 +81,8 @@ class CartRecommendationProvider extends ChangeNotifier {
       return;
     }
 
-    final fallbackData = fallbackResult.valueOrNull?['data'];
-    if (fallbackData is Map) {
+    final fallbackData = asMap(fallbackResult.valueOrNull?['data']);
+    if (fallbackData != null) {
       _applyProductsFromData(fallbackData);
     }
 
@@ -89,18 +90,18 @@ class CartRecommendationProvider extends ChangeNotifier {
     _safeNotify();
   }
 
-  void _applyProductsFromData(Map data) {
+  void _applyProductsFromData(Map<String, dynamic> data) {
     final productsRaw = data['products'];
     final productsJson = productsRaw is List
         ? productsRaw
-              .whereType<Map>()
-              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .whereType<Map<String, dynamic>>()
+              .map(Product.fromJson)
               .toList()
         : <Product>[];
 
     _products.addAll(productsJson);
     _isLoaded = true;
-    _hasMore = data['has_more'] ?? false;
+    _hasMore = asBool(asMap(data)?['has_more']) ?? false;
     if (_hasMore) _page++;
   }
 

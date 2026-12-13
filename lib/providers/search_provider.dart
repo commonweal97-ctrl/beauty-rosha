@@ -6,13 +6,20 @@
 // (app_header). Отдельный SearchScreen больше не нужен — поиск встроен.
 
 import 'dart:async';
+
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/services/search_service.dart';
 import 'package:flutter/material.dart';
 
-import '../core/app_logger.dart';
-import '../models/product.dart';
-import '../services/search_service.dart';
-
+/// Провайдер поиска: query/suggestions/history, фильтры, пагинация.
 class SearchProvider extends ChangeNotifier {
+  /// Создать провайдер (загрузка popular/history).
+  SearchProvider() {
+    // Ozon-fix: загрузить «Часто ищут» (popular/history) сразу.
+    _loadInitialData();
+  }
+
   static const _logTag = 'SearchProvider';
 
   // === Состояние ===
@@ -38,21 +45,35 @@ class SearchProvider extends ChangeNotifier {
 
   Timer? _debounceTimer;
 
-  SearchProvider() {
-    // Ozon-fix: загрузить «Часто ищут» (popular/history) сразу.
-    _loadInitialData();
-  }
-
   // === Геттеры ===
+  /// Идёт ввод (debounce).
   bool get isSearching => _isSearching;
+
+  /// Загрузка результатов.
   bool get isLoading => _isLoading;
+
+  /// Есть ещё (пагинация).
   bool get hasMore => _hasMore;
+
+  /// Текущая страница.
   int get page => _page;
+
+  /// Поисковый запрос.
   String get query => _query;
+
+  /// Результаты поиска.
   List<Product> get products => _products;
+
+  /// Всего результатов.
   int get total => _total;
+
+  /// Подсказки (suggest).
   List<dynamic> get suggestions => _suggestions;
+
+  /// История поиска.
   List<String> get history => _history;
+
+  /// Часто ищут (popular).
   List<dynamic> get popular => _popular;
 
   @override
@@ -76,9 +97,11 @@ class SearchProvider extends ChangeNotifier {
     _debounceTimer = Timer(const Duration(milliseconds: 300), () async {
       final data = await SearchService.getSuggestions(value);
       if (!_isSearching) {
-        _suggestions = data['suggestions'] ?? [];
-        _history = List<String>.from(data['history'] ?? []);
-        _popular = data['popular'] ?? [];
+        _suggestions = (data['suggestions'] as List<dynamic>?) ?? <dynamic>[];
+        _history = List<String>.from(
+          (data['history'] as List<dynamic>?) ?? <dynamic>[],
+        );
+        _popular = (data['popular'] as List<dynamic>?) ?? <dynamic>[];
         notifyListeners();
       }
     });
@@ -88,10 +111,12 @@ class SearchProvider extends ChangeNotifier {
   Future<void> _loadInitialData() async {
     try {
       final data = await SearchService.getSuggestions('');
-      _popular = data['popular'] ?? [];
-      _history = List<String>.from(data['history'] ?? []);
+      _popular = (data['popular'] as List<dynamic>?) ?? <dynamic>[];
+      _history = List<String>.from(
+        (data['history'] as List<dynamic>?) ?? <dynamic>[],
+      );
       notifyListeners();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, '_loadInitialData failed: $e');
     }
   }
@@ -143,11 +168,22 @@ class SearchProvider extends ChangeNotifier {
   }
 
   // Ozon-fix: фильтры поиска.
+  /// Фильтр: цвет.
   String? get color => _color;
+
+  /// Фильтр: наличие.
   String get stock => _stock;
+
+  /// Фильтр: бренд.
   String? get brand => _brand;
+
+  /// Фильтр: цена от.
   String? get priceFrom => _priceFrom;
+
+  /// Фильтр: цена до.
   String? get priceTo => _priceTo;
+
+  /// Есть активные фильтры?
   bool get hasAnyFilter =>
       _color != null ||
       _stock != 'all' ||
@@ -155,6 +191,7 @@ class SearchProvider extends ChangeNotifier {
       _priceFrom != null ||
       _priceTo != null;
 
+  /// Фильтр: цвет.
   void setColor(String? v) {
     _color = v;
     _page = 1;
@@ -162,6 +199,7 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Фильтр: наличие.
   void setStock(String v) {
     _stock = v;
     _page = 1;
@@ -169,7 +207,10 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Сортировка.
   String get sort => _sort;
+
+  /// Сортировка.
   void setSort(String v) {
     _sort = v;
     _page = 1;
@@ -177,6 +218,7 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Фильтр: бренд.
   void setBrand(String? v) {
     _brand = v;
     _page = 1;
@@ -184,6 +226,7 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Фильтр: цена.
   void setPrice(String? from, String? to) {
     _priceFrom = from;
     _priceTo = to;
@@ -192,6 +235,7 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Применить фильтры (цвет/наличие/бренд/цена).
   void applyFilters({
     String? color,
     String? stock,
@@ -209,6 +253,7 @@ class SearchProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Сбросить фильтры.
   void resetFilters() {
     _color = null;
     _stock = 'all';
@@ -239,8 +284,8 @@ class SearchProvider extends ChangeNotifier {
       final productsRaw = data['products'];
       final products = productsRaw is List
           ? productsRaw
-                .whereType<Map>()
-                .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+                .whereType<Map<String, dynamic>>()
+                .map(Product.fromJson)
                 .toList()
           : <Product>[];
       _products = products;
@@ -248,7 +293,7 @@ class SearchProvider extends ChangeNotifier {
       _hasMore = _products.length < _total;
       _isLoading = false;
       notifyListeners();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'search failed: $e');
       _isLoading = false;
       notifyListeners();

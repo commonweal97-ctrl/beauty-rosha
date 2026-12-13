@@ -42,11 +42,20 @@ class SearchService {
         _logTag,
         'search("$query") failed: ${result.errorOrNull?.message}',
       );
-      return {'products': [], 'total': 0, 'badges': []};
+      return {
+        'products': <Map<String, dynamic>>[],
+        'total': 0,
+        'badges': <dynamic>[],
+      };
     }
 
     final data = result.valueOrNull?['data'];
-    if (data is! Map) return {'products': [], 'total': 0, 'badges': []};
+    if (data is! Map)
+      return {
+        'products': <Map<String, dynamic>>[],
+        'total': 0,
+        'badges': <dynamic>[],
+      };
 
     // DEBUG: что реально в сыром ответе
     final prods = data['products'];
@@ -84,11 +93,20 @@ class SearchService {
         _logTag,
         'suggestions("$query") failed: ${result.errorOrNull?.message}',
       );
-      return {'popular': [], 'history': [], 'suggestions': []};
+      return {
+        'popular': <Map<String, dynamic>>[],
+        'history': <String>[],
+        'suggestions': <Map<String, dynamic>>[],
+      };
     }
 
     final data = result.valueOrNull?['data'];
-    if (data is! Map) return {'popular': [], 'history': [], 'suggestions': []};
+    if (data is! Map)
+      return {
+        'popular': <Map<String, dynamic>>[],
+        'history': <String>[],
+        'suggestions': <Map<String, dynamic>>[],
+      };
 
     return Map<String, dynamic>.from(data);
   }

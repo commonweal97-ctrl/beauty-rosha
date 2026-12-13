@@ -1,8 +1,7 @@
 // lib/providers/rateable_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
 
 class RateableProvider extends ChangeNotifier {
   static const _logTag = 'RateableProvider';
@@ -12,9 +11,11 @@ class RateableProvider extends ChangeNotifier {
   bool _loaded = false;
 
   Set<int> get rateableIds => _rateableIds;
+
+  /// Загружено.
   bool get isLoaded => _loaded;
 
-  /// Проверяет, можно ли оценить товар.
+  /// Можно оценить?
   bool canRate(int productId) => _rateableIds.contains(productId);
 
   /// Загружает список товаров для оценки с сервера.
@@ -32,10 +33,10 @@ class RateableProvider extends ChangeNotifier {
     final data = result.valueOrNull?['data'];
     if (data is! Map) return;
 
-    final toRate = (data['to_rate'] as List?) ?? const [];
+    final toRate = (data['to_rate'] as List<dynamic>?) ?? const [];
 
     _rateableIds = toRate
-        .whereType<Map>()
+        .whereType<Map<String, dynamic>>()
         .map((item) {
           final id = item['id'];
           if (id is int) return id;
@@ -50,6 +51,7 @@ class RateableProvider extends ChangeNotifier {
   }
 
   /// Убирает товар из списка после успешной оценки.
+  /// Отметить оценённым.
   void markRated(int productId) {
     if (_rateableIds.remove(productId)) {
       notifyListeners();
@@ -57,6 +59,7 @@ class RateableProvider extends ChangeNotifier {
   }
 
   /// Сброс при логауте.
+  /// Сбросить.
   void clear() {
     _rateableIds = {};
     _loaded = false;

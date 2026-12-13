@@ -25,8 +25,8 @@ class BannerService {
     if (banners is! List) return [];
 
     return banners
-        .whereType<Map>()
-        .map((json) => BannerItem.fromJson(Map<String, dynamic>.from(json)))
+        .whereType<Map<String, dynamic>>()
+        .map(BannerItem.fromJson)
         .toList();
   }
 
@@ -49,8 +49,8 @@ class BannerService {
     if (banners is! List) return [];
 
     return banners
-        .whereType<Map>()
-        .map((json) => BannerItem.fromJson(Map<String, dynamic>.from(json)))
+        .whereType<Map<String, dynamic>>()
+        .map(BannerItem.fromJson)
         .toList();
   }
 }

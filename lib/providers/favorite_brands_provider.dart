@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/providers/favorite_brands_provider.dart
 import 'package:flutter/material.dart';
 
@@ -72,8 +73,9 @@ class FavoriteBrandsProvider extends ChangeNotifier {
         final data = result.valueOrNull?['data'];
         if (data is Map) {
           _favorites[brandId] =
-              data['is_favorite'] ?? !(_favorites[brandId] ?? false);
-          _count = data['count'] ?? _count;
+              asBool(asMap(data)?['is_favorite']) ??
+              !(_favorites[brandId] ?? false);
+          _count = asInt(asMap(data)?['count']) ?? _count;
         }
       }
     } finally {

@@ -154,7 +154,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     if (link.contains('/profile#')) {
       final fragment = uri.fragment;
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => ProfileScreen(initialTab: fragment)),
+        MaterialPageRoute<void>(
+          builder: (_) => ProfileScreen(initialTab: fragment),
+        ),
       );
       return;
     }
@@ -162,14 +164,14 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     if (link == '/profile' || link.endsWith('/profile')) {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const ProfileScreen()));
+      ).push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen()));
       return;
     }
 
     if (link.contains('/product/')) {
       final slug = uri.pathSegments.isNotEmpty ? uri.pathSegments.last : '';
       if (slug.isNotEmpty) {
-        MainShell.push(context, ProductDetailScreen(slug: slug));
+        MainShell.push<void>(context, ProductDetailScreen(slug: slug));
         return;
       }
     }
@@ -183,7 +185,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       final search = uri.queryParameters['search'];
 
       Navigator.of(context).push(
-        MaterialPageRoute(
+        MaterialPageRoute<void>(
           builder: (_) => ChangeNotifierProvider(
             create: (_) => CatalogProvider(),
             child: CatalogScreen(
@@ -201,7 +203,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
     if (link.contains('#support') || link == '/profile#support') {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const SupportScreen()));
+      ).push(MaterialPageRoute<void>(builder: (_) => const SupportScreen()));
       return;
     }
 
@@ -211,7 +213,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         final ticketId = int.tryParse(ticketIdStr);
         if (ticketId != null && ticketId > 0) {
           Navigator.of(context).push(
-            MaterialPageRoute(
+            MaterialPageRoute<void>(
               builder: (_) => SupportChatScreen(
                 ticket: SupportTicket(
                   id: ticketId,
@@ -228,7 +230,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       }
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const SupportScreen()));
+      ).push(MaterialPageRoute<void>(builder: (_) => const SupportScreen()));
       return;
     }
 
@@ -236,7 +238,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       final orderId = uri.queryParameters['id'];
       if (orderId != null) {
         Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => OrderDetailScreen(orderId: int.parse(orderId)),
           ),
         );

@@ -133,7 +133,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   void _showPinSetup() {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => _PinSetupScreen(
           onPinSet: (String pin) async {
             final result = await ApiService.post('/api/security/setup-pin', {
@@ -160,7 +160,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
     final confirmController = TextEditingController();
     String? error;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
@@ -511,7 +511,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
 // ===== ЭКРАН УСТАНОВКИ PIN =====
 class _PinSetupScreen extends StatefulWidget {
-  final Function(String pin) onPinSet;
+  final void Function(String pin) onPinSet;
 
   const _PinSetupScreen({required this.onPinSet});
 
@@ -533,7 +533,7 @@ class _PinSetupScreenState extends State<_PinSetupScreen> {
       _error = null;
     });
     if (_pin.length == 4) {
-      Future.delayed(const Duration(milliseconds: 200), () {
+      Future<void>.delayed(const Duration(milliseconds: 200), () {
         if (!mounted) return;
         if (!_isConfirm) {
           _firstPin = _pin;

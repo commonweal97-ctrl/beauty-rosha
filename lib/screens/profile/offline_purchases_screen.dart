@@ -150,19 +150,13 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
   List<Map<String, dynamic>> _parseItems(Object? items) {
     if (items == null) return [];
     if (items is List) {
-      return items
-          .whereType<Map>()
-          .map((i) => Map<String, dynamic>.from(i))
-          .toList();
+      return items.whereType<Map<String, dynamic>>().toList();
     }
     if (items is String) {
       try {
         final decoded = jsonDecode(items);
         if (decoded is List) {
-          return decoded
-              .whereType<Map>()
-              .map((i) => Map<String, dynamic>.from(i))
-              .toList();
+          return decoded.whereType<Map<String, dynamic>>().toList();
         }
       } catch (_) {
         // Штатный fallback — не удалось распарсить строку.
@@ -401,7 +395,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
           return GestureDetector(
             onTap: () {
               Navigator.of(context).push(
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (_) => OfflinePurchaseDetailScreen(
                     purchaseId: asInt(purchase['id']) ?? 0,
                   ),

@@ -291,7 +291,7 @@ class PushService {
             );
           }
         })
-        .catchError((e) {
+        .catchError((Object e) {
           AppLogger.warning(_logTag, 'push-click: exception $e');
         });
   }
@@ -352,7 +352,7 @@ class PushService {
     );
 
     if (link != null && link.isNotEmpty) {
-      Future.delayed(const Duration(seconds: 1), () {
+      Future<void>.delayed(const Duration(seconds: 1), () {
         _dispatch(link);
       });
     }

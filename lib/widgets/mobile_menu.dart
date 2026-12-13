@@ -20,7 +20,7 @@ import '../config/api_config.dart';
 class MobileMenu extends StatefulWidget {
   final VoidCallback? onClose;
   final MobileMenuData menuData;
-  final Function(int categoryId)? onCategoryTap;
+  final void Function(int categoryId)? onCategoryTap;
   final VoidCallback? onNotificationsTap;
   final bool isIconsPreloading;
 
@@ -80,7 +80,7 @@ class _MobileMenuState extends State<MobileMenu> {
   }
 
   void _openCityPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -141,7 +141,7 @@ class _MobileMenuState extends State<MobileMenu> {
 
   void _navigateToCatalog(int categoryId) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => ChangeNotifierProvider(
           create: (_) => CatalogProvider(),
           child: CatalogScreen(initialCategoryId: categoryId, fromMenu: true),
@@ -158,7 +158,7 @@ class _MobileMenuState extends State<MobileMenu> {
     if (cleanUrl == 'service') {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const ServiceScreen()));
+      ).push(MaterialPageRoute<void>(builder: (_) => const ServiceScreen()));
       return;
     }
 

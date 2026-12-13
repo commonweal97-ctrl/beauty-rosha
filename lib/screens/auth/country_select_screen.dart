@@ -100,9 +100,9 @@ class CountrySelectScreen extends StatelessWidget {
     } catch (_) {}
 
     if (context.mounted) {
-      Navigator.of(
-        context,
-      ).pushReplacement(MaterialPageRoute(builder: (_) => const MainShell()));
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const MainShell()),
+      );
     }
   }
 }

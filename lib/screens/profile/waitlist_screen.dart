@@ -134,10 +134,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
 
     final itemsRaw = data['items'];
     final items = itemsRaw is List
-        ? itemsRaw
-              .whereType<Map>()
-              .map((i) => Map<String, dynamic>.from(i))
-              .toList()
+        ? itemsRaw.whereType<Map<String, dynamic>>().toList()
         : <Map<String, dynamic>>[];
 
     setState(() {
@@ -196,10 +193,8 @@ class _WaitlistScreenState extends State<WaitlistScreen>
         final pid = int.tryParse(key.toString()) ?? 0;
         if (pid > 0 && value is List) {
           _crossSellsMap[pid] = value
-              .whereType<Map>()
-              .map(
-                (v) => ProductCrossSell.fromJson(Map<String, dynamic>.from(v)),
-              )
+              .whereType<Map<String, dynamic>>()
+              .map(ProductCrossSell.fromJson)
               .toList();
         }
       });
@@ -727,7 +722,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
   }
 
   void _showSortSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,

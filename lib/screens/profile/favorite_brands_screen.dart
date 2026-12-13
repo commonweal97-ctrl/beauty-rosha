@@ -119,7 +119,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
 
     setState(() {
       _brands = items;
-      _hasMore = asBool(data?['has_more']) ?? false;
+      _hasMore = asBool(data['has_more']) ?? false;
       _isLoading = false;
     });
   }
@@ -151,7 +151,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
 
     setState(() {
       _brands.addAll(items);
-      _hasMore = asBool(data?['has_more']) ?? false;
+      _hasMore = asBool(data['has_more']) ?? false;
     });
   }
 
@@ -350,7 +350,9 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => CatalogScreen(initialBrand: name)),
+          MaterialPageRoute<void>(
+            builder: (_) => CatalogScreen(initialBrand: name),
+          ),
         );
       },
       child: Container(

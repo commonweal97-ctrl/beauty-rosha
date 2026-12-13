@@ -138,7 +138,7 @@ class SmartImageLoader {
         attempts++;
         if (attempts >= maxRetries) rethrow;
         // Экспоненциальная задержка между ретраями
-        await Future.delayed(Duration(milliseconds: 300 * attempts));
+        await Future<void>.delayed(Duration(milliseconds: 300 * attempts));
       }
     }
   }

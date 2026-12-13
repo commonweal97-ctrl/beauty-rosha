@@ -1,9 +1,8 @@
 // lib/providers/banner_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/banner.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../models/banner.dart';
-import '../services/api_service.dart';
 
 class BannerProvider extends ChangeNotifier {
   static const _logTag = 'BannerProvider';
@@ -15,8 +14,14 @@ class BannerProvider extends ChangeNotifier {
   static const _cacheDuration = Duration(minutes: 30);
 
   List<BannerItem> get banners => _banners;
+
+  /// Загрузка.
   bool get isLoading => _isLoading;
+
+  /// Загружено.
   bool get isLoaded => _isLoaded;
+
+  /// Есть баннеры.
   bool get hasBanners => _banners.isNotEmpty;
 
   bool get _isCacheExpired {
@@ -24,9 +29,9 @@ class BannerProvider extends ChangeNotifier {
     return DateTime.now().difference(_lastLoadTime!) > _cacheDuration;
   }
 
-  /// Быстрая инициализация из `appInit` (без запроса к API).
+  /// Установить баннеры из init.
   void setFromInit(List<Map<String, dynamic>> bannersData) {
-    _banners = bannersData.map((b) => BannerItem.fromJson(b)).toList();
+    _banners = bannersData.map(BannerItem.fromJson).toList();
     _isLoaded = true;
     _lastLoadTime = DateTime.now();
     notifyListeners();
@@ -59,10 +64,10 @@ class BannerProvider extends ChangeNotifier {
     } else {
       final data = result.valueOrNull?['data'];
       if (data is Map) {
-        final bannersList = (data['banners'] as List?) ?? const [];
+        final bannersList = (data['banners'] as List<dynamic>?) ?? const [];
         _banners = bannersList
-            .whereType<Map>()
-            .map((b) => BannerItem.fromJson(Map<String, dynamic>.from(b)))
+            .whereType<Map<String, dynamic>>()
+            .map(BannerItem.fromJson)
             .toList();
         _lastLoadTime = DateTime.now();
         _isLoaded = true;

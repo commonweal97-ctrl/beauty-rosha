@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/checkout/widgets/courier_delivery_form.dart
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -101,7 +102,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     if (data is! Map) return;
 
     final cost = (data['delivery_cost'] as num?)?.toDouble() ?? 0;
-    final isFree = data['is_free'] ?? (cost == 0);
+    final isFree = asBool(data['is_free']) ?? (cost == 0);
     final hasAddress = data['has_address'] ?? false;
 
     AppLogger.info(
@@ -129,7 +130,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     AppLogger.info(_logTag, 'openAddressMap: PUSH CourierAddressScreen');
     final result = await Navigator.of(context, rootNavigator: true)
         .push<Map<String, String>>(
-          MaterialPageRoute(
+          MaterialPageRoute<Map<String, String>>(
             builder: (_) {
               final cityProvider = context.read<CityProvider>();
               return CourierAddressScreen(
@@ -251,7 +252,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
     }
 
     final cost = (responseData['delivery_cost'] as num?)?.toDouble() ?? 0;
-    final isFree = responseData['is_free'] ?? (cost == 0);
+    final isFree = asBool(responseData['is_free']) ?? (cost == 0);
 
     AppLogger.info(
       _logTag,

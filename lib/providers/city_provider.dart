@@ -1,12 +1,12 @@
 // lib/providers/city_provider.dart
+import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/product_detail.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/app_logger.dart';
-import '../models/product_detail.dart';
-import '../services/api_service.dart';
-import '../config/api_config.dart';
-
+/// Провайдер города/доставки: city, пороги, DeliveryEstimate.
 class CityProvider extends ChangeNotifier {
   static const _logTag = 'CityProvider';
 
@@ -22,15 +22,34 @@ class CityProvider extends ChangeNotifier {
   String? _deliveryEstimate;
   DeliveryEstimate? _deliveryInfo;
 
+  /// Текущий город.
   String get city => _city;
+
+  /// Страна.
   String get country => _country;
+
+  /// Загружен.
   bool get loaded => _loaded;
+
+  /// Порог бесплатной доставки (RUB).
   int get freeDeliveryThreshold => _freeDeliveryThreshold;
+
+  /// Порог Ozon (RUB).
   int get ozonThreshold => _ozonThreshold;
+
+  /// Порог других провайдеров (RUB).
   int get otherThreshold => _otherThreshold;
+
+  /// Широта города.
   double? get cityLat => _cityLat;
+
+  /// Долгота города.
   double? get cityLng => _cityLng;
+
+  /// Оценка доставки (текст).
   String? get deliveryEstimate => _deliveryEstimate;
+
+  /// Инфо о доставке.
   DeliveryEstimate? get deliveryInfo => _deliveryInfo;
 
   @override
@@ -43,6 +62,7 @@ class CityProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  /// Установить город/страну из init.
   void setFromInit(String city, String country) {
     _city = city;
     _country = country;
@@ -73,8 +93,8 @@ class CityProvider extends ChangeNotifier {
     _cityLng = (data['city_lng'] as num?)?.toDouble();
     _deliveryEstimate = data['title'] as String?;
     _deliveryInfo = DeliveryEstimate(
-      title: data['title'] ?? '',
-      subtitle: data['subtitle'] ?? '',
+      title: (data['title'] as String?) ?? '',
+      subtitle: (data['subtitle'] as String?) ?? '',
       city: _city,
       providers:
           (data['providers'] as List<dynamic>?)
@@ -85,10 +105,12 @@ class CityProvider extends ChangeNotifier {
     _safeNotify();
   }
 
+  /// Загрузить информацию о доставке.
   Future<void> loadDeliveryInfo() async {
     await _loadDeliveryInfo();
   }
 
+  /// Загрузить город (prefs/сервер).
   Future<void> loadCity() async {
     final prefs = await SharedPreferences.getInstance();
     final savedCity = prefs.getString('city');
@@ -137,6 +159,7 @@ class CityProvider extends ChangeNotifier {
     await _loadDeliveryInfo();
   }
 
+  /// Установить город (API + prefs).
   Future<void> setCity(String city, String country) async {
     if (_city == city && _country == country) return;
 
@@ -179,6 +202,7 @@ class CityProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Синхронизировать с сервером.
   Future<void> syncWithServer() async {
     final result = await ApiService.get('/api/city/get');
 

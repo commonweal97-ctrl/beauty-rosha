@@ -83,10 +83,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     }
 
     final order = Map<String, dynamic>.from(first);
-    final items = data
-        .whereType<Map>()
-        .map((row) => Map<String, dynamic>.from(row))
-        .toList();
+    final items = data.whereType<Map<String, dynamic>>().toList();
 
     setState(() {
       _order = order;
@@ -351,7 +348,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final isAwaitingPayment = orderStatus == 'awaiting_payment';
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.colors.surface,
       useRootNavigator: true,
@@ -591,7 +588,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     if (!mounted) return;
 
     final paymentResult = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (_) => PaymentWebViewScreen(
           paymentUrl: url,
           orderId: orderId,
@@ -667,10 +664,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final response = result.valueOrNull ?? const {};
     final historyRaw = response['history'];
     final history = historyRaw is List
-        ? historyRaw
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList()
+        ? historyRaw.whereType<Map<String, dynamic>>().toList()
         : <Map<String, dynamic>>[];
 
     final estimatedDate = asString(response['estimated_delivery_date']);
@@ -725,7 +719,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     if (!mounted) return;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1304,7 +1298,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 return InkWell(
                                   onTap: slug.isNotEmpty
                                       ? () => Navigator.of(context).push(
-                                          MaterialPageRoute(
+                                          MaterialPageRoute<void>(
                                             builder: (_) =>
                                                 ProductDetailScreen(slug: slug),
                                           ),
@@ -2037,7 +2031,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             Padding(
               padding: EdgeInsets.only(right: 8),
               child: GestureDetector(
-                onTap: () => MainShell.push(context, SupportScreen()),
+                onTap: () => MainShell.push<void>(context, SupportScreen()),
                 child: Container(
                   width: 44,
                   height: 44,

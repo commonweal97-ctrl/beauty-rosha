@@ -201,7 +201,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   void _openCityPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,

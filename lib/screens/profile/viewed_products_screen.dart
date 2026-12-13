@@ -90,8 +90,8 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
     final productsRaw = data['products'];
     final products = productsRaw is List
         ? productsRaw
-              .whereType<Map>()
-              .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+              .whereType<Map<String, dynamic>>()
+              .map(Product.fromJson)
               .toList()
         : <Product>[];
 

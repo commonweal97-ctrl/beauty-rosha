@@ -53,7 +53,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         widget.paymentUrl.contains('yandex-pay')) {
       _useSafariBrowser = true;
       _startStatusCheck(); // Запускаем polling статуса
-      Future.delayed(const Duration(milliseconds: 300), () {
+      Future<void>.delayed(const Duration(milliseconds: 300), () {
         if (mounted && !_disposed) _openInSafari();
       });
     }
@@ -122,7 +122,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     );
 
     // Сбрасываем флаг после закрытия
-    Future.delayed(const Duration(seconds: 2), () {
+    Future<void>.delayed(const Duration(seconds: 2), () {
       _networkErrorShown = false;
     });
   }
@@ -261,7 +261,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     _showReviewIfNeeded();
 
     if (mounted && !_disposed) {
-      Future.delayed(const Duration(milliseconds: 500), () {
+      Future<void>.delayed(const Duration(milliseconds: 500), () {
         if (mounted && !_disposed) Navigator.of(context).pop(true);
       });
     }
@@ -276,7 +276,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     try {} catch (_) {}
 
     if (mounted && !_disposed) {
-      Future.delayed(const Duration(seconds: 1), () {
+      Future<void>.delayed(const Duration(seconds: 1), () {
         if (mounted && !_disposed) Navigator.of(context).pop(false);
       });
     }
@@ -300,7 +300,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
 
       _showReviewIfNeeded();
 
-      Future.delayed(const Duration(milliseconds: 500), () {
+      Future<void>.delayed(const Duration(milliseconds: 500), () {
         if (mounted && !_disposed) Navigator.of(context).pop(true);
       });
     }
@@ -331,7 +331,9 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         if (resp.statusCode == 200) {
           final raw = json.decode(resp.body);
           if (raw is Map) {
-            final nested = raw['data'] is Map ? raw['data'] as Map : const {};
+            final nested = raw['data'] is Map
+                ? raw['data'] as Map
+                : const <String, dynamic>{};
             final pStatus =
                 (raw['status'] ??
                         raw['payment_status'] ??
@@ -360,7 +362,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
   void _showCancelDialog() {
     if (_disposed || !mounted) return;
 
-    showDialog(
+    showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) =>

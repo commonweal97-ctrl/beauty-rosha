@@ -8,7 +8,7 @@ import '../../config/api_config.dart';
 
 class ProductCrossSells extends StatelessWidget {
   final List<ProductCrossSell> crossSells;
-  final Function(String slug) onTap;
+  final void Function(String slug) onTap;
   final String? currentSlug;
 
   const ProductCrossSells({
@@ -212,7 +212,7 @@ class ProductCrossSells extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () {
-                    showModalBottomSheet(
+                    showModalBottomSheet<void>(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,

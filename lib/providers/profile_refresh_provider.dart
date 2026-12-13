@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 /// перезагрузить статистику (для активации карты, pull-to-refresh и т.п.).
 class ProfileRefreshProvider extends ChangeNotifier {
   int _tick = 0;
+
+  /// Тик запроса обновления.
   int get tick => _tick;
 
   void requestRefresh() {

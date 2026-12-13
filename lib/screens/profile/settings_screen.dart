@@ -111,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     bool isVerifying = false;
     final currentEmail = context.read<UserProvider>().email;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
@@ -369,7 +369,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     String? error;
     bool saving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
@@ -568,7 +568,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return phoneController.text.replaceAll(RegExp(r'[^0-9]'), '');
     }
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surface,
@@ -602,7 +602,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   context.read<UserProvider>().updatePhone(newPhone);
                 }
                 setSheetState(() => verified = true);
-                await Future.delayed(const Duration(milliseconds: 1600));
+                await Future<void>.delayed(const Duration(milliseconds: 1600));
                 if (ctx.mounted) Navigator.pop(ctx);
                 return true;
               } else {
@@ -949,7 +949,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final authProvider = context.read<AuthProvider>();
 
-    showDialog(
+    showDialog<void>(
       context: context,
       barrierDismissible: false,
       useRootNavigator: true,
@@ -1015,7 +1015,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showClearCacheDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(
@@ -1281,7 +1281,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               subtitle: 'Выберите, какие хотите получать',
                               onTap: () {
                                 Navigator.of(context).push(
-                                  MaterialPageRoute(
+                                  MaterialPageRoute<void>(
                                     builder: (_) => const NotificationsScreen(),
                                   ),
                                 );
@@ -1369,7 +1369,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               title: 'Безопасность',
                               subtitle: 'Управление входом, пин-код, пароль',
                               onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
+                                MaterialPageRoute<void>(
                                   builder: (_) => const SecurityScreen(),
                                 ),
                               ),
@@ -1407,7 +1407,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 await context.read<AuthProvider>().logout();
                                 if (context.mounted) {
                                   Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute(
+                                    MaterialPageRoute<void>(
                                       builder: (_) => LoginScreen(),
                                     ),
                                     (route) => false,
@@ -1509,7 +1509,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _showCurrencyPicker() {
     final currencyProvider = context.read<CurrencyProvider>();
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       useRootNavigator: true,
@@ -1575,7 +1575,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showDeleteConfirmation() {
-    showDialog(
+    showDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (ctx) => AlertDialog(

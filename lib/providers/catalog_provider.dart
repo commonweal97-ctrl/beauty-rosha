@@ -1,16 +1,18 @@
 // lib/providers/catalog_provider.dart
-import 'package:flutter/material.dart';
-import '../services/search_service.dart';
+import 'dart:async';
+
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/brand.dart';
+import 'package:beauty_rosha/models/category.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/services/catalog_service.dart';
+import 'package:beauty_rosha/services/search_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/app_logger.dart';
-import '../models/brand.dart';
-import '../models/category.dart';
-import '../models/product.dart';
-import '../services/catalog_service.dart';
-import 'wishlist_provider.dart';
-
+/// Провайдер каталога: категории/бренды/товары, фильтры, пагинация.
 class CatalogProvider extends ChangeNotifier {
   static const _logTag = 'CatalogProvider';
 
@@ -40,43 +42,86 @@ class CatalogProvider extends ChangeNotifier {
 
   String _categoryName = 'Каталог';
 
+  /// Товары каталога.
   List<Product> get products => _products;
+
+  /// Мин. цена (фильтр).
   double get minPrice => _minPrice;
+
+  /// Макс. цена (фильтр).
   double get maxPrice => _maxPrice;
+
+  /// Загрузка.
   bool get isLoading => _isLoading;
+
+  /// Есть ещё (пагинация).
   bool get hasMore => _hasMore;
+
+  /// Всего товаров.
   int get total => _total;
+
+  /// Ошибка загрузки.
   String? get error => _error;
+
+  /// Фильтр: категория.
   int? get categoryId => _categoryId;
+
+  /// Фильтр: бренд.
   String? get brand => _brand;
+
+  /// Фильтр: цвет.
   String? get color => _color;
+
+  /// Сортировка.
   String get sort => _sort;
+
+  /// Фильтр: цена от.
   double? get priceFrom => _priceFrom;
+
+  /// Фильтр: цена до.
   double? get priceTo => _priceTo;
+
+  /// Фильтр: наличие.
   String get stock => _stock;
+
+  /// Бренды (slug).
   List<String> get brands => _brands;
+
+  /// Бренды (объекты).
   List<Brand> get brandsList => _brandsList;
+
+  /// Категории.
   List<Category> get categories => _categories;
+
+  /// Подкатегории.
   List<Category> get subcategories => _subcategories;
+
+  /// Бейджи (Новинка/Хит).
   List<Map<String, dynamic>> get badges => _badges;
+
+  /// Название категории (заголовок).
   String get categoryName => _categoryName;
 
+  /// Загрузить категории.
   Future<void> loadCategories() async {
     _categories = await CatalogService.getCategories(brand: _brand);
     notifyListeners();
   }
 
+  /// Загрузить бренды.
   Future<void> loadBrands() async {
     _brands = await CatalogService.getBrands(categoryId: _categoryId);
     _brandsList = await CatalogService.getBrandsList(categoryId: _categoryId);
     notifyListeners();
   }
 
+  /// Загрузить подкатегории (parentId).
   Future<void> loadSubcategories(int parentId) async {
     _subcategories = await CatalogService.getSubcategories(parentId);
     notifyListeners();
   }
 
+  /// Загрузить каталог с параметрами (фильтры/сортировка).
   Future<void> loadWithParams(
     BuildContext context, {
     int? categoryId,
@@ -134,6 +179,7 @@ class CatalogProvider extends ChangeNotifier {
     });
   }
 
+  /// Загрузить товары (пагинация).
   Future<void> loadProducts(
     BuildContext context, {
     bool refresh = false,
@@ -168,8 +214,10 @@ class CatalogProvider extends ChangeNotifier {
         );
 
         // Приводим Map к CatalogResult (если SearchService возвращает Map)
-        // Но SearchService.search возвращает Map<String, dynamic> — нужно преобразовать
-        // Проще: SearchService.search должен возвращать CatalogResult (или мы приводим вручную)
+        // Но SearchService.search возвращает Map<String, dynamic> —
+        // нужно преобразовать
+        // Проще: SearchService.search должен возвращать CatalogResult
+        // (или мы приводим вручную)
         // Пока временно: если есть products — используем
         if (searchResult.containsKey('products')) {
           final products =
@@ -234,16 +282,18 @@ class CatalogProvider extends ChangeNotifier {
         final ids = _products.map((p) => p.id).toList();
         if (ids.isNotEmpty) {
           try {
-            Provider.of<WishlistProvider>(
-              context,
-              listen: false,
-            ).checkBatch(ids);
-          } catch (e) {
+            unawaited(
+              Provider.of<WishlistProvider>(
+                context,
+                listen: false,
+              ).checkBatch(ids),
+            );
+          } on Exception catch (e) {
             AppLogger.warning(_logTag, 'checkBatch failed', e);
           }
         }
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       _error = e.toString();
       AppLogger.error(_logTag, 'loadProducts failed', e, st);
     }
@@ -252,6 +302,7 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Обновить товары (pull-to-refresh).
   Future<void> refreshProducts() async {
     _currentPage = 1;
     _hasMore = true;
@@ -280,7 +331,7 @@ class CatalogProvider extends ChangeNotifier {
       _total = result.total;
       _hasMore = result.products.length >= 24 && _products.length < _total;
       if (_hasMore) _currentPage++;
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       _error = e.toString();
       AppLogger.error(_logTag, 'refreshProducts failed', e, st);
     }
@@ -303,6 +354,7 @@ class CatalogProvider extends ChangeNotifier {
     }
   }
 
+  /// Фильтр: категория.
   void setCategory(int? categoryId) {
     if (_categoryId == categoryId) return;
     _categoryId = categoryId;
@@ -315,11 +367,13 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Фильтр: цвет.
   void setColor(String? c) {
     _color = c;
     notifyListeners();
   }
 
+  /// Фильтр: бренд.
   void setBrand(String? brand) {
     if (_brand == brand) return;
     _brand = brand;
@@ -327,12 +381,14 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Сортировка.
   void setSort(String sort) {
     if (_sort == sort) return;
     _sort = sort;
     notifyListeners();
   }
 
+  /// Фильтр: цена (from..to).
   void setPriceRange(double? from, double? to) {
     if (_priceFrom == from && _priceTo == to) return;
     _priceFrom = from;
@@ -340,12 +396,14 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Фильтр: наличие.
   void setStock(String stock) {
     if (_stock == stock) return;
     _stock = stock;
     notifyListeners();
   }
 
+  /// Сбросить фильтры.
   void resetFilters() {
     _categoryId = null;
     _brand = null;
@@ -358,6 +416,7 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Обновить (refresh) каталог.
   Future<void> refresh(BuildContext context) =>
       loadProducts(context, refresh: true);
 }

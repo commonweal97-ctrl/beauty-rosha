@@ -65,7 +65,7 @@ class _OtpScreenState extends State<OtpScreen> {
   }
 
   void _startTimer() {
-    Future.delayed(const Duration(seconds: 1), () {
+    Future<void>.delayed(const Duration(seconds: 1), () {
       if (!mounted) return;
       setState(() {
         if (_secondsLeft > 0) {
@@ -274,7 +274,7 @@ class _OtpScreenState extends State<OtpScreen> {
                       onPressed: () {
                         Navigator.pushReplacement(
                           context,
-                          MaterialPageRoute(
+                          MaterialPageRoute<void>(
                             builder: (_) => RegisterScreen(
                               identifier: widget.email,
                               type: 'email',
@@ -432,9 +432,9 @@ class _OtpScreenState extends State<OtpScreen> {
                 TextButton.icon(
                   onPressed: widget.phone.isNotEmpty
                       ? () {
-                          Navigator.push(
+                          Navigator.push<bool>(
                             context,
-                            MaterialPageRoute(
+                            MaterialPageRoute<bool>(
                               builder: (_) => CallVerificationScreen(
                                 phone: widget.phone,
                                 userId: widget.userId,

@@ -87,8 +87,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     final List<dynamic> messagesData = data is List ? data : const [];
 
     final serverMessages = messagesData
-        .whereType<Map>()
-        .map((m) => SupportMessage.fromJson(Map<String, dynamic>.from(m)))
+        .whereType<Map<String, dynamic>>()
+        .map(SupportMessage.fromJson)
         .toList();
 
     setState(() {
@@ -129,8 +129,8 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     if (messagesData.isEmpty) return;
 
     final serverMessages = messagesData
-        .whereType<Map>()
-        .map((m) => SupportMessage.fromJson(Map<String, dynamic>.from(m)))
+        .whereType<Map<String, dynamic>>()
+        .map(SupportMessage.fromJson)
         .toList();
 
     setState(() {
@@ -381,7 +381,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     final hasCamera = await _cameraService.isCameraAvailable;
     if (!mounted) return;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.colors.surface,
       useSafeArea: true,

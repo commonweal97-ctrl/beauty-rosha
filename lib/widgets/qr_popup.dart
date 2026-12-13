@@ -23,10 +23,10 @@ class QrPopup extends StatefulWidget {
     if (!isLoggedIn) {
       Navigator.of(
         context,
-      ).push(MaterialPageRoute(builder: (_) => const LoginScreen()));
+      ).push(MaterialPageRoute<void>(builder: (_) => const LoginScreen()));
       return;
     }
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -570,7 +570,7 @@ class _QrPopupState extends State<QrPopup> {
         '&token=$token';
 
     final paymentResult = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (_) => PaymentWebViewScreen(
           paymentUrl: url,
           orderId: asInt(orderId) ?? 0,

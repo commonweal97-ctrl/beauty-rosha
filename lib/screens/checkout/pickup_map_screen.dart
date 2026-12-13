@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/checkout/pickup_map_screen.dart
 import 'dart:async';
 import 'dart:math';
@@ -56,7 +57,7 @@ class PickupCluster {
       lat: (j['lat'] as num).toDouble(),
       lng: (j['lng'] as num).toDouble(),
       count: (j['count'] as num).toInt(),
-      provider: j['provider'] ?? '',
+      provider: asString(j['provider']) ?? '',
       bounds: bounds,
     );
   }
@@ -303,7 +304,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         final err = result.errorOrNull?.message ?? '';
         if (err.toLowerCase().contains('timeout')) {
           AppLogger.warning(_logTag, 'loadPoints timeout, retry in 2s');
-          await Future.delayed(const Duration(seconds: 2));
+          await Future<void>.delayed(const Duration(seconds: 2));
           if (!mounted) return;
           result = await ApiService.get(url);
         }
@@ -334,11 +335,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
       final rawPoints = (data['points'] as List?) ?? const [];
       final points = rawPoints
-          .whereType<Map>()
-          .map((p) => PickupPoint.fromJson(Map<String, dynamic>.from(p)))
+          .whereType<Map<String, dynamic>>()
+          .map(PickupPoint.fromJson)
           .toList();
 
-      final total = (data['total'] as num?)?.toInt() ?? points.length;
+      final total = asInt(data['total']) ?? points.length;
       final hasMore = data['has_more'] == true;
       final deliveryInfo = data['delivery_info'];
 
@@ -348,10 +349,9 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         _hasMore = hasMore;
         _total = total;
         if (deliveryInfo is Map) {
-          _freeThreshold = (deliveryInfo['free_threshold'] as num? ?? 5000)
-              .toDouble();
-          _isFree = deliveryInfo['is_free'] == true;
-          _cartTotal = (deliveryInfo['cart_total'] as num? ?? 0).toDouble();
+          _freeThreshold = asDouble(deliveryInfo['free_threshold']) ?? 5000;
+          _isFree = asBool(deliveryInfo['is_free']) ?? _isFree;
+          _cartTotal = asDouble(deliveryInfo['cart_total']) ?? 0;
         }
         _loading = false;
       });
@@ -400,8 +400,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
     final rawPoints = (data['points'] as List?) ?? const [];
     final newPoints = rawPoints
-        .whereType<Map>()
-        .map((p) => PickupPoint.fromJson(Map<String, dynamic>.from(p)))
+        .whereType<Map<String, dynamic>>()
+        .map(PickupPoint.fromJson)
         .toList();
 
     final total =
@@ -480,14 +480,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             final singlesRaw = (data['singles'] as List?) ?? const [];
 
             final clusters = clustersRaw
-                .whereType<Map>()
-                .map(
-                  (j) => PickupCluster.fromJson(Map<String, dynamic>.from(j)),
-                )
+                .whereType<Map<String, dynamic>>()
+                .map(PickupCluster.fromJson)
                 .toList();
             final singles = singlesRaw
-                .whereType<Map>()
-                .map((j) => PickupPoint.fromJson(Map<String, dynamic>.from(j)))
+                .whereType<Map<String, dynamic>>()
+                .map(PickupPoint.fromJson)
                 .toList();
 
             final meta = data['meta'];
@@ -498,11 +496,9 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
               _allPoints = [];
               if (meta is Map) {
                 _freeThreshold =
-                    (meta['free_threshold'] as num? ?? _freeThreshold)
-                        .toDouble();
-                _isFree = (meta['is_free'] ?? _isFree) == true;
-                _cartTotal = (meta['cart_total'] as num? ?? _cartTotal)
-                    .toDouble();
+                    asDouble(meta['free_threshold']) ?? _freeThreshold;
+                _isFree = asBool(meta['is_free']) ?? _isFree;
+                _cartTotal = asDouble(meta['cart_total']) ?? _cartTotal;
               }
             });
 
@@ -526,8 +522,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           if (data is Map) {
             final raw = (data['points'] as List?) ?? const [];
             final points = raw
-                .whereType<Map>()
-                .map((p) => PickupPoint.fromJson(Map<String, dynamic>.from(p)))
+                .whereType<Map<String, dynamic>>()
+                .map(PickupPoint.fromJson)
                 .toList();
             final deliveryInfo = data['delivery_info'];
 
@@ -537,11 +533,9 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
               _singles = [];
               if (deliveryInfo is Map) {
                 _freeThreshold =
-                    (deliveryInfo['free_threshold'] as num? ?? _freeThreshold)
-                        .toDouble();
-                _isFree = (deliveryInfo['is_free'] ?? _isFree) == true;
-                _cartTotal = (deliveryInfo['cart_total'] as num? ?? _cartTotal)
-                    .toDouble();
+                    asDouble(deliveryInfo['free_threshold']) ?? _freeThreshold;
+                _isFree = asBool(deliveryInfo['is_free']) ?? _isFree;
+                _cartTotal = asDouble(deliveryInfo['cart_total']) ?? _cartTotal;
               }
             });
           }
@@ -662,7 +656,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   }
 
   void _openCityPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

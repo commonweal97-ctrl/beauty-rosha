@@ -160,10 +160,7 @@ class CatalogService {
     final data = result.valueOrNull?['data'];
     if (data is! List) return [];
 
-    return data
-        .whereType<Map>()
-        .map((b) => Brand.fromJson(Map<String, dynamic>.from(b)))
-        .toList();
+    return data.whereType<Map<String, dynamic>>().map(Brand.fromJson).toList();
   }
 
   static Future<List<Category>> getCategories({String? brand}) async {
@@ -178,8 +175,8 @@ class CatalogService {
     if (data is! List) return [];
 
     return data
-        .whereType<Map>()
-        .map((c) => Category.fromJson(Map<String, dynamic>.from(c)))
+        .whereType<Map<String, dynamic>>()
+        .map(Category.fromJson)
         .toList();
   }
 
@@ -196,8 +193,8 @@ class CatalogService {
     final subJson = (data['subcategories'] as List?) ?? const [];
 
     return subJson
-        .whereType<Map>()
-        .map((s) => Category.fromJson(Map<String, dynamic>.from(s)))
+        .whereType<Map<String, dynamic>>()
+        .map(Category.fromJson)
         .toList();
   }
 }

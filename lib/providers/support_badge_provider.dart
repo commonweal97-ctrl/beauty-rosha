@@ -1,8 +1,7 @@
 // lib/providers/support_badge_provider.dart
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
 
 /// Провайдер счётчика непрочитанных сообщений поддержки.
 ///
@@ -16,7 +15,10 @@ class SupportBadgeProvider extends ChangeNotifier {
   int _unreadCount = 0;
   bool _isLoading = false;
 
+  /// Кол-во непрочитанных.
   int get unreadCount => _unreadCount;
+
+  /// Загрузка.
   bool get isLoading => _isLoading;
 
   void _set(int count) {
@@ -62,7 +64,15 @@ class SupportBadgeProvider extends ChangeNotifier {
         );
         return;
       }
-      final count = (result.valueOrNull?['data']?['count'] ?? 0) as int;
+      final raw = result.valueOrNull;
+      var count = 0;
+      if (raw is Map<String, dynamic>) {
+        final d = raw['data'];
+        if (d is Map) {
+          final c = d['count'];
+          if (c is int) count = c;
+        }
+      }
       _set(count);
     } finally {
       _isLoading = false;

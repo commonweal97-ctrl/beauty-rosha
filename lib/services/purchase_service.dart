@@ -93,8 +93,8 @@ class PurchasesResponse {
     final itemsList = json['items'] as List<dynamic>?;
     final items =
         itemsList
-            ?.whereType<Map>()
-            .map((e) => PurchasedProduct.fromJson(Map<String, dynamic>.from(e)))
+            ?.whereType<Map<String, dynamic>>()
+            .map(PurchasedProduct.fromJson)
             .toList() ??
         [];
 

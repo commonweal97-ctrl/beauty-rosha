@@ -419,7 +419,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
       onTap: () {
         HapticService.light();
         Navigator.of(context).push(
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
             builder: (_) => OrderDetailScreen(orderId: order['id'] as int),
           ),
         );

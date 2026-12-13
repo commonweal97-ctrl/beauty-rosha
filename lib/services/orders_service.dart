@@ -59,8 +59,7 @@ class OrdersService {
       }
 
       final orders = (jsonDecode(json) as List)
-          .whereType<Map>()
-          .map((o) => Map<String, dynamic>.from(o))
+          .whereType<Map<String, dynamic>>()
           .toList();
 
       return CachedOrders(orders: orders, timestamp: cacheTime);
@@ -112,10 +111,7 @@ class OrdersService {
     }
 
     final ordersRaw = (historyData['orders'] as List?) ?? const [];
-    final orders = ordersRaw
-        .whereType<Map>()
-        .map((o) => Map<String, dynamic>.from(o))
-        .toList();
+    final orders = ordersRaw.whereType<Map<String, dynamic>>().toList();
 
     if (orders.isEmpty) return [];
 

@@ -176,7 +176,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     await _loadOrderData();
   }
 
-  List<String> _extractProductIds(List items) {
+  List<String> _extractProductIds(List<dynamic> items) {
     return items
         .map((i) => (i is Map ? i['product_id']?.toString() : null) ?? '')
         .where((id) => id.isNotEmpty)
@@ -184,7 +184,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
         .toList();
   }
 
-  void _extractImages(List items) {
+  void _extractImages(List<dynamic> items) {
     _orderImages = items
         .map((item) {
           if (item is! Map) return null;
@@ -249,7 +249,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
 
-    Future.delayed(const Duration(milliseconds: 400), () {
+    Future<void>.delayed(const Duration(milliseconds: 400), () {
       if (mounted) setState(() => _showContent = true);
     });
   }
@@ -308,7 +308,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       if (!_upsellsEnded && _hasMoreUpsells) {
         _upsellsPage++;
         final items = _order?['items'];
-        final itemsList = items is List ? items : const [];
+        final itemsList = items is List ? items : const <dynamic>[];
         final productIds = _extractProductIds(itemsList);
 
         final products = await _loadProducts(
@@ -363,8 +363,8 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     }
 
     return productsRaw
-        .whereType<Map>()
-        .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+        .whereType<Map<String, dynamic>>()
+        .map(Product.fromJson)
         .toList();
   }
 
@@ -665,7 +665,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
               onTap: () {
                 Navigator.of(context).pop();
                 MainShell.popToRootAndSwitchTab(context, 3);
-                MainShell.push(context, OrdersScreen());
+                MainShell.push<void>(context, OrdersScreen());
               },
               child: Text(
                 'Следите за статусом и доставкой в заказах →',

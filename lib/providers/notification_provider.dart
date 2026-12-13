@@ -1,23 +1,29 @@
 // lib/providers/notification_provider.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-
-import '../core/app_logger.dart';
-import '../services/api_service.dart';
 
 /// Состояние уведомлений.
 class NotificationState {
-  final int unreadCount;
-  final bool isLoading;
-  final DateTime? lastUpdated;
-
+  /// Создать состояние (unread=0, not loading).
   const NotificationState({
     this.unreadCount = 0,
     this.isLoading = false,
     this.lastUpdated,
   });
 
+  /// Кол-во непрочитанных.
+  final int unreadCount;
+
+  /// Загрузка.
+  final bool isLoading;
+
+  /// Последнее обновление.
+  final DateTime? lastUpdated;
+
+  /// Копия с изменениями.
   NotificationState copyWith({
     int? unreadCount,
     bool? isLoading,
@@ -36,32 +42,47 @@ abstract class NotificationEvent {}
 
 /// Событие: уведомления прочитаны.
 class NotificationReadEvent extends NotificationEvent {
-  final int count;
+  /// Событие: прочитано count.
   NotificationReadEvent({this.count = 0});
+
+  /// Кол-во.
+  final int count;
 }
 
 /// Событие: обновление счётчика.
 class NotificationCountUpdateEvent extends NotificationEvent {
-  final int count;
+  /// Событие: счётчик = count.
   NotificationCountUpdateEvent(this.count);
+
+  /// Кол-во.
+  final int count;
 }
 
 /// Глобальная событийная шина (Singleton).
 class NotificationEventBus {
-  static final NotificationEventBus _instance =
-      NotificationEventBus._internal();
+  /// Singleton.
   factory NotificationEventBus() => _instance;
+
+  /// Private ctor.
   NotificationEventBus._internal();
 
+  /// Instance.
+  static final NotificationEventBus _instance =
+      NotificationEventBus._internal();
+
   final _controller = StreamController<NotificationEvent>.broadcast();
+
+  /// Поток событий.
   Stream<NotificationEvent> get stream => _controller.stream;
 
+  /// Опубликовать событие.
   void add(NotificationEvent event) {
     if (!_controller.isClosed) {
       _controller.add(event);
     }
   }
 
+  /// Закрыть шину.
   void dispose() {
     if (!_controller.isClosed) {
       _controller.close();
@@ -71,22 +92,28 @@ class NotificationEventBus {
 
 /// Провайдер с кешированием и дебаунсом.
 class NotificationProvider extends ChangeNotifier {
+  /// Создать провайдер (event bus).
+  NotificationProvider() {
+    _initEventBus();
+  }
+
   static const _logTag = 'NotificationProvider';
 
   NotificationState _state = const NotificationState();
-  StreamSubscription? _subscription;
+  StreamSubscription<NotificationEvent>? _subscription;
   Timer? _debounceTimer;
 
   static const Duration _cacheTTL = Duration(minutes: 5);
   static const Duration _debounceDuration = Duration(milliseconds: 300);
 
+  /// Текущее состояние (unread/isLoading/lastUpdated).
   NotificationState get state => _state;
-  int get unreadCount => _state.unreadCount;
-  bool get isLoading => _state.isLoading;
 
-  NotificationProvider() {
-    _initEventBus();
-  }
+  /// Кол-во непрочитанных.
+  int get unreadCount => _state.unreadCount;
+
+  /// Загрузка.
+  bool get isLoading => _state.isLoading;
 
   void _initEventBus() {
     final bus = NotificationEventBus();
@@ -99,6 +126,7 @@ class NotificationProvider extends ChangeNotifier {
     });
   }
 
+  /// Загрузить кол-во непрочитанных (кэш).
   Future<void> loadUnreadCount({bool forceRefresh = false}) async {
     if (!forceRefresh && _isCacheValid()) return;
     if (_state.isLoading) return;
@@ -116,13 +144,17 @@ class NotificationProvider extends ChangeNotifier {
         return;
       }
 
-      final newCount = result.valueOrNull?['data']?['count'] ?? 0;
+      final newCount =
+          ((result.valueOrNull?['data'] as Map<String, dynamic>?)?['count']
+              as int?) ??
+          0;
       _updateCount(newCount, updateTimestamp: true);
     } finally {
       _setLoading(false);
     }
   }
 
+  /// Обновить счётчик (debounce).
   Future<void> refreshCount() async {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(_debounceDuration, () {
@@ -179,11 +211,13 @@ class NotificationProvider extends ChangeNotifier {
     }
   }
 
+  /// Отметить прочитанным (count).
   void markAsRead(int count) {
     if (count <= 0) return;
     NotificationEventBus().add(NotificationReadEvent(count: count));
   }
 
+  /// Отметить все прочитанными.
   void markAllAsRead() {
     if (_state.unreadCount == 0) return;
     NotificationEventBus().add(
@@ -191,11 +225,13 @@ class NotificationProvider extends ChangeNotifier {
     );
   }
 
+  /// Установить счётчик.
   void setUnreadCount(int count) {
     _updateCount(count);
   }
 
   @override
+  /// Освободить ресурсы.
   void dispose() {
     _debounceTimer?.cancel();
     _subscription?.cancel();

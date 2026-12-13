@@ -39,10 +39,7 @@ class FiltersService {
     }
     final data = result.valueOrNull?['data'];
     if (data is! List) return [];
-    return data
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    return data.whereType<Map<String, dynamic>>().toList();
   }
 
   /// Бренды: [{name, logo_url, initials}, ...] по текущим фильтрам.
@@ -77,9 +74,6 @@ class FiltersService {
     }
     final data = result.valueOrNull?['data'];
     if (data is! List) return [];
-    return data
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    return data.whereType<Map<String, dynamic>>().toList();
   }
 }

@@ -70,7 +70,7 @@ class GeolocationService {
           completer.complete(pos);
         }
       },
-      onError: (e, st) {
+      onError: (Object e, StackTrace st) {
         AppLogger.warning(_logTag, 'Stream error', e);
         if (!completer.isCompleted) completer.complete(best);
       },

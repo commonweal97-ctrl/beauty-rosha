@@ -18,10 +18,10 @@ class QuickActions extends StatelessWidget {
   void _handleRestrictedAction(BuildContext context, Widget screen) {
     final isLoggedIn = context.read<AuthProvider>().isLoggedIn;
     if (!isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
-    MainShell.push(context, screen);
+    MainShell.push<void>(context, screen);
   }
 
   void _showQrPopup(BuildContext context) {

@@ -278,7 +278,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
           type: SnackType.error,
         );
 
-        await Future.delayed(const Duration(milliseconds: 800));
+        await Future<void>.delayed(const Duration(milliseconds: 800));
 
         if (!mounted) return;
 
@@ -356,7 +356,9 @@ class _CheckoutButtonState extends State<CheckoutButton> {
         if (resp.statusCode == 200) {
           final raw = json.decode(resp.body);
           if (raw is Map) {
-            final nested = raw['data'] is Map ? raw['data'] as Map : const {};
+            final nested = raw['data'] is Map
+                ? raw['data'] as Map
+                : const <String, dynamic>{};
             final pStatus =
                 (raw['status'] ??
                         raw['payment_status'] ??
@@ -395,7 +397,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       if (!mounted) return; // async gap guard
       Navigator.of(context).popUntil((route) => route.isFirst);
       AppReviewService.recordOrderPlaced();
-      MainShell.push(context, ThankYouScreen(orderId: orderId));
+      MainShell.push<void>(context, ThankYouScreen(orderId: orderId));
     } else {
       // WebView уже закрыт (сделал pop(false) сам в PaymentWebViewScreen).
       // Здесь мы уже на CheckoutScreen — второй pop() выбрасывал в корзину.
@@ -493,7 +495,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     if (!mounted) return;
 
     final paymentResult = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (_) => PaymentWebViewScreen(
           paymentUrl: paymentUrl,
           orderId: orderId,

@@ -1,10 +1,11 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/checkout/widgets/delivery_slots.dart
 import 'package:flutter/material.dart';
 import '../../../services/delivery_service.dart';
 import '../../../core/app_colors.dart';
 
 class DeliverySlots extends StatefulWidget {
-  final Function(String date, String time) onSlotSelected;
+  final void Function(String date, String time) onSlotSelected;
   final double deliveryCost;
   final bool isFree;
 
@@ -59,7 +60,7 @@ class _DeliverySlotsState extends State<DeliverySlots> {
       (d) => d['value'] == dateValue,
       orElse: () => {'slots': <String>[]},
     );
-    final slots = List<String>.from(date['slots'] ?? []);
+    final slots = asList<String>(date['slots']) ?? [];
     _availableTimes = slots;
     _selectedTime = slots.isNotEmpty ? slots.first : null;
 

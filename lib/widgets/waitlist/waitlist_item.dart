@@ -103,7 +103,7 @@ class WaitlistItem extends StatelessWidget {
     }
 
     void showActionsSheet() {
-      showModalBottomSheet(
+      showModalBottomSheet<void>(
         context: context,
         useRootNavigator: true,
         backgroundColor: Colors.transparent,
@@ -219,8 +219,10 @@ class WaitlistItem extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 GestureDetector(
-                  onTap: () =>
-                      MainShell.push(context, ProductDetailScreen(slug: slug)),
+                  onTap: () => MainShell.push<void>(
+                    context,
+                    ProductDetailScreen(slug: slug),
+                  ),
                   child: Stack(
                     children: [
                       ImageLoader(
@@ -467,15 +469,17 @@ class WaitlistItem extends StatelessWidget {
         const SizedBox(height: 12),
         GestureDetector(
           onTap: () {
-            showModalBottomSheet(
+            showModalBottomSheet<void>(
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
               useRootNavigator: true,
               builder: (ctx) => CrossSellsSheet(
                 crossSells: crossSells,
-                onTap: (slug) =>
-                    MainShell.push(context, ProductDetailScreen(slug: slug)),
+                onTap: (slug) => MainShell.push<void>(
+                  context,
+                  ProductDetailScreen(slug: slug),
+                ),
               ),
             );
           },
@@ -515,7 +519,7 @@ class WaitlistItem extends StatelessWidget {
               return Padding(
                 padding: EdgeInsets.only(right: index < 5 ? 6 : 0),
                 child: GestureDetector(
-                  onTap: () => MainShell.push(
+                  onTap: () => MainShell.push<void>(
                     context,
                     ProductDetailScreen(slug: item.slug),
                   ),

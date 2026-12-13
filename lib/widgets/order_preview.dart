@@ -68,7 +68,7 @@ class OrderPreviewState extends State<OrderPreview> {
 
     final data = result.valueOrNull?['data'];
 
-    List orders = [];
+    List<dynamic> orders = [];
     if (data is List) {
       orders = data;
     } else if (data is Map) {
@@ -112,7 +112,7 @@ class OrderPreviewState extends State<OrderPreview> {
       if (!mounted) return;
 
       if (detailResult.isSuccess) {
-        List detailItems = [];
+        List<dynamic> detailItems = [];
         final detailData = detailResult.valueOrNull?['data'];
         if (detailData is List) {
           detailItems = detailData;
@@ -424,7 +424,7 @@ class OrderPreviewState extends State<OrderPreview> {
     final provider = (data['provider'] ?? '').toString().toUpperCase();
 
     return GestureDetector(
-      onTap: () => MainShell.push(context, const OrdersScreen()),
+      onTap: () => MainShell.push<void>(context, const OrdersScreen()),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Container(
@@ -516,7 +516,7 @@ class OrderPreviewState extends State<OrderPreview> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: GestureDetector(
-                  onTap: () => MainShell.push(context, OrdersScreen()),
+                  onTap: () => MainShell.push<void>(context, OrdersScreen()),
                   child: Text(
                     'Все заказы →',
                     style: TextStyle(

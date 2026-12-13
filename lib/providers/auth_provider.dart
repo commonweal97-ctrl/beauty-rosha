@@ -1,14 +1,15 @@
 // lib/providers/auth_provider.dart
 import 'dart:async';
+
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/user.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/services/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../core/app_logger.dart';
-import '../models/user.dart';
-import '../services/api_service.dart';
-import '../services/crashlytics_service.dart';
-import '../services/push_service.dart';
-
+/// Провайдер авторизации: user, login/logout, сессия.
 class AuthProvider extends ChangeNotifier {
   static const _logTag = 'AuthProvider';
 
@@ -17,9 +18,16 @@ class AuthProvider extends ChangeNotifier {
   String? _error;
   bool _disposed = false;
 
+  /// Текущий пользователь (id=0 — гость).
   User get user => _user;
+
+  /// Загрузка (login/refresh).
   bool get isLoading => _isLoading;
+
+  /// Авторизован?
   bool get isLoggedIn => _user.id > 0;
+
+  /// Ошибка последней операции.
   String? get error => _error;
 
   @override
@@ -42,6 +50,7 @@ class AuthProvider extends ChangeNotifier {
   // ПРОВЕРКА АВТОРИЗАЦИИ ПРИ ЗАПУСКЕ
   // ========================================================================
 
+  /// Проверить сессию (refresh-token / cookie).
   Future<void> checkAuth() async {
     _isLoading = true;
     _safeNotify();
@@ -55,7 +64,8 @@ class AuthProvider extends ChangeNotifier {
       final savedName = prefs.getString('userName') ?? '';
       final savedEmail = prefs.getString('userEmail') ?? '';
 
-      // ВАЖНО: запрос всегда — cookie могут прийти из web-auth (без prefs.remember_token)
+      // ВАЖНО: запрос всегда — cookie могут прийти из web-auth
+      // (без prefs.remember_token)
       try {
         final result = await ApiService.get(
           '/api/auth/check',
@@ -66,9 +76,9 @@ class AuthProvider extends ChangeNotifier {
           final data = result.valueOrNull?['data'];
           if (data is Map && data['is_logged_in'] == true) {
             _user = User(
-              id: data['user_id'] ?? savedUserId,
-              name: data['user_name'] ?? savedName,
-              email: data['user_email'] ?? savedEmail,
+              id: (data['user_id'] as int?) ?? savedUserId,
+              name: (data['user_name'] as String?) ?? savedName,
+              email: (data['user_email'] as String?) ?? savedEmail,
             );
 
             await prefs.setInt('userId', _user.id);
@@ -83,7 +93,7 @@ class AuthProvider extends ChangeNotifier {
             await CrashlyticsService.setUserIdentifier(_user.id.toString());
             await CrashlyticsService.log('User authenticated: ${_user.id}');
 
-            PushService().syncToken();
+            unawaited(PushService().syncToken());
 
             _isLoading = false;
             _safeNotify();
@@ -95,7 +105,7 @@ class AuthProvider extends ChangeNotifier {
             'checkAuth API failed: ${result.errorOrNull?.message}',
           );
         }
-      } catch (e, stackTrace) {
+      } on Exception catch (e, stackTrace) {
         AppLogger.error(_logTag, 'checkAuth failed', e, stackTrace);
         await CrashlyticsService.recordError(
           e,
@@ -108,7 +118,7 @@ class AuthProvider extends ChangeNotifier {
 
           await CrashlyticsService.setUserIdentifier(savedUserId.toString());
 
-          PushService().syncToken();
+          unawaited(PushService().syncToken());
           _isLoading = false;
           _safeNotify();
           return;
@@ -119,15 +129,16 @@ class AuthProvider extends ChangeNotifier {
       _user = User(id: 0);
       _isLoading = false;
       _safeNotify();
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.error(_logTag, 'checkAuth outer error', e, StackTrace.current);
       _isLoading = false;
       _safeNotify();
     }
   }
 
-  void setLoggedIn(
-    bool isLoggedIn, {
+  /// Установить авторизацию (после login/otp/call).
+  void setLoggedIn({
+    required bool isLoggedIn,
     int? userId,
     String? name,
     String? email,
@@ -147,6 +158,7 @@ class AuthProvider extends ChangeNotifier {
     _safeNotify();
   }
 
+  /// Выход (logout): очистка сессии.
   Future<void> logout() async {
     await CrashlyticsService.log('User logged out: ${_user.id}');
 
@@ -176,7 +188,7 @@ class AuthProvider extends ChangeNotifier {
           'logout API failed: ${r.errorOrNull?.message}',
         );
       }
-    } catch (_) {
+    } on Exception catch (_) {
       // Сервер недоступен — всё равно чистим локально
     }
 
@@ -189,6 +201,7 @@ class AuthProvider extends ChangeNotifier {
   // ОШИБКИ
   // ========================================================================
 
+  /// Сбросить ошибку.
   void clearError() {
     if (_error != null) {
       _error = null;

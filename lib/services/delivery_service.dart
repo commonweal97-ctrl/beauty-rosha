@@ -23,10 +23,7 @@ class DeliveryService {
     final dates = data['dates'];
     if (dates is! List) return [];
 
-    return dates
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    return dates.whereType<Map<String, dynamic>>().toList();
   }
 
   static Future<Map<String, dynamic>> checkExceptions(String date) async {
@@ -39,12 +36,12 @@ class DeliveryService {
         _logTag,
         'checkExceptions($date) failed: ${result.errorOrNull?.message}',
       );
-      return {'full_day_blocked': false, 'blocked_slots': []};
+      return {'full_day_blocked': false, 'blocked_slots': const <dynamic>[]};
     }
 
     final data = result.valueOrNull?['data'];
     if (data is! Map) {
-      return {'full_day_blocked': false, 'blocked_slots': []};
+      return {'full_day_blocked': false, 'blocked_slots': const <dynamic>[]};
     }
 
     return Map<String, dynamic>.from(data);

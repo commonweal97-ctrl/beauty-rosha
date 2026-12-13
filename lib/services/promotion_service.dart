@@ -27,10 +27,7 @@ class PromotionService {
     final list = data['promotions'];
     if (list is! List) return cachedPromotions ?? [];
 
-    cachedPromotions = list
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    cachedPromotions = list.whereType<Map<String, dynamic>>().toList();
 
     return cachedPromotions!;
   }
@@ -122,7 +119,7 @@ class PromotionService {
   ) {
     int totalQty = 0;
     for (final item in group) {
-      totalQty += item['quantity'] as int;
+      totalQty += asInt(item['quantity']) ?? 0;
     }
 
     if (totalQty < 3) return 0;

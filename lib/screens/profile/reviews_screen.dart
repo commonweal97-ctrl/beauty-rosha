@@ -92,16 +92,10 @@ class _ReviewsScreenState extends State<ReviewsScreen>
 
     setState(() {
       _reviews = reviewsRaw is List
-          ? reviewsRaw
-                .whereType<Map>()
-                .map((r) => Map<String, dynamic>.from(r))
-                .toList()
+          ? reviewsRaw.whereType<Map<String, dynamic>>().toList()
           : <Map<String, dynamic>>[];
       _toRate = toRateRaw is List
-          ? toRateRaw
-                .whereType<Map>()
-                .map((r) => Map<String, dynamic>.from(r))
-                .toList()
+          ? toRateRaw.whereType<Map<String, dynamic>>().toList()
           : <Map<String, dynamic>>[];
       _isLoading = false;
     });
@@ -319,9 +313,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
     final status = asString(review['status']) ?? 'pending';
 
     final priceValue = asDouble(review['price']) ?? 0;
-    final price = priceValue is num
-        ? priceValue.toDouble()
-        : double.tryParse(priceValue.toString()) ?? 0;
+    final price = priceValue;
 
     String statusText;
     Color statusColor;
@@ -346,7 +338,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
     return GestureDetector(
       onTap: slug.isNotEmpty
           ? () {
-              MainShell.push(context, ProductDetailScreen(slug: slug));
+              MainShell.push<void>(context, ProductDetailScreen(slug: slug));
             }
           : null,
       child: Container(
@@ -624,7 +616,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
     return GestureDetector(
       onTap: slug.isNotEmpty
           ? () {
-              MainShell.push(context, ProductDetailScreen(slug: slug));
+              MainShell.push<void>(context, ProductDetailScreen(slug: slug));
             }
           : null,
       child: Container(
@@ -816,10 +808,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
 
     setState(() {
       _questions = questionsRaw is List
-          ? questionsRaw
-                .whereType<Map>()
-                .map((q) => Map<String, dynamic>.from(q))
-                .toList()
+          ? questionsRaw.whereType<Map<String, dynamic>>().toList()
           : <Map<String, dynamic>>[];
       _isLoading = false;
     });
@@ -841,7 +830,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
     final slug = asString(q['product_slug']) ?? '';
     final statusClass = answer.toString().isNotEmpty ? 'answered' : 'waiting';
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
@@ -1049,7 +1038,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                     onPressed: () {
                       Navigator.pop(ctx);
                       if (slug.isNotEmpty) {
-                        MainShell.push(
+                        MainShell.push<void>(
                           context,
                           ProductDetailScreen(slug: slug),
                         );
@@ -1312,7 +1301,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
   }
 
   void _showFilterMenu() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,

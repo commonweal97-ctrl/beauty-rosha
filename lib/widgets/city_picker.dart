@@ -13,7 +13,7 @@ import '../services/dadata_service.dart';
 import '../config/api_config.dart';
 
 class CityPicker extends StatefulWidget {
-  final Function(String city, String country) onSelect;
+  final void Function(String city, String country) onSelect;
 
   const CityPicker({super.key, required this.onSelect});
 
@@ -25,7 +25,7 @@ class _CityPickerState extends State<CityPicker> {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocus = FocusNode();
 
-  final _searchResults = [];
+  final _searchResults = <Map<String, dynamic>>[];
   bool _isSearching = false;
   bool _isDetectingLocation = false;
   String? _locationError;
@@ -84,7 +84,7 @@ class _CityPickerState extends State<CityPicker> {
         final rawSuggestions = await DadataService.suggest(trimmed);
 
         final seen = <String>{};
-        final merged = [];
+        final merged = <Map<String, dynamic>>[];
 
         for (final item in rawSuggestions) {
           final rawCity = (item['city'] ?? '').toString().trim();
@@ -102,7 +102,7 @@ class _CityPickerState extends State<CityPicker> {
               : (parts.isNotEmpty ? parts.first : '');
           if (name.isEmpty) continue;
 
-          final rest = parts.length > 1 ? parts.sublist(1) : [];
+          final rest = parts.length > 1 ? parts.sublist(1) : <String>[];
           final country =
               rest.isNotEmpty &&
                   (rest.last == 'Россия' ||

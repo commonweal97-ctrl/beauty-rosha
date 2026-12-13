@@ -18,7 +18,7 @@ void main() {
     });
 
     test('setFromInit: BYN', () {
-      c.setFromInit('BYN');
+      c.currency = 'BYN';
       expect(c.currency, 'BYN');
       expect(c.symbol, '\u{E901}');
       expect(c.fontFamily, 'NBRB');
@@ -26,30 +26,30 @@ void main() {
     });
 
     test('setFromInit: KZT', () {
-      c.setFromInit('KZT');
+      c.currency = 'KZT';
       expect(c.currency, 'KZT');
       expect(c.symbol, '₸');
     });
 
     test('unknown currency → fallback ₽', () {
-      c.setFromInit('USD');
+      c.currency = 'USD';
       expect(c.symbol, '₽');
       expect(c.fontFamily, null);
     });
 
     test('convert: RUB — 1:1', () {
-      c.setFromInit('RUB');
+      c.currency = 'RUB';
       expect(c.convert(1999), 1999.0);
       expect(c.convert(0), 0);
     });
 
     test('convert: BYN — rate защита (rate<=0 → 1:1)', () {
-      c.setFromInit('BYN');
+      c.currency = 'BYN';
       expect(c.convert(1999), 1999.0);
     });
 
     test('formatConverted: целые, копейки, 0, отрицательные', () {
-      c.setFromInit('RUB');
+      c.currency = 'RUB';
       expect(c.formatConverted(1999), '1999');
       expect(c.formatConverted(1999.5), '1999.50');
       expect(c.formatConverted(0), '0');

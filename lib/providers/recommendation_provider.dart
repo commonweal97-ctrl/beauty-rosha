@@ -2,13 +2,12 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../core/app_logger.dart';
-import '../models/product.dart';
-import '../services/api_service.dart';
 
 /// Базовый класс для всех провайдеров рекомендаций.
 abstract class BaseRecommendationProvider extends ChangeNotifier {
@@ -25,9 +24,16 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   static const int _cacheTtlSeconds =
       30; // 30 сек (сервер кэширует 5 мин в Redis)
 
+  /// Рекомендации.
   List<Product> get products => _products;
+
+  /// Загрузка.
   bool get isLoading => _isLoading;
+
+  /// Есть ещё (пагинация).
   bool get hasMore => _hasMore;
+
+  /// Загружено (данные есть).
   bool get isLoaded => _isLoaded;
 
   /// Каждый провайдер определяет свой endpoint.
@@ -73,9 +79,9 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   }
 
   /// Безопасное извлечение списка продуктов из data.
-  List _extractProductsList(dynamic data) {
+  List<dynamic> _extractProductsList(dynamic data) {
     if (data is List) return data;
-    if (data is Map) return data['products'] ?? [];
+    if (data is Map) return (data['products'] as List<dynamic>?) ?? <dynamic>[];
     return [];
   }
 
@@ -87,13 +93,13 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
 
   /// Безопасное извлечение has_more из data.
   bool _extractHasMore(dynamic data) {
-    if (data is Map) return data['has_more'] ?? false;
+    if (data is Map) return (data['has_more'] as bool?) ?? false;
     return false;
   }
 
   /// Безопасное извлечение total из data.
   int _extractTotal(dynamic data) {
-    if (data is Map) return data['total'] ?? 0;
+    if (data is Map) return (data['total'] as int?) ?? 0;
     return 0;
   }
 
@@ -108,7 +114,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
       final url = p.imageUrlCard;
       if (url.isEmpty) continue;
       // Задержка между запросами (чтобы не было 429)
-      Future.delayed(Duration(milliseconds: i * 50), () {
+      Future<void>.delayed(Duration(milliseconds: i * 50), () {
         unawaited(cm.downloadFile(url).then<void>((_) {}).catchError((_) {}));
       });
     }
@@ -123,7 +129,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
         'products': _products.take(24).map((p) => p.toJson()).toList(),
       };
       await prefs.setString(_cacheKey, jsonEncode(data));
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'saveCache failed: $e');
     }
   }
@@ -147,8 +153,8 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
       if (list.isEmpty) return false;
 
       _products = list
-          .whereType<Map>()
-          .map((p) => Product.fromJson(Map<String, dynamic>.from(p)))
+          .whereType<Map<String, dynamic>>()
+          .map(Product.fromJson)
           .toList();
       _isLoaded = true;
       _safeNotify();
@@ -157,12 +163,13 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
         'cache loaded: ${_products.length} products, age=${ageSec}s',
       );
       return true;
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed: $e');
       return false;
     }
   }
 
+  /// Загрузить рекомендации (пагинация).
   Future<void> loadRecommendations() async {
     if (_isLoading || !_hasMore) {
       AppLogger.info(
@@ -172,7 +179,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
       return;
     }
 
-    // 🔥 Первая страница: пробуем отдать кэш мгновенно (только 30 сек — переключение табов)
+    // 🔥 Первая страница: отдать кэш мгновенно (30 сек — переключение табов)
     if (_page == 1 && !_isLoaded) {
       await _loadFromCache();
     }
@@ -211,7 +218,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           AppLogger.warning(_logTag, 'no data in response');
           _hasMore = false;
         } else {
-          final List productsJson = _extractProductsList(data);
+          final productsJson = _extractProductsList(data);
           AppLogger.info(_logTag, 'loaded ${productsJson.length} products');
 
           if (productsJson.isEmpty) {
@@ -223,7 +230,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           }
 
           final products = productsJson
-              .map((p) => Product.fromJson(p))
+              .map((p) => Product.fromJson(p as Map<String, dynamic>))
               .toList();
 
           final badges = _extractBadges(data);
@@ -258,7 +265,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           AppLogger.info(_logTag, 'next page: $_page, hasMore: $_hasMore');
         }
       }
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'loadRecommendations unexpected error', e, st);
       _hasMore = false;
     }
@@ -267,6 +274,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
     _safeNotify();
   }
 
+  /// Загрузить похожие на product.
   Future<List<Product>> loadSimilarProducts(int productId) async {
     try {
       AppLogger.info(_logTag, 'loading similar for product $productId');
@@ -289,18 +297,20 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
       final data = result.valueOrNull?['data'];
       if (data == null) return [];
 
-      final List productsJson = _extractProductsList(data);
+      final productsJson = _extractProductsList(data);
       AppLogger.info(_logTag, 'loaded ${productsJson.length} similar products');
 
       if (productsJson.isEmpty) return [];
 
-      final products = productsJson.map((p) => Product.fromJson(p)).toList();
+      final products = productsJson
+          .map((p) => Product.fromJson(p as Map<String, dynamic>))
+          .toList();
 
       final badges = _extractBadges(data);
       _applyBadges(products, badges);
 
       return products;
-    } catch (e, st) {
+    } on Exception catch (e, st) {
       AppLogger.error(
         _logTag,
         'loadSimilarProducts($productId) unexpected error',
@@ -311,6 +321,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
     }
   }
 
+  /// Сбросить.
   void reset() {
     AppLogger.info(_logTag, 'resetting provider state');
     _products = [];
@@ -323,6 +334,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
     _safeNotify();
   }
 
+  /// Обновить (pull-to-refresh).
   Future<void> refresh() async {
     AppLogger.info(_logTag, 'refreshing recommendations');
     reset();

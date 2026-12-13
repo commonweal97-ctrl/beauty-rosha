@@ -234,7 +234,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                   ),
                                   '${_stats!.ratedCount}',
                                   'Оценено',
-                                  () => MainShell.push(
+                                  () => MainShell.push<void>(
                                     context,
                                     const ReviewsScreen(initialTab: 0),
                                   ),
@@ -251,7 +251,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                   ),
                                   '${_stats!.unratedCount}',
                                   'Ждут оценки',
-                                  () => MainShell.push(
+                                  () => MainShell.push<void>(
                                     context,
                                     const ReviewsScreen(initialTab: 1),
                                   ),
@@ -347,7 +347,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                                     }
                                     final item = _items[index];
                                     return GestureDetector(
-                                      onTap: () => MainShell.push(
+                                      onTap: () => MainShell.push<void>(
                                         context,
                                         ProductDetailScreen(
                                           slug: item.product.slug,
@@ -520,7 +520,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   }
 
   void _showSortSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
@@ -597,7 +597,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
   }
 
   void _showStockSheet() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
@@ -692,7 +692,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
     final TextEditingController brandSearch = TextEditingController();
     List<Map<String, dynamic>> filteredBrands = List.from(brands);
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,

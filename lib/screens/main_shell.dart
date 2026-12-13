@@ -49,9 +49,9 @@ import '../config/api_config.dart';
 ///
 /// Использование:
 /// ```dart
-/// MainShell.push(context, MyScreen(), fullscreen: true);
+/// MainShell.push<void>(context, MyScreen(), fullscreen: true);
 /// ```
-class FullscreenRoute extends MaterialPageRoute {
+class FullscreenRoute extends MaterialPageRoute<void> {
   FullscreenRoute({required super.builder}) : super(fullscreenDialog: true);
 }
 
@@ -76,7 +76,7 @@ class MainShell extends StatefulWidget {
     if (fullscreen) {
       final rootNav = appNavigatorKey.currentState;
       if (rootNav != null) {
-        return rootNav.push<T>(MaterialPageRoute(builder: (_) => page));
+        return rootNav.push<T>(MaterialPageRoute<T>(builder: (_) => page));
       }
     }
 
@@ -85,14 +85,14 @@ class MainShell extends StatefulWidget {
     if (state != null) {
       final nav = state._navigatorKeys[state._currentIndex].currentState;
       if (nav != null) {
-        return nav.push<T>(MaterialPageRoute(builder: (_) => page));
+        return nav.push<T>(MaterialPageRoute<T>(builder: (_) => page));
       }
     }
 
     // Fallback — если MainShell ещё не готов.
     final rootNav = appNavigatorKey.currentState;
     if (rootNav != null) {
-      return rootNav.push<T>(MaterialPageRoute(builder: (_) => page));
+      return rootNav.push<T>(MaterialPageRoute<T>(builder: (_) => page));
     }
 
     return Future<T?>.value(null);
@@ -235,7 +235,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (!shouldShow || !mounted) return;
 
     // Небольшая задержка, чтобы UI прогрузился
-    await Future.delayed(const Duration(seconds: 2));
+    await Future<void>.delayed(const Duration(seconds: 2));
     if (!mounted) return;
 
     final result = await showModalBottomSheet<bool>(
@@ -275,7 +275,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     if (prefs.getBool(CatCityHint.prefsKey) == true) return;
 
-    Future.delayed(const Duration(milliseconds: 700), () {
+    Future<void>.delayed(const Duration(milliseconds: 700), () {
       if (!mounted) return;
       final rect = AppHeader.cityRect;
       if (rect == null ||
@@ -419,7 +419,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         if (!mounted) return;
         _checkAndShowPushDialog();
 
-        Future.delayed(const Duration(seconds: 5), () {
+        Future<void>.delayed(const Duration(seconds: 5), () {
           if (mounted) _checkAppVersion();
         });
       });
@@ -459,7 +459,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   Future<void> _loadAllData() async {
     // Ждём 500ms, чтобы первый кадр отрисовался без нагрузки сети
-    await Future.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     await _safeRun(
       () => context.read<HomeRecommendationProvider>().loadRecommendations(),
       tag: 'loadRecommendations',
@@ -596,7 +596,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       final shouldShow = await PushPermissionService.shouldShowDialog();
 
       if (shouldShow && mounted) {
-        await Future.delayed(const Duration(milliseconds: 800));
+        await Future<void>.delayed(const Duration(milliseconds: 800));
 
         if (!mounted) return;
 
@@ -622,7 +622,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   Future<void> _openNotificationsWithCallback() async {
     await _navigatorKeys[_currentIndex].currentState?.push(
-      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+      MaterialPageRoute<void>(builder: (_) => const NotificationsScreen()),
     );
     if (mounted) {
       context.read<NotificationProvider>().loadUnreadCount();
@@ -759,7 +759,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   /// 🔥 Предзагрузка иконок категорий и баннеров (при старте приложения)
   void _precacheMenuIcons() {
-    Future.delayed(const Duration(milliseconds: 100), () async {
+    Future<void>.delayed(const Duration(milliseconds: 100), () async {
       if (!mounted) return;
       try {
         final menu = context.read<MenuProvider>();
@@ -806,7 +806,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         menu.setBanners(banners);
 
         // 🔥 3. Меню готово
-        menu.setMenuReady(true);
+        menu.setMenuReady(value: true);
       } catch (e) {
         // ignore: empty_catches
       }
@@ -831,7 +831,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           return Navigator(
             key: _navigatorKeys[index],
             onGenerateRoute: (settings) {
-              return MaterialPageRoute(builder: (_) => _buildPage(index));
+              return MaterialPageRoute<void>(builder: (_) => _buildPage(index));
             },
           );
         }),

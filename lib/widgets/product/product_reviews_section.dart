@@ -232,7 +232,7 @@ class ProductReviewsSection extends StatelessWidget {
     required bool isVideo,
   }) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (_) => _FullscreenMediaViewer(
           mediaUrl: _imageUrl(mediaUrl),
           isVideo: isVideo,
@@ -242,7 +242,7 @@ class ProductReviewsSection extends StatelessWidget {
   }
 
   void _showReviewPopup(BuildContext context, ProductReview review) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: Colors.transparent,

@@ -14,7 +14,7 @@ class NetworkErrorBanner {
     if (_isShowing) return;
     _isShowing = true;
 
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isDismissible: true,

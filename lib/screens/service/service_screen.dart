@@ -140,7 +140,7 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   void _startCarouselAnimation() {
     Future.doWhile(() async {
-      await Future.delayed(const Duration(seconds: 3));
+      await Future<void>.delayed(const Duration(seconds: 3));
       if (!mounted || _carouselAnimController == null) return false;
 
       if (!_pageController.hasClients) return true;
@@ -152,7 +152,7 @@ class _ServiceScreenState extends State<ServiceScreen>
 
       _carouselAnimController!.forward(from: 0);
 
-      await Future.delayed(const Duration(milliseconds: 500));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
 
       if (mounted && _pageController.hasClients) {
         try {

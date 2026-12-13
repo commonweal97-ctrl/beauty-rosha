@@ -135,7 +135,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
   double get _progress => (widget.scrollOffset / 100).clamp(0.0, 1.0);
 
   void _openCityPicker() {
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
@@ -156,7 +156,7 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
   void _openSearch() {
     Navigator.push(
       context,
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => MultiProvider(
           providers: [
             ChangeNotifierProvider(create: (_) => CatalogProvider()),
@@ -190,14 +190,14 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
 
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
 
     final navigator = Navigator.of(context, rootNavigator: true);
 
     await navigator.push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         pageBuilder: (_, _, _) => const NotificationsScreen(),
         transitionDuration: const Duration(milliseconds: 350),
         reverseTransitionDuration: const Duration(milliseconds: 300),

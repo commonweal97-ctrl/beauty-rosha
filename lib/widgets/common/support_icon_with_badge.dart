@@ -47,10 +47,10 @@ class SupportIconWithBadge extends StatelessWidget {
   void _defaultOnTap(BuildContext context) {
     final auth = context.read<AuthProvider>();
     if (!auth.isLoggedIn) {
-      MainShell.push(context, const LoginScreen());
+      MainShell.push<void>(context, const LoginScreen());
       return;
     }
-    MainShell.push(context, const SupportScreen());
+    MainShell.push<void>(context, const SupportScreen());
   }
 
   @override

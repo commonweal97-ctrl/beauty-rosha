@@ -1,6 +1,6 @@
 // lib/providers/cart/cart_card_status.dart
-import '../../core/app_logger.dart';
-import '../../services/api_service.dart';
+import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 /// A-6: HTTP-запрос статуса Б-карты (loyalty). Без state/notifyListeners —
 /// провайдер сам ставит _cardStatus и уведомляет.
@@ -13,7 +13,7 @@ class CartCardStatus {
     if (result.isFailure) {
       AppLogger.warning(
         _logTag,
-        'loadCardStatus failed: \${result.errorOrNull?.message}',
+        'loadCardStatus failed: ${result.errorOrNull?.message}',
       );
       return null;
     }
