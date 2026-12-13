@@ -44,7 +44,7 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
           _error = null;
         });
       }
-    } catch (e) {
+    } on Exception {
       if (mounted) {
         setState(() {
           _isLoading = false;

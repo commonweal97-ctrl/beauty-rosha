@@ -111,11 +111,11 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                 'entity_id': widget.orderId,
                 'payload': {'source': 'polling'},
               });
-            } catch (_) {}
+            } on Exception catch (_) {}
           }());
         }
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'checkStatus failed: $e');
     }
 
@@ -154,7 +154,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
               'entity_id': widget.orderId,
               'payload': {'source': 'detail-fallback'},
             });
-          } catch (_) {}
+          } on Exception catch (_) {}
         }());
       }
       await CrashlyticsService.log(
@@ -339,7 +339,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
           setState(() => _recommendations.addAll(products));
         }
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadMore failed', e);
     }
 

@@ -243,7 +243,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
               'delivery': checkout.deliveryMethod,
             },
           });
-        } catch (_) {}
+        } on Exception catch (_) {}
       }());
     }
 
@@ -371,7 +371,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
           }
         }
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
     return false;
   }
 

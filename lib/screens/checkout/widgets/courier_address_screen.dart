@@ -202,7 +202,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
       if (placemarks.isNotEmpty && mounted) {
         _updateAddressFromPlacemark(placemarks.first);
       }
-    } catch (_) {
+    } on Exception catch (_) {
       // Игнорируем ошибки геокодирования
     }
   }
@@ -223,7 +223,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
       if (placemarks.isNotEmpty && mounted) {
         _updateAddressFromPlacemark(placemarks.first);
       }
-    } catch (_) {}
+    } on Exception catch (_) {}
   }
 
   void _updateAddressFromPlacemark(Placemark p) {

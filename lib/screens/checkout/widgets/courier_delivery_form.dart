@@ -83,8 +83,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
 
     AppLogger.info(
       _logTag,
-      'refreshDeliveryCost: fetching /api/delivery/courier-cost'
-      '?cart_total=$cartTotal',
+      'refreshDeliveryCost: fetching /api/delivery/courier-cost?cart_total=$cartTotal',
     );
 
     final result = await ApiService.get(
@@ -179,7 +178,7 @@ class _CourierDeliveryFormState extends State<CourierDeliveryForm> {
           onTimeout: () => throw TimeoutException('geo timeout'),
         );
       }
-    } catch (_) {
+    } on Exception catch (_) {
       // Молча игнорируем — геолокация не критична для работы карты
     }
   }

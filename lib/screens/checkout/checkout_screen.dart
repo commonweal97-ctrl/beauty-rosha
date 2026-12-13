@@ -103,7 +103,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           try {
             if (!mounted) return;
             await precacheImage(NetworkImage(url), context);
-          } catch (_) {
+          } on Exception catch (_) {
             // Тайл не загрузился — не критично.
           }
         }

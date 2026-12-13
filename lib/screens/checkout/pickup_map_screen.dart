@@ -241,7 +241,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       } else {
         throw Exception('no position');
       }
-    } catch (_) {
+    } on Exception catch (_) {
       try {
         if (!mounted) return;
         final city = context.read<CityProvider>().city;
@@ -272,7 +272,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             }
           }
         }
-      } catch (e) {
+      } on Exception catch (e) {
         AppLogger.warning(_logTag, 'preloadMapTiles/clusters failed', e);
       }
     }
@@ -293,7 +293,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         try {
           if (!mounted) return;
           await precacheImage(NetworkImage(url), context);
-        } catch (_) {
+        } on Exception catch (_) {
           // Плитка не загрузилась — не критично.
         }
       }
@@ -375,7 +375,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         }
         _loading = false;
       });
-    } catch (e) {
+    } on Exception {
       if (mounted) {
         setState(() {
           _error = 'Ошибка загрузки';
@@ -561,7 +561,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           }
         }
       }
-    } catch (e) {
+    } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadForViewport failed', e);
     } finally {
       _viewportLoading = false;
