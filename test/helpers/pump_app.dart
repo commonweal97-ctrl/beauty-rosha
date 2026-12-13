@@ -483,3 +483,27 @@ Widget pumpStoreMap(Widget child) {
     child: pumpApp(child),
   );
 }
+
+/// ThankYouScreen: все провайдеры (AppHeader + upsells ProductCard).
+Widget pumpThankYou(Widget child) {
+  return MultiProvider(
+    providers: [
+      ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
+      ChangeNotifierProvider<WishlistProvider>.value(value: FakeWishlist()),
+      ChangeNotifierProvider<AuthProvider>.value(value: FakeAuth()),
+      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<NotificationProvider>.value(
+        value: FakeNotification(),
+      ),
+      ChangeNotifierProvider<SupportBadgeProvider>.value(
+        value: FakeSupportBadge(),
+      ),
+      ChangeNotifierProvider<RateableProvider>.value(value: FakeRateable()),
+      ChangeNotifierProvider<CurrencyProvider>.value(
+        value: FakeCurrency('RUB', 1),
+      ),
+      ChangeNotifierProvider<BonusProvider>.value(value: FakeBonus()),
+    ],
+    child: pumpApp(child),
+  );
+}
