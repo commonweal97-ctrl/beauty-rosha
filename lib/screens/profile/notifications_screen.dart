@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/notifications_screen.dart
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,24 +39,24 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (!mounted) return;
 
     if (result.isSuccess) {
-      final data = result.valueOrNull?['data'];
-      if (data is Map) {
-        final orderStatus = data['order_status'];
-        final payment = data['payment'];
-        final marketing = data['marketing'];
+      final data = asMap(result.valueOrNull?['data']);
+      if (data != null) {
+        final orderStatus = asMap(data['order_status']);
+        final payment = asMap(data['payment']);
+        final marketing = asMap(data['marketing']);
 
         setState(() {
-          if (orderStatus is Map) {
-            _orderStatusEmail = orderStatus['email'] ?? true;
-            _orderStatusPush = orderStatus['push'] ?? true;
+          if (orderStatus != null) {
+            _orderStatusEmail = asBool(orderStatus['email']) ?? true;
+            _orderStatusPush = asBool(orderStatus['push']) ?? true;
           }
-          if (payment is Map) {
-            _paymentEmail = payment['email'] ?? true;
-            _paymentPush = payment['push'] ?? true;
+          if (payment != null) {
+            _paymentEmail = asBool(payment['email']) ?? true;
+            _paymentPush = asBool(payment['push']) ?? true;
           }
-          if (marketing is Map) {
-            _marketingEmail = marketing['email'] ?? true;
-            _marketingPush = marketing['push'] ?? true;
+          if (marketing != null) {
+            _marketingEmail = asBool(marketing['email']) ?? true;
+            _marketingPush = asBool(marketing['push']) ?? true;
           }
           _isLoading = false;
         });

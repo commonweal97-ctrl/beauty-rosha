@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/wishlist_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -124,7 +125,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
       } else {
         _products.addAll(products);
       }
-      _hasMore = data['has_more'] ?? false;
+      _hasMore = asBool(data['has_more']) ?? false;
       if (_hasMore) _page++;
       _isLoading = false;
       _initialLoad = false;
@@ -132,7 +133,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
 
     final wishlistProvider = context.read<WishlistProvider>();
     for (final p in products) {
-      wishlistProvider.setInWishlist(p.id, true);
+      wishlistProvider.setInWishlist(p.id, value: true);
     }
   }
 

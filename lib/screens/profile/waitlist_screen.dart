@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/waitlist_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -145,7 +146,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
       } else {
         _items.addAll(items);
       }
-      _hasMore = data['has_more'] ?? false;
+      _hasMore = asBool(data['has_more']) ?? false;
       if (_hasMore) _page++;
       _isLoading = false;
       _initialLoad = false;
@@ -169,7 +170,7 @@ class _WaitlistScreenState extends State<WaitlistScreen>
     for (final item in items) {
       final id = item['id'];
       if (id is int) {
-        waitlistProvider.setInWaitlist(id, true);
+        waitlistProvider.setInWaitlist(id, value: true);
       }
     }
   }

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/viewed_products_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -107,7 +108,7 @@ class _ViewedProductsScreenState extends State<ViewedProductsScreen> {
       } else {
         _products.addAll(products);
       }
-      _hasMore = data['has_more'] ?? false;
+      _hasMore = asBool(data['has_more']) ?? false;
       if (_hasMore) _page++;
       _isLoading = false;
       _initialLoad = false;

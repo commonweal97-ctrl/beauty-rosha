@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/settings_screen.dart
 import 'dart:async';
 
@@ -402,7 +403,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             } else {
               setSheetState(() {
                 saving = false;
-                error = r.valueOrNull?['message'] ?? 'Ошибка сохранения';
+                error =
+                    asString(r.valueOrNull?['message']) ?? 'Ошибка сохранения';
               });
             }
           }

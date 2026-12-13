@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/order_detail_screen.dart
 import 'dart:convert';
 
@@ -69,14 +70,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! List || data.isEmpty) {
+    final data = asList<Map<String, dynamic>>(result.valueOrNull?['data']);
+    if (data == null || data.isEmpty) {
       setState(() => _isLoading = false);
       return;
     }
 
     final first = data.first;
-    if (first is! Map) {
+    if (first.isEmpty) {
       setState(() => _isLoading = false);
       return;
     }
@@ -136,7 +137,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     });
   }
 
-  double _parseDouble(dynamic value) {
+  double _parseDouble(Object? value) {
     if (value == null) return 0.0;
     if (value is double) return value;
     if (value is int) return value.toDouble();
@@ -144,7 +145,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     return 0.0;
   }
 
-  int _parseInt(dynamic value) {
+  int _parseInt(Object? value) {
     if (value == null) return 0;
     if (value is int) return value;
     if (value is String) return int.tryParse(value) ?? 0;
@@ -333,9 +334,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final orderId = widget.orderId;
     final total = _parseDouble(order['total']);
-    final deliveryMethod = order['delivery_method'] ?? '';
+    final deliveryMethod = asString(order['delivery_method']) ?? '';
     final deliveryCost = _parseDouble(order['delivery_cost']);
-    final orderStatus = order['status'] ?? '';
+    final orderStatus = asString(order['status']) ?? '';
     final currency = context.read<CurrencyProvider>().currency;
 
     if (currency != 'RUB') {
@@ -625,11 +626,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       _trackingLoading = true;
     });
 
-    dynamic deliveryData;
+    Object? deliveryData;
     if (order['delivery_data'] != null) {
       if (order['delivery_data'] is String) {
         try {
-          deliveryData = jsonDecode(order['delivery_data']);
+          deliveryData = jsonDecode(asString(order['delivery_data']) ?? '{}');
         } catch (_) {
           // Не удалось распарсить — оставляем пустым.
         }
@@ -672,7 +673,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               .toList()
         : <Map<String, dynamic>>[];
 
-    final estimatedDate = response['estimated_delivery_date'] as String?;
+    final estimatedDate = asString(response['estimated_delivery_date']);
     if (estimatedDate != null && _order != null) {
       _order!['estimated_delivery_date'] = estimatedDate;
     }
@@ -680,13 +681,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     String? url;
     switch (provider) {
       case 'cdek':
-        final cdekNumber = response['cdek_number'];
+        final cdekNumber = asString(response['cdek_number']);
         if (cdekNumber != null) {
           url = 'https://www.cdek.ru/ru/tracking/?order_id=$cdekNumber';
         }
         break;
       case 'russian_post':
-        final trackingNumber = response['tracking_number'];
+        final trackingNumber = asString(response['tracking_number']);
         if (trackingNumber != null) {
           url = 'https://www.pochta.ru/tracking#$trackingNumber';
         } else {
@@ -694,7 +695,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         }
         break;
       case 'ozon':
-        final trackingUrl = response['tracking_url'] as String?;
+        final trackingUrl = asString(response['tracking_url']);
         if (trackingUrl != null && trackingUrl.isNotEmpty) {
           url = trackingUrl;
         } else {
@@ -702,7 +703,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         }
         break;
       case 'fivepost':
-        final customUrl = order['custom_tracking_url']?.toString() ?? '';
+        final customUrl = asString(order['custom_tracking_url']) ?? '';
         if (customUrl.isNotEmpty) {
           url = customUrl;
         } else {
@@ -869,7 +870,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    event['title'] ?? event['status'] ?? '',
+                                    asString(event['title']) ??
+                                        asString(event['status']) ??
+                                        '',
                                     style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: isActive
@@ -1101,10 +1104,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         firstOrderDiscount +
         bonusDiscount -
         deliveryCost;
-    final deliveryMethod = order['delivery_method'] ?? '';
-    final paymentMethod = order['payment_method'] ?? '';
-    final isPaid = order['payment_status'] == 'paid';
-    final orderStatus = order['status'] ?? '';
+    final deliveryMethod = asString(order['delivery_method']) ?? '';
+    final paymentMethod = asString(order['payment_method']) ?? '';
+    final isPaid = asString(order['payment_status']) == 'paid';
+    final orderStatus = asString(order['status']) ?? '';
     final canPay =
         !isPaid &&
         ![
@@ -1119,13 +1122,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       'returned',
       'partial_returned',
     ].contains(orderStatus);
-    final itemCount = _items.where((item) => item['name'] != null).length;
+    final itemCount = _items
+        .where((item) => asString(item['name']) != null)
+        .length;
 
-    dynamic deliveryData;
+    Object? deliveryData;
     if (order['delivery_data'] != null) {
       if (order['delivery_data'] is String) {
         try {
-          deliveryData = jsonDecode(order['delivery_data']);
+          deliveryData = jsonDecode(asString(order['delivery_data']) ?? '{}');
         } catch (_) {
           // Не удалось распарсить — оставляем пустым.
         }
@@ -1184,8 +1189,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           DeliveryProgressBar(
                             status: orderStatus,
                             deliveryMethod: deliveryMethod,
-                            createdAt: _formatDate(order['created_at'] ?? ''),
-                            completedAt: order['paid_at'],
+                            createdAt: _formatDate(
+                              asString(order['created_at']) ?? '',
+                            ),
+                            completedAt: asString(order['paid_at']),
                           ),
                         ],
                         if (deliveryMethod == 'courier') ...[
@@ -1198,8 +1205,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           DeliveryProgressBar(
                             status: orderStatus,
                             deliveryMethod: deliveryMethod,
-                            createdAt: _formatDate(order['created_at'] ?? ''),
-                            completedAt: order['paid_at'],
+                            createdAt: _formatDate(
+                              asString(order['created_at']) ?? '',
+                            ),
+                            completedAt: asString(order['paid_at']),
                           ),
                         ],
                         if (deliveryMethod == 'pickup-point') ...[
@@ -1212,16 +1221,19 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           DeliveryProgressBar(
                             status: orderStatus,
                             deliveryMethod: deliveryMethod,
-                            createdAt: _formatDate(order['created_at'] ?? ''),
+                            createdAt: _formatDate(
+                              asString(order['created_at']) ?? '',
+                            ),
                             shippingAt:
-                                order['cdek_exported_at'] ??
-                                order['yandex_exported_at'] ??
-                                order['fivepost_exported_at'] ??
-                                order['russianpost_exported_at'],
+                                asString(order['cdek_exported_at']) ??
+                                asString(order['yandex_exported_at']) ??
+                                asString(order['fivepost_exported_at']) ??
+                                asString(order['russianpost_exported_at']),
                             waitingAt: null,
-                            completedAt: order['paid_at'],
-                            estimatedDeliveryDate:
-                                order['estimated_delivery_date'] as String?,
+                            completedAt: asString(order['paid_at']),
+                            estimatedDeliveryDate: asString(
+                              order['estimated_delivery_date'],
+                            ),
                           ),
                         ],
                         SizedBox(height: 12),
@@ -1278,7 +1290,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   'main.webp',
                                   'main_card.webp',
                                 );
-                                final slug = item['slug'] ?? '';
+                                final slug = asString(item['slug']) ?? '';
                                 final displayPrice = isFree
                                     ? 0.0
                                     : actualPrice * qty;
@@ -1334,7 +1346,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                 children: [
                                                   Expanded(
                                                     child: Text(
-                                                      item['name'] ?? '',
+                                                      asString(item['name']) ??
+                                                          '',
                                                       style: TextStyle(
                                                         fontSize: 15,
                                                         fontWeight:
@@ -1869,7 +1882,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             child: _buildHeader(
               topPadding,
               'Заказ №${widget.orderId}',
-              _formatDate(order['created_at'] ?? ''),
+              _formatDate(asString(order['created_at']) ?? ''),
             ),
           ),
           if (canPay || showTracking)
@@ -2171,22 +2184,24 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      address.isNotEmpty ? address : 'Адрес не указан',
+                      (asString(address)?.isNotEmpty ?? false)
+                          ? asString(address)!
+                          : 'Адрес не указан',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (apartment.isNotEmpty ||
-                        floor.isNotEmpty ||
-                        entrance.isNotEmpty)
+                    if ((asString(apartment)?.isNotEmpty ?? false) ||
+                        (asString(floor)?.isNotEmpty ?? false) ||
+                        (asString(entrance)?.isNotEmpty ?? false))
                       Padding(
                         padding: EdgeInsets.only(top: 4),
                         child: Text(
                           'Кв: $apartment'
-                          '${floor.isNotEmpty ? ', этаж: $floor' : ''}'
-                          '${entrance.isNotEmpty ? ', подъезд: $entrance' : ''}'
-                          '${doorphone.isNotEmpty ? ', домофон: $doorphone' : ''}',
+                          '${(asString(floor)?.isNotEmpty ?? false) ? ', этаж: $floor' : ''}'
+                          '${(asString(entrance)?.isNotEmpty ?? false) ? ', подъезд: $entrance' : ''}'
+                          '${(asString(doorphone)?.isNotEmpty ?? false) ? ', домофон: $doorphone' : ''}',
                           style: TextStyle(
                             fontSize: 13,
                             color: context.colors.textMuted,
@@ -2198,7 +2213,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ),
             ],
           ),
-          if (deliveryDate.isNotEmpty) ...[
+          if (asString(deliveryDate)?.isNotEmpty ?? false) ...[
             SizedBox(height: 12),
             Container(
               width: double.infinity,
@@ -2216,8 +2231,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Доставим ${_formatDeliveryDate(deliveryDate)}'
-                    '${deliveryTime.isNotEmpty ? ' с ${deliveryTime.replaceAll('-', ' до ')}' : ''}',
+                    'Доставим ${_formatDeliveryDate(asString(deliveryDate) ?? '')}'
+                    '${(asString(deliveryTime)?.isNotEmpty ?? false) ? ' с ${asString(deliveryTime)!.replaceAll('-', ' до ')}' : ''}',
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -2324,16 +2339,18 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      pointName.isNotEmpty ? pointName : 'ПВЗ',
+                      (asString(pointName)?.isNotEmpty ?? false)
+                          ? asString(pointName)!
+                          : 'ПВЗ',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    if (pointAddress.isNotEmpty) ...[
+                    if (asString(pointAddress)?.isNotEmpty ?? false) ...[
                       SizedBox(height: 4),
                       Text(
-                        pointAddress,
+                        asString(pointAddress) ?? '',
                         style: TextStyle(
                           fontSize: 14,
                           color: context.colors.textMuted,

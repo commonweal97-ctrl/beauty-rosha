@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/orders_screen.dart
 import 'dart:convert';
 import '../../widgets/common/skeleton_box.dart';
@@ -128,16 +129,14 @@ class _OrdersScreenState extends State<OrdersScreen> {
       case 'courier':
         return 'Курьерская доставка';
       case 'pickup-point':
-        final deliveryData = order['delivery_data'];
+        final deliveryData = asString(order['delivery_data']);
         Map<String, dynamic> data = {};
         if (deliveryData is String) {
           try {
-            data = jsonDecode(deliveryData);
+            data = asMap(jsonDecode(asString(deliveryData) ?? '{}')) ?? {};
           } catch (_) {
             // Не удалось распарсить — оставляем пустым.
           }
-        } else if (deliveryData is Map) {
-          data = Map<String, dynamic>.from(deliveryData);
         }
         final pointAddress = data['point_address'] ?? '';
         if (pointAddress is String && pointAddress.isNotEmpty) {
@@ -202,7 +201,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final Map<String, List<Map<String, dynamic>>> grouped = {};
 
     for (final order in orders) {
-      final dateStr = order['created_at'] ?? '';
+      final dateStr = asString(order['created_at']) ?? '';
       if (dateStr.isEmpty) continue;
       try {
         final date = DateTime.parse(dateStr);
@@ -390,16 +389,16 @@ class _OrdersScreenState extends State<OrdersScreen> {
     final statusText = _getStatusText(order);
     final statusColor = _getStatusColor(order);
     final deliveryText = _getDeliveryText(order);
-    final dateText = _formatDate(order['created_at'] ?? '');
-    final timeText = _formatTime(order['created_at'] ?? '');
+    final dateText = _formatDate(asString(order['created_at']) ?? '');
+    final timeText = _formatTime(asString(order['created_at']) ?? '');
     // 🔥 Первая картинка заказа — заполняется OrdersService (batch-details, main_image_thumb)
-    final image = order['_first_image'] as String?;
+    final image = asString(order['_first_image']);
 
     final deliveryData = order['delivery_data'];
     Map<String, dynamic> data = {};
     if (deliveryData is String) {
       try {
-        data = jsonDecode(deliveryData);
+        data = asMap(jsonDecode(deliveryData)) ?? {};
       } catch (_) {
         // Не удалось распарсить — оставляем пустым.
       }

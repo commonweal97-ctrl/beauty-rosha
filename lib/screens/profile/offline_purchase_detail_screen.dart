@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/offline_purchase_detail_screen.dart
 import 'dart:convert';
 
@@ -55,19 +56,19 @@ class _OfflinePurchaseDetailScreenState
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
+    final data = asMap(result.valueOrNull?['data']);
+    if (data == null) {
       setState(() => _isLoading = false);
       return;
     }
 
     setState(() {
-      _purchase = Map<String, dynamic>.from(data);
+      _purchase = data;
       _isLoading = false;
     });
   }
 
-  List<Map<String, dynamic>> _parseItems(dynamic items) {
+  List<Map<String, dynamic>> _parseItems(Object? items) {
     if (items == null) return [];
     if (items is List) {
       return items
@@ -177,12 +178,13 @@ class _OfflinePurchaseDetailScreenState
 
     final items = _parseItems(_purchase!['items']);
     final total = _parseDouble(_purchase!['total']);
-    final checkId = _purchase!['check_id'] ?? '';
-    final shopName = _purchase!['shop_name'] ?? 'Б•Роща — Брянск';
+    final checkId = asString(_purchase!['check_id']) ?? '';
+    final shopName = asString(_purchase!['shop_name']) ?? 'Б•Роща — Брянск';
     final shopAddress =
-        _purchase!['shop_address'] ?? StoreService.getDefaultAddress();
-    final date = _purchase!['purchase_date'] ?? '';
-    final paymentMethod = _purchase!['payment_method'] ?? 'Не указан';
+        asString(_purchase!['shop_address']) ??
+        StoreService.getDefaultAddress();
+    final date = asString(_purchase!['purchase_date']) ?? '';
+    final paymentMethod = asString(_purchase!['payment_method']) ?? 'Не указан';
     final itemCount = items.length;
 
     return Scaffold(
@@ -316,7 +318,7 @@ class _OfflinePurchaseDetailScreenState
                                   'main.webp',
                                   'main_card.webp',
                                 );
-                                final slug = item['slug'] ?? '';
+                                final slug = asString(item['slug']) ?? '';
                                 return Container(
                                   padding: EdgeInsets.fromLTRB(12, 14, 12, 14),
                                   decoration: BoxDecoration(
@@ -354,7 +356,7 @@ class _OfflinePurchaseDetailScreenState
                                               CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              item['name'] ?? '',
+                                              asString(item['name']) ?? '',
                                               style: TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600,

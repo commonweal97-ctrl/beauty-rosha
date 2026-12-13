@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/profile_screen.dart
 import 'dart:async';
 import 'dart:math';
@@ -432,18 +433,18 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     result
         .onSuccess((data) {
-          final payload = data['data'] ?? {};
+          final payload = asMap(data['data']) ?? {};
           final wasActive = _hasCard && _cardStatus == 'Активна';
           setState(() {
-            _bonusBalance = payload['bonus_balance'] ?? 0;
-            _purchasesCount = payload['purchases_count'] ?? 0;
-            _toRateCount = payload['to_rate_count'] ?? 0;
-            _hasCard = payload['has_card'] ?? false;
-            _cardNumber = payload['card_number'] ?? '';
-            _waitlistCount = payload['waitlist_count'] ?? 0;
-            _waitlistInStock = payload['waitlist_in_stock'] ?? 0;
+            _bonusBalance = asInt(payload['bonus_balance']) ?? 0;
+            _purchasesCount = asInt(payload['purchases_count']) ?? 0;
+            _toRateCount = asInt(payload['to_rate_count']) ?? 0;
+            _hasCard = asBool(payload['has_card']) ?? false;
+            _cardNumber = asString(payload['card_number']) ?? '';
+            _waitlistCount = asInt(payload['waitlist_count']) ?? 0;
+            _waitlistInStock = asInt(payload['waitlist_in_stock']) ?? 0;
             if (_hasCard) {
-              _cardStatus = payload['card_status'] == 'active'
+              _cardStatus = asString(payload['card_status']) == 'active'
                   ? 'Активна'
                   : 'Ожидает активации';
             }
@@ -475,15 +476,14 @@ class _ProfileScreenState extends State<ProfileScreen>
       return;
     }
 
-    final banners =
-        (result.valueOrNull?['data']?['banners'] as List?) ?? const [];
+    final banners = asList<Map<String, dynamic>>(asMap(result.valueOrNull?['data'])?['banners']) ?? const [];
     if (banners.isEmpty) {
       setState(() => _bannerLoading = false);
       return;
     }
 
     final banner = banners.first;
-    final rawUrl = banner['image_url'] ?? '';
+    final rawUrl = asString(banner['image_url']) ?? '';
     final fullUrl = rawUrl.isNotEmpty && !rawUrl.startsWith('http')
         ? CdnService.imageUrl(rawUrl)
         : rawUrl;
@@ -495,7 +495,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     setState(() {
       _profileBannerUrl = fullUrl;
-      _bannerLinkUrl = banner['link_url'] ?? '';
+      _bannerLinkUrl = asString(banner['link_url']) ?? '';
     });
     _preloadBannerImage();
   }
@@ -513,7 +513,7 @@ class _ProfileScreenState extends State<ProfileScreen>
 
       if (!mounted) return;
       result.onSuccess((data) {
-        final list = (data['data']?['products'] as List?) ?? const [];
+        final list = asList<Map<String, dynamic>>(asMap(data['data'])?['products']) ?? const [];
         setState(() {
           _viewedProducts = list.map((p) => Product.fromJson(p)).toList();
         });
@@ -1529,7 +1529,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                               SizedBox(width: 4),
                               Flexible(
                                 child: Text(
-                                  '${expiringBatches.first['amount']} сгорят ${_formatExpiryDate(expiringBatches.first['expires_at'] ?? '')}',
+                                  '${asInt(expiringBatches.first['amount']) ?? 0} сгорят ${_formatExpiryDate(asString(expiringBatches.first['expires_at']) ?? '')}',
                                   style: TextStyle(
                                     color: context.colors.textPrimary,
                                     fontSize: 11,

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/favorite_brands_screen.dart
 import 'dart:math';
 
@@ -94,19 +95,13 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
+    final data = asMap(result.valueOrNull?['data']);
+    if (data == null) {
       setState(() => _isLoading = false);
       return;
     }
 
-    final itemsRaw = data['items'];
-    final items = itemsRaw is List
-        ? itemsRaw
-              .whereType<Map>()
-              .map((i) => Map<String, dynamic>.from(i))
-              .toList()
-        : <Map<String, dynamic>>[];
+    final items = asList<Map<String, dynamic>>(data['items']) ?? [];
 
     final brandIds = items
         .map<int?>((b) {
@@ -124,7 +119,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
 
     setState(() {
       _brands = items;
-      _hasMore = data['has_more'] ?? false;
+      _hasMore = asBool(data?['has_more']) ?? false;
       _isLoading = false;
     });
   }
@@ -146,23 +141,17 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
+    final data = asMap(result.valueOrNull?['data']);
+    if (data == null) {
       _page--;
       return;
     }
 
-    final itemsRaw = data['items'];
-    final items = itemsRaw is List
-        ? itemsRaw
-              .whereType<Map>()
-              .map((i) => Map<String, dynamic>.from(i))
-              .toList()
-        : <Map<String, dynamic>>[];
+    final items = asList<Map<String, dynamic>>(data['items']) ?? [];
 
     setState(() {
       _brands.addAll(items);
-      _hasMore = data['has_more'] ?? false;
+      _hasMore = asBool(data?['has_more']) ?? false;
     });
   }
 
@@ -350,12 +339,12 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
   }
 
   Widget _buildBrandCard(Map<String, dynamic> brand) {
-    final name = brand['name'] ?? '';
-    final logoUrl = brand['logo_url'] ?? '';
-    final totalProducts = brand['total_products'] as int? ?? 0;
-    final inStockProducts = brand['in_stock_products'] as int? ?? 0;
-    final newProducts = brand['new_products'] as int? ?? 0;
-    final brandId = brand['id'] as int?;
+    final name = asString(brand['name']) ?? '';
+    final logoUrl = asString(brand['logo_url']) ?? '';
+    final totalProducts = asInt(brand['total_products']) ?? 0;
+    final inStockProducts = asInt(brand['in_stock_products']) ?? 0;
+    final newProducts = asInt(brand['new_products']) ?? 0;
+    final brandId = asInt(brand['id']);
 
     return GestureDetector(
       onTap: () {

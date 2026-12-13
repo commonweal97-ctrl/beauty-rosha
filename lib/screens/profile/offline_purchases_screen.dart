@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/offline_purchases_screen.dart
 import 'dart:convert';
 
@@ -94,21 +95,15 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
+    final data = asMap(result.valueOrNull?['data']);
+    if (data == null) {
       setState(() => _isLoading = false);
       return;
     }
 
-    final purchasesRaw = data['purchases'];
-    final purchases = purchasesRaw is List
-        ? purchasesRaw
-              .whereType<Map>()
-              .map((p) => Map<String, dynamic>.from(p))
-              .toList()
-        : <Map<String, dynamic>>[];
+    final purchases = asList<Map<String, dynamic>>(data['purchases']) ?? [];
 
-    final pages = data['pages'] ?? 1;
+    final pages = asInt(data['pages']) ?? 1;
 
     setState(() {
       _purchases = purchases;
@@ -136,21 +131,15 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
+    final data = asMap(result.valueOrNull?['data']);
+    if (data == null) {
       _page--;
       return;
     }
 
-    final purchasesRaw = data['purchases'];
-    final purchases = purchasesRaw is List
-        ? purchasesRaw
-              .whereType<Map>()
-              .map((p) => Map<String, dynamic>.from(p))
-              .toList()
-        : <Map<String, dynamic>>[];
+    final purchases = asList<Map<String, dynamic>>(data['purchases']) ?? [];
 
-    final pages = data['pages'] ?? 1;
+    final pages = asInt(data['pages']) ?? 1;
 
     setState(() {
       _purchases.addAll(purchases);
@@ -158,7 +147,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     });
   }
 
-  List<Map<String, dynamic>> _parseItems(dynamic items) {
+  List<Map<String, dynamic>> _parseItems(Object? items) {
     if (items == null) return [];
     if (items is List) {
       return items
@@ -216,7 +205,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     final Map<String, List<Map<String, dynamic>>> grouped = {};
 
     for (final purchase in purchases) {
-      final dateStr = purchase['purchase_date'] ?? '';
+      final dateStr = asString(purchase['purchase_date']) ?? '';
       if (dateStr.isEmpty) continue;
       try {
         final date = DateTime.parse(dateStr);
@@ -403,18 +392,19 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
           final items = _parseItems(purchase['items']);
           final itemCount = items.length;
           final images = _getImages(items);
-          final shopName = purchase['shop_name'] ?? 'Магазин';
+          final shopName = asString(purchase['shop_name']) ?? 'Магазин';
           final total = _parseDouble(purchase['total']);
-          final date = purchase['purchase_date'] ?? '';
+          final date = asString(purchase['purchase_date']) ?? '';
           final formattedDate = _formatDate(date);
-          final checkId = purchase['check_id'] ?? '';
+          final checkId = asString(purchase['check_id']) ?? '';
 
           return GestureDetector(
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) =>
-                      OfflinePurchaseDetailScreen(purchaseId: purchase['id']),
+                  builder: (_) => OfflinePurchaseDetailScreen(
+                    purchaseId: asInt(purchase['id']) ?? 0,
+                  ),
                 ),
               );
             },
@@ -543,7 +533,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
   List<String> _getImages(List<Map<String, dynamic>> items) {
     final images = <String>[];
     for (final item in items) {
-      final img = item['main_image_card'] ?? item['main_image'];
+      final img =
+          asString(item['main_image_card']) ?? asString(item['main_image']);
       if (img != null && img.toString().isNotEmpty && images.length < 2) {
         images.add(img.toString().replaceAll('main.webp', 'main_card.webp'));
       }

@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/json_utils.dart';
 // lib/screens/profile/reviews_screen.dart
 import 'dart:math';
 import '../../widgets/common/skeleton_box.dart';
@@ -305,17 +306,19 @@ class _ReviewsScreenState extends State<ReviewsScreen>
   }
 
   Widget _buildReviewCard(Map<String, dynamic> review) {
-    final brand = review['brand'] ?? 'Без бренда';
-    final name = review['name'] ?? '';
-    final date = review['created_at'] ?? '';
-    final rating = review['rating'] ?? 0;
-    final image = review['main_image_card'] ?? review['main_image'];
-    final slug = review['product_slug'] ?? review['slug'] ?? '';
-    final bonusAmount = review['bonus_amount'] ?? 0;
-    final reviewId = review['id'] ?? 0;
-    final status = review['status'] ?? 'pending';
+    final brand = asString(review['brand']) ?? 'Без бренда';
+    final name = asString(review['name']) ?? '';
+    final date = asString(review['created_at']) ?? '';
+    final rating = asInt(review['rating']) ?? 0;
+    final image =
+        asString(review['main_image_card']) ?? asString(review['main_image']);
+    final slug =
+        asString(review['product_slug']) ?? asString(review['slug']) ?? '';
+    final bonusAmount = asInt(review['bonus_amount']) ?? 0;
+    final reviewId = asInt(review['id']) ?? 0;
+    final status = asString(review['status']) ?? 'pending';
 
-    final priceValue = review['price'] ?? 0;
+    final priceValue = asDouble(review['price']) ?? 0;
     final price = priceValue is num
         ? priceValue.toDouble()
         : double.tryParse(priceValue.toString()) ?? 0;
@@ -438,22 +441,27 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                               if (price < 300 && price > 0) {
                                 editItem = <String, dynamic>{
                                   ...review,
-                                  'id': review['product_id'] ?? 0,
-                                  'name': review['name'] ?? '',
-                                  'brand': review['brand'] ?? 'Без бренда',
-                                  'main_image': review['main_image'] ?? '',
-                                  'order_date': review['created_at'] ?? '',
+                                  'id': asInt(review['product_id']) ?? 0,
+                                  'name': asString(review['name']) ?? '',
+                                  'brand':
+                                      asString(review['brand']) ?? 'Без бренда',
+                                  'main_image':
+                                      asString(review['main_image']) ?? '',
+                                  'order_date':
+                                      asString(review['created_at']) ?? '',
                                   'price': price,
                                   'max_bonus': 10,
                                   'review_id': reviewId,
                                   'existing_rating': rating,
-                                  'existing_text': review['text'] ?? '',
-                                  'existing_pros': review['pros'] ?? '',
-                                  'existing_cons': review['cons'] ?? '',
-                                  'existing_photos': review['images'] is List
-                                      ? List<String>.from(review['images'])
-                                      : [],
-                                  'existing_video': review['video'],
+                                  'existing_text':
+                                      asString(review['text']) ?? '',
+                                  'existing_pros':
+                                      asString(review['pros']) ?? '',
+                                  'existing_cons':
+                                      asString(review['cons']) ?? '',
+                                  'existing_photos':
+                                      asList<String>(review['images']) ?? [],
+                                  'existing_video': asString(review['video']),
                                   'is_edit': true,
                                   'comment_bonus': 0,
                                   'photo_bonus': 5,
@@ -475,22 +483,27 @@ class _ReviewsScreenState extends State<ReviewsScreen>
 
                                 editItem = <String, dynamic>{
                                   ...review,
-                                  'id': review['product_id'] ?? 0,
-                                  'name': review['name'] ?? '',
-                                  'brand': review['brand'] ?? 'Без бренда',
-                                  'main_image': review['main_image'] ?? '',
-                                  'order_date': review['created_at'] ?? '',
+                                  'id': asInt(review['product_id']) ?? 0,
+                                  'name': asString(review['name']) ?? '',
+                                  'brand':
+                                      asString(review['brand']) ?? 'Без бренда',
+                                  'main_image':
+                                      asString(review['main_image']) ?? '',
+                                  'order_date':
+                                      asString(review['created_at']) ?? '',
                                   'price': price,
                                   'max_bonus': maxBonus,
                                   'review_id': reviewId,
                                   'existing_rating': rating,
-                                  'existing_text': review['text'] ?? '',
-                                  'existing_pros': review['pros'] ?? '',
-                                  'existing_cons': review['cons'] ?? '',
-                                  'existing_photos': review['images'] is List
-                                      ? List<String>.from(review['images'])
-                                      : [],
-                                  'existing_video': review['video'],
+                                  'existing_text':
+                                      asString(review['text']) ?? '',
+                                  'existing_pros':
+                                      asString(review['pros']) ?? '',
+                                  'existing_cons':
+                                      asString(review['cons']) ?? '',
+                                  'existing_photos':
+                                      asList<String>(review['images']) ?? [],
+                                  'existing_video': asString(review['video']),
                                   'is_edit': true,
                                   'comment_bonus': commentBonus,
                                   'photo_bonus': photoBonus,
@@ -589,16 +602,17 @@ class _ReviewsScreenState extends State<ReviewsScreen>
   }
 
   Widget _buildToRateCard(Map<String, dynamic> item) {
-    final brand = item['brand'] ?? 'Без бренда';
-    final name = item['name'] ?? '';
-    final date = item['order_date'] ?? '';
-    final image = item['main_image_card'] ?? item['main_image'];
-    final slug = item['product_slug'] ?? item['slug'] ?? '';
+    final brand = asString(item['brand']) ?? 'Без бренда';
+    final name = asString(item['name']) ?? '';
+    final date = asString(item['order_date']) ?? '';
+    final image =
+        asString(item['main_image_card']) ?? asString(item['main_image']);
+    final slug = asString(item['product_slug']) ?? asString(item['slug']) ?? '';
 
-    final maxBonus = item['max_bonus'] ?? 0;
-    final commentBonus = item['comment_bonus'] ?? 0;
-    final photoBonus = item['photo_bonus'] ?? 0;
-    final videoBonus = item['video_bonus'] ?? 0;
+    final maxBonus = asInt(item['max_bonus']) ?? 0;
+    final commentBonus = asInt(item['comment_bonus']) ?? 0;
+    final photoBonus = asInt(item['photo_bonus']) ?? 0;
+    final videoBonus = asInt(item['video_bonus']) ?? 0;
 
     final itemWithBonuses = <String, dynamic>{
       ...item,
@@ -818,13 +832,13 @@ class _QuestionsTabState extends State<_QuestionsTab> {
   }
 
   void _showQuestionDetail(Map<String, dynamic> q) {
-    final brand = q['brand'] ?? 'Без бренда';
-    final name = q['product_name'] ?? '';
-    final text = q['text'] ?? '';
-    final answer = q['answer'] ?? '';
-    final date = q['created_at'] ?? '';
-    final image = q['main_image_card'] ?? q['main_image'];
-    final slug = q['product_slug'] ?? '';
+    final brand = asString(q['brand']) ?? 'Без бренда';
+    final name = asString(q['product_name']) ?? '';
+    final text = asString(q['text']) ?? '';
+    final answer = asString(q['answer']) ?? '';
+    final date = asString(q['created_at']) ?? '';
+    final image = asString(q['main_image_card']) ?? asString(q['main_image']);
+    final slug = asString(q['product_slug']) ?? '';
     final statusClass = answer.toString().isNotEmpty ? 'answered' : 'waiting';
 
     showModalBottomSheet(
@@ -1164,14 +1178,14 @@ class _QuestionsTabState extends State<_QuestionsTab> {
   }
 
   Widget _buildQuestionCard(Map<String, dynamic> q) {
-    final hasAnswer = q['answer'] != null;
+    final hasAnswer = asString(q['answer']) != null;
     final statusClass = hasAnswer ? 'answered' : 'waiting';
     final statusLabel = hasAnswer ? 'Отвечен' : 'Ждёт ответа';
-    final name = q['product_name'] ?? '';
-    final text = q['text'] ?? '';
-    final answer = q['answer'] ?? '';
-    final date = q['created_at'] ?? '';
-    final image = q['main_image_card'] ?? q['main_image'];
+    final name = asString(q['product_name']) ?? '';
+    final text = asString(q['text']) ?? '';
+    final answer = asString(q['answer']) ?? '';
+    final date = asString(q['created_at']) ?? '';
+    final image = asString(q['main_image_card']) ?? asString(q['main_image']);
 
     return GestureDetector(
       onTap: () => _showQuestionDetail(q),
