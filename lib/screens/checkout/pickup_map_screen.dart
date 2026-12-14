@@ -73,9 +73,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   };
   bool _loading = true;
   String? _error;
-  double _freeThreshold = 5000;
-  bool _isFree = false;
-  double _cartTotal = 0;
 
   final TextEditingController _searchController = TextEditingController();
 
@@ -273,18 +270,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
       final total = asInt(data['total']) ?? points.length;
       final hasMore = data['has_more'] == true;
-      final deliveryInfo = data['delivery_info'];
 
       setState(() {
         _listPoints = points;
         _offset = points.length;
         _hasMore = hasMore;
         _total = total;
-        if (deliveryInfo is Map) {
-          _freeThreshold = asDouble(deliveryInfo['free_threshold']) ?? 5000;
-          _isFree = asBool(deliveryInfo['is_free']) ?? _isFree;
-          _cartTotal = asDouble(deliveryInfo['cart_total']) ?? 0;
-        }
         _loading = false;
       });
     } on Exception {
@@ -422,18 +413,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                 .map(PickupPoint.fromJson)
                 .toList();
 
-            final meta = data['meta'];
 
             setState(() {
               _clusters = clusters;
               _singles = singles;
               _allPoints = [];
-              if (meta is Map) {
-                _freeThreshold =
-                    asDouble(meta['free_threshold']) ?? _freeThreshold;
-                _isFree = asBool(meta['is_free']) ?? _isFree;
-                _cartTotal = asDouble(meta['cart_total']) ?? _cartTotal;
-              }
             });
 
             _viewportCache[cacheKey] = [clusters, singles];
@@ -459,18 +443,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                 .whereType<Map<String, dynamic>>()
                 .map(PickupPoint.fromJson)
                 .toList();
-            final deliveryInfo = data['delivery_info'];
 
             setState(() {
               _allPoints = points;
               _clusters = [];
               _singles = [];
-              if (deliveryInfo is Map) {
-                _freeThreshold =
-                    asDouble(deliveryInfo['free_threshold']) ?? _freeThreshold;
-                _isFree = asBool(deliveryInfo['is_free']) ?? _isFree;
-                _cartTotal = asDouble(deliveryInfo['cart_total']) ?? _cartTotal;
-              }
             });
           }
         }
@@ -1019,8 +996,10 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           ),
         PickupCityInfoBar(
           city: context.watch<CityProvider>().city,
-          isFree: _isFree,
-          freeThreshold: _freeThreshold,
+          isFree: context.watch<CartProvider>().finalTotal >=
+              context.watch<CityProvider>().freeDeliveryThreshold,
+          freeThreshold:
+              context.watch<CityProvider>().freeDeliveryThreshold.toDouble(),
           onOpenCityPicker: _openCityPicker,
         ),
         Positioned(
