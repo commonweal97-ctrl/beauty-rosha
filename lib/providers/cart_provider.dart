@@ -600,21 +600,35 @@ class CartProvider extends ChangeNotifier {
     final pricesRaw = promoData['prices'];
     final isGuest = (promoData['is_guest'] as bool?) ?? false;
 
-    _totalPrice = ((promoData['total_price'] as num?) ?? 0).toDouble();
-    _totalOldPrice = ((promoData['total_old_price'] as num?) ?? 0).toDouble();
-    _saleDiscount = ((promoData['sale_discount'] as num?) ?? 0).toDouble();
+    // SSOT: summary (PricingService::cartSummary); fallback — старые поля
+    final sum = promoData['summary'] is Map
+        ? Map<String, dynamic>.from(promoData['summary'] as Map)
+        : null;
+
+    _totalPrice = ((sum?['subtotal'] ?? promoData['total_price']) as num? ?? 0)
+        .toDouble();
+    _totalOldPrice = ((promoData['total_old_price']) as num? ?? 0).toDouble();
+    _saleDiscount =
+        ((sum?['sale_discount'] ?? promoData['sale_discount']) as num? ?? 0)
+            .toDouble();
     _potentialCardDiscount =
         ((promoData['potential_card_discount'] as num?) ?? 0).toDouble();
-    _promoDiscount = ((promoData['promo_discount'] as num?) ?? 0).toDouble();
+    _promoDiscount =
+        ((sum?['promo_discount'] ?? promoData['promo_discount']) as num? ?? 0)
+            .toDouble();
     _firstOrderDiscount = ((promoData['first_order_discount'] as num?) ?? 0)
         .toDouble();
     _firstOrderInfo = promoData['first_order_info'] as Map<String, dynamic>?;
-    _finalTotal = ((promoData['final_total'] as num?) ?? 0).toDouble();
+    _finalTotal = ((sum?['total'] ?? promoData['final_total']) as num? ?? 0)
+        .toDouble();
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
 
     _updateCardState(
       !isGuest && ((promoData['has_card'] as bool?) ?? false),
-      isGuest ? 0 : ((promoData['card_discount'] as num?) ?? 0).toDouble(),
+      isGuest
+          ? 0
+          : ((sum?['card_discount'] ?? promoData['card_discount']) as num? ?? 0)
+                .toDouble(),
     );
 
     _freeItemsMap.clear();
