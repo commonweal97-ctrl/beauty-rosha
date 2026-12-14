@@ -17,6 +17,7 @@ import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_zoom_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -1297,7 +1298,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             ),
             child: Column(
               children: [
-                _ZoomBtn(
+                PickupZoomBtn(
                   Icons.add,
                   () => _mapController.move(
                     _mapController.camera.center,
@@ -1305,7 +1306,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                   ),
                 ),
                 Container(height: 1, color: context.colors.border),
-                _ZoomBtn(
+                PickupZoomBtn(
                   Icons.remove,
                   () => _mapController.move(
                     _mapController.camera.center,
@@ -1720,25 +1721,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           child: value,
         ),
       ],
-    );
-  }
-}
-
-class _ZoomBtn extends StatelessWidget {
-  const _ZoomBtn(this.icon, this.onTap);
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        alignment: Alignment.center,
-        child: Icon(icon, size: 22, color: context.colors.textPrimary),
-      ),
     );
   }
 }
