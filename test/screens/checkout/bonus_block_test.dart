@@ -93,4 +93,54 @@ void main() {
     // bonusAmount = maxBonusRub (100) — не больше 150
     expect(co.bonusAmounts.last, lessThanOrEqualTo(150));
   });
+  testWidgets('6. clamp к balance: max 9999, balance 300 -> «не более 300»', (
+    tester,
+  ) async {
+    ApiService.setClient(_mock(maxSpendRub: 9999));
+    final co = FakeCheckout();
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 300));
+    // toggle -> setBonusAmount(300) (clamp к балансу, не 9999)
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(co.bonusAmounts.last, 300);
+  });
+
+  testWidgets('7. bonus/check failure (500) -> не крашится', (tester) async {
+    ApiService.setClient(
+      MockClient((req) async => _json({'success': false}, 500)),
+    );
+    await _pump(tester, bonus: FakeBonus(balanceValue: 150));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('8. toggle off -> setBonusAmount(0)', (tester) async {
+    ApiService.setClient(_mock());
+    final co = FakeCheckout();
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 150));
+    final sw = find.byType(Switch).first;
+    // on
+    await tester.tap(sw);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(co.bonusAmounts.last, greaterThan(0));
+    // off
+    await tester.tap(sw);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(co.bonusAmounts.last, 0);
+  });
+  testWidgets('6b. _editBonus диалог -> «не более 300» (clamp к балансу)', (
+    tester,
+  ) async {
+    ApiService.setClient(_mock(maxSpendRub: 9999));
+    final co = FakeCheckout();
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 300));
+    // toggle on -> _bonusToSpend=300
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump(const Duration(milliseconds: 200));
+    // тап на «Списать бонусы · 300 бонусов» -> _editBonus (bottom sheet)
+    await tester.tap(find.textContaining('бонусов').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    // в диалоге «не более 300» (clamp)
+    expect(find.textContaining('не более 300'), findsWidgets);
+  });
 }
