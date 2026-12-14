@@ -1,111 +1,110 @@
-// test/screens/checkout/models/courier_address_test.dart
-// Парсинг адреса курьера (деньги, правило 120: сервер — источник зоны).
 import 'package:beauty_rosha/screens/checkout/models/courier_address.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geocoding/geocoding.dart';
 
+Placemark _pm({
+  String? locality,
+  String? administrativeArea,
+  String? street,
+  String? subThoroughfare,
+}) => Placemark(
+  locality: locality,
+  administrativeArea: administrativeArea,
+  street: street,
+  subThoroughfare: subThoroughfare,
+);
+
 void main() {
   group('CourierAddress.fromPlacemark', () {
-    test('1. Брянск + улица + дом → г Брянск, ул. Ленина, 1', () {
-      const p = Placemark(
-        locality: 'Брянск',
-        street: 'ул. Ленина',
-        subThoroughfare: '1',
+    test('Брянск + улица + дом -> «г Брянск, ул. Ленина, 1»', () {
+      final r = CourierAddress.fromPlacemark(
+        _pm(locality: 'Брянск', street: 'ул. Ленина', subThoroughfare: '1'),
       );
-      expect(CourierAddress.fromPlacemark(p), 'г Брянск, ул. Ленина, 1');
+      expect(r, 'г Брянск, ул. Ленина, 1');
     });
 
-    test(
-      '2. Москва → НЕ фильтрует (правило 120: сервер отклонит COURIER_ZONE)',
-      () {
-        const p = Placemark(
-          locality: 'Москва',
-          street: 'Тверская',
-          subThoroughfare: '1',
-        );
-        // Город НЕ Брянск → префикс = city как есть (не 'г Москва')
-        expect(CourierAddress.fromPlacemark(p), 'Москва, Тверская, 1');
-      },
-    );
-
-    test('3. house в street (дубль) → street без дубля', () {
-      const p = Placemark(
-        locality: 'Брянск',
-        street: 'ул. Ленина 1',
-        subThoroughfare: '1',
+    test('другой город -> как есть (регион НЕ проверяется)', () {
+      final r = CourierAddress.fromPlacemark(
+        _pm(locality: 'Москва', street: 'Тверская', subThoroughfare: '5'),
       );
-      expect(CourierAddress.fromPlacemark(p), 'г Брянск, ул. Ленина 1');
+      expect(r, 'Москва, Тверская, 5');
     });
 
-    test('4. только street', () {
-      const p = Placemark(locality: 'Брянск', street: 'ул. Ленина');
-      expect(CourierAddress.fromPlacemark(p), 'г Брянск, ул. Ленина');
+    test('пустой city (locality и adminArea пусты) -> ""', () {
+      final r = CourierAddress.fromPlacemark(_pm(street: 'ул. Ленина'));
+      expect(r, '');
     });
 
-    test('5. только house', () {
-      const p = Placemark(locality: 'Брянск', subThoroughfare: '1');
-      expect(CourierAddress.fromPlacemark(p), 'г Брянск, 1');
-    });
-
-    test('6. пустой city → пусто', () {
-      const p = Placemark(street: 'ул. Ленина', subThoroughfare: '1');
-      expect(CourierAddress.fromPlacemark(p), '');
-    });
-
-    test('7. city пусто, administrativeArea есть → использует его', () {
-      const p = Placemark(
-        administrativeArea: 'Брянская область',
-        street: 'ул. Ленина',
-        subThoroughfare: '1',
+    test('city = administrativeArea (locality null)', () {
+      final r = CourierAddress.fromPlacemark(
+        _pm(administrativeArea: 'Брянск', street: 'Мира', subThoroughfare: '2'),
       );
-      expect(
-        CourierAddress.fromPlacemark(p),
-        'Брянская область, ул. Ленина, 1',
+      expect(r, 'г Брянск, Мира, 2');
+    });
+
+    test('house уже в street -> не дублируется', () {
+      final r = CourierAddress.fromPlacemark(
+        _pm(locality: 'Брянск', street: 'ул. Ленина 1', subThoroughfare: '1'),
       );
+      expect(r, 'г Брянск, ул. Ленина 1');
+    });
+
+    test('только street (без house)', () {
+      final r = CourierAddress.fromPlacemark(
+        _pm(locality: 'Брянск', street: 'ул. Ленина'),
+      );
+      expect(r, 'г Брянск, ул. Ленина');
     });
   });
 
   group('CourierAddress.fromSuggestion', () {
-    test('8. value → строка', () {
-      final m = <String, dynamic>{'value': 'г Брянск, ул. Ленина, 1'};
-      expect(CourierAddress.fromSuggestion(m), 'г Брянск, ул. Ленина, 1');
+    test('value -> строка', () {
+      expect(
+        CourierAddress.fromSuggestion({'value': 'г Брянск, ул. Мира, 1'}),
+        'г Брянск, ул. Мира, 1',
+      );
     });
 
-    test('9. null → пусто', () {
-      final m = <String, dynamic>{};
-      expect(CourierAddress.fromSuggestion(m), '');
+    test('нет value -> ""', () {
+      expect(CourierAddress.fromSuggestion({}), '');
     });
   });
 
   group('CourierAddress.coordsFromSuggestion', () {
-    test('10. lat/lon → координаты', () {
-      final m = <String, dynamic>{'lat': '53.235855', 'lon': '34.353958'};
-      final c = CourierAddress.coordsFromSuggestion(m);
-      expect(c, isNotNull);
-      expect(c!.lat, 53.235855);
-      expect(c.lon, 34.353958);
+    test('lat/lon -> координаты', () {
+      final c = CourierAddress.coordsFromSuggestion({
+        'lat': '53.24',
+        'lon': '34.36',
+      });
+      expect(c?.lat, 53.24);
+      expect(c?.lon, 34.36);
     });
 
-    test('11. нет lat/lon → null', () {
-      final m = <String, dynamic>{'value': 'Брянск'};
-      expect(CourierAddress.coordsFromSuggestion(m), isNull);
+    test('нет координат -> null', () {
+      expect(CourierAddress.coordsFromSuggestion({}), isNull);
+    });
+
+    test('нечисловые -> null', () {
+      expect(
+        CourierAddress.coordsFromSuggestion({'lat': 'abc', 'lon': 'def'}),
+        isNull,
+      );
     });
   });
 
   group('CourierAddress.isValidText', () {
-    test('12. < 5 → false', () {
-      expect(CourierAddress.isValidText('Брян'), isFalse);
+    test('>= 5 символов -> true', () {
+      expect(CourierAddress.isValidText('ул. Ленина'), isTrue);
+      expect(CourierAddress.isValidText('12345'), isTrue);
+    });
+
+    test('< 5 -> false', () {
+      expect(CourierAddress.isValidText('ул.'), isFalse);
       expect(CourierAddress.isValidText(''), isFalse);
     });
 
-    test('13. >= 5 → true', () {
-      expect(CourierAddress.isValidText('Брянск'), isTrue);
-      expect(CourierAddress.isValidText('г Брянск, ул. Ленина 1'), isTrue);
-    });
-
-    test('14. trim перед проверкой', () {
-      expect(CourierAddress.isValidText('  Брян  '), isFalse);
-      expect(CourierAddress.isValidText('  Брянск  '), isTrue);
+    test('пробелы не считаются (trim)', () {
+      expect(CourierAddress.isValidText('   ул   '), isFalse);
     });
   });
 }

@@ -84,15 +84,60 @@ class FakeHttpClient implements HttpClient {
   @override
   bool autoUncompress = true;
   @override
+  Duration idleTimeout = const Duration(seconds: 3);
+  @override
+  Duration? connectionTimeout;
+  @override
   Future<HttpClientRequest> getUrl(Uri url) async => FakeHttpClientRequest();
+
+  @override
+  Future<HttpClientRequest> openUrl(String method, Uri url) async =>
+      FakeHttpClientRequest();
   @override
   void close({bool force = false}) {}
   @override
   noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+/// Fake HttpHeaders (пустые, no-op).
+class _FakeHttpHeaders implements HttpHeaders {
+  @override
+  void set(String name, Object value, {bool preserveHeaderCase = false}) {}
+  @override
+  void add(String name, Object value, {bool preserveHeaderCase = false}) {}
+  @override
+  void remove(String name, Object value) {}
+  @override
+  void removeAll(String name) {}
+  @override
+  void forEach(void Function(String name, List<String> values) action) {}
+  @override
+  List<String>? operator [](String name) => null;
+  @override
+  String? value(String name) => null;
+  @override
+  noSuchMethod(Invocation invocation) => null;
+}
+
 /// Fake HttpClientRequest.
 class FakeHttpClientRequest implements HttpClientRequest {
+  final _FakeHttpHeaders _headers = _FakeHttpHeaders();
+  @override
+  HttpHeaders get headers => _headers;
+  @override
+  int contentLength = 0;
+  @override
+  bool followRedirects = true;
+  @override
+  int maxRedirects = 5;
+  @override
+  bool persistentConnection = true;
+  @override
+  void add(List<int> data) {}
+  @override
+  void write(Object? object) {}
+  @override
+  void abort([Object? exception, StackTrace? stackTrace]) {}
   @override
   Future<HttpClientResponse> close() async => FakeHttpClientResponse();
   @override
@@ -101,6 +146,17 @@ class FakeHttpClientRequest implements HttpClientRequest {
 
 /// Fake HttpClientResponse: 200 + tinyPng.
 class FakeHttpClientResponse implements HttpClientResponse {
+  final _FakeHttpHeaders _headers = _FakeHttpHeaders();
+  @override
+  HttpHeaders get headers => _headers;
+  @override
+  bool get isRedirect => false;
+  @override
+  List<RedirectInfo> get redirects => const <RedirectInfo>[];
+  @override
+  String get reasonPhrase => 'OK';
+  @override
+  bool get persistentConnection => false;
   @override
   int get statusCode => 200;
   @override
@@ -108,6 +164,8 @@ class FakeHttpClientResponse implements HttpClientResponse {
   @override
   HttpClientResponseCompressionState get compressionState =>
       HttpClientResponseCompressionState.notCompressed;
+  @override
+  Stream<R> cast<R>() => Stream<List<int>>.fromIterable([tinyPng]).cast<R>();
   @override
   StreamSubscription<List<int>> listen(
     void Function(List<int>)? onData, {

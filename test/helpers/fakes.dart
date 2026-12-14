@@ -1,4 +1,6 @@
 import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
@@ -423,4 +425,29 @@ class FakeHomeRec extends HomeRecommendationProvider {
   Future<void> loadRecommendations() async {}
   @override
   Future<void> refresh() async {}
+}
+
+/// Фейк GeolocationClient для widget-тестов (без платформы).
+class FakeGeolocationClient implements GeolocationClient {
+  FakeGeolocationClient({
+    this.serviceEnabled = false,
+    this.permission = LocationPermission.denied,
+    this.stream = const Stream<Position>.empty(),
+  });
+  final bool serviceEnabled;
+  final LocationPermission permission;
+  final Stream<Position> stream;
+
+  @override
+  Future<bool> isServiceEnabled() async => serviceEnabled;
+
+  @override
+  Future<LocationPermission> checkPermission() async => permission;
+
+  @override
+  Future<LocationPermission> requestPermission() async => permission;
+
+  @override
+  Stream<Position> getPositionStream({required LocationAccuracy accuracy}) =>
+      stream;
 }

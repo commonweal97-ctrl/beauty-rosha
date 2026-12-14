@@ -36,12 +36,27 @@ class CourierAddressScreen extends StatefulWidget {
   /// Долгота пользователя.
   final double? userLongitude;
 
+  static final Geocoding _realGeocoding = Geocoding(locale: const Locale('ru'));
+  static Geocoding? _geocodingOverride;
+
+  /// DI-seam: подменить Geocoding (тесты).
+  // ignore: use_setters_to_change_properties — static setter нельзя в Dart
+  static void setGeocoding(Geocoding geocoding) {
+    _geocodingOverride = geocoding;
+  }
+
+  /// Сбросить к реальному Geocoding.
+  static void resetGeocoding() {
+    _geocodingOverride = null;
+  }
+
+  static Geocoding get _geocoding => _geocodingOverride ?? _realGeocoding;
+
   @override
   State<CourierAddressScreen> createState() => _CourierAddressScreenState();
 }
 
 class _CourierAddressScreenState extends State<CourierAddressScreen> {
-  static final Geocoding _geocoding = Geocoding(locale: const Locale('ru'));
   final _addressController = TextEditingController();
   final MapController _mapController = MapController();
   final FocusNode _addressFocus = FocusNode();
@@ -186,10 +201,8 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
     // Обратное геокодирование → обновляем адрес
     try {
-      final placemarks = await _geocoding.placemarkFromCoordinates(
-        position.latitude,
-        position.longitude,
-      );
+      final placemarks = await CourierAddressScreen._geocoding
+          .placemarkFromCoordinates(position.latitude, position.longitude);
       if (placemarks.isNotEmpty && mounted) {
         _updateAddressFromPlacemark(placemarks.first);
       }
@@ -207,10 +220,8 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   Future<void> _reverseGeocode(LatLng center) async {
     try {
-      final placemarks = await _geocoding.placemarkFromCoordinates(
-        center.latitude,
-        center.longitude,
-      );
+      final placemarks = await CourierAddressScreen._geocoding
+          .placemarkFromCoordinates(center.latitude, center.longitude);
       if (placemarks.isNotEmpty && mounted) {
         _updateAddressFromPlacemark(placemarks.first);
       }
