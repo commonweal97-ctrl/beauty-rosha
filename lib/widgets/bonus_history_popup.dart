@@ -2,7 +2,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-// lib/widgets/bonusbp.history_popup.dart
+// lib/widgets/bonus_history_popup.dart
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:flutter/material.dart';
 
@@ -38,18 +38,20 @@ class BonusHistoryPopup extends StatefulWidget {
 }
 
 class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
+  late BonusProvider _bp;
+
   @override
   void initState() {
     super.initState();
-    // Правило 100: BonusProvider — единственный источник (история + истекающие)
-    context.read<BonusProvider>()
-      ..loadHistory()
-      ..loadExpiringBatches();
+    // Правило 100 + 124: BonusProvider — единственный источник (история + истекающие)
+    _bp = context.read<BonusProvider>();
+    _bp.loadHistory();
+    _bp.loadExpiringBatches();
   }
 
   @override
   Widget build(BuildContext context) {
-    final bp = context.watch<BonusProvider>();
+    _bp = context.watch<BonusProvider>();
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
@@ -87,9 +89,9 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                     ),
                   ),
                 ),
-                if (bp.totalHistory > 0)
+                if (_bp.totalHistory > 0)
                   Text(
-                    '$bp.totalHistory ${_pluralize(bp.totalHistory)}',
+                    '$_bp.totalHistory ${_pluralize(_bp.totalHistory)}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -103,7 +105,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
           ),
 
           // Секция сгорающих бонусов
-          if (bp.expiringBatches.isNotEmpty) _buildExpiringSection(),
+          if (_bp.expiringBatches.isNotEmpty) _buildExpiringSection(),
 
           Divider(height: 1, color: context.colors.border),
 
@@ -149,10 +151,10 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
             height: 64,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: bp.expiringBatches.length,
+              itemCount: _bp.expiringBatches.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final batch = bp.expiringBatches[index];
+                final batch = _bp.expiringBatches[index];
                 return _buildExpiringCard(batch);
               },
             ),
@@ -213,13 +215,13 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   }
 
   Widget _buildContent() {
-    if (bp.isHistoryLoading) {
+    if (_bp.isHistoryLoading) {
       return Center(
         child: CircularProgressIndicator(color: context.colors.brand),
       );
     }
 
-    if (bp.history.isEmpty && bp.expiringBatches.isEmpty) {
+    if (_bp.history.isEmpty && _bp.expiringBatches.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -258,10 +260,12 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: bp.history.length + (bp.hasMoreHistory ? 1 : 0),
+      itemCount: _bp.history.length + (_bp.hasMoreHistory ? 1 : 0),
       itemBuilder: (context, index) {
-        if (index >= bp.history.length) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => bp.loadHistory());
+        if (index >= _bp.history.length) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => _bp.loadHistory(),
+          );
           return Padding(
             padding: const EdgeInsets.all(16),
             child: Center(
@@ -277,7 +281,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
           );
         }
 
-        return _buildHistoryItem(bp.history[index]);
+        return _buildHistoryItem(_bp.history[index]);
       },
     );
   }
