@@ -19,6 +19,7 @@ import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_list_view.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_single_marker.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_zoom_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -803,63 +804,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     );
   }
 
-  Widget _buildSingleMarker(PickupPoint p) {
-    final meta = _getMeta(p.provider);
-    if (meta.logoAsset.isEmpty) {
-      return Container(
-        decoration: BoxDecoration(
-          color: meta.color,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 4,
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            meta.name[0],
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      );
-    }
-    return Image.asset(
-      meta.logoAsset,
-      width: 44,
-      height: 44,
-      errorBuilder: (_, _, _) => Container(
-        decoration: BoxDecoration(
-          color: meta.color,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white, width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.2),
-              blurRadius: 4,
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            meta.name[0],
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildMapView() {
     final points = _filteredPoints;
     final clusters = _filteredClusters;
@@ -946,7 +890,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                         height: 44,
                         child: GestureDetector(
                           onTap: () => _selectPoint(p),
-                          child: _buildSingleMarker(p),
+                          child: PickupSingleMarker(meta: _getMeta(p.provider)),
                         ),
                       ),
                     )
@@ -962,7 +906,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                         height: 44,
                         child: GestureDetector(
                           onTap: () => _selectPoint(p),
-                          child: _buildSingleMarker(p),
+                          child: PickupSingleMarker(meta: _getMeta(p.provider)),
                         ),
                       ),
                     )
