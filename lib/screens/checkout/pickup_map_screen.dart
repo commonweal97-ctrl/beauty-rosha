@@ -18,6 +18,7 @@ import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_list_view.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_map_controls.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_single_marker.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_zoom_btn.dart';
@@ -1218,79 +1219,17 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             ),
           ),
         ),
-        Positioned(
-          right: 16,
-          top: 100,
-          child: Container(
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: context.colors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                PickupZoomBtn(
-                  Icons.add,
-                  () => _mapController.move(
-                    _mapController.camera.center,
-                    _mapController.camera.zoom + 1,
-                  ),
-                ),
-                Container(height: 1, color: context.colors.border),
-                PickupZoomBtn(
-                  Icons.remove,
-                  () => _mapController.move(
-                    _mapController.camera.center,
-                    _mapController.camera.zoom - 1,
-                  ),
-                ),
-              ],
-            ),
+        PickupMapControls(
+          onZoomIn: () => _mapController.move(
+            _mapController.camera.center,
+            _mapController.camera.zoom + 1,
           ),
-        ),
-        Positioned(
-          right: 16,
-          bottom: 80,
-          child: GestureDetector(
-            onTap: _isLocating ? null : _goToMyLocation,
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                shape: BoxShape.circle,
-                border: Border.all(color: context.colors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Center(
-                child: _isLocating
-                    ? SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: context.colors.brand,
-                        ),
-                      )
-                    : SvgPicture.asset(
-                        'assets/icons/cursor-svgrepo-com.svg',
-                        width: 22,
-                        height: 22,
-                      ),
-              ),
-            ),
+          onZoomOut: () => _mapController.move(
+            _mapController.camera.center,
+            _mapController.camera.zoom - 1,
           ),
+          onLocate: _goToMyLocation,
+          isLocating: _isLocating,
         ),
       ],
     );
