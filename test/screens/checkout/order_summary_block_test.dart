@@ -100,4 +100,30 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Скидка по акции'), findsNothing);
   });
+  testWidgets('serverTotal приоритет (с бонусами) — К оплате = serverTotal', (
+    tester,
+  ) async {
+    final checkout = FakeCheckout()..serverTotalValue = 1500;
+    final cart = _cart(final_: 2000);
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: cart, checkout: checkout),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    // serverTotal 1500 приоритет (не 2000)
+    expect(find.textContaining('1500', findRichText: true), findsWidgets);
+  });
+
+  testWidgets(
+    'serverTotal null -> fallback cart.finalTotal + delivery - bonus',
+    (tester) async {
+      final checkout = FakeCheckout();
+      final cart = _cart();
+      await tester.pumpWidget(
+        pumpSummary(const OrderSummaryBlock(), cart: cart, checkout: checkout),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      // fallback: 1000 + 0 - 0 = 1000
+      expect(find.textContaining('1000', findRichText: true), findsWidgets);
+    },
+  );
 }

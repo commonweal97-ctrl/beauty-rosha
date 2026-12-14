@@ -27,7 +27,9 @@ class OrderSummaryBlock extends StatelessWidget {
     final promoDiscount = cart.promoDiscount;
     final firstOrderDiscount = cart.firstOrderDiscount;
     final deliveryCost = checkout.deliveryCost;
-    final finalTotal = cart.finalTotal + deliveryCost - checkout.bonusAmount;
+    final finalTotal =
+        checkout.serverTotal ??
+        (cart.finalTotal + deliveryCost - checkout.bonusAmount);
     final hasCard = cart.hasCard;
 
     final saleDiscount = cart.saleDiscount;
