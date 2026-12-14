@@ -1,6 +1,6 @@
 // lib/screens/checkout/widgets/courier_address_sheet.dart
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/services/dadata_service.dart';
+import 'package:beauty_rosha/screens/checkout/services/address_suggest_service.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -37,8 +37,6 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
 
   bool _showDetails = false;
 
-  final _allowedCities = ['брянск', 'путевка', 'супонево'];
-
   @override
   void initState() {
     super.initState();
@@ -65,13 +63,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
     final text = _addressController.text.trim();
 
     if (text.length >= 3) {
-      final suggestions = await DadataService.suggest(text);
+      final suggestions = await AddressSuggestService.suggest(text);
       if (mounted) {
         setState(() {
-          _suggestions = suggestions.where((s) {
-            final city = (s['city'] as String?) ?? '';
-            return _allowedCities.any((c) => city.toLowerCase().contains(c));
-          }).toList();
+          _suggestions = suggestions;
           _showSuggestions = _suggestions.isNotEmpty;
         });
       }

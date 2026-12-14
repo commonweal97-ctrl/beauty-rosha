@@ -1,7 +1,7 @@
 // lib/screens/checkout/widgets/courier_address_screen.dart
 import 'dart:async';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/services/dadata_service.dart';
+import 'package:beauty_rosha/screens/checkout/services/address_suggest_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
@@ -67,8 +67,6 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
   Position? _cachedPosition;
   Future<Position?>? _positionFuture;
 
-  final _allowedCities = ['брянск', 'путевка', 'супонево'];
-
   @override
   void initState() {
     super.initState();
@@ -107,11 +105,6 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     super.dispose();
   }
 
-  bool _isCityAllowed(String text) {
-    final lower = text.toLowerCase();
-    return _allowedCities.any(lower.contains);
-  }
-
   Future<void> _onAddressChanged() async {
     if (_ignoreTextChanges) return;
 
@@ -125,13 +118,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     final text = _addressController.text.trim();
 
     if (text.length >= 3) {
-      final suggestions = await DadataService.suggest(text);
+      final suggestions = await AddressSuggestService.suggest(text);
       if (mounted) {
         setState(() {
-          _suggestions = suggestions.where((s) {
-            final city = (s['city'] as String?) ?? '';
-            return _allowedCities.any((c) => city.toLowerCase().contains(c));
-          }).toList();
+          _suggestions = suggestions;
           _showSuggestions = _suggestions.isNotEmpty;
         });
       }
@@ -266,14 +256,6 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
       return;
     }
 
-    if (!_isCityAllowed(address)) {
-      setState(() {
-        _addressError = true;
-        _errorText = 'Доставка только по Брянску, Путевке и Супонево';
-      });
-      return;
-    }
-
     setState(() {
       _addressError = false;
       _errorText = '';
@@ -357,7 +339,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   Widget _buildMapAndForm(double bottomInset) {
     final address = _addressController.text.trim();
-    final isValid = address.length >= 5 && _isCityAllowed(address);
+    final isValid = address.length >= 5;
 
     return Column(
       children: [
