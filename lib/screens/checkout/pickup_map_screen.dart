@@ -12,12 +12,12 @@ import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_list_view.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_zoom_btn.dart';
 import 'package:flutter/material.dart';
@@ -641,7 +641,14 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                     )
                   : _isMapView
                   ? _buildMapView()
-                  : _buildListView(),
+                  : PickupListView(
+                      points: _filteredListPoints,
+                      total: _total,
+                      scrollController: _listScrollController,
+                      metaFor: _getMeta,
+                      onSelect: _selectPoint,
+                      onLoadMore: _loadMore,
+                    ),
             ),
             if (_selectedPoint != null)
               PickupPointPopup(
@@ -1342,165 +1349,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildListView() {
-    final points = _filteredListPoints;
-
-    if (points.isEmpty) {
-      return Center(
-        child: Text(
-          'Нет пунктов выдачи',
-          style: TextStyle(color: context.colors.textMuted),
-        ),
-      );
-    }
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-        if (notification is ScrollEndNotification &&
-            _listScrollController.position.pixels >=
-                _listScrollController.position.maxScrollExtent - 300) {
-          _loadMore();
-        }
-        return false;
-      },
-      child: Column(
-        children: [
-          if (_total > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'Найдено: $_total',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: context.colors.textMuted,
-                  ),
-                ),
-              ),
-            ),
-          Expanded(
-            child: ListView.builder(
-              controller: _listScrollController,
-              padding: const EdgeInsets.all(16),
-              itemCount: points.length,
-              itemBuilder: (_, i) {
-                final p = points[i];
-                final meta = _getMeta(p.provider);
-                return GestureDetector(
-                  onTap: () => _selectPoint(p),
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: context.colors.surface,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: context.colors.border),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: meta.color.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(
-                            child: meta.logoAsset.isNotEmpty
-                                ? Image.asset(
-                                    meta.logoAsset,
-                                    width: 28,
-                                    height: 28,
-                                    errorBuilder: (_, _, _) => Text(
-                                      meta.name[0],
-                                      style: TextStyle(
-                                        color: meta.color,
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  )
-                                : Text(
-                                    meta.name[0],
-                                    style: TextStyle(
-                                      color: meta.color,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                p.name,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                p.address,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: context.colors.textMuted,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Text(
-                                    formatDeliveryDays(p.deliveryDays),
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.colors.brand,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  Consumer<CurrencyProvider>(
-                                    builder: (context, currency, _) {
-                                      return p.isFree
-                                          ? Text(
-                                              'Бесплатно',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: context.colors.success,
-                                              ),
-                                            )
-                                          : context.formatPrice(
-                                              p.deliveryCost,
-                                              fontSize: 12,
-                                              color: context.colors.textPrimary,
-                                            );
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
