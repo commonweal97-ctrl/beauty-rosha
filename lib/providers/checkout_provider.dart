@@ -32,6 +32,7 @@ class CheckoutProvider extends ChangeNotifier {
   List<String>? _methodsAvailable;
   List<Map<String, dynamic>>? _methodsMeta;
   Map<String, dynamic>? _limits;
+  Map<String, dynamic>? _serverDelivery;
   Map<String, dynamic>? _orderData;
   bool _courierReady = false;
   String _courierAddress = '';
@@ -45,6 +46,14 @@ class CheckoutProvider extends ChangeNotifier {
 
   /// Стоимость доставки (RUB).
   double get deliveryCost => _deliveryCost;
+
+  /// SSOT: delivery.cost с сервера (summary.delivery) приоритет;
+  /// fallback — локальный _deliveryCost.
+  double get effectiveDeliveryCost {
+    final c = _serverDelivery?['cost'];
+    if (c is num) return c.toDouble();
+    return _deliveryCost;
+  }
 
   /// Способ оплаты (card / split / podeli / cod / ...).
   String get paymentMethod => _paymentMethod;
@@ -75,6 +84,10 @@ class CheckoutProvider extends ChangeNotifier {
 
   /// Server-totals: лимиты (podeli_max/split_max).
   Map<String, dynamic>? get limits => _limits;
+
+  /// Server-totals: delivery DTO {cost, free_threshold, provider, is_free}.
+  /// SSOT (Шаг 4 ARCH_PLAN).
+  Map<String, dynamic>? get serverDelivery => _serverDelivery;
 
   /// Данные заказа (detail).
   Map<String, dynamic>? get orderData => _orderData;
@@ -384,6 +397,8 @@ class CheckoutProvider extends ChangeNotifier {
         : null;
     final lim = data['limits'];
     _limits = lim is Map ? Map<String, dynamic>.from(lim) : null;
+    final sd = data['delivery'];
+    _serverDelivery = sd is Map ? Map<String, dynamic>.from(sd) : null;
     notifyListeners();
   }
 }

@@ -199,13 +199,13 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
         ? _methodsFromMeta(
             methodsMeta,
             checkout.deliveryMethod,
-            checkout.deliveryCost,
+            checkout.effectiveDeliveryCost,
           )
         : (serverMethods != null && serverMethods.isNotEmpty)
         ? _methodsFromIds(serverMethods)
         : _getAvailableMethods(
             checkout.deliveryMethod,
-            checkout.deliveryCost,
+            checkout.effectiveDeliveryCost,
             cart.finalTotal,
             currency.currency,
             limits: checkout.limits,
@@ -224,7 +224,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     // Деньги: серверный total (single source of truth).
     // Fallback — cart + delivery.
     final total =
-        checkout.serverTotal ?? (cart.finalTotal + checkout.deliveryCost);
+        checkout.serverTotal ??
+        (cart.finalTotal + checkout.effectiveDeliveryCost);
     final installments = _calculateInstallments(total);
     final dates = _getPaymentDates();
 

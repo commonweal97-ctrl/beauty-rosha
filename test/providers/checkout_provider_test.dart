@@ -55,6 +55,38 @@ void main() {
     expect(p.methodsMeta![1]['reason'], 'limit');
   });
 
+  test(
+    'setFromInitiate: delivery -> serverDelivery + effectiveDeliveryCost',
+    () {
+      final p = CheckoutProvider();
+      p.setFromInitiate(<String, dynamic>{
+        'delivery': {
+          'cost': 300,
+          'free_threshold': 2000,
+          'provider': 'courier',
+          'is_free': false,
+        },
+      });
+      expect(p.serverDelivery, isNotNull);
+      expect(p.serverDelivery!['cost'], 300);
+      expect(p.serverDelivery!['free_threshold'], 2000);
+      expect(p.serverDelivery!['provider'], 'courier');
+      expect(p.serverDelivery!['is_free'], false);
+      expect(p.effectiveDeliveryCost, 300.0);
+    },
+  );
+
+  test(
+    'setFromInitiate: delivery отсутствует -> effectiveDeliveryCost = _deliveryCost',
+    () {
+      final p = CheckoutProvider();
+      p.setDeliveryCost(150);
+      p.setFromInitiate(<String, dynamic>{});
+      expect(p.serverDelivery, isNull);
+      expect(p.effectiveDeliveryCost, 150.0);
+    },
+  );
+
   test('setFromInitiate: methods_meta отсутствует -> methodsMeta null', () {
     final p = CheckoutProvider();
     p.setFromInitiate(<String, dynamic>{});

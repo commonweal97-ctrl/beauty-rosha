@@ -44,7 +44,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final cart = context.watch<CartProvider>();
     final currency = context.watch<CurrencyProvider>();
 
-    final deliveryCost = checkout.deliveryCost;
+    final deliveryCost = checkout.effectiveDeliveryCost;
     final method = checkout.deliveryMethod;
     final paymentMethod = checkout.paymentMethod;
     // Деньги: серверный total (single source of truth, P1).
@@ -221,7 +221,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     final result = await ApiService.post('/api/orders/create', {
       'order_id': actualOrderId,
       'delivery_method': checkout.deliveryMethod,
-      'delivery_cost': checkout.deliveryCost,
+      'delivery_cost': checkout.effectiveDeliveryCost,
       'payment_method': checkout.paymentMethod,
       'bonus_amount': checkout.bonusAmount,
       'delivery_data': deliveryData,
