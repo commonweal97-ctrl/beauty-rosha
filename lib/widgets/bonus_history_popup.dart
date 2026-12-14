@@ -2,7 +2,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-// lib/widgets/bonus_history_popup.dart
+// lib/widgets/bonusbp.history_popup.dart
 import 'package:flutter/material.dart';
 
 // ========================================================================
@@ -37,93 +37,18 @@ class BonusHistoryPopup extends StatefulWidget {
 class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   static const _logTag = 'BonusHistoryPopup';
 
-  final List<Map<String, dynamic>> _history = [];
-  bool _isLoading = true;
-  bool _hasMore = true;
-  int _currentPage = 1;
-  bool _loadingMore = false;
-  int _totalItems = 0;
-
-  List<Map<String, dynamic>> _expiringBatches = [];
-
   @override
   void initState() {
     super.initState();
-    _loadHistory();
-    _loadExpiringBatches();
-  }
-
-  Future<void> _loadHistory() async {
-    if (_loadingMore) return;
-    setState(() => _loadingMore = true);
-
-    final result = await ApiService.get(
-      '/api/bonus/history',
-      queryParams: {'page': _currentPage, 'limit': 20},
-    );
-
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadHistory failed: ${result.errorOrNull?.message}',
-      );
-      setState(() {
-        _isLoading = false;
-        _loadingMore = false;
-        _hasMore = false;
-      });
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
-      setState(() {
-        _isLoading = false;
-        _loadingMore = false;
-        _hasMore = false;
-      });
-      return;
-    }
-
-    final items = asList<Map<String, dynamic>>(data['items']) ?? const [];
-    final total = asInt(data['total']) ?? 0;
-
-    setState(() {
-      _history.addAll(items);
-      _totalItems = total;
-      _hasMore = _history.length < total;
-      _isLoading = false;
-      _loadingMore = false;
-      _currentPage++;
-    });
-  }
-
-  Future<void> _loadExpiringBatches() async {
-    final result = await ApiService.get('/api/bonus/expiring');
-
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadExpiringBatches failed: ${result.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) return;
-
-    setState(() {
-      _expiringBatches =
-          asList<Map<String, dynamic>>(data['batches']) ?? const [];
-    });
+    // Правило 100: BonusProvider — единственный источник (история + истекающие)
+    context.read<BonusProvider>()
+      ..loadHistory()
+      ..loadExpiringBatches();
   }
 
   @override
   Widget build(BuildContext context) {
+    final bp = context.watch<BonusProvider>();
     return Container(
       height: MediaQuery.of(context).size.height * 0.75,
       decoration: BoxDecoration(
@@ -161,9 +86,9 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
                     ),
                   ),
                 ),
-                if (_totalItems > 0)
+                if (bp.totalHistory > 0)
                   Text(
-                    '$_totalItems ${_pluralize(_totalItems)}',
+                    '$bp.totalHistory ${_pluralize(bp.totalHistory)}',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -177,7 +102,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
           ),
 
           // Секция сгорающих бонусов
-          if (_expiringBatches.isNotEmpty) _buildExpiringSection(),
+          if (bp.expiringBatches.isNotEmpty) _buildExpiringSection(),
 
           Divider(height: 1, color: context.colors.border),
 
@@ -223,10 +148,10 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
             height: 64,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: _expiringBatches.length,
+              itemCount: bp.expiringBatches.length,
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, index) {
-                final batch = _expiringBatches[index];
+                final batch = bp.expiringBatches[index];
                 return _buildExpiringCard(batch);
               },
             ),
@@ -287,13 +212,13 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   }
 
   Widget _buildContent() {
-    if (_isLoading) {
+    if (bp.isHistoryLoading) {
       return Center(
         child: CircularProgressIndicator(color: context.colors.brand),
       );
     }
 
-    if (_history.isEmpty && _expiringBatches.isEmpty) {
+    if (bp.history.isEmpty && bp.expiringBatches.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -332,10 +257,10 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
 
     return ListView.builder(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      itemCount: _history.length + (_hasMore ? 1 : 0),
+      itemCount: bp.history.length + (bp.hasMoreHistory ? 1 : 0),
       itemBuilder: (context, index) {
-        if (index >= _history.length) {
-          WidgetsBinding.instance.addPostFrameCallback((_) => _loadHistory());
+        if (index >= bp.history.length) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => bp.loadHistory());
           return Padding(
             padding: const EdgeInsets.all(16),
             child: Center(
@@ -351,7 +276,7 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
           );
         }
 
-        return _buildHistoryItem(_history[index]);
+        return _buildHistoryItem(bp.history[index]);
       },
     );
   }

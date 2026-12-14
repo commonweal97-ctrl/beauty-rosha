@@ -20,6 +20,13 @@ class BonusProvider extends ChangeNotifier {
   int _totalExpiringSoon = 0;
   bool _isExpiringLoading = false;
 
+  // История бонусов (единая точка, правило 100)
+  List<Map<String, dynamic>> _history = [];
+  int _totalHistory = 0;
+  bool _hasMoreHistory = false;
+  int _historyPage = 1;
+  bool _isHistoryLoading = false;
+
   // Кэш
   static const String _cacheKey = 'cached_bonus_balance';
   static const String _cacheTimeKey = 'cached_bonus_balance_time';
@@ -45,6 +52,18 @@ class BonusProvider extends ChangeNotifier {
 
   /// Загрузка истекающих.
   bool get isExpiringLoading => _isExpiringLoading;
+
+  /// История бонусов (начисления/списания).
+  List<Map<String, dynamic>> get history => _history;
+
+  /// Всего записей истории.
+  int get totalHistory => _totalHistory;
+
+  /// Есть ещё записи (пагинация).
+  bool get hasMoreHistory => _hasMoreHistory;
+
+  /// Загрузка истории.
+  bool get isHistoryLoading => _isHistoryLoading;
 
   /// Загрузка баланса с кешированием.
   Future<void> loadBalance({bool forceRefresh = false}) async {
@@ -152,6 +171,47 @@ class BonusProvider extends ChangeNotifier {
     }
 
     _isExpiringLoading = false;
+    notifyListeners();
+  }
+
+  /// Загрузка истории бонусов (пагинация, /api/bonus/history).
+  Future<void> loadHistory({bool forceRefresh = false}) async {
+    if (_isHistoryLoading) return;
+    _isHistoryLoading = true;
+    notifyListeners();
+
+    final result = await ApiService.get(
+      '/api/bonus/history',
+      queryParams: {'page': _historyPage, 'limit': 20},
+      forceRefresh: forceRefresh,
+    );
+
+    if (result.isFailure) {
+      AppLogger.warning(
+        _logTag,
+        'loadHistory failed: ${result.errorOrNull?.message}',
+      );
+    } else {
+      final data = result.valueOrNull?['data'];
+      if (data is Map) {
+        final items = asList<Map<String, dynamic>>(data['items']) ?? const [];
+        _history.addAll(items);
+        _totalHistory = asInt(data['total']) ?? 0;
+        _hasMoreHistory = _history.length < _totalHistory;
+        _historyPage++;
+      }
+    }
+
+    _isHistoryLoading = false;
+    notifyListeners();
+  }
+
+  /// Сброс истории (для повторного открытия).
+  void resetHistory() {
+    _history = [];
+    _totalHistory = 0;
+    _hasMoreHistory = false;
+    _historyPage = 1;
     notifyListeners();
   }
 
