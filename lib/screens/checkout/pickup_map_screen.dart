@@ -18,6 +18,7 @@ import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_zoom_btn.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -642,7 +643,13 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                   ? _buildMapView()
                   : _buildListView(),
             ),
-            if (_selectedPoint != null) _buildPointPopup(),
+            if (_selectedPoint != null)
+              PickupPointPopup(
+                point: _selectedPoint!,
+                meta: _getMeta(_selectedPoint!.provider),
+                onConfirm: _confirmSelection,
+                onClose: () => setState(() => _selectedPoint = null),
+              ),
           ],
         ),
       ),
@@ -1494,212 +1501,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildPointPopup() {
-    final p = _selectedPoint!;
-    final meta = _getMeta(p.provider);
-
-    return Container(
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 20,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: context.colors.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: meta.color.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Center(
-                        child: meta.logoAsset.isNotEmpty
-                            ? Image.asset(
-                                meta.logoAsset,
-                                width: 32,
-                                height: 32,
-                                errorBuilder: (_, _, _) => Text(
-                                  meta.name[0],
-                                  style: TextStyle(
-                                    color: meta.color,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 20,
-                                  ),
-                                ),
-                              )
-                            : Text(
-                                meta.name[0],
-                                style: TextStyle(
-                                  color: meta.color,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 20,
-                                ),
-                              ),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            p.name,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            p.address,
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => setState(() => _selectedPoint = null),
-                      child: Container(
-                        width: 32,
-                        height: 32,
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          Icons.close,
-                          size: 18,
-                          color: context.colors.textMuted,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      _infoRow(
-                        Icons.access_time,
-                        'Срок доставки',
-                        Text(
-                          formatDeliveryDays(p.deliveryDays),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: context.colors.brand,
-                          ),
-                        ),
-                        valueColor: context.colors.brand,
-                      ),
-                      const SizedBox(height: 8),
-                      _infoRow(
-                        Icons.local_shipping,
-                        'Стоимость',
-                        p.isFree
-                            ? const Text('Бесплатно')
-                            : context.formatPrice(p.deliveryCost),
-                        valueColor: p.isFree
-                            ? context.colors.success
-                            : context.colors.textPrimary,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: _confirmSelection,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.colors.brand,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Выбрать этот пункт',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _infoRow(
-    IconData icon,
-    String label,
-    Widget value, {
-    Color? valueColor,
-  }) {
-    final currency = context.read<CurrencyProvider>();
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: context.colors.textMuted),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: TextStyle(fontSize: 13, color: context.colors.textMuted),
-        ),
-        const Spacer(),
-        DefaultTextStyle.merge(
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            fontFamily: currency.fontFamily,
-            color: valueColor ?? context.colors.textPrimary,
-          ),
-          child: value,
-        ),
-      ],
     );
   }
 }
