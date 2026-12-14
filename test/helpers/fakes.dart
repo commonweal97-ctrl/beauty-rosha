@@ -318,7 +318,7 @@ class FakeOrderRefresh extends OrderRefreshProvider {
 class FakeCheckout extends CheckoutProvider {
   String _dm = 'courier';
   String _pm = 'card';
-  final double _dt = 0;
+  double deliveryCostValue = 0;
   double? _st;
   int initCalls = 0;
   final List<double> cartTotals = [];
@@ -332,7 +332,7 @@ class FakeCheckout extends CheckoutProvider {
   @override
   String get paymentMethod => _pm;
   @override
-  double get deliveryCost => _dt;
+  double get deliveryCost => deliveryCostValue;
   @override
   double? get serverTotal => _st;
   @override
@@ -376,7 +376,7 @@ class FakeCheckout extends CheckoutProvider {
   @override
   void setDeliveryCost(double cost) {
     deliveryCosts.add(cost);
-    super.setDeliveryCost(cost);
+    deliveryCostValue = cost;
   }
 
   @override
