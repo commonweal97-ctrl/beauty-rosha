@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 // lib/widgets/bonusbp.history_popup.dart
+import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
