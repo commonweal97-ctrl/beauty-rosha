@@ -1,11 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/services/api_service.dart';
-// lib/widgets/bonus_history_popup.dart
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:flutter/material.dart';
-
 import 'package:provider/provider.dart';
 
 // ========================================================================
@@ -45,8 +41,9 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
     super.initState();
     // Правило 100 + 124: BonusProvider — единственный источник (история + истекающие)
     _bp = context.read<BonusProvider>();
-    _bp.loadHistory();
-    _bp.loadExpiringBatches();
+    _bp
+      ..loadHistory()
+      ..loadExpiringBatches();
   }
 
   @override
