@@ -3,6 +3,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
+import 'package:beauty_rosha/models/pickup_provider_meta.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'package:beauty_rosha/screens/checkout/pickup_map_screen.dart';
@@ -61,34 +62,6 @@ class DeliveryMethodSelector extends StatelessWidget {
     if (_isBryanskOblast(city)) return ['pickup-store', 'pickup-point'];
     return ['pickup-point'];
   }
-
-  static const _providerMeta = {
-    'yandex': ProviderMeta(
-      name: 'Яндекс',
-      color: Color(0xFFFC3F1D),
-      logoAsset: 'assets/images/YandexLogo.png',
-    ),
-    'ozon': ProviderMeta(
-      name: 'Ozon',
-      color: Color(0xFF005BFF),
-      logoAsset: 'assets/images/OzonLogo.png',
-    ),
-    'cdek': ProviderMeta(
-      name: 'СДЭК',
-      color: Color(0xFF00A046),
-      logoAsset: 'assets/images/CDEKLogo.png',
-    ),
-    'fivepost': ProviderMeta(
-      name: '5Post',
-      color: Color(0xFF4CAF50),
-      logoAsset: 'assets/images/5postlogo.png',
-    ),
-    'russian_post': ProviderMeta(
-      name: 'Почта',
-      color: Color(0xFF2D3192),
-      logoAsset: 'assets/images/Pochalogo.png',
-    ),
-  };
 
   String _formatDays(int days) {
     if (days % 10 == 1 && days % 100 != 11) return '$days день';
@@ -279,7 +252,7 @@ class DeliveryMethodSelector extends StatelessWidget {
   }
 
   Widget _buildSelectedPickupInfo(PickupPoint point) {
-    final meta = _providerMeta[point.provider];
+    final meta = pickupProviderMeta[point.provider];
 
     return Consumer<CheckoutProvider>(
       builder: (context, checkout, _) {

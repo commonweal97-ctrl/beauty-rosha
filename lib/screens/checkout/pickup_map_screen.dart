@@ -6,7 +6,9 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/models/pickup_cluster.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
+import 'package:beauty_rosha/models/pickup_provider_meta.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
@@ -25,73 +27,6 @@ import 'package:provider/provider.dart';
 // ============================================================
 // МОДЕЛИ
 // ============================================================
-
-/// Кластер точек на карте (группа ПВЗ).
-class PickupCluster {
-  /// Создаёт кластер.
-  PickupCluster({
-    required this.lat,
-    required this.lng,
-    required this.count,
-    required this.provider,
-    this.bounds,
-  });
-
-  /// Парсит из JSON (`lat`, `lng`, `count`, `provider`, `bounds`).
-  factory PickupCluster.fromJson(Map<String, dynamic> j) {
-    Map<String, double>? bounds;
-    if (j['bounds'] != null) {
-      final b = j['bounds'] as Map<String, dynamic>;
-      bounds = {
-        'minLat': (b['minLat'] as num).toDouble(),
-        'maxLat': (b['maxLat'] as num).toDouble(),
-        'minLng': (b['minLng'] as num).toDouble(),
-        'maxLng': (b['maxLng'] as num).toDouble(),
-      };
-    }
-    return PickupCluster(
-      lat: (j['lat'] as num).toDouble(),
-      lng: (j['lng'] as num).toDouble(),
-      count: (j['count'] as num).toInt(),
-      provider: asString(j['provider']) ?? '',
-      bounds: bounds,
-    );
-  }
-
-  /// Широта.
-  final double lat;
-
-  /// Долгота.
-  final double lng;
-
-  /// Количество точек.
-  final int count;
-
-  /// Провайдер.
-  final String provider;
-
-  /// Границы (bbox) для зума.
-  final Map<String, double>? bounds;
-}
-
-/// Метаданные провайдера (название, цвет, логотип).
-class ProviderMeta {
-  /// Создаёт метаданные.
-  const ProviderMeta({
-    required this.name,
-    required this.color,
-    required this.logoAsset,
-  });
-
-  /// Название.
-  final String name;
-
-  /// Цвет маркера.
-  final Color color;
-
-  /// Ассет логотипа.
-  final String logoAsset;
-}
 
 // ============================================================
 // ЭКРАН
@@ -152,36 +87,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   bool _viewportLoading = false;
   final Map<String, List<dynamic>> _viewportCache = {};
 
-  final Map<String, ProviderMeta> _providerMeta = {
-    'yandex': const ProviderMeta(
-      name: 'Яндекс',
-      color: Color(0xFFFC3F1D),
-      logoAsset: 'assets/images/YandexLogo.png',
-    ),
-    'ozon': const ProviderMeta(
-      name: 'Ozon',
-      color: Color(0xFF005BFF),
-      logoAsset: 'assets/images/OzonLogo.png',
-    ),
-    'cdek': const ProviderMeta(
-      name: 'СДЭК',
-      color: Color(0xFF00A046),
-      logoAsset: 'assets/images/CDEKLogo.png',
-    ),
-    'fivepost': const ProviderMeta(
-      name: '5Post',
-      color: Color(0xFF4CAF50),
-      logoAsset: 'assets/images/5postlogo.png',
-    ),
-    'russian_post': const ProviderMeta(
-      name: 'Почта',
-      color: Color(0xFF2D3192),
-      logoAsset: 'assets/images/Pochalogo.png',
-    ),
-  };
-
   ProviderMeta _getMeta(String provider) {
-    final meta = _providerMeta[provider];
+    final meta = pickupProviderMeta[provider];
     if (meta == null) {
       return ProviderMeta(
         name: 'ПВЗ',
@@ -1266,7 +1173,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             height: 50,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              children: _providerMeta.entries.map((e) {
+              children: pickupProviderMeta.entries.map((e) {
                 final provider = e.key;
                 final meta = e.value;
                 final isActive = _activeProviders.contains(provider);
