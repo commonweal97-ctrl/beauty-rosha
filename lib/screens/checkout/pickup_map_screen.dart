@@ -83,6 +83,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
   int _currentZoom = 12;
   LatLngBounds? _lastBounds;
+  LatLng? _lastCityCenter;
+  bool _mapReady = false;
   Timer? _debounce;
   bool _viewportLoading = false;
   final Map<String, List<dynamic>> _viewportCache = {};
@@ -118,6 +120,20 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       });
     } else {
       _lastCity = newCity;
+    }
+
+    // 18d-?: координаты города пришли (асинхронно, после city) — двигаем карту
+    final newLat = context.watch<CityProvider>().cityLat;
+    final newLng = context.watch<CityProvider>().cityLng;
+    if (newLat != null && newLng != null) {
+      final cityCenter = LatLng(newLat, newLng);
+      if (_lastCityCenter != cityCenter) {
+        _lastCityCenter = cityCenter;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_mapReady) return;
+          _mapController.move(cityCenter, _currentZoom.toDouble());
+        });
+      }
     }
   }
 
@@ -808,6 +824,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             initialCenter: center,
             initialZoom: 12,
             onMapReady: () {
+              _mapReady = true;
               final camera = _mapController.camera;
               _currentZoom = camera.zoom.round();
               _lastBounds = camera.visibleBounds;
