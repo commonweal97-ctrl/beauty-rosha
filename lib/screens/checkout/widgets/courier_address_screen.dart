@@ -1,6 +1,7 @@
 // lib/screens/checkout/widgets/courier_address_screen.dart
 import 'dart:async';
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/screens/checkout/models/courier_address.dart';
 import 'package:beauty_rosha/screens/checkout/services/address_suggest_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -135,7 +136,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   void _selectSuggestion(Map<String, dynamic> suggestion) {
     _ignoreTextChanges = true;
-    _addressController.text = suggestion['value'] as String;
+    _addressController.text = CourierAddress.fromSuggestion(suggestion);
 
     setState(() {
       _showSuggestions = false;
@@ -147,11 +148,11 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     FocusScope.of(context).unfocus();
     _ignoreTextChanges = false;
 
-    final lat = double.tryParse(suggestion['lat']?.toString() ?? '');
-    final lon = double.tryParse(suggestion['lon']?.toString() ?? '');
-    if (lat != null && lon != null) {
-      setState(() => _selectedLatLng = LatLng(lat, lon));
-      _mapController.move(LatLng(lat, lon), 16);
+    final coords = CourierAddress.coordsFromSuggestion(suggestion);
+    if (coords != null) {
+      final latLng = LatLng(coords.lat!, coords.lon!);
+      setState(() => _selectedLatLng = latLng);
+      _mapController.move(latLng, 16);
     }
   }
 
@@ -217,38 +218,20 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
   }
 
   void _updateAddressFromPlacemark(Placemark p) {
-    final city = p.locality ?? p.administrativeArea ?? '';
+    final fullAddress = CourierAddress.fromPlacemark(p);
+    if (fullAddress.isEmpty) return;
 
-    final lower = city.toLowerCase();
-    if (['брянск', 'путевка', 'супонево'].any(lower.contains)) {
-      final street = p.street ?? '';
-      final house = p.subThoroughfare ?? '';
+    _ignoreTextChanges = true;
+    _addressController.text = fullAddress;
+    _ignoreTextChanges = false;
 
-      String address;
-      if (house.isNotEmpty && street.contains(house)) {
-        address = street;
-      } else if (street.isNotEmpty && house.isNotEmpty) {
-        address = '$street, $house';
-      } else {
-        address = street.isNotEmpty ? street : house;
-      }
-
-      if (address.isNotEmpty) {
-        final cityPrefix = city.toLowerCase() == 'брянск' ? 'г Брянск' : city;
-        final fullAddress = '$cityPrefix, $address';
-        _ignoreTextChanges = true;
-        _addressController.text = fullAddress;
-        _ignoreTextChanges = false;
-
-        _onAddressChanged();
-      }
-    }
+    _onAddressChanged();
   }
 
   void _confirmAddress() {
     final address = _addressController.text.trim();
 
-    if (address.length < 5) {
+    if (!CourierAddress.isValidText(address)) {
       setState(() {
         _addressError = true;
         _errorText = 'Укажите полный адрес';
