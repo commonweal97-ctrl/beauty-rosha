@@ -405,4 +405,40 @@ void main() {
       expect(p.totalCount, 0);
     },
   );
+
+  test(
+    'getters: details/firstOrderDiscount/firstOrderInfo/promoProducts по умолчанию',
+    () {
+      final p = makeProvider();
+      expect(p.details, isEmpty);
+      expect(p.firstOrderDiscount, 0.0);
+      expect(p.firstOrderInfo, isNull);
+      expect(p.promoProducts, isEmpty);
+      expect(p.isItemChecked(1), isFalse);
+    },
+  );
+
+  test('details: после addItemFull содержит продукт', () {
+    final p = makeProvider();
+    p.addItemFull(product(1, stock: 5), 1);
+    expect(p.details[1]?['product_id'], 1);
+    expect(p.details[1]?['stock'], 5);
+  });
+
+  test('recalculateLocal({}): пустая корзина → суммы 0', () {
+    final p = makeProvider();
+    p.recalculateLocal({});
+    expect(p.totalCount, 0);
+    expect(p.totalPrice, 0.0);
+    expect(p.finalTotal, 0.0);
+  });
+
+  test('recalculateLocal({}): после removeItem всё 0', () async {
+    final p = makeProvider();
+    p.addItemFull(product(1), 2);
+    await p.removeItem(1);
+    p.recalculateLocal({});
+    expect(p.totalCount, 0);
+    expect(p.finalTotal, 0.0);
+  });
 }
