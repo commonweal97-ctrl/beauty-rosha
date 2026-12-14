@@ -200,4 +200,28 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(r.isSuccess, isTrue);
   });
+  test(
+    'getItems: forceRefresh — каждый вызов свежий (2 запроса, не кэш)',
+    () async {
+      var getCount = 0;
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/cart/items') {
+            getCount++;
+            return _json({
+              'success': true,
+              'data': {'items': <dynamic>[], 'total': 0, 'count': 0},
+            });
+          }
+          return _json({'success': true});
+        }),
+      );
+
+      await CartService.getItems();
+      await CartService.getItems();
+
+      // forceRefresh: true -> оба вызова идут в сеть (не кэш 60с)
+      expect(getCount, 2);
+    },
+  );
 }

@@ -47,7 +47,9 @@ class CartService {
 
   /// Товары корзины.
   static Future<Result<Map<String, dynamic>>> getItems() async {
-    return ApiService.get('/api/cart/items');
+    // SSOT: корзина — деньги, всегда свежая.
+    // (кэш 60с = старый пустой ответ после логина)
+    return ApiService.get('/api/cart/items', forceRefresh: true);
   }
 
   /// Удалить несколько.
