@@ -1,0 +1,109 @@
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    ApiService.clearCache();
+    await ApiService.clearSession();
+  });
+
+  test('setFromInitiate: total/bonus/methods/limits', () {
+    final p = CheckoutProvider();
+    p.setFromInitiate(<String, dynamic>{
+      'total': 1500,
+      'bonus_available': 90,
+      'methods_available': ['card', 'podeli', 'yandex_split'],
+      'limits': {'podeli_max': 30000, 'split_max': 50000},
+    });
+    expect(p.serverTotal, 1500.0);
+    expect(p.bonusAvailable, 90);
+    expect(p.methodsAvailable, ['card', 'podeli', 'yandex_split']);
+    expect(p.limits, {'podeli_max': 30000, 'split_max': 50000});
+  });
+
+  test('setFromInitiate: старый бэкенд (пусто) -> null', () {
+    final p = CheckoutProvider();
+    p.setFromInitiate(<String, dynamic>{});
+    expect(p.serverTotal, isNull);
+    expect(p.bonusAvailable, isNull);
+    expect(p.methodsAvailable, isNull);
+    expect(p.limits, isNull);
+  });
+
+  test('ensureDraft: initiate -> orderId + serverTotal', () async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/orders/initiate') {
+          return http.Response(
+            '{"success":true,"order_id":42,"data":{"total":1000,"bonus_available":50,"methods_available":["card"],"limits":{"podeli_max":30000}}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{"success":true,"data":{}}', 200);
+      }),
+    );
+    final p = CheckoutProvider();
+    final ok = await p.ensureDraft([1, 2]);
+    expect(ok, isTrue);
+    expect(p.orderId, 42);
+    expect(p.serverTotal, 1000.0);
+    expect(p.bonusAvailable, 50);
+    expect(p.methodsAvailable, ['card']);
+  });
+
+  test(
+    'ensureDraft: _orderId есть + forceRecalc=false -> no-op (без POST)',
+    () async {
+      var postCount = 0;
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/orders/initiate') {
+            postCount++;
+            return http.Response(
+              '{"success":true,"order_id":99,"data":{"total":1}}',
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          return http.Response('{"success":true,"data":{}}', 200);
+        }),
+      );
+      final p = CheckoutProvider();
+      await p.ensureDraft([1]); // первый POST
+      expect(postCount, 1);
+      await p.ensureDraft([1]); // no-op (orderId есть)
+      expect(postCount, 1);
+      await p.ensureDraft([1], forceRecalc: true); // второй POST
+      expect(postCount, 2);
+    },
+  );
+
+  test('setCourierData: address.length > 3 -> courierReady=true', () {
+    final p = CheckoutProvider();
+    p.setCourierData({'address': 'ул. Ленина, 1'});
+    expect(p.courierReady, isTrue);
+    expect(p.courierAddress, 'ул. Ленина, 1');
+
+    p.setCourierData({'address': 'ул'});
+    expect(p.courierReady, isFalse);
+  });
+
+  test(
+    'setDeliveryMethod: courier -> deliveryCost=0; pickup-store -> point null',
+    () {
+      final p = CheckoutProvider();
+      p.setDeliveryMethod('courier');
+      expect(p.deliveryCost, 0);
+      p.setDeliveryMethod('pickup-store');
+      expect(p.selectedPickupPoint, isNull);
+    },
+  );
+}

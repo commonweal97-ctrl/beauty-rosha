@@ -133,14 +133,47 @@ class FakeAuth extends AuthProvider {
 }
 
 class FakeBonus extends BonusProvider {
-  FakeBonus({this.balanceValue = 0});
+  FakeBonus({
+    this.balanceValue = 0,
+    this.historyValue = const [],
+    this.expiringBatchesValue = const [],
+    this.isHistoryLoadingValue = false,
+    this.hasMoreHistoryValue = false,
+    this.totalHistoryValue = 0,
+  });
   final int balanceValue;
+  final List<Map<String, dynamic>> historyValue;
+  final List<Map<String, dynamic>> expiringBatchesValue;
+  final bool isHistoryLoadingValue;
+  final bool hasMoreHistoryValue;
+  final int totalHistoryValue;
+  int loadHistoryCalls = 0;
+  int loadExpiringCalls = 0;
   @override
   int get balance => balanceValue;
   @override
   bool get isLoaded => true;
   @override
+  List<Map<String, dynamic>> get history => historyValue;
+  @override
+  List<Map<String, dynamic>> get expiringBatches => expiringBatchesValue;
+  @override
+  bool get isHistoryLoading => isHistoryLoadingValue;
+  @override
+  bool get hasMoreHistory => hasMoreHistoryValue;
+  @override
+  int get totalHistory => totalHistoryValue;
+  @override
   Future<void> loadBalance({bool forceRefresh = false}) async {}
+  @override
+  Future<void> loadHistory({bool forceRefresh = false}) async {
+    loadHistoryCalls++;
+  }
+
+  @override
+  Future<void> loadExpiringBatches({bool forceRefresh = false}) async {
+    loadExpiringCalls++;
+  }
 }
 
 class FakeFavoriteBrands extends FavoriteBrandsProvider {
