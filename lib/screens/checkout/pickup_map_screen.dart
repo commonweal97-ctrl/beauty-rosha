@@ -6,7 +6,6 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/pickup_format.dart';
-import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/pickup_cluster.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
@@ -17,6 +16,7 @@ import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_city_info_bar.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_list_view.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_map_controls.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
@@ -1017,90 +1017,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
               ),
             ),
           ),
-        Positioned(
-          top: 16,
-          left: 16,
-          child: GestureDetector(
-            onTap: _openCityPicker,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: context.colors.border),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: context.colors.brand,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.location_on,
-                      color: Colors.white,
-                      size: 16,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  RichText(
-                    text: TextSpan(
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.colors.textPrimary,
-                      ),
-                      children: [
-                        TextSpan(
-                          text: 'г. ${context.watch<CityProvider>().city}\n',
-                          style: const TextStyle(fontWeight: FontWeight.w600),
-                        ),
-                        if (_isFree)
-                          TextSpan(
-                            text: 'Бесплатно',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: context.colors.textMuted,
-                            ),
-                          )
-                        else ...[
-                          TextSpan(
-                            text: 'Бесплатно от ',
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                          WidgetSpan(
-                            alignment: PlaceholderAlignment.middle,
-                            child: context.formatPrice(
-                              _freeThreshold,
-                              fontSize: 10,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  Icon(
-                    Icons.keyboard_arrow_down,
-                    size: 18,
-                    color: context.colors.textMuted,
-                  ),
-                ],
-              ),
-            ),
-          ),
+        PickupCityInfoBar(
+          city: context.watch<CityProvider>().city,
+          isFree: _isFree,
+          freeThreshold: _freeThreshold,
+          onOpenCityPicker: _openCityPicker,
         ),
         Positioned(
           bottom: 20,
