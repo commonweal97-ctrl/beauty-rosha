@@ -3,7 +3,6 @@
 // Формат Dadata (value, data.city, data.geo_lat) — код не меняем.
 // Токен Dadata убран (правило 79: утечка в APK).
 import 'dart:convert';
-
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:http/http.dart' as http;
@@ -11,6 +10,20 @@ import 'package:http/http.dart' as http;
 /// Подсказки адресов через Dadata (GET /api/address/suggest).
 class DadataService {
   static const _path = '/api/address/suggest';
+
+  static http.Client? _client;
+
+  /// DI-seam для тестов (MockClient). Правило 114: runWithClient не подходит
+  /// (статические вызовы http.get внутри suggest).
+  // ignore: use_setters_to_change_properties — static setter нельзя в Dart
+  static void setClient(http.Client? client) {
+    _client = client;
+  }
+
+  /// Сброс DI-seam (для тестов).
+  static void resetClient() {
+    _client = null;
+  }
 
   /// Подсказки адресов по строке.
   static Future<List<Map<String, dynamic>>> suggest(String query) async {
@@ -20,7 +33,7 @@ class DadataService {
       final uri = Uri.parse(
         '${ApiConfig.baseUrl}$_path',
       ).replace(queryParameters: {'q': query});
-      final response = await http
+      final response = await (_client ?? http.Client())
           .get(uri, headers: {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 6));
 
