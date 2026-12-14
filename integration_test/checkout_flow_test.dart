@@ -28,6 +28,7 @@ void main() {
         return const Result.success(<String, dynamic>{});
       },
     );
+    // ignore: cascade_invocations — cascade в setup читаемее (правило 123)
     cart
       ..addItem(1, 1)
       ..addItem(2, 1);
