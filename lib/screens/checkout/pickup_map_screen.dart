@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/pickup_format.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/pickup_cluster.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
@@ -504,16 +505,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         .toList();
   }
 
-  String _formatDays(int days) {
-    if (days % 10 == 1 && days % 100 != 11) return '$days день';
-    if (days % 10 >= 2 &&
-        days % 10 <= 4 &&
-        (days % 100 < 10 || days % 100 >= 20)) {
-      return '$days дня';
-    }
-    return '$days дней';
-  }
-
   String _getProviderDaysLabel(String provider) {
     final points = _allPoints.where((p) => p.provider == provider).toList();
     if (points.isEmpty) return '';
@@ -539,20 +530,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     final min = allDays.first;
     final max = allDays.last;
 
-    if (min == max) return _formatDays(min);
-    return '$min-${_formatDays(max)}';
-  }
-
-  String _formatDeliveryDays(String daysStr) {
-    final parts = daysStr.replaceAll(RegExp(r'[^0-9\-]'), '').split('-');
-    if (parts.length == 2) {
-      final min = int.tryParse(parts[0]) ?? 0;
-      final max = int.tryParse(parts[1]) ?? 0;
-      if (min == max) return _formatDays(min);
-      return '${_formatDays(min)} – ${_formatDays(max)}';
-    }
-    final single = int.tryParse(parts[0]) ?? 0;
-    return _formatDays(single);
+    if (min == max) return formatDays(min);
+    return '$min-${formatDays(max)}';
   }
 
   void _selectPoint(PickupPoint point) {
@@ -1475,7 +1454,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                               Row(
                                 children: [
                                   Text(
-                                    _formatDeliveryDays(p.deliveryDays),
+                                    formatDeliveryDays(p.deliveryDays),
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
@@ -1642,7 +1621,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                         Icons.access_time,
                         'Срок доставки',
                         Text(
-                          _formatDeliveryDays(p.deliveryDays),
+                          formatDeliveryDays(p.deliveryDays),
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
