@@ -108,6 +108,7 @@ class CheckoutProvider extends ChangeNotifier {
     final result = await ApiService.post('/api/orders/initiate', {
       'product_ids': productIds,
       'payment_method': _paymentMethod,
+      'delivery_cost': _deliveryCost,
       if (forceRecalc) 'force_recalc': true,
     });
     if (result.isFailure) {

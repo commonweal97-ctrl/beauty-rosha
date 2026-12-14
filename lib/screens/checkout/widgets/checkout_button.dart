@@ -184,7 +184,7 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     // Единая точка initiate (ensureDraft). Идемпотентно: если CheckoutScreen
     // уже создал черновик — no-op; иначе создаст с payment_method.
     final checkedIds = cart.checkedIds.toList();
-    final draftOk = await checkout.ensureDraft(checkedIds);
+    final draftOk = await checkout.ensureDraft(checkedIds, forceRecalc: true);
     if (!mounted) return;
     if (!draftOk) {
       setState(() => _isLoading = false);
