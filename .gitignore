@@ -77,16 +77,11 @@ local.properties
 # ============================================================
 *.log
 *.tmp
-*.bak
-*.bak.*
-*.bak-*
+*.bak*
 
 # Crashlytics
 .crashlytics/
-*.bak_*
-*.bak3_*
 
-*.bak2_*
 # Rive / автогенерируемые
 macos/Podfile.lock
 linux/flutter/generated_plugin_registrant.cc
@@ -114,7 +109,6 @@ linux/
 # backend e2e (Playwright) — не Flutter
 playwright.config.js
 tests/e2e/
-*.bak*
 
 # Локальные скриншоты / служебные Xcode
 flutter_01.png
