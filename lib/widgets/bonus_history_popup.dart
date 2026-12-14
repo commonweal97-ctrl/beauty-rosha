@@ -5,6 +5,8 @@ import 'package:beauty_rosha/services/api_service.dart';
 // lib/widgets/bonusbp.history_popup.dart
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
 // ========================================================================
 // BONUS HISTORY POPUP
 // ========================================================================
@@ -35,8 +37,6 @@ class BonusHistoryPopup extends StatefulWidget {
 }
 
 class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
-  static const _logTag = 'BonusHistoryPopup';
-
   @override
   void initState() {
     super.initState();
