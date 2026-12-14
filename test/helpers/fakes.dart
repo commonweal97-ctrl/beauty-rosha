@@ -321,6 +321,7 @@ class FakeCheckout extends CheckoutProvider {
   double deliveryCostValue = 0;
   double? _st;
   int? bonusMaxValue;
+  List<Map<String, dynamic>>? methodsMetaValue;
   int initCalls = 0;
   final List<double> cartTotals = [];
   @override
@@ -339,6 +340,9 @@ class FakeCheckout extends CheckoutProvider {
 
   @override
   int? get bonusMax => bonusMaxValue;
+
+  @override
+  List<Map<String, dynamic>>? get methodsMeta => methodsMetaValue;
   @override
   void setDeliveryMethod(String method) {
     _dm = method;

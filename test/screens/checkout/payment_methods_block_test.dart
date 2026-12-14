@@ -237,4 +237,54 @@ void main() {
     expect(find.text('Подели'), findsOneWidget);
     expect(find.text('Сплит'), findsNothing);
   });
+  testWidgets('methods_meta: podeli available=false -> не показан', (
+    tester,
+  ) async {
+    final c = _checkout();
+    c.setFromInitiate(<String, dynamic>{
+      'methods_meta': [
+        {'id': 'card', 'available': true, 'limit': null, 'reason': null},
+        {'id': 'podeli', 'available': false, 'limit': 30000, 'reason': 'limit'},
+        {
+          'id': 'yandex_split',
+          'available': false,
+          'limit': 50000,
+          'reason': 'limit',
+        },
+      ],
+    });
+    await tester.pumpWidget(
+      _wrap(
+        checkout: c,
+        cart: FakeCart(60000),
+        currency: FakeCurrency('RUB', 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Картой'), findsOneWidget);
+    expect(find.text('Подели'), findsNothing);
+    expect(find.text('Сплит'), findsNothing);
+  });
+
+  testWidgets('methods_meta: podeli available=true -> показан', (tester) async {
+    final c = _checkout();
+    c.setFromInitiate(<String, dynamic>{
+      'methods_meta': [
+        {'id': 'card', 'available': true, 'limit': null, 'reason': null},
+        {'id': 'podeli', 'available': true, 'limit': 30000, 'reason': null},
+      ],
+    });
+    await tester.pumpWidget(
+      _wrap(
+        checkout: c,
+        cart: FakeCart(20000),
+        currency: FakeCurrency('RUB', 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Картой'), findsOneWidget);
+    expect(find.text('Подели'), findsOneWidget);
+  });
 }

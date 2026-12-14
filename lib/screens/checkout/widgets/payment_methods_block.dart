@@ -64,6 +64,25 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     return out;
   }
 
+  /// Шаг 3c/3d: methods_meta (SSOT DTO) — только available:true.
+  /// cod — доп. клиентский фильтр (pickup-point / платный courier).
+  List<Map<String, dynamic>> _methodsFromMeta(
+    List<Map<String, dynamic>> meta,
+    String deliveryMethod,
+    double deliveryCost,
+  ) {
+    final isPoint = deliveryMethod == 'pickup-point';
+    final isPaidCourier = deliveryMethod == 'courier' && deliveryCost > 0;
+    final availableIds = <String>[];
+    for (final m in meta) {
+      final id = m['id']?.toString();
+      if (id == null || m['available'] != true) continue;
+      if (id == 'cod' && (isPoint || isPaidCourier)) continue;
+      availableIds.add(id);
+    }
+    return _methodsFromIds(availableIds);
+  }
+
   List<Map<String, dynamic>> _getAvailableMethods(
     String deliveryMethod,
     double deliveryCost,
@@ -174,8 +193,15 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
 
     // P1 server-totals: методы из сервера (приоритет),
     // fallback — локальный фильтр.
+    final methodsMeta = checkout.methodsMeta;
     final serverMethods = checkout.methodsAvailable;
-    final methods = (serverMethods != null && serverMethods.isNotEmpty)
+    final methods = (methodsMeta != null && methodsMeta.isNotEmpty)
+        ? _methodsFromMeta(
+            methodsMeta,
+            checkout.deliveryMethod,
+            checkout.deliveryCost,
+          )
+        : (serverMethods != null && serverMethods.isNotEmpty)
         ? _methodsFromIds(serverMethods)
         : _getAvailableMethods(
             checkout.deliveryMethod,

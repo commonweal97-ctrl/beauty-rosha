@@ -40,6 +40,27 @@ void main() {
     expect(p.bonusMax, isNull);
   });
 
+  test('setFromInitiate: methods_meta -> methodsMeta', () {
+    final p = CheckoutProvider();
+    p.setFromInitiate(<String, dynamic>{
+      'methods_meta': [
+        {'id': 'card', 'available': true, 'limit': null, 'reason': null},
+        {'id': 'podeli', 'available': false, 'limit': 30000, 'reason': 'limit'},
+      ],
+    });
+    expect(p.methodsMeta, isNotNull);
+    expect(p.methodsMeta!.length, 2);
+    expect(p.methodsMeta![1]['id'], 'podeli');
+    expect(p.methodsMeta![1]['available'], false);
+    expect(p.methodsMeta![1]['reason'], 'limit');
+  });
+
+  test('setFromInitiate: methods_meta отсутствует -> methodsMeta null', () {
+    final p = CheckoutProvider();
+    p.setFromInitiate(<String, dynamic>{});
+    expect(p.methodsMeta, isNull);
+  });
+
   test('setFromInitiate: старый бэкенд (пусто) -> null', () {
     final p = CheckoutProvider();
     p.setFromInitiate(<String, dynamic>{});
