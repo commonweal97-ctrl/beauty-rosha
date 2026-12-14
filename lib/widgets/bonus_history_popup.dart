@@ -39,7 +39,8 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
   @override
   void initState() {
     super.initState();
-    // Правило 100 + 124: BonusProvider — единственный источник (история + истекающие)
+    // Правило 100 + 124: BonusProvider —
+    // единственный источник (история + истекающие)
     _bp = context.read<BonusProvider>();
     _bp
       ..loadHistory()
