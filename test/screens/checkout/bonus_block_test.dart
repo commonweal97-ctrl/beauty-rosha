@@ -113,6 +113,37 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    '9. bonusMax из провайдера (RUB) -> HTTP /api/bonus/check НЕ вызывается',
+    (tester) async {
+      var checkCount = 0;
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/bonus/check') {
+            checkCount++;
+            return _json({
+              'success': true,
+              'data': {'max_spend_rub': 100, 'max_spend': 100},
+            });
+          }
+          return _json({'success': true, 'data': <String, dynamic>{}});
+        }),
+      );
+      final co = FakeCheckout()..bonusMaxValue = 500;
+      await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 1000));
+      expect(checkCount, 0);
+    },
+  );
+  testWidgets('10. bonusMax=500 (RUB) -> toggle ставит 500, а не 100', (
+    tester,
+  ) async {
+    ApiService.setClient(_mock());
+    final co = FakeCheckout()..bonusMaxValue = 500;
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 1000));
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(co.bonusAmounts.last, 500);
+  });
   testWidgets('8. toggle off -> setBonusAmount(0)', (tester) async {
     ApiService.setClient(_mock());
     final co = FakeCheckout();

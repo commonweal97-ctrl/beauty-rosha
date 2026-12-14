@@ -28,6 +28,7 @@ class CheckoutProvider extends ChangeNotifier {
   // над локальным расчётом.
   double? _serverTotal;
   int? _bonusAvailable;
+  int? _bonusMax;
   List<String>? _methodsAvailable;
   Map<String, dynamic>? _limits;
   Map<String, dynamic>? _orderData;
@@ -61,6 +62,9 @@ class CheckoutProvider extends ChangeNotifier {
 
   /// Server-totals: доступные бонусы (RUB).
   int? get bonusAvailable => _bonusAvailable;
+
+  /// Server-totals: максимум списания бонусов (RUB, summary.bonus_max).
+  int? get bonusMax => _bonusMax;
 
   /// Server-totals: доступные методы оплаты.
   List<String>? get methodsAvailable => _methodsAvailable;
@@ -361,6 +365,8 @@ class CheckoutProvider extends ChangeNotifier {
     _serverTotal = t is num ? t.toDouble() : null;
     final ba = data['bonus_available'];
     _bonusAvailable = ba is num ? ba.toInt() : null;
+    final bm = data['bonus_max'];
+    _bonusMax = bm is num ? bm.toInt() : null;
     final ma = data['methods_available'];
     _methodsAvailable = ma is List
         ? ma.map((e) => e.toString()).toList()

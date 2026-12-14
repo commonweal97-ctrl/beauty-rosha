@@ -84,6 +84,18 @@ class _BonusBlockState extends State<BonusBlock> {
     final cartTotal = context.read<CartProvider>().finalTotal;
     final currency = context.read<CurrencyProvider>().currency;
 
+    // Мега-правило: сервер — единственный источник.
+    // summary.bonus_max = max_spend_rub (RUB). Для RUB — без HTTP.
+    final summaryBonusMax = context.read<CheckoutProvider>().bonusMax;
+    if (currency == 'RUB' && summaryBonusMax != null) {
+      _maxBonusRub = summaryBonusMax > _bonusAvailable
+          ? _bonusAvailable
+          : summaryBonusMax;
+      _maxBonusConverted = _maxBonusRub.toDouble();
+      if (mounted) setState(() {});
+      return;
+    }
+
     final result = await ApiService.get(
       '/api/bonus/check?order_amount=$cartTotal&currency=$currency',
       forceRefresh: true,

@@ -28,6 +28,18 @@ void main() {
     expect(p.limits, {'podeli_max': 30000, 'split_max': 50000});
   });
 
+  test('setFromInitiate: bonus_max -> bonusMax', () {
+    final p = CheckoutProvider();
+    p.setFromInitiate(<String, dynamic>{'bonus_max': 500});
+    expect(p.bonusMax, 500);
+  });
+
+  test('setFromInitiate: bonus_max отсутствует -> bonusMax null', () {
+    final p = CheckoutProvider();
+    p.setFromInitiate(<String, dynamic>{});
+    expect(p.bonusMax, isNull);
+  });
+
   test('setFromInitiate: старый бэкенд (пусто) -> null', () {
     final p = CheckoutProvider();
     p.setFromInitiate(<String, dynamic>{});

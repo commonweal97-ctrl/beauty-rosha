@@ -320,6 +320,7 @@ class FakeCheckout extends CheckoutProvider {
   String _pm = 'card';
   double deliveryCostValue = 0;
   double? _st;
+  int? bonusMaxValue;
   int initCalls = 0;
   final List<double> cartTotals = [];
   @override
@@ -335,6 +336,9 @@ class FakeCheckout extends CheckoutProvider {
   double get deliveryCost => deliveryCostValue;
   @override
   double? get serverTotal => _st;
+
+  @override
+  int? get bonusMax => bonusMaxValue;
   @override
   void setDeliveryMethod(String method) {
     _dm = method;
