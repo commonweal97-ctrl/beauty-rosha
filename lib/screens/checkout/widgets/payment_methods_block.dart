@@ -68,10 +68,14 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     String deliveryMethod,
     double deliveryCost,
     double subtotal,
-    String currency,
-  ) {
+    String currency, {
+    Map<String, dynamic>? limits,
+  }) {
     final methods = <Map<String, dynamic>>[];
     final total = subtotal + deliveryCost;
+    // SSOT: лимиты с сервера (PaymentService::limits), fallback 30000/50000
+    final podeliMax = (limits?['podeli_max'] as num?)?.toDouble() ?? 30000.0;
+    final splitMax = (limits?['split_max'] as num?)?.toDouble() ?? 50000.0;
 
     // 🔥 Для BYN и KZT — только оплата в валюте (invoice)
     if (currency != 'RUB') {
@@ -104,8 +108,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
       'description': 'Банковской картой онлайн',
     });
 
-    // Подели — только RUB и сумма ≤ 30 000₽
-    if (total <= 30000) {
+    // Подели — только RUB и сумма ≤ podeli_max (SSOT: PaymentService::limits)
+    if (total <= podeliMax) {
       methods.add({
         'id': 'podeli',
         'name': 'Подели',
@@ -114,8 +118,8 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
       });
     }
 
-    // Сплит — только RUB и сумма ≤ 50 000₽
-    if (total <= 50000) {
+    // Сплит — только RUB и сумма ≤ split_max (SSOT: PaymentService::limits)
+    if (total <= splitMax) {
       methods.add({
         'id': 'yandex_split',
         'name': 'Сплит',
@@ -178,6 +182,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
             checkout.deliveryCost,
             cart.finalTotal,
             currency.currency,
+            limits: checkout.limits,
           );
 
     // Автовыбор первого метода, если текущий недоступен
