@@ -9,6 +9,7 @@ library;
 int? asInt(Object? v) {
   if (v is int) return v;
   if (v is num) return v.toInt();
+  if (v is String) return int.tryParse(v.trim());
   return null;
 }
 

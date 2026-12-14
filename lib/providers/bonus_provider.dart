@@ -2,6 +2,7 @@
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -75,7 +76,7 @@ class BonusProvider extends ChangeNotifier {
         if (result.isSuccess) {
           final data = result.valueOrNull?['data'];
           if (data is Map) {
-            _balance = (data['points'] as int?) ?? 0;
+            _balance = asInt(data['points']) ?? 0;
             final rawRate = data['bonus_rate'];
             if (rawRate is Map) {
               _bonusRate = BonusRate.fromJson(
@@ -140,7 +141,7 @@ class BonusProvider extends ChangeNotifier {
             .whereType<Map<String, dynamic>>()
             .map(Map<String, dynamic>.from)
             .toList();
-        _totalExpiringSoon = (data['total_expiring_soon'] as int?) ?? 0;
+        _totalExpiringSoon = asInt(data['total_expiring_soon']) ?? 0;
 
         AppLogger.info(
           _logTag,
