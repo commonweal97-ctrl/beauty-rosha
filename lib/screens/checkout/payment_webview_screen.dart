@@ -218,10 +218,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
 
     try {
       // Единая проверка статуса оплаты для онлайн-методов (включая Модульбанк)
-      final isYandexPay = widget.paymentUrl.contains('yandex-pay');
-      final endpoint = isYandexPay
-          ? '/api/payment/yandex-pay-check-status'
-          : '/api/payment/check-status';
+      final endpoint = PaymentVerifier.endpointFor(widget.paymentUrl);
 
       final uri = Uri.parse('${widget.baseUrl}$endpoint').replace(
         queryParameters: {
@@ -246,20 +243,12 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         // Наш API yandex-pay-check-status возвращает
         // {"success": true, "status": "paid"}
         // а /api/orders/status может возвращать payment_status
-        final paymentStatus = data['status'] ?? data['payment_status'] ?? '';
-        final orderStatus = data['order_status'] ?? '';
-
-        if (paymentStatus == 'paid' ||
-            paymentStatus == 'completed' ||
-            paymentStatus == 'processing' ||
-            orderStatus == 'processing' ||
-            orderStatus == 'completed') {
+        final result = PaymentVerifier.classify(data);
+        if (result == PaymentStatus.paid) {
           _onPaymentConfirmed();
           return;
         }
-        if (paymentStatus == 'failed' ||
-            paymentStatus == 'cancelled' ||
-            orderStatus == 'cancelled') {
+        if (result == PaymentStatus.failed) {
           _onPaymentFailed();
           return;
         }
