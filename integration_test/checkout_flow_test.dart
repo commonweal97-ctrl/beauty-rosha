@@ -28,8 +28,9 @@ void main() {
         return const Result.success(<String, dynamic>{});
       },
     );
-    cart.addItem(1, 1);
-    cart.addItem(2, 1);
+    cart
+      ..addItem(1, 1)
+      ..addItem(2, 1);
     await tester.pumpAndSettle();
 
     expect(cart.items.keys.toSet(), {1, 2});

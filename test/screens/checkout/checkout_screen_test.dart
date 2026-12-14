@@ -43,9 +43,12 @@ void main() {
     HttpOverrides.global = FakeHttpOverrides();
     ApiService.setClient(
       MockClient((req) async {
-        final body = <String, dynamic>{'success': true, 'data': {}};
+        final body = <String, dynamic>{
+          'success': true,
+          'data': <String, dynamic>{},
+        };
         if (req.url.path == '/api/bonus/balance') {
-          body['data'] = {'points': 100, 'bonus_rate': {}};
+          body['data'] = {'points': 100, 'bonus_rate': <String, dynamic>{}};
         } else if (req.url.path == '/api/bonus/check') {
           body['data'] = {
             'max_spend_rub': 100,

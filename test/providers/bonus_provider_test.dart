@@ -1,5 +1,3 @@
-import 'package:beauty_rosha/core/result.dart';
-import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -96,5 +94,3 @@ void main() {
     expect(p.isLoaded, isTrue);
   });
 }
-
-String _json(Map<String, dynamic> m) => m.toString().replaceAll("'", '"');

@@ -1,8 +1,8 @@
 // lib/providers/bonus_provider.dart
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/bonus_rate.dart';
-import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -2,8 +2,22 @@
 ///
 /// Парсит ответ `/api/payment/check-status` и `/api/payment/yandex-pay-check-status`:
 /// `status`, `payment_status`, `order_status`. Не делает HTTP — чистая логика.
-enum PaymentStatus { paid, failed, pending }
+/// Статус оплаты (единый источник, деньги).
+enum PaymentStatus {
+  /// Оплата подтверждена (paid/completed/processing).
+  paid,
 
+  /// Оплата отклонена (failed/cancelled).
+  failed,
+
+  /// Ожидает подтверждения (pending).
+  pending,
+}
+
+/// Классификация статуса оплаты (деньги, единый источник).
+///
+/// Парсит ответ `/api/payment/check-status` и `/api/payment/yandex-pay-check-status`:
+/// `status`, `payment_status`, `order_status`. Не делает HTTP — чистая логика.
 class PaymentVerifier {
   const PaymentVerifier._();
 
