@@ -12,11 +12,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 class PickupMapControls extends StatelessWidget {
   /// Создаёт контролы карты.
   const PickupMapControls({
-    super.key,
     required this.onZoomIn,
     required this.onZoomOut,
     required this.onLocate,
     required this.isLocating,
+    super.key,
   });
 
   /// Приблизить карту на 1 уровень.
