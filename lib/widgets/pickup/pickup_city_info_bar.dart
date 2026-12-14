@@ -41,8 +41,10 @@ class PickupCityInfoBar extends StatelessWidget {
             child: GestureDetector(
               onTap: onOpenCityPicker,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: context.colors.surface,
                   borderRadius: BorderRadius.circular(10),

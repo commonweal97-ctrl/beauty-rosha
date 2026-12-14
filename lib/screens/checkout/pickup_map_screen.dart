@@ -429,7 +429,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                 .map(PickupPoint.fromJson)
                 .toList();
 
-
             setState(() {
               _clusters = clusters;
               _singles = singles;
@@ -533,17 +532,20 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   }
 
   Future<void> _confirmSelection() async {
-    if (_selectedPoint == null) return;
+    final sp = _selectedPoint;
+    if (sp == null) return;
 
+    final cart = context.read<CartProvider>();
     final result = await ApiService.post('/api/pickup/select', {
-      'point_id': _selectedPoint!.pointId,
-      'provider': _selectedPoint!.provider,
-      'name': _selectedPoint!.name,
-      'address': _selectedPoint!.address,
-      'lat': _selectedPoint!.lat,
-      'lng': _selectedPoint!.lng,
+      'point_id': sp.pointId,
+      'provider': sp.provider,
+      'name': sp.name,
+      'address': sp.address,
+      'lat': sp.lat,
+      'lng': sp.lng,
       'city': context.read<CityProvider>().city,
-      'delivery_days': _selectedPoint!.deliveryDays,
+      'delivery_days': sp.deliveryDays,
+      'cart_total': cart.finalTotal,
     });
 
     if (!mounted) return;
@@ -555,6 +557,33 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       );
       showAppleSnackBar(context, 'Ошибка выбора пункта');
       return;
+    }
+
+    // Правило 120: попап — актуальные delivery_cost/free_threshold из ответа сервера.
+    final data = result.valueOrNull?['data'];
+    if (data is Map) {
+      final dc =
+          (data['delivery_cost_rub'] as num?)?.toDouble() ?? sp.deliveryCost;
+      final oc =
+          (data['original_cost_rub'] as num?)?.toDouble() ?? sp.originalCost;
+      final ft =
+          (data['free_threshold_rub'] as num?)?.toDouble() ?? sp.freeThreshold;
+      _selectedPoint = PickupPoint(
+        id: sp.id,
+        pointId: sp.pointId,
+        name: sp.name,
+        address: sp.address,
+        provider: sp.provider,
+        lat: sp.lat,
+        lng: sp.lng,
+        deliveryCost: dc,
+        originalCost: oc,
+        deliveryDays: sp.deliveryDays,
+        isFree: data['is_free'] == true,
+        schedule: sp.schedule,
+        phone: sp.phone,
+        freeThreshold: ft,
+      );
     }
 
     Navigator.pop(context, _selectedPoint);
@@ -1013,10 +1042,13 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           ),
         PickupCityInfoBar(
           city: context.watch<CityProvider>().city,
-          isFree: context.watch<CartProvider>().finalTotal >=
+          isFree:
+              context.watch<CartProvider>().finalTotal >=
               context.watch<CityProvider>().freeDeliveryThreshold,
-          freeThreshold:
-              context.watch<CityProvider>().freeDeliveryThreshold.toDouble(),
+          freeThreshold: context
+              .watch<CityProvider>()
+              .freeDeliveryThreshold
+              .toDouble(),
           onOpenCityPicker: _openCityPicker,
         ),
         Positioned(
