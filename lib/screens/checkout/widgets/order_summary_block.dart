@@ -23,7 +23,6 @@ class OrderSummaryBlock extends StatelessWidget {
       (sum, id) => sum + (cart.items[id] ?? 0),
     );
     final totalOldPrice = cart.totalOldPrice;
-    final totalPrice = cart.totalPrice;
     final cardDiscount = cart.cardDiscount;
     final promoDiscount = cart.promoDiscount;
     final firstOrderDiscount = cart.firstOrderDiscount;
@@ -31,10 +30,7 @@ class OrderSummaryBlock extends StatelessWidget {
     final finalTotal = cart.finalTotal + deliveryCost - checkout.bonusAmount;
     final hasCard = cart.hasCard;
 
-    final saleDiscount = (totalOldPrice - totalPrice - cardDiscount).clamp(
-      0.0,
-      double.infinity,
-    );
+    final saleDiscount = cart.saleDiscount;
 
     return Container(
       color: context.colors.surface,

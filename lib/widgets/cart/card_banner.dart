@@ -22,7 +22,7 @@ class CardBanner extends StatelessWidget {
         hasCard: c.hasCard,
         cardStatus: c.cardStatus,
         cardDiscount: c.cardDiscount,
-        totalOldPrice: c.totalOldPrice,
+        potentialCardDiscount: c.potentialCardDiscount,
         checkedCount: c.checkedIds.length,
       ),
     );
@@ -36,7 +36,7 @@ class CardBanner extends StatelessWidget {
 
     if (cart.hasCard && cart.cardDiscount <= 0) return const SizedBox.shrink();
 
-    final potentialDiscount = (cart.totalOldPrice * 0.05).roundToDouble();
+    final potentialDiscount = cart.potentialCardDiscount;
 
     if (!cart.hasCard && potentialDiscount <= 0) return const SizedBox.shrink();
 
@@ -154,13 +154,13 @@ class _CardBannerData {
     required this.hasCard,
     required this.cardStatus,
     required this.cardDiscount,
-    required this.totalOldPrice,
+    required this.potentialCardDiscount,
     required this.checkedCount,
   });
   final bool hasCard;
   final String? cardStatus;
   final double cardDiscount;
-  final double totalOldPrice;
+  final double potentialCardDiscount;
   final int checkedCount;
 
   @override
@@ -170,7 +170,7 @@ class _CardBannerData {
           hasCard == other.hasCard &&
           cardStatus == other.cardStatus &&
           cardDiscount == other.cardDiscount &&
-          totalOldPrice == other.totalOldPrice &&
+          potentialCardDiscount == other.potentialCardDiscount &&
           checkedCount == other.checkedCount;
 
   @override
@@ -178,6 +178,6 @@ class _CardBannerData {
       hasCard.hashCode ^
       cardStatus.hashCode ^
       cardDiscount.hashCode ^
-      totalOldPrice.hashCode ^
+      potentialCardDiscount.hashCode ^
       checkedCount.hashCode;
 }

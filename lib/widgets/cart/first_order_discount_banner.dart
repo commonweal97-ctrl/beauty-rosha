@@ -17,8 +17,6 @@ class FirstOrderDiscountBanner extends StatelessWidget {
   /// Баннер скидки первого заказа (деньги).
   const FirstOrderDiscountBanner({super.key});
 
-  static const double _maxDiscountRub = 2000;
-
   @override
   Widget build(BuildContext context) {
     return Consumer<CartProvider>(
@@ -137,7 +135,10 @@ class FirstOrderDiscountBanner extends StatelessWidget {
 
   void _showDetails(BuildContext context) {
     final currency = context.read<CurrencyProvider>();
-    final formattedMax = currency.formatConverted(_maxDiscountRub);
+    final cart = context.read<CartProvider>();
+    final maxDiscountRub =
+        (cart.firstOrderInfo?['max_discount'] as num?)?.toDouble() ?? 0.0;
+    final formattedMax = currency.formatConverted(maxDiscountRub);
     final maxDiscountText = '$formattedMax ${currency.symbol}';
 
     showDialog<void>(

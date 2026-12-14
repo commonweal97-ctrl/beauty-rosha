@@ -65,6 +65,8 @@ class CartProvider extends ChangeNotifier {
   double _totalPrice = 0;
   double _totalOldPrice = 0;
   double _cardDiscount = 0;
+  double _saleDiscount = 0;
+  double _potentialCardDiscount = 0;
   double _promoDiscount = 0;
   double _firstOrderDiscount = 0;
   Map<String, dynamic>? _firstOrderInfo;
@@ -96,6 +98,12 @@ class CartProvider extends ChangeNotifier {
 
   /// Итоговая сумма (с учётом скидок/акций).
   double get finalTotal => _finalTotal;
+
+  /// Скидка по акции/распродаже (с сервера, `sale_discount`).
+  double get saleDiscount => _saleDiscount;
+
+  /// Потенциальная скидка Б-карты (с сервера, `potential_card_discount`).
+  double get potentialCardDiscount => _potentialCardDiscount;
 
   /// Скидка по Б-карте.
   double get cardDiscount => _cardDiscount;
@@ -556,6 +564,8 @@ class CartProvider extends ChangeNotifier {
     _fullyLoaded = false;
     _totalPrice = 0;
     _totalOldPrice = 0;
+    _saleDiscount = 0;
+    _potentialCardDiscount = 0;
     _cardDiscount = 0;
     _promoDiscount = 0;
     _firstOrderDiscount = 0;
@@ -592,6 +602,9 @@ class CartProvider extends ChangeNotifier {
 
     _totalPrice = ((promoData['total_price'] as num?) ?? 0).toDouble();
     _totalOldPrice = ((promoData['total_old_price'] as num?) ?? 0).toDouble();
+    _saleDiscount = ((promoData['sale_discount'] as num?) ?? 0).toDouble();
+    _potentialCardDiscount =
+        ((promoData['potential_card_discount'] as num?) ?? 0).toDouble();
     _promoDiscount = ((promoData['promo_discount'] as num?) ?? 0).toDouble();
     _firstOrderDiscount = ((promoData['first_order_discount'] as num?) ?? 0)
         .toDouble();

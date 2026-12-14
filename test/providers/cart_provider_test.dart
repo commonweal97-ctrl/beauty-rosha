@@ -441,4 +441,91 @@ void main() {
     expect(p.totalCount, 0);
     expect(p.finalTotal, 0.0);
   });
+  // ===== Ozon-fix (14.12.2026): sale_discount + potential_card_discount (с сервера) =====
+
+  test(
+    '23. promoData: sale_discount + potential_card_discount парсятся',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(
+              '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1200,"sale_discount":200,"potential_card_discount":60,"promo_discount":0,"first_order_discount":0,"final_total":1000,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+            );
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      p.addItemFull(product(1), 1);
+      p.recalculateLocal({1});
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(p.saleDiscount, 200.0);
+      expect(p.potentialCardDiscount, 60.0);
+    },
+  );
+
+  test('24. promoData без sale_discount/potential_card_discount -> 0', () async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          return jsonResp(
+            '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1200,"promo_discount":0,"first_order_discount":0,"final_total":1000,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
+    final p = makeProvider();
+    p.addItemFull(product(1), 1);
+    p.recalculateLocal({1});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(p.saleDiscount, 0.0);
+    expect(p.potentialCardDiscount, 0.0);
+  });
+
+  test('25. reset() обнуляет saleDiscount/potentialCardDiscount', () async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          return jsonResp(
+            '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1200,"sale_discount":200,"potential_card_discount":60,"promo_discount":0,"first_order_discount":0,"final_total":1000,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}',
+          );
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
+    final p = makeProvider();
+    p.addItemFull(product(1), 1);
+    p.recalculateLocal({1});
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(p.saleDiscount, 200.0);
+    expect(p.potentialCardDiscount, 60.0);
+
+    p.reset();
+    expect(p.saleDiscount, 0.0);
+    expect(p.potentialCardDiscount, 0.0);
+  });
+
+  test(
+    '26. potential_card_discount для владельца Б-карты = 0 (с сервера)',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(
+              '{"data":{"prices":{},"is_guest":false,"total_price":1000,"total_old_price":1000,"sale_discount":0,"potential_card_discount":0,"promo_discount":0,"first_order_discount":0,"final_total":900,"has_card":true,"card_discount":100,"free_items":[],"promo_products":[]}}',
+            );
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      p.addItemFull(product(1), 1);
+      p.recalculateLocal({1});
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(p.hasCard, isTrue);
+      expect(p.potentialCardDiscount, 0.0);
+    },
+  );
 }

@@ -12,6 +12,7 @@ FakeCart _cart({
   double card = 0,
   double promo = 0,
   double first = 0,
+  double sale = 0,
   double final_ = 1000,
   bool hasCard = false,
   int qty = 1,
@@ -22,6 +23,7 @@ FakeCart _cart({
   c.cardDiscountValue = card;
   c.promoDiscountValue = promo;
   c.firstOrderDiscountValue = first;
+  c.saleDiscountValue = sale;
   return c;
 }
 
@@ -80,5 +82,22 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Скидка по Б-карте'), findsOneWidget);
+  });
+  testWidgets('6. saleDiscount с сервера -> «Скидка по акции»', (tester) async {
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: _cart(old: 1200, sale: 200)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Скидка по акции'), findsOneWidget);
+  });
+
+  testWidgets('7. saleDiscount = 0 -> строки «Скидка по акции» нет', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      pumpSummary(const OrderSummaryBlock(), cart: _cart()),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Скидка по акции'), findsNothing);
   });
 }

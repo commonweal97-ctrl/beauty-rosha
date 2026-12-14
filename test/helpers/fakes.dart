@@ -41,6 +41,10 @@ class FakeCart extends CartProvider {
   double totalOldPriceValue = 0;
   double totalPriceValue = 0;
   double cardDiscountValue = 0;
+  double saleDiscountValue = 0;
+  double potentialCardDiscountValue = 0;
+  String? cardStatusValue;
+  Map<String, dynamic>? firstOrderInfoValue;
   double promoDiscountValue = 0;
   double firstOrderDiscountValue = 0;
   @override
@@ -49,6 +53,14 @@ class FakeCart extends CartProvider {
   double get totalPrice => totalPriceValue;
   @override
   double get cardDiscount => cardDiscountValue;
+  @override
+  String? get cardStatus => cardStatusValue;
+  @override
+  Map<String, dynamic>? get firstOrderInfo => firstOrderInfoValue;
+  @override
+  double get saleDiscount => saleDiscountValue;
+  @override
+  double get potentialCardDiscount => potentialCardDiscountValue;
   @override
   double get promoDiscount => promoDiscountValue;
   @override
