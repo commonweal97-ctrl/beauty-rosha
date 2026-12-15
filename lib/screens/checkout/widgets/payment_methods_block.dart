@@ -82,7 +82,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
       ];
     }
 
-    // Фильтры → список id, метаданные — из единого _methodMeta.
+    // Фильтры → список id, метаданные — из PaymentMethodMeta.
     final ids = <String>[];
     // 🔥 При получении — только если доставка бесплатная и RUB
     final isFreeDelivery = deliveryCost == 0;
