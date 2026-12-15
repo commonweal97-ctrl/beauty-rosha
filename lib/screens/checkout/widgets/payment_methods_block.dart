@@ -1,5 +1,6 @@
 // lib/screens/checkout/widgets/payment_methods_block.dart
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/payment_method_meta.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
@@ -21,46 +22,17 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
   bool _showInstallments = false;
 
   /// P1: превращает серверный список id в карточки методов
-  /// Единый источник метаданных методов оплаты (id → name/icon/description).
-  static const Map<String, Map<String, String>> _methodMeta = {
-    'cod': {
-      'name': 'При получении',
-      'icon': 'assets/payment/hand-money-cash-hold-coins.svg',
-      'description': 'Оплата при получении заказа',
-    },
-    'card': {
-      'name': 'Картой',
-      'icon': 'assets/payment/card-credit-finance.svg',
-      'description': 'Банковской картой онлайн',
-    },
-    'podeli': {
-      'name': 'Подели',
-      'icon': 'assets/payment/logo_podeli.png',
-      'description': 'Оплата частями без переплат',
-    },
-    'yandex_split': {
-      'name': 'Сплит',
-      'icon': 'assets/payment/ya_split.png',
-      'description': 'Оплата частями от Яндекса',
-    },
-    'invoice': {
-      'name': 'Оплата в валюте',
-      'icon': 'assets/payment/t-bank.png',
-      'description': 'Перевод через сервис «Оплати»',
-    },
-  };
-
   /// (fallback — _getAvailableMethods).
   List<Map<String, dynamic>> _methodsFromIds(List<String> ids) {
     final out = <Map<String, dynamic>>[];
     for (final id in ids) {
-      final m = _methodMeta[id];
+      final m = PaymentMethodMeta.of(id);
       if (m == null) continue;
       out.add({
         'id': id,
-        'name': m['name'],
-        'icon': m['icon'],
-        'description': m['description'],
+        'name': m.shortLabel ?? m.label,
+        'icon': m.icon,
+        'description': m.description,
       });
     }
     return out;
@@ -99,13 +71,13 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
 
     // 🔥 Для BYN и KZT — только оплата в валюте (invoice, имя с валютой)
     if (currency != 'RUB') {
-      final meta = _methodMeta['invoice']!;
+      final meta = PaymentMethodMeta.of('invoice')!;
       return [
         {
           'id': 'invoice',
           'name': 'Оплата в $currency',
-          'icon': meta['icon'],
-          'description': meta['description'],
+          'icon': meta.icon,
+          'description': meta.description,
         },
       ];
     }

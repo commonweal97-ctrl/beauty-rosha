@@ -1,4 +1,5 @@
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/payment_method_meta.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_option.dart';
 import 'package:flutter/material.dart';
 
@@ -66,9 +67,9 @@ class OrderPaymentSheet extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             OrderPaymentOption(
-              iconPath: 'assets/payment/card-credit-finance.svg',
-              title: 'Картой онлайн',
-              subtitle: 'Банковской картой',
+              iconPath: PaymentMethodMeta.of('card')!.icon,
+              title: PaymentMethodMeta.of('card')!.label,
+              subtitle: PaymentMethodMeta.of('card')!.description,
               onTap: onCard,
             ),
             if (isAwaitingPayment &&
@@ -76,24 +77,24 @@ class OrderPaymentSheet extends StatelessWidget {
                 (deliveryMethod == 'pickup-store' ||
                     deliveryMethod == 'courier'))
               OrderPaymentOption(
-                iconPath: 'assets/payment/hand-money-cash-hold-coins.svg',
-                title: 'При получении',
-                subtitle: 'Оплата при получении заказа',
+                iconPath: PaymentMethodMeta.of('cod')!.icon,
+                title: PaymentMethodMeta.of('cod')!.label,
+                subtitle: PaymentMethodMeta.of('cod')!.description,
                 onTap: onCod,
               ),
             if (total <= 30000)
               OrderPaymentOption(
-                iconPath: 'assets/payment/logo_podeli.png',
-                title: 'Подели',
-                subtitle: 'Оплата частями без переплат',
+                iconPath: PaymentMethodMeta.of('podeli')!.icon,
+                title: PaymentMethodMeta.of('podeli')!.label,
+                subtitle: PaymentMethodMeta.of('podeli')!.description,
                 onTap: onPodeli,
               ),
             const SizedBox(height: 12),
             if (total <= 50000)
               OrderPaymentOption(
-                iconPath: 'assets/payment/ya_split.png',
-                title: 'Сплит',
-                subtitle: 'Оплата частями от Яндекса',
+                iconPath: PaymentMethodMeta.of('yandex_split')!.icon,
+                title: PaymentMethodMeta.of('yandex_split')!.label,
+                subtitle: PaymentMethodMeta.of('yandex_split')!.description,
                 onTap: onSplit,
               ),
             const SizedBox(height: 12),

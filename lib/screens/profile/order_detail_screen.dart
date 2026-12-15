@@ -6,6 +6,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/payment_method_meta.dart';
 import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/models/order_detail_view.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
@@ -99,24 +100,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   /// RichText с правильным шрифтом для символа валюты (NBRB для BYN).
-  String _getPaymentMethodText(String method) {
-    switch (method) {
-      case 'card':
-        return 'Картой онлайн';
-      case 'cod':
-      case 'offline':
-        return 'При получении';
-      case 'podeli':
-        return 'Подели';
-      case 'yandex_split':
-        return 'Сплит';
-      case 'invoice':
-        return 'По счёту';
-      default:
-        return method.isNotEmpty ? method : 'Не указан';
-    }
-  }
-
   Future<void> _callPhone(String phone) async {
     final url = Uri.parse('tel:$phone');
     if (await canLaunchUrl(url)) {
@@ -750,7 +733,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   ),
                                   const SizedBox(width: 10),
                                   OrderPaymentMethodChip(
-                                    text: _getPaymentMethodText(paymentMethod),
+                                    text: PaymentMethodMeta.labelOf(
+                                      paymentMethod,
+                                    ),
                                   ),
                                 ],
                               ),
