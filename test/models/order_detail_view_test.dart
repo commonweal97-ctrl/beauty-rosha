@@ -22,6 +22,21 @@ void main() {
     });
   });
 
+  test('fromOrder — subtotal из сервера приоритетнее формулы', () {
+    final v = OrderDetailView.fromOrder({
+      'total': 1000,
+      'sale_discount': 100,
+      'loyalty_discount': 50,
+      'promo_discount': 0,
+      'first_order_discount': 0,
+      'bonus_discount': 0,
+      'delivery_cost': 200,
+      'subtotal':
+          1350, // сервер: 1000+100+50+0+0+0-200 = 950, но сервер говорит 1350
+    });
+    expect(v.subtotal, 1350);
+  });
+
   group('fromOrder — деньги', () {
     test('subtotal = total + скидки − доставка', () {
       final v = OrderDetailView.fromOrder({

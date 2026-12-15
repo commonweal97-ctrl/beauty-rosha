@@ -1,5 +1,6 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
@@ -59,14 +60,12 @@ class OrderItemsSection extends StatelessWidget {
                 ? asDouble(item['card_price']) ?? 0
                 : null;
 
-            double actualPrice;
-            if (salePrice != null && salePrice < price) {
-              actualPrice = salePrice.roundToDouble();
-            } else if (cardPrice != null && cardPrice < price) {
-              actualPrice = cardPrice.roundToDouble();
-            } else {
-              actualPrice = price.roundToDouble();
-            }
+            final actualPrice = ProductPriceDisplay.resolve(
+              regularPrice: price,
+              hasActiveCard: true,
+              cardPrice: cardPrice,
+              salePrice: salePrice,
+            ).primaryPrice;
 
             final qty = asInt(item['quantity']) ?? 0;
             final freeQty = asInt(item['free_quantity']) ?? 0;
