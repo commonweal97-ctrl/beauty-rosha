@@ -60,4 +60,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     expect(checkout.deliveryMethod, 'pickup-store');
   });
+
+  testWidgets('6. Москва (не Брянск/область) -> только «Из пункта выдачи»', (
+    tester,
+  ) async {
+    final checkout = FakeCheckout()..setDeliveryMethod('pickup-point');
+    await tester.pumpWidget(
+      pumpDelivery(
+        const DeliveryMethodSelector(city: 'Москва'),
+        checkout: checkout,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Из пункта выдачи'), findsWidgets);
+    expect(find.text('Курьером'), findsNothing);
+    expect(find.text('Самовывоз'), findsNothing);
+  });
+
+  testWidgets('7. Брянская область (Клинцы) -> самовывоз + ПВЗ, без курьера', (
+    tester,
+  ) async {
+    final checkout = FakeCheckout()..setDeliveryMethod('pickup-point');
+    await tester.pumpWidget(
+      pumpDelivery(
+        const DeliveryMethodSelector(city: 'Клинцы'),
+        checkout: checkout,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Из пункта выдачи'), findsWidgets);
+    expect(find.text('Курьером'), findsNothing);
+  });
 }
