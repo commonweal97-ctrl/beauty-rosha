@@ -24,7 +24,7 @@ import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/services/live_activity_bridge.dart';
+import 'package:beauty_rosha/services/live_activity_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -97,49 +97,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       _items = items;
       _isLoading = false;
     });
-    unawaited(_syncLiveActivity(order));
-  }
-
-  Future<void> _syncLiveActivity(Map<String, dynamic> order) async {
-    final orderId = _parseInt(order['id']);
-    if (orderId <= 0) return;
-
-    // Вся логика (eligibility, stage, subtitle, progress) — на бэке.
-    // Flutter — тонкий клиент: читает order['live_activity']
-    // и передаёт в Swift.
-    final la = order['live_activity'];
-    if (la is! Map || la['eligible'] != true) {
-      await LiveActivityBridge.stopOrderActivity(orderId);
-      return;
-    }
-
-    await ApiService.loadCookies();
-    final authHeaders = <String, String>{
-      'User-Agent': 'BeautyRosha/1.0 (Flutter; Dart)',
-    };
-    final cookieStr = ApiService.cookies;
-    if (cookieStr != null && cookieStr.isNotEmpty) {
-      authHeaders['Cookie'] = cookieStr;
-      for (final part in cookieStr.split('; ')) {
-        if (part.startsWith('csrf_token=')) {
-          authHeaders['X-CSRF-Token'] = part.replaceFirst('csrf_token=', '');
-          break;
-        }
-      }
-    }
-
-    await LiveActivityBridge.syncOrderActivity({
-      'order_id': orderId,
-      'order_number': (la['order_number'] ?? orderId).toString(),
-      'stage_code': (la['stage_code'] ?? 'shipping').toString(),
-      'title': (la['title'] ?? 'Курьер в пути').toString(),
-      'subtitle': (la['subtitle'] ?? '').toString(),
-      'address': (la['address'] ?? '').toString(),
-      'progress': (la['progress'] as num?)?.toDouble() ?? 0.75,
-      'delivery_type': (la['delivery_type'] ?? 'courier').toString(),
-      'provider': (la['provider'] ?? 'local').toString(),
-      'headers': authHeaders,
-    });
+    unawaited(LiveActivityService.sync(order));
   }
 
   double _parseDouble(Object? value) {
