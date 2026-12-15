@@ -17,6 +17,7 @@ import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart'
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_payment_option.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
@@ -29,7 +30,6 @@ import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -363,7 +363,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 20),
-                _buildPaymentOption(
+                OrderPaymentOption(
                   iconPath: 'assets/payment/card-credit-finance.svg',
                   title: 'Картой онлайн',
                   subtitle: 'Банковской картой',
@@ -376,7 +376,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     deliveryCost == 0 &&
                     (deliveryMethod == 'pickup-store' ||
                         deliveryMethod == 'courier'))
-                  _buildPaymentOption(
+                  OrderPaymentOption(
                     iconPath: 'assets/payment/hand-money-cash-hold-coins.svg',
                     title: 'При получении',
                     subtitle: 'Оплата при получении заказа',
@@ -398,7 +398,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     },
                   ),
                 if (total <= 30000)
-                  _buildPaymentOption(
+                  OrderPaymentOption(
                     iconPath: 'assets/payment/logo_podeli.png',
                     title: 'Подели',
                     subtitle: 'Оплата частями без переплат',
@@ -409,7 +409,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   ),
                 const SizedBox(height: 12),
                 if (total <= 50000)
-                  _buildPaymentOption(
+                  OrderPaymentOption(
                     iconPath: 'assets/payment/ya_split.png',
                     title: 'Сплит',
                     subtitle: 'Оплата частями от Яндекса',
@@ -422,84 +422,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPaymentOption({
-    required String iconPath,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    final isPng = iconPath.endsWith('.png');
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          border: Border.all(color: context.colors.surfaceAlt),
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: context.colors.brandLight,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: isPng
-                    ? Image.asset(
-                        iconPath,
-                        width: 28,
-                        height: 28,
-                        fit: BoxFit.contain,
-                      )
-                    : SvgPicture.asset(
-                        iconPath,
-                        width: 28,
-                        height: 28,
-                        // 🔥 В тёмной теме — белая иконка, в светлой — чёрная
-                        colorFilter: ColorFilter.mode(
-                          Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white
-                              : Colors.black,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: context.colors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Icon(Icons.chevron_right, color: context.colors.textDisabled),
-          ],
         ),
       ),
     );
