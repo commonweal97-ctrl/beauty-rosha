@@ -100,6 +100,18 @@ class FakeCart extends CartProvider {
     _items.remove(productId);
     notifyListeners();
   }
+
+  /// Записывает вызовы removeMultiple (диалог «Удалить выбранные?»).
+  final List<List<int>> removedMultiple = [];
+
+  @override
+  Future<void> removeMultiple(List<int> ids) async {
+    removedMultiple.add(List<int>.from(ids));
+    for (final id in ids) {
+      _items.remove(id);
+    }
+    notifyListeners();
+  }
 }
 
 class FakeAuth extends AuthProvider {

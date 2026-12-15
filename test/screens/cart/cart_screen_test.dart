@@ -103,4 +103,63 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byType(CircularProgressIndicator), findsWidgets);
   });
+
+  testWidgets('6. чекбокс -> toggleItem (без ошибок)', (tester) async {
+    final cart = _cartWith([_item(1, 'Товар А', 100, 1)], total: 100);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    final cb = find.byType(Checkbox);
+    expect(cb, findsWidgets);
+    await tester.tap(cb.first);
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
+  testWidgets('7. removeSelected -> диалог -> removeMultiple', (tester) async {
+    final cart = _cartWith([
+      _item(1, 'Товар А', 100, 1),
+      _item(2, 'Товар Б', 200, 1),
+    ], total: 300);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    // верхняя кнопка удаления выбранных (первая Icons.delete_outline)
+    await tester.tap(find.byIcon(Icons.delete_outline).last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Удалить выбранные?'), findsOneWidget);
+    // подтвердить
+    await tester.tap(find.text('Удалить').last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(cart.removedMultiple, isNotEmpty);
+    expect(cart.removedMultiple.first, containsAll(<int>[1, 2]));
+  });
+
+  testWidgets('8. plural: 1 товар -> «1 товар будет удалён»', (tester) async {
+    final cart = _cartWith([_item(1, 'Товар А', 100, 1)], total: 100);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byIcon(Icons.delete_outline).last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('1 товар будет удалён'), findsOneWidget);
+  });
+
+  testWidgets('9. plural: 5 товаров -> «5 товаров будет удалено»', (
+    tester,
+  ) async {
+    final cart = _cartWith([
+      for (var i = 1; i <= 5; i++) _item(i, 'Товар $i', 100, 1),
+    ], total: 500);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.tap(find.byIcon(Icons.delete_outline).last);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('5 товаров будет удалено'), findsOneWidget);
+  });
+
+  testWidgets('10. свайп -> панель «В избранное» видна', (tester) async {
+    final cart = _cartWith([_item(1, 'Товар А', 100, 1)], total: 100);
+    await tester.pumpWidget(pumpCartScreen(const CartScreen(), cart: cart));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.drag(find.text('Товар А').first, const Offset(-200, 0));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('В избранное'), findsWidgets);
+  });
 }
