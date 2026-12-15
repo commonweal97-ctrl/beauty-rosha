@@ -48,3 +48,13 @@ const Map<String, ProviderMeta> pickupProviderMeta = {
     logoAsset: 'assets/images/Pochalogo.png',
   ),
 };
+
+/// Возвращает [ProviderMeta] для [provider] или fallback
+/// (неизвестный провайдер — «ПВЗ», цвет [fallbackColor]).
+ProviderMeta metaFor(String provider, Color fallbackColor) {
+  final meta = pickupProviderMeta[provider];
+  if (meta == null) {
+    return ProviderMeta(name: 'ПВЗ', color: fallbackColor, logoAsset: '');
+  }
+  return meta;
+}

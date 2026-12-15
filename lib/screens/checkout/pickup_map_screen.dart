@@ -1,6 +1,5 @@
 // lib/screens/checkout/pickup_map_screen.dart
 import 'dart:async';
-import 'dart:math';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
@@ -89,23 +88,16 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   bool _viewportLoading = false;
   final Map<String, List<dynamic>> _viewportCache = {};
 
-  ProviderMeta _getMeta(String provider) {
-    final meta = pickupProviderMeta[provider];
-    if (meta == null) {
-      return ProviderMeta(
-        name: 'ПВЗ',
-        color: context.colors.textMuted,
-        logoAsset: '',
-      );
-    }
-    return meta;
-  }
+  ProviderMeta _getMeta(String provider) =>
+      metaFor(provider, context.colors.textMuted);
 
   @override
   void initState() {
     super.initState();
     _loadPoints();
-    _preloadMapTiles();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _preloadMapTiles();
+    });
   }
 
   @override
@@ -200,27 +192,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       }
     }
 
-    const zoom = 12;
-    final n = pow(2, zoom).toDouble();
-    final tileX = ((center.longitude + 180) / 360 * n).floor();
-    final latRad = center.latitude * pi / 180;
-    final tileY = ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n)
-        .floor();
-
-    for (var dx = -1; dx <= 1; dx++) {
-      for (var dy = -1; dy <= 1; dy++) {
-        final url =
-            'https://tile.openstreetmap.org/$zoom/'
-            '${tileX + dx}/${tileY + dy}.png'
-            '';
-        try {
-          if (!mounted) return;
-          await precacheImage(NetworkImage(url), context);
-        } on Exception catch (_) {
-          // Плитка не загрузилась — не критично.
-        }
-      }
-    }
+    if (!mounted) return;
+    await preloadMapTiles(context: context, center: center);
   }
 
   Future<void> _loadPoints({String? search}) async {
@@ -498,34 +471,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         .toList();
   }
 
-  String _getProviderDaysLabel(String provider) {
-    final points = _allPoints.where((p) => p.provider == provider).toList();
-    if (points.isEmpty) return '';
-
-    final days = points
-        .map((p) => p.deliveryDays)
-        .where((d) => d.isNotEmpty)
-        .toList();
-    if (days.isEmpty) return '';
-
-    final allDays = <int>[];
-    for (final d in days) {
-      final parts = d.replaceAll(RegExp(r'[^0-9\-]'), '').split('-');
-      for (final part in parts) {
-        final day = int.tryParse(part.trim());
-        if (day != null) allDays.add(day);
-      }
-    }
-
-    if (allDays.isEmpty) return '';
-    allDays.sort();
-
-    final min = allDays.first;
-    final max = allDays.last;
-
-    if (min == max) return formatDays(min);
-    return '$min-${formatDays(max)}';
-  }
+  String _getProviderDaysLabel(String provider) =>
+      providerDaysLabel(_allPoints, provider);
 
   void _selectPoint(PickupPoint point) {
     setState(() => _selectedPoint = point);

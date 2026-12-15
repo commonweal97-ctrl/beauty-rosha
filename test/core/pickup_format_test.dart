@@ -1,4 +1,5 @@
 import 'package:beauty_rosha/core/pickup_format.dart';
+import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -29,6 +30,50 @@ void main() {
     test('«» -> «0 дней»', () => expect(formatDeliveryDays(''), '0 дней'));
     test('«1-3 дня» (текст) -> «1 день – 3 дня»', () {
       expect(formatDeliveryDays('1-3 дня'), '1 день – 3 дня');
+    });
+  });
+
+  group('providerDaysLabel', () {
+    PickupPoint p(String provider, String days) => PickupPoint(
+      id: '1',
+      pointId: 'p1',
+      provider: provider,
+      name: 'ПВЗ',
+      address: 'Адрес',
+      lat: 53.23,
+      lng: 34.32,
+      deliveryCost: 0,
+      originalCost: 0,
+      deliveryDays: days,
+      isFree: false,
+    );
+
+    test('пусто -> ""', () {
+      expect(providerDaysLabel(const [], 'yandex'), '');
+    });
+    test('нет точек провайдера -> ""', () {
+      expect(providerDaysLabel([p('ozon', '1-3')], 'yandex'), '');
+    });
+    test('одна точка, 1 день -> «1 день»', () {
+      expect(providerDaysLabel([p('yandex', '1')], 'yandex'), '1 день');
+    });
+    test('диапазон 1-3 -> «1-3 дня»', () {
+      expect(providerDaysLabel([p('yandex', '1-3')], 'yandex'), '1-3 дня');
+    });
+    test('несколько точек: min/max', () {
+      expect(
+        providerDaysLabel([p('yandex', '2-4'), p('yandex', '1-3')], 'yandex'),
+        '1-4 дня',
+      );
+    });
+    test('другой провайдер не влияет', () {
+      expect(
+        providerDaysLabel([p('yandex', '1-2'), p('ozon', '5-7')], 'yandex'),
+        '1-2 дня',
+      );
+    });
+    test('пустые deliveryDays -> ""', () {
+      expect(providerDaysLabel([p('yandex', '')], 'yandex'), '');
     });
   });
 }

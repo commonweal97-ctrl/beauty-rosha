@@ -1,6 +1,5 @@
 // lib/screens/checkout/checkout_screen.dart
 import 'dart:async';
-import 'dart:math';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
@@ -21,6 +20,7 @@ import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
+import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
@@ -79,45 +79,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   Future<void> _preloadMapTiles() async {
+    final cityProvider = context.read<CityProvider>();
     var center = const LatLng(53.23, 34.32);
-
-    final city = context.read<CityProvider>().city;
-
-    final cityCoords = {
-      'брянск': (53.23, 34.32),
-      'москва': (55.75, 37.61),
-      'санкт-петербург': (59.93, 30.31),
-      'екатеринбург': (56.83, 60.60),
-    };
-
-    final lowerCity = city.toLowerCase();
-    for (final entry in cityCoords.entries) {
-      if (lowerCity.contains(entry.key)) {
-        center = LatLng(entry.value.$1, entry.value.$2);
-        break;
-      }
+    if (cityProvider.cityLat != null && cityProvider.cityLng != null) {
+      center = LatLng(cityProvider.cityLat!, cityProvider.cityLng!);
     }
-
-    for (final zoom in [12, 13]) {
-      final n = pow(2, zoom).toDouble();
-      final tileX = ((center.longitude + 180) / 360 * n).floor();
-      final latRad = center.latitude * pi / 180;
-      final tileY = ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n)
-          .floor();
-
-      for (var dx = -2; dx <= 2; dx++) {
-        for (var dy = -2; dy <= 2; dy++) {
-          final url =
-              'https://tile.openstreetmap.org/$zoom/${tileX + dx}/${tileY + dy}.png';
-          try {
-            if (!mounted) return;
-            await precacheImage(NetworkImage(url), context);
-          } on Exception catch (_) {
-            // Тайл не загрузился — не критично.
-          }
-        }
-      }
-    }
+    if (!mounted) return;
+    await preloadMapTiles(context: context, center: center, radius: 2);
   }
 
   void _updateDeliveryMethodForCity(CheckoutProvider checkout, String city) {

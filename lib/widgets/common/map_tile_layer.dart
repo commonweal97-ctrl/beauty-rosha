@@ -4,12 +4,14 @@
 // OSM + инверсия цветов для тёмной темы.
 // Используется ВЕЗДЕ, где есть FlutterMap.
 
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_cache/flutter_map_cache.dart';
+import 'package:latlong2/latlong.dart';
 
 /// Пустой TileProvider (тесты: тайлы не грузятся, без сети/Dio/Timer).
 class _NoTilesProvider extends TileProvider {
@@ -106,6 +108,10 @@ class MapTileLayer {
   }
 }
 
+/// URL-шаблон тайлов OSM (SSOT для всего проекта).
+const String mapTileUrlTemplate =
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+
 /// Возвращает готовый TileLayer с кэшем,
 /// инвертированный для тёмной темы (через ColorFiltered).
 ///
@@ -119,13 +125,14 @@ class MapTileLayer {
 ///   ],
 /// );
 /// ```
+
 Widget buildMapTileLayer() {
   return Builder(
     builder: (context) {
       final isDark = Theme.of(context).brightness == Brightness.dark;
 
       final baseLayer = TileLayer(
-        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        urlTemplate: mapTileUrlTemplate,
         userAgentPackageName: 'com.beautyrosha.app',
         tileProvider: MapTileLayer.tilesEnabled
             ? CachedTileProvider(store: MemCacheStore())
@@ -210,4 +217,35 @@ Widget buildMapAttribution() {
       );
     },
   );
+}
+
+/// Прелоад тайлов OSM вокруг [center] (radius × radius).
+///
+/// Единая точка для pickup_map и checkout_screen
+/// (правило 100 — дубль убран).
+Future<void> preloadMapTiles({
+  required BuildContext context,
+  required LatLng center,
+  int zoom = 12,
+  int radius = 1,
+}) async {
+  final n = pow(2, zoom).toDouble();
+  final tileX = ((center.longitude + 180) / 360 * n).floor();
+  final latRad = center.latitude * pi / 180;
+  final tileY = ((1 - log(tan(latRad) + 1 / cos(latRad)) / pi) / 2 * n).floor();
+
+  for (var dx = -radius; dx <= radius; dx++) {
+    for (var dy = -radius; dy <= radius; dy++) {
+      final url = mapTileUrlTemplate
+          .replaceAll('{z}', '$zoom')
+          .replaceAll('{x}', '${tileX + dx}')
+          .replaceAll('{y}', '${tileY + dy}');
+      try {
+        if (!context.mounted) return;
+        await precacheImage(NetworkImage(url), context);
+      } on Exception {
+        // Тайл не загрузился — не критично.
+      }
+    }
+  }
 }
