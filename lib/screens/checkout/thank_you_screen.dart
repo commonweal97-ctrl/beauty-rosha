@@ -2,17 +2,17 @@
 import 'dart:async';
 
 import 'package:beauty_rosha/config/api_config.dart';
-import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product.dart';
-import 'package:beauty_rosha/screens/main_shell.dart';
-import 'package:beauty_rosha/screens/profile/orders_screen.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_card.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_product_grid.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_section_header.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_skeleton.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/crashlytics_service.dart';
 import 'package:beauty_rosha/widgets/app_header.dart';
-import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -383,10 +383,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     if (_loading) {
       return Scaffold(
         backgroundColor: context.colors.surfaceAlt,
-        body: Stack(
+        body: const Stack(
           children: [
-            SafeArea(child: _buildSkeleton()),
-            const Positioned(top: 0, left: 0, right: 0, child: AppHeader()),
+            SafeArea(child: ThankYouSkeleton()),
+            Positioned(top: 0, left: 0, right: 0, child: AppHeader()),
           ],
         ),
       );
@@ -411,7 +411,8 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     } else if (isPodeli) {
       titleText = 'Ожидание оплаты';
       subtitleText =
-          'Подтверждаем оплату через Подели. Это займёт несколько секунд.';
+          'Подтверждаем оплату через Подели. '
+          'Это займёт несколько секунд.';
       iconBgColor = const Color(0xFFFFF3E0);
       iconData = Icons.hourglass_top;
     } else if (paymentMethod == 'card') {
@@ -445,11 +446,13 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(top: 40, bottom: 120),
                   children: [
-                    _buildThankYouCard(
-                      titleText,
-                      subtitleText,
-                      iconBgColor,
-                      iconData,
+                    ThankYouCard(
+                      titleText: titleText,
+                      subtitleText: subtitleText,
+                      iconBgColor: iconBgColor,
+                      iconData: iconData,
+                      showContent: _showContent,
+                      orderImages: _orderImages,
                     ),
                     if (_upsellsLoading && _upsells.isEmpty)
                       Padding(
@@ -462,8 +465,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                       ),
                     if (_upsells.isNotEmpty) ...[
                       const SizedBox(height: 32),
-                      _buildSectionHeader('С этим товаром покупают'),
-                      _buildProductGrid(_upsells),
+                      const ThankYouSectionHeader(
+                        title: 'С этим товаром покупают',
+                      ),
+                      ThankYouProductGrid(products: _upsells),
                     ],
                     if (_recsLoading && _recommendations.isEmpty)
                       Padding(
@@ -476,8 +481,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                       ),
                     if (_recommendations.isNotEmpty) ...[
                       const SizedBox(height: 32),
-                      _buildSectionHeader('Также будут интересны'),
-                      _buildProductGrid(_recommendations),
+                      const ThankYouSectionHeader(
+                        title: 'Также будут интересны',
+                      ),
+                      ThankYouProductGrid(products: _recommendations),
                     ],
                     if (_loadingMore)
                       Padding(
@@ -505,206 +512,6 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSkeleton() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(top: 100),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    children: [
-                      Container(
-                        width: 200,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildThankYouCard(
-    String titleText,
-    String subtitleText,
-    Color iconBgColor,
-    IconData iconData,
-  ) {
-    return AnimatedOpacity(
-      opacity: _showContent ? 1.0 : 0.0,
-      duration: const Duration(milliseconds: 400),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 12,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: iconBgColor,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    iconData,
-                    color: const Color(0xFF15803D),
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        titleText,
-                        style: TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitleText,
-                        style: TextStyle(
-                          fontSize: 15,
-                          color: context.colors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (_orderImages.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              SizedBox(
-                height: 80,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _orderImages.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) => ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Container(
-                      width: 60,
-                      height: 80,
-                      decoration: BoxDecoration(
-                        color: context.colors.surfaceAlt,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Image.network(
-                        _orderImages[i],
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) =>
-                            Container(color: context.colors.surfaceAlt),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            GestureDetector(
-              onTap: () {
-                Navigator.of(context).pop();
-                MainShell.popToRootAndSwitchTab(context, 3);
-                MainShell.push<void>(context, const OrdersScreen());
-              },
-              child: Text(
-                'Следите за статусом и доставкой в заказах →',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: context.colors.brand,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Text(
-        title,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-      ),
-    );
-  }
-
-  Widget _buildProductGrid(List<Product> products) {
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: GridView.builder(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        padding: EdgeInsets.zero,
-        gridDelegate: const AdaptiveProductGridDelegate(),
-        itemCount: products.length,
-        itemBuilder: (context, index) => ProductCard(product: products[index]),
       ),
     );
   }
