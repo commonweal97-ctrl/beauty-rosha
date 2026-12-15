@@ -11,6 +11,7 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/cart/widgets/cart_item_price.dart';
 import 'package:beauty_rosha/screens/cart/widgets/cart_qty_button.dart';
 import 'package:beauty_rosha/screens/catalog/home_screen.dart';
 import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
@@ -994,180 +995,20 @@ class _CartScreenState extends State<CartScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (isUnavailable) ...[
-                                      Text(
-                                        'Нет в наличии',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                    ] else if (isAllFree) ...[
-                                      Row(
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              children: [
-                                                TextSpan(
-                                                  text: '0 ',
-                                                  style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w700,
-                                                    color:
-                                                        context.colors.success,
-                                                  ),
-                                                ),
-                                                TextSpan(
-                                                  text: currency.symbol,
-                                                  style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w700,
-                                                    color:
-                                                        context.colors.success,
-                                                    fontFamily:
-                                                        currency.fontFamily,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                              left: 6,
-                                            ),
-                                            child: _buildPriceWidget(
-                                              price * qty,
-                                              fontSize: 14,
-                                              color: const Color(0xFF868695),
-                                              decoration:
-                                                  TextDecoration.lineThrough,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ] else if (freeQty > 0 && paidQty > 0) ...[
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.baseline,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          if (salePrice != null &&
-                                              salePrice > 0 &&
-                                              salePrice < price)
-                                            Text(
-                                              '%',
-                                              style: TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w700,
-                                                color: context.colors.error,
-                                              ),
-                                            )
-                                          else
-                                            Transform.translate(
-                                              offset: const Offset(0, 2),
-                                              child: Icon(
-                                                Icons.credit_card_rounded,
-                                                size: 22,
-                                                color: context.colors.brand,
-                                              ),
-                                            ),
-                                          const SizedBox(width: 4),
-                                          _buildPriceWidget(
-                                            displayPrice * paidQty,
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            color:
-                                                salePrice != null &&
-                                                    salePrice > 0 &&
-                                                    salePrice < price
-                                                ? context.colors.error
-                                                : context.colors.brand,
-                                          ),
-                                          if (oldPrice != null)
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 6,
-                                              ),
-                                              child: _buildPriceWidget(
-                                                oldPrice * qty,
-                                                fontSize: 14,
-                                                color: context.colors.textMuted,
-                                                decoration:
-                                                    oldPriceStrikethrough
-                                                    ? TextDecoration.lineThrough
-                                                    : null,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 2),
-                                        child: Text(
-                                          '+$freeQty шт. бесплатно',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: context.colors.success,
-                                          ),
-                                        ),
-                                      ),
-                                    ] else ...[
-                                      Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.baseline,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          if (salePrice != null &&
-                                              salePrice > 0 &&
-                                              salePrice < price)
-                                            Text(
-                                              '%',
-                                              style: TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.w700,
-                                                color: context.colors.error,
-                                              ),
-                                            )
-                                          else
-                                            Transform.translate(
-                                              offset: const Offset(0, 2),
-                                              child: Icon(
-                                                Icons.credit_card_rounded,
-                                                size: 22,
-                                                color: context.colors.brand,
-                                              ),
-                                            ),
-                                          const SizedBox(width: 4),
-                                          _buildPriceWidget(
-                                            displayPrice * qty,
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            color:
-                                                salePrice != null &&
-                                                    salePrice > 0 &&
-                                                    salePrice < price
-                                                ? context.colors.error
-                                                : context.colors.brand,
-                                          ),
-                                          if (oldPrice != null)
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                left: 6,
-                                              ),
-                                              child: _buildPriceWidget(
-                                                oldPrice * qty,
-                                                fontSize: 14,
-                                                color: context.colors.textMuted,
-                                                decoration:
-                                                    oldPriceStrikethrough
-                                                    ? TextDecoration.lineThrough
-                                                    : null,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ],
+                                    CartItemPrice(
+                                      price: price,
+                                      displayPrice: displayPrice,
+                                      oldPrice: oldPrice,
+                                      oldPriceStrikethrough:
+                                          oldPriceStrikethrough,
+                                      salePrice: salePrice,
+                                      qty: qty,
+                                      freeQty: freeQty,
+                                      paidQty: paidQty,
+                                      isAllFree: isAllFree,
+                                      isUnavailable: isUnavailable,
+                                      currency: currency,
+                                    ),
                                     const SizedBox(height: 4),
                                     Text.rich(
                                       TextSpan(
