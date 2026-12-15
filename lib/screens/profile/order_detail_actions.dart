@@ -29,33 +29,36 @@ class OrderDetailActions {
   }
 
   /// URL трекинга по провайдеру (cdek/russian_post/ozon/fivepost/yandex).
+  ///
+  /// [data] — ответ `/api/orders/track` (TrackingData).
+  /// [customTrackingUrl] / [fivepostSenderOrderId] — из заказа (order Map).
   static String? trackingUrl({
     required String provider,
-    required Map<String, dynamic> response,
-    required Map<String, dynamic> order,
+    required TrackingData data,
+    String? customTrackingUrl,
+    String? fivepostSenderOrderId,
   }) {
-    final custom = order['custom_tracking_url'];
-    final customUrl = custom is String ? custom : null;
+    final customUrl = (customTrackingUrl ?? '').isNotEmpty
+        ? customTrackingUrl
+        : null;
     switch (provider) {
       case 'cdek':
-        final n = response['cdek_number'];
-        if (n is! String || n.isEmpty) return null;
+        final n = data.cdekNumber;
+        if (n == null || n.isEmpty) return null;
         return 'https://www.cdek.ru/ru/tracking/?order_id=$n';
       case 'russian_post':
-        final n = response['tracking_number'];
-        if (n is String && n.isNotEmpty) {
+        final n = data.trackingNumber;
+        if (n != null && n.isNotEmpty) {
           return 'https://www.pochta.ru/tracking#$n';
         }
         return customUrl;
       case 'ozon':
-        final u = response['tracking_url'];
-        return u is String && u.isNotEmpty ? u : customUrl;
+        final u = data.trackingUrl;
+        return u != null && u.isNotEmpty ? u : customUrl;
       case 'fivepost':
-        if (customUrl != null && customUrl.isNotEmpty) {
-          return customUrl;
-        }
-        final s = order['fivepost_sender_order_id'];
-        if (s == null || s.toString().isEmpty) return null;
+        if (customUrl != null) return customUrl;
+        final s = (fivepostSenderOrderId ?? '').trim();
+        if (s.isEmpty) return null;
         return 'https://fivepost.ru/tracking/$s';
       case 'yandex':
         return customUrl;

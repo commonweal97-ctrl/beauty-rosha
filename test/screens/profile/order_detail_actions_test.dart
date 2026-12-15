@@ -46,11 +46,23 @@ void main() {
   });
 
   group('trackingUrl', () {
+    TrackingData td({
+      String provider = '',
+      String? cdekNumber,
+      String? trackingNumber,
+      String? trackingUrl,
+    }) => TrackingData(
+      provider: provider,
+      history: const <TrackingEvent>[],
+      cdekNumber: cdekNumber,
+      trackingNumber: trackingNumber,
+      trackingUrl: trackingUrl,
+    );
+
     test('cdek: cdek_number -> cdek.ru', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'cdek',
-        response: {'cdek_number': '123456'},
-        order: {},
+        data: td(provider: 'cdek', cdekNumber: '123456'),
       );
       expect(url, contains('cdek.ru'));
       expect(url, contains('123456'));
@@ -58,100 +70,92 @@ void main() {
     test('cdek: без номера -> null', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'cdek',
-        response: {},
-        order: {},
+        data: td(provider: 'cdek'),
       );
       expect(url, isNull);
     });
     test('russian_post: tracking_number -> pochta.ru', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'russian_post',
-        response: {'tracking_number': 'RR123'},
-        order: {},
+        data: td(provider: 'russian_post', trackingNumber: 'RR123'),
       );
       expect(url, contains('pochta.ru'));
       expect(url, contains('RR123'));
     });
-    test('russian_post: без номера -> custom_tracking_url', () {
+    test('russian_post: без номера -> customTrackingUrl', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'russian_post',
-        response: {},
-        order: {'custom_tracking_url': 'https://track.example/x'},
+        data: td(provider: 'russian_post'),
+        customTrackingUrl: 'https://track.example/x',
       );
       expect(url, 'https://track.example/x');
     });
     test('ozon: tracking_url', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'ozon',
-        response: {'tracking_url': 'https://ozon.ru/track/1'},
-        order: {},
+        data: td(provider: 'ozon', trackingUrl: 'https://ozon.ru/track/1'),
       );
       expect(url, 'https://ozon.ru/track/1');
     });
-    test('ozon: без tracking_url -> custom_tracking_url', () {
+    test('ozon: без tracking_url -> customTrackingUrl', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'ozon',
-        response: {},
-        order: {'custom_tracking_url': 'https://c/x'},
+        data: td(provider: 'ozon'),
+        customTrackingUrl: 'https://c/x',
       );
       expect(url, 'https://c/x');
     });
-    test('fivepost: custom_tracking_url приоритет', () {
+    test('fivepost: customTrackingUrl приоритет', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'fivepost',
-        response: {},
-        order: {
-          'custom_tracking_url': 'https://custom/1',
-          'fivepost_sender_order_id': 42,
-        },
+        data: td(provider: 'fivepost'),
+        customTrackingUrl: 'https://custom/1',
+        fivepostSenderOrderId: '42',
       );
       expect(url, 'https://custom/1');
     });
     test('fivepost: без custom -> fivepost.ru/tracking/<id>', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'fivepost',
-        response: {},
-        order: {'fivepost_sender_order_id': 42},
+        data: td(provider: 'fivepost'),
+        fivepostSenderOrderId: '42',
       );
       expect(url, contains('fivepost.ru/tracking/42'));
     });
     test('fivepost: без всего -> null', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'fivepost',
-        response: {},
-        order: {},
+        data: td(provider: 'fivepost'),
       );
       expect(url, isNull);
     });
-    test('yandex: custom_tracking_url', () {
+    test('yandex: customTrackingUrl', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'yandex',
-        response: {},
-        order: {'custom_tracking_url': 'https://y/x'},
+        data: td(provider: 'yandex'),
+        customTrackingUrl: 'https://y/x',
       );
       expect(url, 'https://y/x');
     });
     test('yandex: без custom -> null', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'yandex',
-        response: {},
-        order: {},
+        data: td(provider: 'yandex'),
       );
       expect(url, isNull);
     });
-    test('неизвестный провайдер -> custom_tracking_url', () {
+    test('неизвестный провайдер -> customTrackingUrl', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'unknown',
-        response: {},
-        order: {'custom_tracking_url': 'https://u/x'},
+        data: td(),
+        customTrackingUrl: 'https://u/x',
       );
       expect(url, 'https://u/x');
     });
     test('неизвестный провайдер без custom -> null', () {
       final url = OrderDetailActions.trackingUrl(
         provider: 'unknown',
-        response: {},
-        order: {},
+        data: td(),
       );
       expect(url, isNull);
     });
