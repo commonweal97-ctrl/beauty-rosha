@@ -53,11 +53,11 @@ void main() {
       'stock': 1,
       'badges': <String, dynamic>{'text': 'Хит', 'color': '#ff0000'},
     });
-    expect(p.badge, 'Хит');
-    expect(p.badgeColor, '#ff0000');
+    expect(p.badge?.text, 'Хит');
+    expect(p.badge?.color, '#ff0000');
   });
 
-  test('3. badge прямой приоритетнее badges.text', () {
+  test('3. badges SSOT приоритетнее строки badge', () {
     final p = Product.fromJson(<String, dynamic>{
       'id': 1,
       'name': 'X',
@@ -67,7 +67,7 @@ void main() {
       'badge': 'Sale',
       'badges': <String, dynamic>{'text': 'Хит'},
     });
-    expect(p.badge, 'Sale');
+    expect(p.badge?.text, 'Хит');
   });
 
   test('4. video_url: относительный -> baseUrl + path', () {

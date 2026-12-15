@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 
 /// Товар в списке (каталог, рекомендации, поиск).
@@ -30,7 +31,6 @@ class Product {
     this.reviewCount = 0,
     this.attributes,
     this.badge,
-    this.badgeColor,
     this.videoUrl,
     this.saleDateFrom,
     this.saleDateTo,
@@ -87,11 +87,11 @@ class Product {
       averageRating: asDouble(json['average_rating']) ?? 0,
       reviewCount: asInt(json['review_count']) ?? 0,
       attributes: attributes,
-      // Ozon-fix: badge — строка (text), fallback из badges.text (для /api/search).
       badge:
-          asString(json['badge']) ??
-          (asMap(json['badges'])?['text'])?.toString(),
-      badgeColor: (asMap(json['badges'])?['color'])?.toString(),
+          ProductBadge.resolve(json['badges']) ??
+          (json['badge'] != null
+              ? ProductBadge(text: json['badge'].toString())
+              : null),
       videoUrl: videoUrl,
       saleDateFrom: asString(json['sale_date_from']) != null
           ? DateTime.tryParse(asString(json['sale_date_from'])!)
@@ -159,11 +159,8 @@ class Product {
   /// Атрибуты (JSON).
   final Map<String, dynamic>? attributes;
 
-  /// Бейдж (метка, 12.12: `new`/`sale`/…).
-  String? badge;
-
-  /// Цвет бейджа.
-  String? badgeColor;
+  /// Бейдж (метка `new`/`sale`/…, цвет, тип) — единый VO.
+  final ProductBadge? badge;
 
   /// URL видео.
   final String? videoUrl;
@@ -196,7 +193,7 @@ class Product {
       'average_rating': averageRating,
       'review_count': reviewCount,
       'attributes': attributes,
-      'badge': badge,
+      'badges': badge?.toJson(),
       'video_url': videoUrl,
       'sale_date_from': saleDateFrom?.toIso8601String(),
       'sale_date_to': saleDateTo?.toIso8601String(),

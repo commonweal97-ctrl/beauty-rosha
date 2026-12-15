@@ -645,8 +645,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               ProductPriceBlock(product: product),
                             ],
                           ),
-                          if (product.badge != null &&
-                              product.badge!.isNotEmpty)
+                          if (product.badge != null)
                             Positioned(
                               top: 0,
                               left: 0,
@@ -656,9 +655,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: product.badgeColor != null
+                                  color: product.badge?.color != null
                                       ? _parseColor(
-                                          product.badgeColor!,
+                                          product.badge!.color!,
                                           context,
                                         )
                                       : context.colors.brand,
@@ -668,7 +667,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   ),
                                 ),
                                 child: Text(
-                                  product.badge!,
+                                  product.badge!.text,
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,

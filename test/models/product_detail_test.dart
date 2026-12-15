@@ -120,8 +120,8 @@ void main() {
         '42': <String, dynamic>{'text': 'Хит', 'color': '#ff0000'},
       },
     });
-    expect(d.badge, 'Хит');
-    expect(d.badgeColor, '#ff0000');
+    expect(d.badge?.text, 'Хит');
+    expect(d.badge?.color, '#ff0000');
   });
 
   test('8. delivery из data', () {

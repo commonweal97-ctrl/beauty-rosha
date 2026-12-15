@@ -333,7 +333,7 @@ class _ProductCardState extends State<ProductCard> {
                     ),
 
                     // Шильдик акции
-                    if (product.badge != null && product.badge!.isNotEmpty)
+                    if (product.badge != null)
                       Positioned(
                         top: 0,
                         left: 0,
@@ -343,14 +343,14 @@ class _ProductCardState extends State<ProductCard> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: _parseColor(product.badgeColor, context),
+                            color: _parseColor(product.badge?.color, context),
                             borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(20),
                               bottomRight: Radius.circular(8),
                             ),
                           ),
                           child: Text(
-                            product.badge!,
+                            product.badge!.text,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,

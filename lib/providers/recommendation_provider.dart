@@ -58,37 +58,11 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
-  void _applyBadges(List<Product> products, dynamic badges) {
-    if (badges == null) return;
-
-    Map<String, dynamic> badgesMap;
-    if (badges is Map) {
-      badgesMap = Map<String, dynamic>.from(badges);
-    } else {
-      return;
-    }
-
-    if (badgesMap.isEmpty) return;
-
-    for (final product in products) {
-      final badge = badgesMap[product.id.toString()];
-      if (badge is Map) {
-        product.badge = badge['text'] as String?;
-      }
-    }
-  }
-
   /// Безопасное извлечение списка продуктов из data.
   List<dynamic> _extractProductsList(dynamic data) {
     if (data is List) return data;
     if (data is Map) return (data['products'] as List<dynamic>?) ?? <dynamic>[];
     return [];
-  }
-
-  /// Безопасное извлечение badges из data.
-  dynamic _extractBadges(dynamic data) {
-    if (data is Map) return data['badges'];
-    return null;
   }
 
   /// Безопасное извлечение has_more из data.
@@ -233,9 +207,6 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
               .map((p) => Product.fromJson(p as Map<String, dynamic>))
               .toList();
 
-          final badges = _extractBadges(data);
-          _applyBadges(products, badges);
-
           if (_page == 1) {
             _products = products;
           } else {
@@ -305,9 +276,6 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
       final products = productsJson
           .map((p) => Product.fromJson(p as Map<String, dynamic>))
           .toList();
-
-      final badges = _extractBadges(data);
-      _applyBadges(products, badges);
 
       return products;
     } on Exception catch (e, st) {

@@ -38,7 +38,6 @@ class CatalogProvider extends ChangeNotifier {
   List<Brand> _brandsList = [];
   List<Category> _categories = [];
   List<Category> _subcategories = [];
-  List<Map<String, dynamic>> _badges = [];
 
   String _categoryName = 'Каталог';
 
@@ -97,7 +96,6 @@ class CatalogProvider extends ChangeNotifier {
   List<Category> get subcategories => _subcategories;
 
   /// Бейджи (Новинка/Хит).
-  List<Map<String, dynamic>> get badges => _badges;
 
   /// Название категории (заголовок).
   String get categoryName => _categoryName;
@@ -228,11 +226,6 @@ class CatalogProvider extends ChangeNotifier {
           _products = products;
           _minPrice = (searchResult['minPrice'] as num?)?.toDouble() ?? 0;
           _maxPrice = (searchResult['maxPrice'] as num?)?.toDouble() ?? 0;
-          _badges =
-              (searchResult['badges'] as List?)
-                  ?.map((e) => Map<String, dynamic>.from(e as Map))
-                  .toList() ??
-              <Map<String, dynamic>>[];
           _total = (searchResult['total'] as num?)?.toInt() ?? _products.length;
           _hasMore = _products.length >= 24 && _products.length < _total;
         }
@@ -253,7 +246,6 @@ class CatalogProvider extends ChangeNotifier {
           _products = result.products;
           _minPrice = result.minPrice;
           _maxPrice = result.maxPrice;
-          _badges = result.badges;
         } else {
           final existingIds = _products.map((p) => p.id).toSet();
           final newProducts = result.products
@@ -261,14 +253,11 @@ class CatalogProvider extends ChangeNotifier {
               .toList();
 
           _products.addAll(newProducts);
-          _badges.addAll(result.badges);
         }
 
         _total = result.total;
         _hasMore = result.products.length >= 24 && _products.length < _total;
       }
-
-      _applyBadges();
 
       // 🔥 Префетч первых 6 карточек (быстрое появление)
       if (context.mounted) {
@@ -324,9 +313,6 @@ class CatalogProvider extends ChangeNotifier {
       );
 
       _products = result.products;
-      _badges = result.badges;
-
-      _applyBadges();
 
       _total = result.total;
       _hasMore = result.products.length >= 24 && _products.length < _total;
@@ -338,20 +324,6 @@ class CatalogProvider extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
-  }
-
-  /// Применяет badges к продуктам по `product_id`.
-  void _applyBadges() {
-    final badgesMap = <int, String>{};
-    for (final b in _badges) {
-      final pid = b['product_id'];
-      if (pid is int) {
-        badgesMap[pid] = (b['text'] ?? b['title'] ?? '').toString();
-      }
-    }
-    for (final product in _products) {
-      product.badge = badgesMap[product.id];
-    }
   }
 
   /// Фильтр: категория.

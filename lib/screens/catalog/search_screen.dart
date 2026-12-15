@@ -235,44 +235,6 @@ class _SearchScreenState extends State<SearchScreen> {
                 .toList()
           : <Product>[];
 
-      final badgesRaw = data['badges'];
-      final List<dynamic> badgesList;
-      if (badgesRaw is List) {
-        badgesList = badgesRaw;
-      } else if (badgesRaw is Map) {
-        badgesList = badgesRaw.entries
-            .map(
-              (e) => {
-                'product_id': int.tryParse(e.key.toString()),
-                'text': e.value is Map
-                    ? ((e.value as Map)['text'] ??
-                              (e.value as Map)['title'] ??
-                              '')
-                          .toString()
-                    : e.value.toString(),
-              },
-            )
-            .toList();
-      } else {
-        badgesList = [];
-      }
-
-      final badgesMap = <int, String>{};
-      for (final b in badgesList) {
-        if (b is Map) {
-          final pidRaw = b['product_id'];
-          final pid = pidRaw is int
-              ? pidRaw
-              : int.tryParse(pidRaw?.toString() ?? '');
-          if (pid != null) {
-            badgesMap[pid] = (b['text'] ?? b['title'] ?? '').toString();
-          }
-        }
-      }
-      for (final product in products) {
-        product.badge = badgesMap[product.id];
-      }
-
       if (!mounted) return;
 
       setState(() {
@@ -345,44 +307,6 @@ class _SearchScreenState extends State<SearchScreen> {
 
     // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
     products.shuffle();
-
-    final alsoBadgesRaw = data['badges'];
-    final List<dynamic> alsoBadgesList;
-    if (alsoBadgesRaw is List) {
-      alsoBadgesList = alsoBadgesRaw;
-    } else if (alsoBadgesRaw is Map) {
-      alsoBadgesList = alsoBadgesRaw.entries
-          .map(
-            (e) => {
-              'product_id': int.tryParse(e.key.toString()),
-              'text': e.value is Map
-                  ? ((e.value as Map)['text'] ??
-                            (e.value as Map)['title'] ??
-                            '')
-                        .toString()
-                  : e.value.toString(),
-            },
-          )
-          .toList();
-    } else {
-      alsoBadgesList = [];
-    }
-
-    final alsoBadgesMap = <int, String>{};
-    for (final b in alsoBadgesList) {
-      if (b is Map) {
-        final pidRaw = b['product_id'];
-        final pid = pidRaw is int
-            ? pidRaw
-            : int.tryParse(pidRaw?.toString() ?? '');
-        if (pid != null) {
-          alsoBadgesMap[pid] = (b['text'] ?? b['title'] ?? '').toString();
-        }
-      }
-    }
-    for (final product in products) {
-      product.badge = alsoBadgesMap[product.id];
-    }
 
     if (!mounted) return;
 

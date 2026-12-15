@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 
 /// Детальная карточка товара (§2.2: `data.product`).
@@ -41,7 +42,6 @@ class ProductDetail {
     this.questionCount = 0,
     this.delivery,
     this.badge,
-    this.badgeColor,
     this.purchased = false,
     this.alreadyRated = false,
     this.purchaseItem,
@@ -129,16 +129,10 @@ class ProductDetail {
       delivery = DeliveryEstimate.fromJson(asMap(json['delivery'])!);
     }
 
-    String? badge;
-    String? badgeColor;
-    final badges = json['badges'];
-    if (badges is Map && badges.containsKey(product['id']?.toString())) {
-      final b = badges[product['id'].toString()];
-      if (b is Map) {
-        badge = (b['text'] ?? b['title'] ?? '').toString();
-        badgeColor = b['color']?.toString();
-      }
-    }
+    final badge = ProductBadge.resolve(
+      json['badges'],
+      productId: asInt(product['id']),
+    );
 
     final purchased = asBool(json['purchased']) ?? false;
     final alreadyRated = asBool(json['already_rated']) ?? false;
@@ -185,7 +179,6 @@ class ProductDetail {
       questionCount: asInt(json['question_count']) ?? 0,
       delivery: delivery,
       badge: badge,
-      badgeColor: badgeColor,
       purchased: purchased,
       alreadyRated: alreadyRated,
       purchaseItem: purchaseItem,
@@ -287,11 +280,8 @@ class ProductDetail {
   /// Оценка доставки.
   final DeliveryEstimate? delivery;
 
-  /// Бейдж (метка `new`/`sale`/…).
-  final String? badge;
-
-  /// Цвет бейджа.
-  final String? badgeColor;
+  /// Бейдж (метка, цвет, тип) — единый VO.
+  final ProductBadge? badge;
 
   /// Куплен ли пользователем.
   final bool purchased;
