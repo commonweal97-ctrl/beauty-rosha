@@ -12,11 +12,10 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_items_section.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_sheet.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
@@ -29,7 +28,6 @@ import 'package:beauty_rosha/services/live_activity_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -179,6 +177,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     } finally {
       if (mounted) setState(() => _isCancelling = false);
     }
+  }
+
+  void _openProduct(String slug) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => ProductDetailScreen(slug: slug)),
+    );
   }
 
   void _showSnack(String msg, {Color? accent, bool warn = false}) {
@@ -563,245 +567,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         ],
                         const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          color: context.colors.surface,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  12,
-                                  20,
-                                  12,
-                                  8,
-                                ),
-                                child: Text(
-                                  'Товары',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: context.colors.textPrimary,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
-                              ..._items
-                                  .where((item) => item['name'] != null)
-                                  .map((item) {
-                                    final price = asDouble(item['price']) ?? 0;
-                                    const strikeThrough =
-                                        TextDecoration.lineThrough;
-                                    final salePrice = item['sale_price'] != null
-                                        ? asDouble(item['sale_price']) ?? 0
-                                        : null;
-                                    final cardPrice = item['card_price'] != null
-                                        ? asDouble(item['card_price']) ?? 0
-                                        : null;
-
-                                    double actualPrice;
-                                    if (salePrice != null &&
-                                        salePrice < price) {
-                                      actualPrice = salePrice.roundToDouble();
-                                    } else if (cardPrice != null &&
-                                        cardPrice < price) {
-                                      actualPrice = cardPrice.roundToDouble();
-                                    } else {
-                                      actualPrice = price.roundToDouble();
-                                    }
-
-                                    final qty = asInt(item['quantity']) ?? 0;
-                                    final freeQty =
-                                        asInt(item['free_quantity']) ?? 0;
-                                    final isFree = freeQty > 0 || price == 0.0;
-                                    final imageRaw =
-                                        item['main_image_detail'] ??
-                                        item['main_image_card'] ??
-                                        item['main_image'] ??
-                                        '';
-                                    final image = imageRaw
-                                        .toString()
-                                        .replaceAll(
-                                          'main.webp',
-                                          'main_card.webp',
-                                        );
-                                    final slug = asString(item['slug']) ?? '';
-                                    final displayPrice = isFree
-                                        ? 0.0
-                                        : actualPrice * qty;
-                                    final stock = asInt(item['stock']) ?? 0;
-                                    final isUnavailable =
-                                        !(item['is_active'] == true ||
-                                            item['is_active'] == 1 ||
-                                            item['is_active'] == null) ||
-                                        stock <= 0;
-
-                                    return InkWell(
-                                      onTap: slug.isNotEmpty
-                                          ? () => Navigator.of(context).push(
-                                              MaterialPageRoute<void>(
-                                                builder: (_) =>
-                                                    ProductDetailScreen(
-                                                      slug: slug,
-                                                    ),
-                                              ),
-                                            )
-                                          : null,
-                                      child: Container(
-                                        padding: const EdgeInsets.fromLTRB(
-                                          12,
-                                          14,
-                                          12,
-                                          14,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          border: Border(
-                                            top: BorderSide(
-                                              color: context.colors.border,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            ImageLoader(
-                                              imageUrl: image,
-                                              width: 80,
-                                              height: 106,
-                                              borderRadius: 12,
-                                            ),
-                                            const SizedBox(width: 14),
-                                            Expanded(
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Expanded(
-                                                        child: Text(
-                                                          asString(
-                                                                item['name'],
-                                                              ) ??
-                                                              '',
-                                                          style: TextStyle(
-                                                            fontSize: 15,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                            color: context
-                                                                .colors
-                                                                .textPrimary,
-                                                          ),
-                                                          maxLines: 2,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                        ),
-                                                      ),
-                                                      if (isFree)
-                                                        const FreeBadge(),
-                                                    ],
-                                                  ),
-                                                  const SizedBox(height: 6),
-                                                  Row(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .baseline,
-                                                    textBaseline:
-                                                        TextBaseline.alphabetic,
-                                                    children: [
-                                                      if (isFree)
-                                                        const Text(
-                                                          'Бесплатно',
-                                                          style: TextStyle(
-                                                            fontSize: 16,
-                                                            fontWeight:
-                                                                FontWeight.w700,
-                                                            color: Color(
-                                                              0xFF2E7D32,
-                                                            ),
-                                                          ),
-                                                        )
-                                                      else
-                                                        OrderPriceText(
-                                                          price: displayPrice,
-                                                          fontSize: 18,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: const Color(
-                                                            0xFFDD1847,
-                                                          ),
-                                                        ),
-                                                      if (!isFree &&
-                                                          actualPrice <
-                                                              price) ...[
-                                                        const SizedBox(
-                                                          width: 8,
-                                                        ),
-                                                        OrderPriceText(
-                                                          price: price * qty,
-                                                          fontSize: 13,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          color: const Color(
-                                                            0xFF999999,
-                                                          ),
-                                                          decoration:
-                                                              strikeThrough,
-                                                        ),
-                                                        const Text(
-                                                          '',
-                                                          style: TextStyle(
-                                                            fontSize: 0,
-                                                            color: Color(
-                                                              0xFF999999,
-                                                            ),
-                                                            decoration:
-                                                                strikeThrough,
-                                                            decorationColor:
-                                                                Color(
-                                                                  0xFF999999,
-                                                                ),
-                                                          ),
-                                                        ),
-                                                      ],
-                                                      const SizedBox(width: 12),
-                                                      Text(
-                                                        '$qty шт.',
-                                                        style: TextStyle(
-                                                          fontSize: 14,
-                                                          color: context
-                                                              .colors
-                                                              .textMuted,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  const SizedBox(height: 8),
-                                                  OrderItemActions(
-                                                    item: item,
-                                                    orderStatus: orderStatus,
-                                                    slug: slug,
-                                                    actualPrice: actualPrice,
-                                                    image: image,
-                                                    stock: stock,
-                                                    isUnavailable:
-                                                        isUnavailable,
-                                                    onLoadDetail: _loadDetail,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                            ],
-                          ),
+                        OrderItemsSection(
+                          items: _items,
+                          orderStatus: orderStatus,
+                          onProductTap: _openProduct,
+                          onLoadDetail: _loadDetail,
                         ),
                         const SizedBox(height: 12),
                         Container(
