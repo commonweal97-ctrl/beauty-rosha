@@ -1,9 +1,12 @@
 // lib/services/auth_service.dart
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Аутентификация: сессия, токен, биометрия.
+
+/// Сервис авторизации (биометрия, логин, remember_token, refresh).
 class AuthService {
   static final LocalAuthentication _localAuth = LocalAuthentication();
 
@@ -90,6 +93,41 @@ class AuthService {
   static Future<String?> getRememberToken() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getString('remember_token');
+  }
+
+  /// Обновить remember_token (POST /api/auth/refresh-token).
+  /// Возвращает новый токен (и сохраняет в prefs) или null.
+  static Future<String?> refreshToken() async {
+    final result = await ApiService.post('/api/auth/refresh-token', {});
+    if (result.isFailure) return null;
+
+    final data = result.valueOrNull;
+    if (data == null) return null;
+    final nested = data['data'];
+    final nestedMap = nested is Map<String, dynamic> ? nested : null;
+    final newToken =
+        data['remember_token'] as String? ??
+        data['token'] as String? ??
+        nestedMap?['remember_token'] as String? ??
+        nestedMap?['token'] as String? ??
+        '';
+    if (newToken.isEmpty) return null;
+    await saveRememberToken(newToken);
+    return newToken;
+  }
+
+  /// Текущий remember_token: prefs → cookies (fallback).
+  static Future<String> currentToken() async {
+    final fromPrefs = await getRememberToken() ?? '';
+    if (fromPrefs.isNotEmpty) return fromPrefs;
+    final cookies = ApiService.cookies;
+    if (cookies == null || cookies.isEmpty) return '';
+    for (final c in cookies.split('; ')) {
+      if (c.startsWith('remember_token=')) {
+        return c.replaceFirst('remember_token=', '');
+      }
+    }
+    return '';
   }
 
   /// Очистить логин.

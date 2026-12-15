@@ -23,7 +23,7 @@ import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:beauty_rosha/services/live_activity_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
@@ -32,7 +32,6 @@ import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Детали заказа (статус, оплата, позиции).
@@ -317,45 +316,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Future<void> _startPayment(int orderId, double total, String method) async {
-    final prefs = await SharedPreferences.getInstance();
-    var token = prefs.getString('remember_token') ?? '';
-
-    if (token.isEmpty) {
-      token =
-          ApiService.cookies
-              ?.split('; ')
-              .firstWhere(
-                (c) => c.startsWith('remember_token='),
-                orElse: () => '',
-              )
-              .replaceFirst('remember_token=', '') ??
-          '';
+    var token = await AuthService.currentToken();
+    final refreshed = await AuthService.refreshToken();
+    if (refreshed != null && refreshed.isNotEmpty) {
+      token = refreshed;
     }
-
-    final refreshResult = await ApiService.post('/api/auth/refresh-token', {});
 
     if (!mounted) return;
-
-    if (refreshResult.isSuccess) {
-      final refreshData = refreshResult.valueOrNull;
-      final nested = refreshData?['data'];
-      final nestedMap = nested is Map<String, dynamic> ? nested : null;
-      final newToken =
-          refreshData?['remember_token'] as String? ??
-          refreshData?['token'] as String? ??
-          nestedMap?['remember_token'] as String? ??
-          nestedMap?['token'] as String? ??
-          '';
-      if (newToken.isNotEmpty) {
-        token = newToken;
-        await prefs.setString('remember_token', token);
-      }
-    } else {
-      AppLogger.warning(
-        _logTag,
-        'refresh-token failed: ${refreshResult.errorOrNull?.message}',
-      );
-    }
 
     if (token.isEmpty) {
       if (!mounted) return;
