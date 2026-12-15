@@ -1,12 +1,12 @@
 // lib/screens/profile/order_detail_screen.dart
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/models/order_detail_view.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
@@ -613,22 +613,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       _trackingLoading = true;
     });
 
-    Object? deliveryData;
-    if (order['delivery_data'] != null) {
-      if (order['delivery_data'] is String) {
-        try {
-          deliveryData = jsonDecode(asString(order['delivery_data']) ?? '{}');
-        } on FormatException catch (_) {
-          // Не удалось распарсить — оставляем пустым.
-        }
-      } else {
-        deliveryData = order['delivery_data'];
-      }
-    }
-    deliveryData ??= {};
-    final provider = deliveryData is Map
-        ? (deliveryData['provider'] ?? '')
-        : '';
+    final deliveryData = OrderDetailView.parseDeliveryData(
+      order['delivery_data'],
+    );
+    final provider = deliveryData['provider'] ?? '';
 
     final result = await ApiService.get(
       '/api/orders/track',
@@ -1017,78 +1005,27 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     }
 
     final order = _order!;
-    final saleDiscount = _parseDouble(order['sale_discount'] ?? 0);
-    final loyaltyDiscount = _parseDouble(order['loyalty_discount']);
-    final promoDiscount = _parseDouble(order['promo_discount']);
-    final firstOrderDiscount = _parseDouble(order['first_order_discount'] ?? 0);
-    final bonusDiscount = _parseDouble(order['bonus_discount']);
-    final deliveryCost = _parseDouble(order['delivery_cost']);
-    final total = _parseDouble(order['total']);
-    final subtotal =
-        total +
-        saleDiscount +
-        loyaltyDiscount +
-        promoDiscount +
-        firstOrderDiscount +
-        bonusDiscount -
-        deliveryCost;
-    final deliveryMethod = asString(order['delivery_method']) ?? '';
-    final paymentMethod = asString(order['payment_method']) ?? '';
-    final isPaid = asString(order['payment_status']) == 'paid';
-    final orderStatus = asString(order['status']) ?? '';
-    final canPay =
-        !isPaid &&
-        ![
-          'completed',
-          'cancelled',
-          'returned',
-          'partial_returned',
-        ].contains(orderStatus);
-    final canCancel = ![
-      'completed',
-      'cancelled',
-      'returned',
-      'partial_returned',
-    ].contains(orderStatus);
+    final view = OrderDetailView.fromOrder(order);
+    final saleDiscount = view.saleDiscount;
+    final loyaltyDiscount = view.loyaltyDiscount;
+    final promoDiscount = view.promoDiscount;
+    final firstOrderDiscount = view.firstOrderDiscount;
+    final bonusDiscount = view.bonusDiscount;
+    final deliveryCost = view.deliveryCost;
+    final total = view.total;
+    final subtotal = view.subtotal;
+    final deliveryMethod = view.deliveryMethod;
+    final paymentMethod = view.paymentMethod;
+    final isPaid = view.isPaid;
+    final orderStatus = view.orderStatus;
+    final canPay = view.canPay;
+    final canCancel = view.canCancel;
     final itemCount = _items
         .where((item) => asString(item['name']) != null)
         .length;
 
-    Object? deliveryData;
-    if (order['delivery_data'] != null) {
-      if (order['delivery_data'] is String) {
-        try {
-          deliveryData = jsonDecode(asString(order['delivery_data']) ?? '{}');
-        } on FormatException catch (_) {
-          // Не удалось распарсить — оставляем пустым.
-        }
-      } else {
-        deliveryData = order['delivery_data'];
-      }
-    }
-    deliveryData ??= {};
-
-    final provider =
-        (deliveryData is Map ? (deliveryData['provider'] ?? '') : '')
-            .toString();
-
-    final isExportedToDelivery =
-        order['cdek_export_status'] == 'success' ||
-        order['yandex_export_status'] == 'success' ||
-        order['fivepost_export_status'] == 'success' ||
-        order['russianpost_export_status'] == 'success' ||
-        order['ozon_export_status'] == 'success';
-
-    final showTracking =
-        deliveryMethod == 'pickup-point' &&
-        [
-          'cdek',
-          'yandex',
-          'fivepost',
-          'russian_post',
-          'ozon',
-        ].contains(provider) &&
-        isExportedToDelivery;
+    final deliveryData = view.deliveryData;
+    final showTracking = view.showTracking;
 
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
@@ -1113,9 +1050,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         const SizedBox(height: 12),
                         if (deliveryMethod == 'pickup-store') ...[
                           OrderStoreInfo(
-                            store: deliveryData is Map
-                                ? Map<String, dynamic>.from(deliveryData)
-                                : null,
+                            store: deliveryData,
                             onCallPhone: _callPhone,
                           ),
                           const SizedBox(height: 12),
@@ -1129,11 +1064,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         ],
                         if (deliveryMethod == 'courier') ...[
-                          OrderCourierInfo(
-                            data: deliveryData is Map
-                                ? Map<String, dynamic>.from(deliveryData)
-                                : {},
-                          ),
+                          OrderCourierInfo(data: deliveryData),
                           const SizedBox(height: 12),
                           DeliveryProgressBar(
                             status: orderStatus,
@@ -1145,11 +1076,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         ],
                         if (deliveryMethod == 'pickup-point') ...[
-                          _buildPickupInfo(
-                            deliveryData is Map
-                                ? Map<String, dynamic>.from(deliveryData)
-                                : {},
-                          ),
+                          _buildPickupInfo(deliveryData),
                           const SizedBox(height: 12),
                           DeliveryProgressBar(
                             status: orderStatus,
