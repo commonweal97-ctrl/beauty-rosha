@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
@@ -40,6 +43,14 @@ CheckoutProvider _checkout({
 }
 
 void main() {
+  setUp(() {
+    ApiService.clearCache();
+    ApiService.setClient(
+      MockClient((req) async => http.Response('{"success":true}', 200)),
+    );
+  });
+  tearDown(ApiService.resetClient);
+
   testWidgets('RUB: card всегда, cod при free delivery', (tester) async {
     await tester.pumpWidget(
       _wrap(
