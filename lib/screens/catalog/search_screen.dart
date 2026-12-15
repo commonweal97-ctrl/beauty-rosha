@@ -1,12 +1,10 @@
 // lib/screens/catalog/search_screen.dart
 import 'dart:async';
-import 'dart:math';
 
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/scroll_utils.dart';
 import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/models/product.dart';
@@ -17,12 +15,12 @@ import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/stock_sheet.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/suggestion_item.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/services/search_service.dart';
-import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
@@ -673,8 +671,27 @@ class _SearchScreenState extends State<SearchScreen> {
               return Column(
                 children: _suggestions
                     .map<Widget>(
-                      (Map<String, dynamic> s) =>
-                          _buildSuggestionItem(s, favProvider),
+                      (Map<String, dynamic> s) => SuggestionItem(
+                        suggestion: s,
+                        isFavorite:
+                            (asInt(s['brand_id']) ?? 0) > 0 &&
+                            favProvider.isFavorite(asInt(s['brand_id']) ?? 0),
+                        isFavoriteLoading:
+                            (asInt(s['brand_id']) ?? 0) > 0 &&
+                            favProvider.isLoading(asInt(s['brand_id']) ?? 0),
+                        onTapBrand: (brand) => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => CatalogScreen(initialBrand: brand),
+                          ),
+                        ),
+                        onTapPage: _openPageSuggestion,
+                        onTapQuery: (text) {
+                          _searchController.text = text;
+                          _performSearch(text);
+                        },
+                        onToggleFavorite: favProvider.toggle,
+                      ),
                     )
                     .toList(),
               );
@@ -682,306 +699,6 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ],
       ],
-    );
-  }
-
-  Widget _buildSuggestionItem(
-    Map<String, dynamic> s,
-    FavoriteBrandsProvider favProvider,
-  ) {
-    final text = asString(s['text']) ?? '';
-    final type = asString(s['type']) ?? '';
-    final logo = asString(s['logo']) ?? '';
-    int? brandId;
-    final rawBrandId = s['brand_id'];
-    if (rawBrandId is int && rawBrandId > 0) {
-      brandId = rawBrandId;
-    } else if (rawBrandId is String) {
-      final parsed = int.tryParse(rawBrandId);
-      if (parsed != null && parsed > 0) brandId = parsed;
-    }
-    final count = asInt(s['count']);
-    final inStockCount = asInt(s['in_stock_count']);
-    final isFavorite = brandId != null && favProvider.isFavorite(brandId);
-
-    if (type == 'brand') {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: GestureDetector(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute<void>(
-                builder: (_) => CatalogScreen(initialBrand: text),
-              ),
-            );
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: logo.isNotEmpty
-                      ? ImageLoader(
-                          imageUrl: logo,
-                          width: 42,
-                          height: 42,
-                          borderRadius: 8,
-                          errorIcon: Icons.business,
-                          errorIconSize: 16,
-                        )
-                      : Center(
-                          child: Text(
-                            text.isNotEmpty
-                                ? text
-                                      .substring(0, min(2, text.length))
-                                      .toUpperCase()
-                                : '?',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                        ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        text,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      if (count != null) ...[
-                        Text(
-                          '$count ${itemsWord(count)}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
-                        if (inStockCount != null && inStockCount < count)
-                          Text(
-                            '$inStockCount/$count в наличии',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: context.colors.success,
-                            ),
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-                if (brandId != null)
-                  GestureDetector(
-                    onTap: () => favProvider.toggle(brandId!),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: isFavorite
-                            ? context.colors.brandLight
-                            : context.colors.surfaceAlt,
-                        shape: BoxShape.circle,
-                      ),
-                      child: favProvider.isLoading(brandId)
-                          ? SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: context.colors.brand,
-                              ),
-                            )
-                          : Icon(
-                              isFavorite
-                                  ? Icons.favorite
-                                  : Icons.favorite_border,
-                              size: 18,
-                              color: isFavorite
-                                  ? context.colors.brand
-                                  : context.colors.textDisabled,
-                            ),
-                    ),
-                  ),
-                const SizedBox(width: 4),
-                Icon(
-                  Icons.chevron_right,
-                  size: 22,
-                  color: context.colors.textDisabled,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    // 🔥 Статические страницы сайта
-    if (type == 'page') {
-      final url = s['url']?.toString() ?? '';
-      final desc = s['desc']?.toString() ?? '';
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: GestureDetector(
-          onTap: () {
-            HapticService.selection();
-            _openPageSuggestion(url);
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: context.colors.brand.withValues(alpha: 0.25),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: context.colors.brandLight,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    Icons.article_outlined,
-                    size: 20,
-                    color: context.colors.brand,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        text,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      if (desc.isNotEmpty)
-                        Text(
-                          desc,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: context.colors.textMuted,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.chevron_right,
-                  size: 22,
-                  color: context.colors.textDisabled,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    IconData icon;
-    switch (type) {
-      case 'product':
-        icon = Icons.inventory_2_outlined;
-      default:
-        icon = Icons.search;
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: GestureDetector(
-        onTap: () {
-          _searchController.text = text;
-          _performSearch(text);
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(icon, size: 18, color: context.colors.textMuted),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: context.colors.textPrimary,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                size: 20,
-                color: context.colors.textDisabled,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
