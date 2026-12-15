@@ -2,22 +2,12 @@ import 'dart:math';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-// lib/widgets/search_suggestions.dart
-//
-// SearchSuggestions — список подсказок (Ozon-уровень).
-//
-// Используется в CatalogScreen (при фокусе на SearchBar).
-// Данные — SearchProvider (suggestions, history, popular).
-// Тап:
-//  - brand → CatalogScreen(initialBrand: text)
-//  - page → _openPageSuggestion(url)
-//  - query/product → SearchProvider.performSearch(text)
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -272,7 +262,7 @@ class SearchSuggestions extends StatelessWidget {
                       ),
                       if (count != null) ...[
                         Text(
-                          '$count ${_pluralItems(count)}',
+                          '$count ${itemsWord(count)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: context.colors.textMuted,
@@ -479,15 +469,5 @@ class SearchSuggestions extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
-      return 'товара';
-    }
-    return 'товаров';
   }
 }

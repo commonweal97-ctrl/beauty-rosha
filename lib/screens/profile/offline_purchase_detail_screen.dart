@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
@@ -407,7 +408,7 @@ class _OfflinePurchaseDetailScreenState
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    '$itemCount ${_pluralItems(itemCount)}',
+                                    '$itemCount ${itemsWord(itemCount)}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: context.colors.textPrimary,
@@ -552,14 +553,6 @@ class _OfflinePurchaseDetailScreenState
         ),
       ),
     );
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'товара';
-    return 'товаров';
   }
 }
 

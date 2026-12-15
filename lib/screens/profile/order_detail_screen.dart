@@ -585,7 +585,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    '$itemCount ${formatItemsCount(itemCount)}',
+                                    formatItemsCount(itemCount),
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: context.colors.textPrimary,

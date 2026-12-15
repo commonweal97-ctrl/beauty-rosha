@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -155,16 +156,6 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
       _brands.addAll(items);
       _hasMore = asBool(data['has_more']) ?? false;
     });
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
-      return 'товара';
-    }
-    return 'товаров';
   }
 
   String _pluralNew(int n) {
@@ -428,7 +419,7 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
                   const SizedBox(height: 4),
                   Text(
                     '$inStockProducts/$totalProducts '
-                    '${_pluralItems(totalProducts)} в наличии',
+                    '${itemsWord(totalProducts)} в наличии',
                     style: TextStyle(
                       fontSize: 13,
                       color: context.colors.textMuted,

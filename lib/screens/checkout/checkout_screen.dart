@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
@@ -221,16 +222,6 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     );
   }
 
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) {
-      return 'товара';
-    }
-    return 'товаров';
-  }
-
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
@@ -330,7 +321,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                '$checkedCount ${_pluralItems(checkedCount)}, ',
+                                '$checkedCount ${itemsWord(checkedCount)}, ',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: context.colors.textPrimary,

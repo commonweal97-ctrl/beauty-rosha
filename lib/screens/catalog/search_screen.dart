@@ -6,6 +6,7 @@ import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
@@ -1114,16 +1115,6 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
-      return 'товара';
-    }
-    return 'товаров';
-  }
-
   Widget _buildSuggestions() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(0, 12, 0, 100),
@@ -1306,7 +1297,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       if (count != null) ...[
                         Text(
-                          '$count ${_pluralItems(count)}',
+                          '$count ${itemsWord(count)}',
                           style: TextStyle(
                             fontSize: 12,
                             color: context.colors.textMuted,

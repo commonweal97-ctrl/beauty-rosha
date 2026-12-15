@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
@@ -107,16 +108,6 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
         });
       }
     }
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
-      return 'товара';
-    }
-    return 'товаров';
   }
 
   String _sortLabel() => _sortOptions.firstWhere(
@@ -426,7 +417,7 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                               ),
                             ),
                             Text(
-                              '${_items.length} ${_pluralItems(_items.length)}',
+                              '${_items.length} ${itemsWord(_items.length)}',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: context.colors.textMuted,

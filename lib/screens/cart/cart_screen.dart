@@ -2,6 +2,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
@@ -24,7 +25,6 @@ import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-// lib/screens/cart/cart_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -122,16 +122,6 @@ class _CartScreenState extends State<CartScreen> {
           return '$name — $price ${currency.symbol}';
         })
         .join('\n');
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) {
-      return 'товара';
-    }
-    return 'товаров';
   }
 
   String _pluralRemoveItems(int n) {
@@ -654,7 +644,7 @@ class _CartScreenState extends State<CartScreen> {
     );
 
     return GradientButton(
-      text: 'К оформлению $checkedCount ${_pluralItems(checkedCount)}',
+      text: 'К оформлению $checkedCount ${itemsWord(checkedCount)}',
       onPressed: cart.checkedIds.isNotEmpty
           ? () {
               HapticService.heavy();

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/screens/profile/offline_purchase_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -172,14 +173,6 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     if (value is int) return value.toDouble();
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0;
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) return 'товара';
-    return 'товаров';
   }
 
   List<_GroupedPurchases> _groupByMonth(List<Map<String, dynamic>> purchases) {
@@ -447,7 +440,7 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                         const SizedBox(height: 2),
                         Text(
                           '$formattedDate · $itemCount '
-                          '${_pluralItems(itemCount)}',
+                          '${itemsWord(itemCount)}',
                           style: TextStyle(
                             fontSize: 13,
                             color: context.colors.textMuted,

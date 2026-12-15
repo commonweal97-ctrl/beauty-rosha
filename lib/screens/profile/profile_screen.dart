@@ -7,6 +7,7 @@ import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/core/route_observer.dart';
 import 'package:beauty_rosha/models/product.dart';
@@ -709,16 +710,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (m10 == 1 && m100 != 11) return one;
     if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) return two;
     return five;
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
-      return 'товара';
-    }
-    return 'товаров';
   }
 
   String _pluralizeBrands(int n) {
@@ -1764,7 +1755,7 @@ class _ProfileScreenState extends State<ProfileScreen>
             const ProfileDivider(),
             ProfileMenuItem(
               title: 'Избранное',
-              subtitle: '$_wishlistCount ${_pluralItems(_wishlistCount)}',
+              subtitle: '$_wishlistCount ${itemsWord(_wishlistCount)}',
               onTap: () => _handleRestrictedAction(const WishlistScreen()),
             ),
             const ProfileDivider(),
