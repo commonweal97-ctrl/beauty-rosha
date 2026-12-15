@@ -43,6 +43,8 @@ http.Client _mock({
   required int orderId,
   int createTotal = 1000,
   int createStatus = 200,
+  String? createErrorCode,
+  bool createOmitOrderId = false,
   int? initiateTotal,
   List<String>? methodsAvailable,
   void Function(Map<String, dynamic> body)? onCreate,
@@ -74,14 +76,19 @@ http.Client _mock({
       onCreate?.call(body);
       if (createStatus != 200) {
         return http.Response(
-          jsonEncode({'success': false, 'message': 'fail'}),
+          jsonEncode({
+            'success': false,
+            'message': 'fail',
+            if (createErrorCode != null) 'code': createErrorCode,
+          }),
           createStatus,
+          headers: {'content-type': 'application/json'},
         );
       }
       return http.Response(
         jsonEncode({
           'success': true,
-          'order_id': orderId,
+          if (!createOmitOrderId) 'order_id': orderId,
           'total': createTotal,
         }),
         200,
@@ -468,4 +475,155 @@ void main() {
     createNever.complete(http.Response('{}', 500));
     await tester.pump();
   });
+
+  testWidgets('PRICE_CHANGED -> snackbar + re-init (reload)', (tester) async {
+    final checkout = _PriceChangedCheckout();
+    checkout.setDeliveryMethod('pickup-store');
+    checkout.setPaymentMethod('cod');
+    checkout.setSelectedStore(
+      const Store(
+        id: 1,
+        name: 'S',
+        address: '',
+        phone: '',
+        workHours: '',
+        lat: 0,
+        lon: 0,
+        storageDays: 3,
+        pickupDate: '',
+      ),
+    );
+    ApiService.setClient(
+      _mock(orderId: 42, createStatus: 400, createErrorCode: 'PRICE_CHANGED'),
+    );
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GradientButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100)); // initiate
+    await tester.pump(const Duration(milliseconds: 100)); // create
+    await tester.pump(const Duration(milliseconds: 900)); // delayed 800ms
+    await tester.pump(const Duration(milliseconds: 100)); // ensureDraft
+    await tester.pump(const Duration(seconds: 1));
+    expect(checkout.reloadCalls, 1);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('courier без даты/времени -> snackbar, без create', (
+    tester,
+  ) async {
+    final checkout = CheckoutProvider();
+    checkout.setDeliveryMethod('courier');
+    checkout.setPaymentMethod('cod');
+    var createCount = 0;
+    ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GradientButton));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(createCount, 0);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('draftOk=false -> snackbar, без create', (tester) async {
+    final checkout = _NoDraftCheckout();
+    checkout.setDeliveryMethod('pickup-store');
+    checkout.setPaymentMethod('cod');
+    checkout.setSelectedStore(
+      const Store(
+        id: 1,
+        name: 'S',
+        address: '',
+        phone: '',
+        workHours: '',
+        lat: 0,
+        lon: 0,
+        storageDays: 3,
+        pickupDate: '',
+      ),
+    );
+    var createCount = 0;
+    ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GradientButton));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(createCount, 0);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('create без order_id -> SnackBar, без навигации', (tester) async {
+    final checkout = CheckoutProvider();
+    checkout.setDeliveryMethod('pickup-store');
+    checkout.setPaymentMethod('cod');
+    checkout.setSelectedStore(
+      const Store(
+        id: 1,
+        name: 'S',
+        address: '',
+        phone: '',
+        workHours: '',
+        lat: 0,
+        lon: 0,
+        storageDays: 3,
+        pickupDate: '',
+      ),
+    );
+    ApiService.setClient(_mock(orderId: 42, createOmitOrderId: true));
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: FakeCart(1000),
+        currency: FakeCurrency('RUB', 1),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GradientButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(CheckoutButton), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+}
+
+class _PriceChangedCheckout extends FakeCheckout {
+  int reloadCalls = 0;
+  @override
+  Future<void> reload() async {
+    reloadCalls++;
+  }
+}
+
+class _NoDraftCheckout extends FakeCheckout {
+  @override
+  Future<bool> ensureDraft(
+    List<int> productIds, {
+    bool forceRecalc = false,
+  }) async => false;
 }
