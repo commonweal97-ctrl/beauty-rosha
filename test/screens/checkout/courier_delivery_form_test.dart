@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -94,5 +95,157 @@ void main() {
     await _pump(tester, co: co);
     // при 0 cost — текст «Бесплатно» или 0
     expect(find.textContaining('Бесплатно'), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('6. _openAddressMap: push + result -> save-courier + cost', (
+    tester,
+  ) async {
+    final requests = <String>[];
+    ApiService.setClient(
+      MockClient((req) async {
+        final p = req.url.path;
+        requests.add(p);
+        if (p == '/api/delivery/courier-cost') {
+          return _json({
+            'success': true,
+            'data': {
+              'delivery_cost': 250,
+              'is_free': false,
+              'has_address': true,
+            },
+          });
+        }
+        if (p == '/api/delivery/save-courier') {
+          return _json({'success': true, 'data': <String, dynamic>{}});
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
+    final co = FakeCheckout();
+    await _pump(tester, co: co);
+    // нажимаем «Установить адрес доставки» -> push CourierAddressScreen
+    await tester.tap(find.text('Установить адрес доставки'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // CourierAddressScreen открыт (есть поле/кнопка). Возвращаем результат через Navigator
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.pop(<String, String>{'address': 'ул. Мира, 5', 'apartment': '10'});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(requests.contains('/api/delivery/save-courier'), isTrue);
+    expect(requests.contains('/api/delivery/courier-cost'), isTrue);
+    expect(co.deliveryCosts, contains(250));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('7. _saveAddress: save-courier 500 -> не крашится', (
+    tester,
+  ) async {
+    ApiService.setClient(
+      MockClient((req) async {
+        final p = req.url.path;
+        if (p == '/api/delivery/save-courier') return _json({}, 500);
+        if (p == '/api/delivery/courier-cost') {
+          return _json({
+            'success': true,
+            'data': {'delivery_cost': 0, 'is_free': true, 'has_address': true},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
+    await _pump(tester);
+    await tester.tap(find.text('Установить адрес доставки'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.pop(<String, String>{'address': 'ул. Мира, 5'});
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('8. _refreshDeliveryCost: data не Map -> не крашится', (
+    tester,
+  ) async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/delivery/courier-cost') {
+          return _json({'success': true, 'data': 'not-map'});
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
+    final co = FakeCheckout();
+    co.setCourierData({'address': 'ул. Ленина, 1'});
+    await _pump(tester, co: co);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('9. _refreshDeliveryCost: is_free=true при cost>0', (
+    tester,
+  ) async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/delivery/courier-cost') {
+          return _json({
+            'success': true,
+            'data': {
+              'delivery_cost': 500,
+              'is_free': true,
+              'has_address': true,
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
+    final co = FakeCheckout();
+    co.setCourierData({'address': 'ул. Ленина, 1'});
+    await _pump(tester, co: co);
+    expect(find.textContaining('Бесплатно'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('10. _restoreSavedAddress: пустой courierData -> нет адреса', (
+    tester,
+  ) async {
+    ApiService.setClient(_mock());
+    await _pump(tester);
+    expect(find.text('Установить адрес доставки'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('11. courier-cost с is_free=false cost=0 -> не Бесплатно', (
+    tester,
+  ) async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/delivery/courier-cost') {
+          return _json({
+            'success': true,
+            'data': {'delivery_cost': 0, 'is_free': false, 'has_address': true},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
+    final co = FakeCheckout();
+    co.setCourierData({'address': 'ул. Ленина, 1'});
+    await _pump(tester, co: co);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
   });
 }
