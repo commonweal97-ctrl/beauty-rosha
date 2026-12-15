@@ -1,4 +1,5 @@
 // lib/screens/profile/widgets/delivery_date_text.dart
+import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:flutter/material.dart';
 
@@ -8,7 +9,6 @@ class DeliveryDateText extends StatelessWidget {
   const DeliveryDateText({
     required this.deliveryDate,
     required this.deliveryTime,
-    required this.formatDate,
     super.key,
   });
 
@@ -18,12 +18,9 @@ class DeliveryDateText extends StatelessWidget {
   /// Время/интервал.
   final dynamic deliveryTime;
 
-  /// Форматтер даты.
-  final String Function(String) formatDate;
-
   @override
   Widget build(BuildContext context) {
-    final formattedDate = formatDate(asString(deliveryDate) ?? '');
+    final formattedDate = formatDateShort(asString(deliveryDate) ?? '');
     final timeStr = (asString(deliveryTime)?.isNotEmpty ?? false)
         ? ' с ${asString(deliveryTime)!.replaceAll('-', ' до ')}'
         : '';

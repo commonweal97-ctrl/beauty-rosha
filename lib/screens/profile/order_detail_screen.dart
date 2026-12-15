@@ -5,25 +5,24 @@ import 'dart:convert';
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/address_details_text.dart';
-import 'package:beauty_rosha/screens/profile/widgets/delivery_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/expiration_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_info_row.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/pickup_code_text.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/live_activity_bridge.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
-import 'package:beauty_rosha/services/store_service.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
@@ -223,30 +222,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         color: color,
       ),
     );
-  }
-
-  String _formatDate(String dateStr) {
-    if (dateStr.isEmpty) return '';
-    try {
-      final date = DateTime.parse(dateStr);
-      const months = [
-        'янв',
-        'фев',
-        'мар',
-        'апр',
-        'мая',
-        'июн',
-        'июл',
-        'авг',
-        'сен',
-        'окт',
-        'ноя',
-        'дек',
-      ];
-      return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } on Object catch (_) {
-      return dateStr;
-    }
   }
 
   String _getPaymentMethodText(String method) {
@@ -1137,20 +1112,25 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       children: [
                         const SizedBox(height: 12),
                         if (deliveryMethod == 'pickup-store') ...[
-                          _buildStoreInfo(),
+                          OrderStoreInfo(
+                            store: deliveryData is Map
+                                ? Map<String, dynamic>.from(deliveryData)
+                                : null,
+                            onCallPhone: _callPhone,
+                          ),
                           const SizedBox(height: 12),
                           DeliveryProgressBar(
                             status: orderStatus,
                             deliveryMethod: deliveryMethod,
-                            createdAt: _formatDate(
+                            createdAt: formatDateLong(
                               asString(order['created_at']) ?? '',
                             ),
                             completedAt: asString(order['paid_at']),
                           ),
                         ],
                         if (deliveryMethod == 'courier') ...[
-                          _buildCourierInfo(
-                            deliveryData is Map
+                          OrderCourierInfo(
+                            data: deliveryData is Map
                                 ? Map<String, dynamic>.from(deliveryData)
                                 : {},
                           ),
@@ -1158,7 +1138,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           DeliveryProgressBar(
                             status: orderStatus,
                             deliveryMethod: deliveryMethod,
-                            createdAt: _formatDate(
+                            createdAt: formatDateLong(
                               asString(order['created_at']) ?? '',
                             ),
                             completedAt: asString(order['paid_at']),
@@ -1174,7 +1154,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           DeliveryProgressBar(
                             status: orderStatus,
                             deliveryMethod: deliveryMethod,
-                            createdAt: _formatDate(
+                            createdAt: formatDateLong(
                               asString(order['created_at']) ?? '',
                             ),
                             shippingAt:
@@ -1658,7 +1638,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             child: OrderHeader(
               topPadding: topPadding,
               title: 'Заказ №${widget.orderId}',
-              subtitle: _formatDate(asString(order['created_at']) ?? ''),
+              subtitle: formatDateLong(asString(order['created_at']) ?? ''),
             ),
           ),
           if (canPay || showTracking)
@@ -1763,183 +1743,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStoreInfo() {
-    return Container(
-      width: double.infinity,
-      color: context.colors.surface,
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Самовывоз из магазина',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: context.colors.textPrimary,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Б•Роща — Брянск',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            StoreService.getDefaultAddress(),
-            style: TextStyle(fontSize: 14, color: context.colors.textMuted),
-          ),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: context.colors.surfaceAlt,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              children: [
-                const OrderInfoRow(
-                  label: 'График',
-                  value: 'Будни: 10:00–19:00\nВыходные: 10:00–18:00',
-                ),
-                const SizedBox(height: 10),
-                GestureDetector(
-                  onTap: () => _callPhone('+79208447732'),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Телефон',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.phone_outlined,
-                            size: 16,
-                            color: context.colors.brand,
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            '+7 (920) 844-77-32',
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: context.colors.brand,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCourierInfo(Map<String, dynamic> data) {
-    final address = data['address'] ?? '';
-    final apartment = data['apartment'] ?? '';
-    final floor = data['floor'] ?? '';
-    final entrance = data['entrance'] ?? '';
-    final doorphone = data['doorphone'] ?? '';
-    final deliveryDate = data['delivery_date'] ?? '';
-    final deliveryTime = data['delivery_time'] ?? '';
-
-    return Container(
-      width: double.infinity,
-      color: context.colors.surface,
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Курьерская доставка',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: context.colors.textPrimary,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.location_on_outlined,
-                size: 18,
-                color: context.colors.textMuted,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (asString(address)?.isNotEmpty ?? false)
-                          ? asString(address)!
-                          : 'Адрес не указан',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if ((asString(apartment)?.isNotEmpty ?? false) ||
-                        (asString(floor)?.isNotEmpty ?? false) ||
-                        (asString(entrance)?.isNotEmpty ?? false))
-                      AddressDetailsText(
-                        apartment: apartment,
-                        floor: floor,
-                        entrance: entrance,
-                        doorphone: doorphone,
-                        color: context.colors.textMuted,
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          if (asString(deliveryDate)?.isNotEmpty ?? false) ...[
-            const SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: context.colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.access_time,
-                    size: 18,
-                    color: context.colors.brand,
-                  ),
-                  const SizedBox(width: 8),
-                  DeliveryDateText(
-                    deliveryDate: deliveryDate,
-                    deliveryTime: deliveryTime,
-                    formatDate: _formatDeliveryDate,
-                  ),
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -2152,16 +1955,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         'дек',
       ];
       return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } on Object catch (_) {
-      return dateStr;
-    }
-  }
-
-  String _formatDeliveryDate(String dateStr) {
-    if (dateStr.isEmpty) return '';
-    try {
-      final date = DateTime.parse(dateStr);
-      return '${date.day}.${date.month.toString().padLeft(2, '0')}';
     } on Object catch (_) {
       return dateStr;
     }

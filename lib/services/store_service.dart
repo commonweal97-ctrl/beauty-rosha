@@ -35,12 +35,12 @@ class StoreService {
 
   /// Синхронный метод для получения адреса (если кэш уже загружен).
   static String getDefaultAddress() {
-    return _cachedStore?.address ?? 'Брянск, проспект Станке Димитрова, 65';
+    return _cachedStore?.address ?? '';
   }
 
   /// Синхронный метод для получения названия магазина.
   static String getDefaultName() {
-    return _cachedStore?.name ?? 'Б•Роща — Брянск';
+    return _cachedStore?.name ?? '';
   }
 
   /// Получить все магазины (для карты).
