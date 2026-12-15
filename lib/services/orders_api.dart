@@ -1,4 +1,5 @@
 import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/models/cancellation_info.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -62,6 +63,79 @@ class OrdersApi {
       return Result.failure(
         ServerError(
           response?['message']?.toString() ?? 'Не удалось отменить заказ',
+        ),
+      );
+    }
+
+    return const Result.success(null);
+  }
+
+  /// Детали заказа: data — список (первый = заказ, остальные = позиции).
+  static Future<Result<List<Map<String, dynamic>>>> detail(int orderId) async {
+    final result = await ApiService.get('/api/orders/detail?order_id=$orderId');
+
+    if (result.isFailure) {
+      return Result.failure(
+        result.errorOrNull ?? const ServerError('Ошибка сети'),
+      );
+    }
+
+    final response = result.valueOrNull;
+    if (response == null) {
+      return const Result.failure(ParseError('Пустой ответ сервера'));
+    }
+
+    final data = asList<Map<String, dynamic>>(response['data']);
+    if (data == null || data.isEmpty) {
+      return const Result.failure(ParseError('Заказ не найден'));
+    }
+
+    return Result.success(data);
+  }
+
+  /// Трекинг заказа (история статусов + URL).
+  static Future<Result<Map<String, dynamic>>> track(int orderId) async {
+    final result = await ApiService.get(
+      '/api/orders/track',
+      queryParams: {'order_id': '$orderId'},
+    );
+
+    if (result.isFailure) {
+      return Result.failure(
+        result.errorOrNull ?? const ServerError('Ошибка сети'),
+      );
+    }
+
+    final response = result.valueOrNull;
+    if (response == null) {
+      return const Result.failure(ParseError('Пустой ответ сервера'));
+    }
+
+    return Result.success(Map<String, dynamic>.from(response));
+  }
+
+  /// Сменить способ оплаты заказа (владелец).
+  static Future<Result<void>> setPaymentMethod(
+    int orderId,
+    String method,
+  ) async {
+    final result = await ApiService.post('/api/orders/payment-method', {
+      'order_id': orderId,
+      'payment_method': method,
+    });
+
+    if (result.isFailure) {
+      return Result.failure(
+        result.errorOrNull ?? const ServerError('Ошибка сети'),
+      );
+    }
+
+    final response = result.valueOrNull;
+    if (response == null || response['success'] != true) {
+      return Result.failure(
+        ServerError(
+          response?['message']?.toString() ??
+              'Не удалось сменить способ оплаты',
         ),
       );
     }

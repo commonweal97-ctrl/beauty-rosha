@@ -97,4 +97,97 @@ void main() {
     final r = await OrdersApi.cancel(42);
     expect(r.isFailure, isTrue);
   });
+
+  test('detail: GET ?order_id + data — список (первый = заказ)', () async {
+    var uri = '';
+    ApiService.setClient(
+      MockClient((req) async {
+        uri = req.url.toString();
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'data': [
+                {'id': 42, 'status': 'processing'},
+                {'id': 1, 'name': 'Товар'},
+              ],
+            }),
+          ),
+          200,
+        );
+      }),
+    );
+
+    final r = await OrdersApi.detail(42);
+    expect(uri, contains('order_id=42'));
+    expect(r.isSuccess, isTrue);
+    expect(r.valueOrNull!.length, 2);
+    expect(r.valueOrNull!.first['id'], 42);
+  });
+
+  test('detail: пустой data -> ParseError', () async {
+    ApiService.setClient(
+      MockClient((req) async {
+        return http.Response(
+          jsonEncode({'success': true, 'data': <dynamic>[]}),
+          200,
+        );
+      }),
+    );
+
+    final r = await OrdersApi.detail(42);
+    expect(r.isFailure, isTrue);
+  });
+
+  test('track: GET ?order_id -> Map', () async {
+    var uri = '';
+    ApiService.setClient(
+      MockClient((req) async {
+        uri = req.url.toString();
+        return http.Response(
+          jsonEncode({
+            'history': <dynamic>[],
+            'estimated_delivery_date': '2026-12-05',
+          }),
+          200,
+        );
+      }),
+    );
+
+    final r = await OrdersApi.track(42);
+    expect(uri, contains('order_id=42'));
+    expect(r.isSuccess, isTrue);
+    expect(r.valueOrNull!['estimated_delivery_date'], '2026-12-05');
+  });
+
+  test('setPaymentMethod: POST order_id + payment_method', () async {
+    var body = '';
+    ApiService.setClient(
+      MockClient((req) async {
+        body = req.body;
+        return http.Response(jsonEncode({'success': true}), 200);
+      }),
+    );
+
+    final r = await OrdersApi.setPaymentMethod(42, 'cod');
+    expect(body, contains('"order_id":42'));
+    expect(body, contains('"payment_method":"cod"'));
+    expect(r.isSuccess, isTrue);
+  });
+
+  test('setPaymentMethod: success:false -> ServerError', () async {
+    ApiService.setClient(
+      MockClient((req) async {
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({'success': false, 'message': 'Заказ уже оплачен'}),
+          ),
+          200,
+        );
+      }),
+    );
+
+    final r = await OrdersApi.setPaymentMethod(42, 'cod');
+    expect(r.isFailure, isTrue);
+  });
 }

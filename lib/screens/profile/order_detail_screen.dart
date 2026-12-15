@@ -63,9 +63,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Future<void> _loadDetail() async {
-    final result = await ApiService.get(
-      '/api/orders/detail?order_id=${widget.orderId}',
-    );
+    final result = await OrdersApi.detail(widget.orderId);
 
     if (!mounted) return;
 
@@ -79,7 +77,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       return;
     }
 
-    final data = asList<Map<String, dynamic>>(result.valueOrNull?['data']);
+    final data = result.valueOrNull;
     if (data == null || data.isEmpty) {
       setState(() => _isLoading = false);
       return;
@@ -318,10 +316,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     subtitle: 'Оплата при получении заказа',
                     onTap: () {
                       Navigator.pop(ctx);
-                      ApiService.post('/api/orders/payment-method', {
-                        'order_id': orderId,
-                        'payment_method': 'cod',
-                      }).then((result) {
+                      OrdersApi.setPaymentMethod(orderId, 'cod').then((result) {
                         if (result.isFailure) {
                           AppLogger.warning(
                             _logTag,
@@ -477,10 +472,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
     final provider = deliveryData['provider'] ?? '';
 
-    final result = await ApiService.get(
-      '/api/orders/track',
-      queryParams: {'order_id': '${widget.orderId}'},
-    );
+    final result = await OrdersApi.track(widget.orderId);
 
     if (!mounted) return;
 
