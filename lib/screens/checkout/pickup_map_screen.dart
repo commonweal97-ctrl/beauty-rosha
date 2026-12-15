@@ -5,6 +5,8 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/pickup_format.dart';
+import 'package:beauty_rosha/core/pickup_parse.dart';
+import 'package:beauty_rosha/core/pickup_urls.dart';
 import 'package:beauty_rosha/models/pickup_cluster.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
@@ -161,8 +163,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         if (!mounted) return;
         final city = context.read<CityProvider>().city;
         final result = await ApiService.get(
-          '/api/pickup/clusters'
-          '?city=$city&bbox=50,30,60,40&zoom=11',
+          pickupClustersUrl(city: city, bbox: '50,30,60,40', zoom: 11),
         );
 
         if (!mounted) return;
@@ -206,15 +207,14 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       final cart = context.read<CartProvider>();
       final checkedTotal = cart.finalTotal;
       final searchParam = (search ?? '').trim();
-      final searchSuffix = searchParam.isNotEmpty
-          ? '&search=${Uri.encodeComponent(searchParam)}'
-          : '';
 
-      final url =
-          '/api/pickup/points'
-          // reason: URL query string, ломать нельзя
-          // ignore: lines_longer_than_80_chars
-          '?city=${context.read<CityProvider>().city}&limit=$_pageSize&offset=0&cart_total=$checkedTotal$searchSuffix';
+      final url = pickupPointsUrl(
+        city: context.read<CityProvider>().city,
+        limit: _pageSize,
+        offset: 0,
+        cartTotal: checkedTotal,
+        search: searchParam,
+      );
 
       // Retry: 1 попытка при Timeout
       var result = await ApiService.get(url);
@@ -251,11 +251,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         return;
       }
 
-      final rawPoints = (data['points'] as List?) ?? const [];
-      final points = rawPoints
-          .whereType<Map<String, dynamic>>()
-          .map(PickupPoint.fromJson)
-          .toList();
+      final points = parsePickupPoints(data['points'] as List?);
 
       final total = asInt(data['total']) ?? points.length;
       final hasMore = data['has_more'] == true;
@@ -286,14 +282,13 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     final cart = context.read<CartProvider>();
     final checkedTotal = cart.finalTotal;
     final searchParam = _searchQuery.trim();
-    final searchSuffix = searchParam.isNotEmpty
-        ? '&search=${Uri.encodeComponent(searchParam)}'
-        : '';
-    final url =
-        '/api/pickup/points'
-        // reason: URL query string, ломать нельзя
-        // ignore: lines_longer_than_80_chars
-        '?city=${context.read<CityProvider>().city}&limit=$_pageSize&offset=$_offset&cart_total=$checkedTotal$searchSuffix';
+    final url = pickupPointsUrl(
+      city: context.read<CityProvider>().city,
+      limit: _pageSize,
+      offset: _offset,
+      cartTotal: checkedTotal,
+      search: searchParam,
+    );
 
     final result = await ApiService.get(url);
     if (!mounted) return;
@@ -312,11 +307,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       return;
     }
 
-    final rawPoints = (data['points'] as List?) ?? const [];
-    final newPoints = rawPoints
-        .whereType<Map<String, dynamic>>()
-        .map(PickupPoint.fromJson)
-        .toList();
+    final newPoints = parsePickupPoints(data['points'] as List?);
 
     final total =
         (data['total'] as num?)?.toInt() ??
@@ -375,9 +366,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     try {
       if (zoom < 15) {
         final res = await ApiService.get(
-          '/api/pickup/clusters'
-          '?bbox=$bbox&zoom=$zoom&city=${context.read<CityProvider>().city}'
-          '&cart_total=$cartTotal',
+          pickupClustersUrl(
+            city: context.read<CityProvider>().city,
+            bbox: bbox,
+            zoom: zoom,
+            cartTotal: cartTotal,
+          ),
         );
 
         if (!mounted) return;
@@ -393,14 +387,8 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
             final clustersRaw = (data['clusters'] as List?) ?? const [];
             final singlesRaw = (data['singles'] as List?) ?? const [];
 
-            final clusters = clustersRaw
-                .whereType<Map<String, dynamic>>()
-                .map(PickupCluster.fromJson)
-                .toList();
-            final singles = singlesRaw
-                .whereType<Map<String, dynamic>>()
-                .map(PickupPoint.fromJson)
-                .toList();
+            final clusters = parsePickupClusters(clustersRaw);
+            final singles = parsePickupPoints(singlesRaw);
 
             setState(() {
               _clusters = clusters;
@@ -412,8 +400,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           }
         }
       } else {
-        final url =
-            '/api/pickup/points?bbox=$bbox&limit=500&cart_total=$cartTotal&city=${context.read<CityProvider>().city}';
+        final url = pickupPointsUrl(
+          city: context.read<CityProvider>().city,
+          bbox: bbox,
+          limit: 500,
+          cartTotal: cartTotal,
+        );
         final res = await ApiService.get(url);
 
         if (!mounted) return;
@@ -426,11 +418,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         } else {
           final data = res.valueOrNull?['data'];
           if (data is Map) {
-            final raw = (data['points'] as List?) ?? const [];
-            final points = raw
-                .whereType<Map<String, dynamic>>()
-                .map(PickupPoint.fromJson)
-                .toList();
+            final points = parsePickupPoints(data['points'] as List?);
 
             setState(() {
               _allPoints = points;
