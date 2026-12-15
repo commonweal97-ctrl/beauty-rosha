@@ -11,6 +11,7 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
+import 'package:beauty_rosha/screens/cart/widgets/cart_qty_button.dart';
 import 'package:beauty_rosha/screens/catalog/home_screen.dart';
 import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
@@ -1232,9 +1233,9 @@ class _CartScreenState extends State<CartScreen> {
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            _buildQtyBtn(
-                                              Icons.remove,
-                                              () => cart.updateQuantity(
+                                            CartQtyButton(
+                                              icon: Icons.remove,
+                                              onTap: () => cart.updateQuantity(
                                                 pid,
                                                 qty - 1,
                                               ),
@@ -1250,9 +1251,9 @@ class _CartScreenState extends State<CartScreen> {
                                                 ),
                                               ),
                                             ),
-                                            _buildQtyBtn(
-                                              Icons.add,
-                                              () => cart.updateQuantity(
+                                            CartQtyButton(
+                                              icon: Icons.add,
+                                              onTap: () => cart.updateQuantity(
                                                 pid,
                                                 qty + 1,
                                               ),
@@ -1278,17 +1279,4 @@ class _CartScreenState extends State<CartScreen> {
       ),
     );
   }
-
-  Widget _buildQtyBtn(IconData icon, VoidCallback onTap) => GestureDetector(
-    onTap: () {
-      HapticService.light();
-      onTap();
-    },
-    child: Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-      child: Icon(icon, size: 18, color: context.colors.textSecondary),
-    ),
-  );
 }
