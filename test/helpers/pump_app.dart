@@ -596,10 +596,10 @@ Widget pumpHome(Widget child, {FakeHomeRec? rec, FakeBanner? banner}) {
 }
 
 /// PickupMapScreen: city/cart/checkout/currency/auth фейки.
-Widget pumpPickupMap(Widget child) {
+Widget pumpPickupMap(Widget child, {FakeCity? city}) {
   return MultiProvider(
     providers: [
-      ChangeNotifierProvider<CityProvider>.value(value: FakeCity()),
+      ChangeNotifierProvider<CityProvider>.value(value: city ?? FakeCity()),
       ChangeNotifierProvider<CartProvider>.value(value: FakeCart(0)),
       ChangeNotifierProvider<CheckoutProvider>.value(value: FakeCheckout()),
       ChangeNotifierProvider<CurrencyProvider>.value(
