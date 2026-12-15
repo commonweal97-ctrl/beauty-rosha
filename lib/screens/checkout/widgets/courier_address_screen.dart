@@ -5,7 +5,7 @@ import 'package:beauty_rosha/screens/checkout/models/courier_address.dart';
 import 'package:beauty_rosha/screens/checkout/services/address_suggest_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/common/base_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -58,7 +58,7 @@ class CourierAddressScreen extends StatefulWidget {
 
 class _CourierAddressScreenState extends State<CourierAddressScreen> {
   final _addressController = TextEditingController();
-  final MapController _mapController = MapController();
+  MapController? _mapController;
   final FocusNode _addressFocus = FocusNode();
 
   List<Map<String, dynamic>> _suggestions = [];
@@ -167,7 +167,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     if (coords != null) {
       final latLng = LatLng(coords.lat!, coords.lon!);
       setState(() => _selectedLatLng = latLng);
-      _mapController.move(latLng, 16);
+      _mapController?.move(latLng, 16);
     }
   }
 
@@ -197,7 +197,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   Future<void> _applyPosition(Position position) async {
     // Двигаем карту
-    _mapController.move(LatLng(position.latitude, position.longitude), 16);
+    _mapController?.move(LatLng(position.latitude, position.longitude), 16);
 
     // Обратное геокодирование → обновляем адрес
     try {
@@ -213,7 +213,8 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
 
   void _onMapEvent(MapEvent event) {
     if (event is MapEventMoveEnd) {
-      final center = _mapController.camera.center;
+      final center =
+          _mapController?.camera.center ?? const LatLng(53.23, 34.32);
       _reverseGeocode(center);
     }
   }
@@ -349,40 +350,23 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
               ? const SizedBox.shrink()
               : Stack(
                   children: [
-                    FlutterMap(
-                      mapController: _mapController,
-                      options: MapOptions(
-                        initialCenter: LatLng(
-                          widget.userLatitude ?? 53.23,
-                          widget.userLongitude ?? 34.32,
-                        ),
-                        initialZoom: widget.userLatitude != null ? 16 : 14,
-                        onMapEvent: (e) {
-                          if (e.source == MapEventSource.mapController) return;
-                          if (_selectedLatLng != null) {
-                            setState(() => _selectedLatLng = null);
-                          }
-                          _onMapEvent(e);
-                        },
+                    BaseMap(
+                      initialCenter: LatLng(
+                        widget.userLatitude ?? 53.23,
+                        widget.userLongitude ?? 34.32,
                       ),
-                      children: [
-                        buildMapTileLayer(),
+                      initialZoom: widget.userLatitude != null ? 16 : 14,
+                      onMapReady: (c) => _mapController = c,
+                      onMapEvent: (e) {
+                        if (e.source == MapEventSource.mapController) return;
+                        if (_selectedLatLng != null) {
+                          setState(() => _selectedLatLng = null);
+                        }
+                        _onMapEvent(e);
+                      },
+                      markers: [
                         if (_selectedLatLng != null)
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: _selectedLatLng!,
-                                width: 40,
-                                height: 40,
-                                child: const Icon(
-                                  Icons.location_pin,
-                                  color: Colors.red,
-                                  size: 40,
-                                ),
-                              ),
-                            ],
-                          ),
-                        buildMapAttribution(),
+                          buildRedPinMarker(_selectedLatLng!),
                       ],
                     ),
 
@@ -451,9 +435,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                           children: [
                             _ZoomButton(
                               icon: Icons.add,
-                              onTap: () => _mapController.move(
-                                _mapController.camera.center,
-                                _mapController.camera.zoom + 1,
+                              onTap: () => _mapController?.move(
+                                _mapController?.camera.center ??
+                                    const LatLng(53.23, 34.32),
+                                _mapController?.camera.zoom ?? 14 + 1,
                               ),
                             ),
                             Container(
@@ -462,9 +447,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                             ),
                             _ZoomButton(
                               icon: Icons.remove,
-                              onTap: () => _mapController.move(
-                                _mapController.camera.center,
-                                _mapController.camera.zoom - 1,
+                              onTap: () => _mapController?.move(
+                                _mapController?.camera.center ??
+                                    const LatLng(53.23, 34.32),
+                                _mapController?.camera.zoom ?? 14 - 1,
                               ),
                             ),
                           ],

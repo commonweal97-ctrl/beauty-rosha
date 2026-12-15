@@ -1,7 +1,7 @@
 // lib/screens/checkout/widgets/courier_address_sheet.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/screens/checkout/services/address_suggest_service.dart';
-import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/common/base_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -21,7 +21,7 @@ class CourierAddressSheet extends StatefulWidget {
 
 class _CourierAddressSheetState extends State<CourierAddressSheet> {
   final _addressController = TextEditingController();
-  final MapController _mapController = MapController();
+  MapController? _mapController;
 
   List<Map<String, dynamic>> _suggestions = [];
   LatLng? _selectedLatLng; // F-4b: красный маркер выбранной подсказки
@@ -91,7 +91,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
     final lon = double.tryParse(suggestion['lon']?.toString() ?? '');
     if (lat != null && lon != null) {
       setState(() => _selectedLatLng = LatLng(lat, lon));
-      _mapController.move(LatLng(lat, lon), 16);
+      _mapController?.move(LatLng(lat, lon), 16);
     }
   }
 
@@ -175,30 +175,12 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
           flex: 3,
           child: Stack(
             children: [
-              FlutterMap(
-                mapController: _mapController,
-                options: const MapOptions(
-                  initialCenter: LatLng(53.23, 34.32),
-                  initialZoom: 14,
-                ),
-                children: [
-                  buildMapTileLayer(),
+              BaseMap(
+                initialCenter: const LatLng(53.23, 34.32),
+                onMapReady: (c) => _mapController = c,
+                markers: [
                   if (_selectedLatLng != null)
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: _selectedLatLng!,
-                          width: 40,
-                          height: 40,
-                          child: const Icon(
-                            Icons.location_pin,
-                            color: Colors.red,
-                            size: 40,
-                          ),
-                        ),
-                      ],
-                    ),
-                  buildMapAttribution(),
+                    buildRedPinMarker(_selectedLatLng!),
                 ],
               ),
 
@@ -261,9 +243,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                       _ZoomButton(
                         icon: Icons.add,
                         onTap: () {
-                          final zoom = _mapController.camera.zoom;
-                          _mapController.move(
-                            _mapController.camera.center,
+                          final zoom = _mapController?.camera.zoom ?? 14;
+                          _mapController?.move(
+                            _mapController?.camera.center ??
+                                const LatLng(53.23, 34.32),
                             zoom + 1,
                           );
                         },
@@ -272,9 +255,10 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
                       _ZoomButton(
                         icon: Icons.remove,
                         onTap: () {
-                          final zoom = _mapController.camera.zoom;
-                          _mapController.move(
-                            _mapController.camera.center,
+                          final zoom = _mapController?.camera.zoom ?? 14;
+                          _mapController?.move(
+                            _mapController?.camera.center ??
+                                const LatLng(53.23, 34.32),
                             zoom - 1,
                           );
                         },

@@ -2,7 +2,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/services/store_service.dart';
-import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
+import 'package:beauty_rosha/widgets/common/base_map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -22,7 +22,7 @@ class StoreMapScreen extends StatefulWidget {
 class _StoreMapScreenState extends State<StoreMapScreen> {
   bool _isMapView = true;
   Store? _selectedStore;
-  final MapController _mapController = MapController();
+  MapController? _mapController;
 
   List<Store> _stores = [];
   bool _isLoading = true;
@@ -246,53 +246,45 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
 
     return Stack(
       children: [
-        FlutterMap(
-          key: ValueKey('store_${store.id}_${store.lat}_${store.lon}'),
-          mapController: _mapController,
-          options: MapOptions(
-            initialCenter: LatLng(store.lat, store.lon),
-            initialZoom: 15,
-            onTap: (_, _) => setState(() => _selectedStore = null),
-          ),
-          children: [
-            buildMapTileLayer(),
-            MarkerLayer(
-              markers: _stores
-                  .map(
-                    (s) => Marker(
-                      point: LatLng(s.lat, s.lon),
+        BaseMap(
+          mapKey: ValueKey('store_${store.id}_${store.lat}_${store.lon}'),
+          initialCenter: LatLng(store.lat, store.lon),
+          initialZoom: 15,
+          onMapReady: (c) => _mapController = c,
+          onTap: (_, _) => setState(() => _selectedStore = null),
+          markers: _stores
+              .map(
+                (s) => Marker(
+                  point: LatLng(s.lat, s.lon),
+                  width: 44,
+                  height: 44,
+                  child: GestureDetector(
+                    onTap: () => setState(() => _selectedStore = s),
+                    child: Container(
                       width: 44,
                       height: 44,
-                      child: GestureDetector(
-                        onTap: () => setState(() => _selectedStore = s),
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: context.colors.brand,
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.2),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
+                      decoration: BoxDecoration(
+                        color: context.colors.brand,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
                           ),
-                          child: const Icon(
-                            Icons.store,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.store,
+                        color: Colors.white,
+                        size: 22,
                       ),
                     ),
-                  )
-                  .toList(),
-            ),
-            buildMapAttribution(),
-          ],
+                  ),
+                ),
+              )
+              .toList(),
         ),
 
         // Селектор города
@@ -368,9 +360,10 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                     _ZoomButton(
                       icon: Icons.add,
                       onTap: () {
-                        final currentZoom = _mapController.camera.zoom;
-                        _mapController.move(
-                          _mapController.camera.center,
+                        final currentZoom = _mapController?.camera.zoom ?? 15;
+                        _mapController?.move(
+                          _mapController?.camera.center ??
+                              const LatLng(53.23, 34.32),
                           currentZoom + 1,
                         );
                       },
@@ -385,9 +378,10 @@ class _StoreMapScreenState extends State<StoreMapScreen> {
                     _ZoomButton(
                       icon: Icons.remove,
                       onTap: () {
-                        final currentZoom = _mapController.camera.zoom;
-                        _mapController.move(
-                          _mapController.camera.center,
+                        final currentZoom = _mapController?.camera.zoom ?? 15;
+                        _mapController?.move(
+                          _mapController?.camera.center ??
+                              const LatLng(53.23, 34.32),
                           currentZoom - 1,
                         );
                       },

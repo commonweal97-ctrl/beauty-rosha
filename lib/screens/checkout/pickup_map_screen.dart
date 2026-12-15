@@ -16,6 +16,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/base_map.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_city_info_bar.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_list_view.dart';
@@ -51,7 +52,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   bool _isMapView = true;
   PickupPoint? _selectedPoint;
   String? _lastCity;
-  final MapController _mapController = MapController();
+  MapController? _mapController;
 
   List<PickupPoint> _allPoints = [];
   String _searchQuery = '';
@@ -125,7 +126,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         _lastCityCenter = cityCenter;
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !_mapReady) return;
-          _mapController.move(cityCenter, _currentZoom.toDouble());
+          _mapController?.move(cityCenter, _currentZoom.toDouble());
         });
       }
     }
@@ -566,12 +567,12 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     setState(() {
       _userLocation = LatLng(position.latitude, position.longitude);
     });
-    _mapController.move(_userLocation!, 15);
+    _mapController?.move(_userLocation!, 15);
   }
 
   void _onClusterTap(PickupCluster c) {
     final newZoom = (_currentZoom + 2).clamp(1, 18).toDouble();
-    _mapController.move(LatLng(c.lat, c.lng), newZoom);
+    _mapController?.move(LatLng(c.lat, c.lng), newZoom);
   }
 
   @override
@@ -782,23 +783,20 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
     return Stack(
       children: [
-        FlutterMap(
-          mapController: _mapController,
-          options: MapOptions(
-            initialCenter: center,
-            initialZoom: 12,
-            onMapReady: () {
-              _mapReady = true;
-              final camera = _mapController.camera;
-              _currentZoom = camera.zoom.round();
-              _lastBounds = camera.visibleBounds;
-              _loadForViewport(camera.visibleBounds, _currentZoom);
-            },
-            onTap: (_, _) => setState(() => _selectedPoint = null),
-            onPositionChanged: _onMapChanged,
-          ),
-          children: [
-            buildMapTileLayer(),
+        BaseMap(
+          initialCenter: center,
+          initialZoom: 12,
+          onMapReady: (c) {
+            _mapController = c;
+            _mapReady = true;
+            final camera = c.camera;
+            _currentZoom = camera.zoom.round();
+            _lastBounds = camera.visibleBounds;
+            _loadForViewport(camera.visibleBounds, _currentZoom);
+          },
+          onTap: (_, _) => setState(() => _selectedPoint = null),
+          onPositionChanged: _onMapChanged,
+          extraLayers: [
             if (_currentZoom < 15 && clusters.isNotEmpty)
               MarkerLayer(
                 markers: clusters.map((c) {
@@ -932,7 +930,6 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                   ),
                 ],
               ),
-            buildMapAttribution(),
           ],
         ),
         if (_viewportLoading)
@@ -1102,13 +1099,13 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           ),
         ),
         PickupMapControls(
-          onZoomIn: () => _mapController.move(
-            _mapController.camera.center,
-            _mapController.camera.zoom + 1,
+          onZoomIn: () => _mapController?.move(
+            _mapController?.camera.center ?? const LatLng(53.23, 34.32),
+            _mapController?.camera.zoom ?? 12 + 1,
           ),
-          onZoomOut: () => _mapController.move(
-            _mapController.camera.center,
-            _mapController.camera.zoom - 1,
+          onZoomOut: () => _mapController?.move(
+            _mapController?.camera.center ?? const LatLng(53.23, 34.32),
+            _mapController?.camera.zoom ?? 12 - 1,
           ),
           onLocate: _goToMyLocation,
           isLocating: _isLocating,

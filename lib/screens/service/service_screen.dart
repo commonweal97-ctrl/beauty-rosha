@@ -5,8 +5,8 @@ import 'package:beauty_rosha/services/dadata_service.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/common/base_map.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 // lib/screens/service/service_screen.dart
 import 'package:flutter/material.dart';
@@ -770,28 +770,20 @@ class _ServiceScreenState extends State<ServiceScreen>
                   borderRadius: BorderRadius.circular(20),
                   child: SizedBox(
                     height: 200,
-                    child: FlutterMap(
-                      options: const MapOptions(
-                        initialCenter: LatLng(53.229247, 34.322058),
-                        initialZoom: 15,
-                      ),
-                      children: [
-                        buildMapTileLayer(),
-                        MarkerLayer(
-                          markers: [
-                            Marker(
-                              point: const LatLng(53.229247, 34.322058),
-                              width: 40,
-                              height: 40,
-                              child: Image.asset(
-                                'assets/images/logo.png',
-                                width: 40,
-                                height: 40,
-                              ),
-                            ),
-                          ],
+                    child: BaseMap(
+                      initialCenter: const LatLng(53.229247, 34.322058),
+                      initialZoom: 15,
+                      markers: [
+                        Marker(
+                          point: const LatLng(53.229247, 34.322058),
+                          width: 40,
+                          height: 40,
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            width: 40,
+                            height: 40,
+                          ),
                         ),
-                        buildMapAttribution(),
                       ],
                     ),
                   ),
