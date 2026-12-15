@@ -2,21 +2,23 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-// lib/screens/profile/notifications_screen.dart
+// lib/screens/profile/notification_settings_screen.dart
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Список уведомлений пользователя.
-class NotificationsScreen extends StatefulWidget {
-  /// Создаёт [NotificationsScreen].
-  const NotificationsScreen({super.key});
+class NotificationSettingsScreen extends StatefulWidget {
+  /// Создаёт [NotificationSettingsScreen].
+  const NotificationSettingsScreen({super.key});
 
   @override
-  State<NotificationsScreen> createState() => _NotificationsScreenState();
+  State<NotificationSettingsScreen> createState() =>
+      _NotificationSettingsScreenState();
 }
 
-class _NotificationsScreenState extends State<NotificationsScreen> {
-  static const _logTag = 'NotificationsScreen';
+class _NotificationSettingsScreenState
+    extends State<NotificationSettingsScreen> {
+  static const _logTag = 'NotificationSettingsScreen';
 
   bool _orderStatusEmail = true;
   bool _orderStatusPush = true;
