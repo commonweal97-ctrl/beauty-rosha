@@ -11,15 +11,14 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/expiration_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
-import 'package:beauty_rosha/screens/profile/widgets/pickup_code_text.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/live_activity_bridge.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
@@ -1076,7 +1075,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         ],
                         if (deliveryMethod == 'pickup-point') ...[
-                          _buildPickupInfo(deliveryData),
+                          OrderPickupInfo(order: order, data: deliveryData),
                           const SizedBox(height: 12),
                           DeliveryProgressBar(
                             status: orderStatus,
@@ -1673,218 +1672,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ],
       ),
     );
-  }
-
-  Widget _buildPickupInfo(Map<String, dynamic> data) {
-    final pointName = data['point_name'] ?? '';
-    final pointAddress = data['point_address'] ?? '';
-    final provider = data['provider'] ?? '';
-
-    final fivepostExpiration = _order?['fivepost_expiration_date'];
-    final cdekExpiration = _order?['cdek_storage_expiration_date'];
-    final yandexExpiration = _order?['yandex_storage_expiration_date'];
-    final ozonExpiration = _order?['ozon_storage_expiration_date'];
-    final expirationDate =
-        cdekExpiration ??
-        yandexExpiration ??
-        fivepostExpiration ??
-        ozonExpiration;
-
-    final yandexPickupCode = _order?['yandex_pickup_code'];
-    final fivepostSecurityCode = _order?['fivepost_security_code'];
-    final cdekDeliveryPoint = _order?['cdek_delivery_point'];
-
-    final providerIcons = {
-      'cdek': 'assets/images/CDEKLogo.png',
-      'yandex': 'assets/images/YandexLogo.png',
-      'fivepost': 'assets/images/5postlogo.png',
-      'russian_post': 'assets/images/Pochalogo.png',
-      'ozon': 'assets/images/OzonLogo.png',
-    };
-    final iconPath = providerIcons[provider];
-
-    return Container(
-      width: double.infinity,
-      color: context.colors.surface,
-      padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Пункт выдачи',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: context.colors.textPrimary,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (iconPath != null)
-                Container(
-                  width: 44,
-                  height: 44,
-                  margin: const EdgeInsets.only(right: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.06),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      iconPath,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Center(
-                        child: Text(
-                          provider.toString().toUpperCase().length >= 2
-                              ? provider.toString().toUpperCase().substring(
-                                  0,
-                                  2,
-                                )
-                              : '?',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      (asString(pointName)?.isNotEmpty ?? false)
-                          ? asString(pointName)!
-                          : 'ПВЗ',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (asString(pointAddress)?.isNotEmpty ?? false) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        asString(pointAddress) ?? '',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: context.colors.textMuted,
-                        ),
-                      ),
-                    ],
-                    if ((cdekDeliveryPoint != null &&
-                            cdekDeliveryPoint.toString().isNotEmpty) ||
-                        (yandexPickupCode != null &&
-                            yandexPickupCode.toString().isNotEmpty) ||
-                        (fivepostSecurityCode != null &&
-                            fivepostSecurityCode.toString().isNotEmpty)) ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.colors.brandLight,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.qr_code,
-                              size: 14,
-                              color: context.colors.brand,
-                            ),
-                            const SizedBox(width: 6),
-                            PickupCodeText(
-                              code:
-                                  (cdekDeliveryPoint ??
-                                          yandexPickupCode ??
-                                          fivepostSecurityCode)
-                                      as String?,
-                              color: context.colors.brand,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (expirationDate != null &&
-                        expirationDate.toString().isNotEmpty &&
-                        _order?['status'] == 'ready_pickup') ...[
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFF9E6),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.access_time,
-                              size: 14,
-                              color: Color(0xFF856404),
-                            ),
-                            const SizedBox(width: 6),
-                            ExpirationDateText(
-                              formattedDate: _formatExpirationDate(
-                                expirationDate.toString(),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _formatExpirationDate(String dateStr) {
-    if (dateStr.isEmpty) return '';
-    try {
-      final date = DateTime.parse(dateStr);
-      const months = [
-        'янв',
-        'фев',
-        'мар',
-        'апр',
-        'мая',
-        'июн',
-        'июл',
-        'авг',
-        'сен',
-        'окт',
-        'ноя',
-        'дек',
-      ];
-      return '${date.day} ${months[date.month - 1]} ${date.year}';
-    } on Object catch (_) {
-      return dateStr;
-    }
   }
 
   String _pluralItems(int n) {
