@@ -6,6 +6,7 @@
 import 'dart:convert';
 
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/json_utils.dart' as ju;
 
 /// Вычисленные поля заказа для отображения (без виджета/state).
 class OrderDetailView {
@@ -33,21 +34,14 @@ class OrderDetailView {
 
   /// Строит view из сырого заказа (`GET /api/orders/{id}`).
   factory OrderDetailView.fromOrder(Map<String, dynamic> order) {
-    double asDouble(Object? v) {
-      if (v == null) return 0;
-      if (v is double) return v;
-      if (v is int) return v.toDouble();
-      if (v is String) return double.tryParse(v) ?? 0.0;
-      return 0;
-    }
-
-    final saleDiscount = asDouble(order['sale_discount'] ?? 0);
-    final loyaltyDiscount = asDouble(order['loyalty_discount']);
-    final promoDiscount = asDouble(order['promo_discount']);
-    final firstOrderDiscount = asDouble(order['first_order_discount'] ?? 0);
-    final bonusDiscount = asDouble(order['bonus_discount']);
-    final deliveryCost = asDouble(order['delivery_cost']);
-    final total = asDouble(order['total']);
+    final saleDiscount = ju.asDouble(order['sale_discount'] ?? 0) ?? 0;
+    final loyaltyDiscount = ju.asDouble(order['loyalty_discount']) ?? 0;
+    final promoDiscount = ju.asDouble(order['promo_discount']) ?? 0;
+    final firstOrderDiscount =
+        ju.asDouble(order['first_order_discount'] ?? 0) ?? 0;
+    final bonusDiscount = ju.asDouble(order['bonus_discount']) ?? 0;
+    final deliveryCost = ju.asDouble(order['delivery_cost']) ?? 0;
+    final total = ju.asDouble(order['total']) ?? 0;
     final subtotal =
         total +
         saleDiscount +

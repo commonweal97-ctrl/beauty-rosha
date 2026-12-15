@@ -20,10 +20,11 @@ num? asNum(Object? v) {
   return null;
 }
 
-/// `Object?` → `double?` (null, если не `num`).
+/// `Object?` → `double?` (int/double/String-число, иначе null).
 double? asDouble(Object? v) {
   if (v is double) return v;
   if (v is num) return v.toDouble();
+  if (v is String) return double.tryParse(v.trim());
   return null;
 }
 

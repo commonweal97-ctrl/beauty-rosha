@@ -6,6 +6,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/models/order_detail_view.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
@@ -99,22 +100,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     unawaited(LiveActivityService.sync(order));
   }
 
-  double _parseDouble(Object? value) {
-    if (value == null) return 0;
-    if (value is double) return value;
-    if (value is int) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0.0;
-    return 0;
-  }
-
-  int _parseInt(Object? value) {
-    if (value == null) return 0;
-    if (value is int) return value;
-    if (value is String) return int.tryParse(value) ?? 0;
-    if (value is double) return value.toInt();
-    return 0;
-  }
-
   /// RichText с правильным шрифтом для символа валюты (NBRB для BYN).
   String _getPaymentMethodText(String method) {
     switch (method) {
@@ -205,9 +190,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final order = _order;
     if (order == null) return;
 
-    final total = _parseDouble(order['total']);
+    final total = asDouble(order['total']) ?? 0;
     final deliveryMethod = asString(order['delivery_method']) ?? '';
-    final deliveryCost = _parseDouble(order['delivery_cost']);
+    final deliveryCost = asDouble(order['delivery_cost']) ?? 0;
     final orderStatus = asString(order['status']) ?? '';
     final currency = context.read<CurrencyProvider>().currency;
 
@@ -604,14 +589,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               ..._items
                                   .where((item) => item['name'] != null)
                                   .map((item) {
-                                    final price = _parseDouble(item['price']);
+                                    final price = asDouble(item['price']) ?? 0;
                                     const strikeThrough =
                                         TextDecoration.lineThrough;
                                     final salePrice = item['sale_price'] != null
-                                        ? _parseDouble(item['sale_price'])
+                                        ? asDouble(item['sale_price']) ?? 0
                                         : null;
                                     final cardPrice = item['card_price'] != null
-                                        ? _parseDouble(item['card_price'])
+                                        ? asDouble(item['card_price']) ?? 0
                                         : null;
 
                                     double actualPrice;
@@ -625,10 +610,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       actualPrice = price.roundToDouble();
                                     }
 
-                                    final qty = _parseInt(item['quantity']);
-                                    final freeQty = _parseInt(
-                                      item['free_quantity'],
-                                    );
+                                    final qty = asInt(item['quantity']) ?? 0;
+                                    final freeQty =
+                                        asInt(item['free_quantity']) ?? 0;
                                     final isFree = freeQty > 0 || price == 0.0;
                                     final imageRaw =
                                         item['main_image_detail'] ??
@@ -645,7 +629,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     final displayPrice = isFree
                                         ? 0.0
                                         : actualPrice * qty;
-                                    final stock = _parseInt(item['stock']);
+                                    final stock = asInt(item['stock']) ?? 0;
                                     final isUnavailable =
                                         !(item['is_active'] == true ||
                                             item['is_active'] == 1 ||
@@ -831,7 +815,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    '$itemCount ${_pluralItems(itemCount)}',
+                                    '$itemCount ${formatItemsCount(itemCount)}',
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: context.colors.textPrimary,
@@ -1155,15 +1139,5 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         ],
       ),
     );
-  }
-
-  String _pluralItems(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'товар';
-    if (m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)) {
-      return 'товара';
-    }
-    return 'товаров';
   }
 }

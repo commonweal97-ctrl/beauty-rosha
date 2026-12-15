@@ -10,4 +10,10 @@ void main() {
     test('String нечисло → null', () => expect(asInt('abc'), isNull));
     test('null → null', () => expect(asInt(null), isNull));
   });
+
+  test('asDouble: String-число парсится', () {
+    expect(asDouble('12.5'), 12.5);
+    expect(asDouble(' 42 '), 42);
+    expect(asDouble('abc'), isNull);
+  });
 }
