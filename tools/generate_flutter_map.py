@@ -28,9 +28,29 @@ def kind_for(ext):
 class_re = re.compile(r'^class\s+([A-Za-z_][A-Za-z0-9_]*)(?:<[^>]*>)?\s+extends\s+([A-Za-z_][A-Za-z0-9_]*)')
 api_re = re.compile(r"ApiService\.(get|post|put|delete)\(\s*'([^']+)'")
 var_api_re = re.compile(r"ApiService\.(get|post|put|delete)\(\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*[,)]")
+# http.post(Uri.parse('.../api/...')) / Uri.parse('.../api/...')
+uri_api_re = re.compile(r"Uri\.parse\(\s*['\"]([^'\"]*\/api\/[^'\"]+)['\"]")
 classes = []
 api_calls = []
 total_lines = 0
+# функция → route (из return '/api/...' в билдерах URL, напр. pickupPointsUrl)
+func_routes = {}
+_fr_re = re.compile(r"\breturn\s+'([^']*\/api\/[^']+)'")
+_fn_re = re.compile(r"\b(?:String|Future<String>)\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\(")
+for _dp, _, _fs in os.walk(LIB):
+    for _fn in _fs:
+        if not _fn.endswith('.dart'): continue
+        try: _txt = open(os.path.join(_dp, _fn), encoding='utf-8').read()
+        except Exception: continue
+        _cur = None
+        for _ln in _txt.splitlines():
+            _fm = _fn_re.search(_ln)
+            if _fm: _cur = _fm.group(1)
+            if _cur:
+                _rm = _fr_re.search(_ln)
+                if _rm:
+                    func_routes[_cur] = _rm.group(1).split('?')[0]
+                    _cur = None
 for dirpath, _, files in os.walk(LIB):
     for fn in files:
         if not fn.endswith('.dart'): continue
@@ -59,9 +79,26 @@ for dirpath, _, files in os.walk(LIB):
                     _route = assign.group(1).split('?')[0]
                     api_calls.append({'method': vm.group(1), 'route': _route,
                                       'class': file_classes[0] if file_classes else '', 'file': rel, 'line': i})
+                else:
+                    # var = func(...) — искать route функции в func_routes
+                    fcall = re.search(r"\b" + re.escape(var) + r"\s*=\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\(", text)
+                    if fcall and fcall.group(1) in func_routes:
+                        api_calls.append({'method': vm.group(1), 'route': func_routes[fcall.group(1)],
+                                          'class': file_classes[0] if file_classes else '', 'file': rel, 'line': i})
             for m in api_re.finditer(ln):
                 _route = m.group(2).split('?')[0]
                 api_calls.append({'method': m.group(1), 'route': _route,
+                                  'class': file_classes[0] if file_classes else '', 'file': rel, 'line': i})
+            # Uri.parse('.../api/...') — http-клиент (js-error, app-poll, rum...)
+            um = uri_api_re.search(ln)
+            if um:
+                _raw = um.group(1)
+                _route = _raw.split('?')[0]
+                # нормализовать: убрать домен/интерполяцию до /api/
+                _idx = _route.find('/api/')
+                if _idx >= 0:
+                    _route = _route[_idx:]
+                api_calls.append({'method': 'http', 'route': _route,
                                   'class': file_classes[0] if file_classes else '', 'file': rel, 'line': i})
         # многострочные вызовы: ApiService.get(\n  '/api/...') — по всему тексту
         for m in api_re.finditer(text):
