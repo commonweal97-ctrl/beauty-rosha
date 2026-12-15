@@ -17,6 +17,8 @@ import 'package:beauty_rosha/screens/profile/widgets/delivery_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/expiration_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/pickup_code_text.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/live_activity_bridge.dart';
@@ -925,65 +927,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Widget _buildStatusPill(BuildContext context, String text, bool isPaid) {
-    final bg = isPaid ? const Color(0xFFE8F5E9) : const Color(0xFFFFF8E1);
-    final fg = isPaid ? const Color(0xFF2E7D32) : const Color(0xFFF57F17);
-    final icon = isPaid ? Icons.check_circle_rounded : Icons.schedule_rounded;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 14, color: fg),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: fg,
-              letterSpacing: 0.1,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPaymentMethodChip(BuildContext context, String text) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: context.colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 14,
-            color: context.colors.textSecondary,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: context.colors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildGradientButton({
     required LinearGradient gradient,
     required Color shadowColor,
@@ -1651,15 +1594,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               const SizedBox(height: 12),
                               Row(
                                 children: [
-                                  _buildStatusPill(
-                                    context,
-                                    isPaid ? 'Оплачен' : 'Не оплачен',
-                                    isPaid,
+                                  OrderStatusPill(
+                                    text: isPaid ? 'Оплачен' : 'Не оплачен',
+                                    isPaid: isPaid,
                                   ),
                                   const SizedBox(width: 10),
-                                  _buildPaymentMethodChip(
-                                    context,
-                                    _getPaymentMethodText(paymentMethod),
+                                  OrderPaymentMethodChip(
+                                    text: _getPaymentMethodText(paymentMethod),
                                   ),
                                 ],
                               ),
