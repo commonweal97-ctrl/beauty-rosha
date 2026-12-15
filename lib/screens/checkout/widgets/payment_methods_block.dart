@@ -21,44 +21,46 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
   bool _showInstallments = false;
 
   /// P1: превращает серверный список id в карточки методов
+  /// Единый источник метаданных методов оплаты (id → name/icon/description).
+  static const Map<String, Map<String, String>> _methodMeta = {
+    'cod': {
+      'name': 'При получении',
+      'icon': 'assets/payment/hand-money-cash-hold-coins.svg',
+      'description': 'Оплата при получении заказа',
+    },
+    'card': {
+      'name': 'Картой',
+      'icon': 'assets/payment/card-credit-finance.svg',
+      'description': 'Банковской картой онлайн',
+    },
+    'podeli': {
+      'name': 'Подели',
+      'icon': 'assets/payment/logo_podeli.png',
+      'description': 'Оплата частями без переплат',
+    },
+    'yandex_split': {
+      'name': 'Сплит',
+      'icon': 'assets/payment/ya_split.png',
+      'description': 'Оплата частями от Яндекса',
+    },
+    'invoice': {
+      'name': 'Оплата в валюте',
+      'icon': 'assets/payment/t-bank.png',
+      'description': 'Перевод через сервис «Оплати»',
+    },
+  };
+
   /// (fallback — _getAvailableMethods).
   List<Map<String, dynamic>> _methodsFromIds(List<String> ids) {
-    const meta = <String, Map<String, String>>{
-      'cod': {
-        'name': 'При получении',
-        'icon': 'assets/payment/hand-money-cash-hold-coins.svg',
-        'desc': 'Оплата при получении заказа',
-      },
-      'card': {
-        'name': 'Картой',
-        'icon': 'assets/payment/card-credit-finance.svg',
-        'desc': 'Банковской картой онлайн',
-      },
-      'podeli': {
-        'name': 'Подели',
-        'icon': 'assets/payment/logo_podeli.png',
-        'desc': 'Оплата частями без переплат',
-      },
-      'yandex_split': {
-        'name': 'Сплит',
-        'icon': 'assets/payment/ya_split.png',
-        'desc': 'Оплата частями от Яндекса',
-      },
-      'invoice': {
-        'name': 'Оплата в валюте',
-        'icon': 'assets/payment/t-bank.png',
-        'desc': 'Перевод через сервис «Оплати»',
-      },
-    };
     final out = <Map<String, dynamic>>[];
     for (final id in ids) {
-      final m = meta[id];
+      final m = _methodMeta[id];
       if (m == null) continue;
       out.add({
         'id': id,
         'name': m['name'],
         'icon': m['icon'],
-        'description': m['desc'],
+        'description': m['description'],
       });
     }
     return out;
@@ -90,64 +92,39 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     String currency, {
     Map<String, dynamic>? limits,
   }) {
-    final methods = <Map<String, dynamic>>[];
     final total = subtotal + deliveryCost;
     // SSOT: лимиты с сервера (PaymentService::limits), fallback 30000/50000
     final podeliMax = (limits?['podeli_max'] as num?)?.toDouble() ?? 30000.0;
     final splitMax = (limits?['split_max'] as num?)?.toDouble() ?? 50000.0;
 
-    // 🔥 Для BYN и KZT — только оплата в валюте (invoice)
+    // 🔥 Для BYN и KZT — только оплата в валюте (invoice, имя с валютой)
     if (currency != 'RUB') {
-      methods.add({
-        'id': 'invoice',
-        'name': 'Оплата в $currency',
-        'icon': 'assets/payment/t-bank.png',
-        'description': 'Перевод через сервис «Оплати»',
-      });
-      return methods;
+      final meta = _methodMeta['invoice']!;
+      return [
+        {
+          'id': 'invoice',
+          'name': 'Оплата в $currency',
+          'icon': meta['icon'],
+          'description': meta['description'],
+        },
+      ];
     }
 
+    // Фильтры → список id, метаданные — из единого _methodMeta.
+    final ids = <String>[];
     // 🔥 При получении — только если доставка бесплатная и RUB
     final isFreeDelivery = deliveryCost == 0;
     if (isFreeDelivery &&
         (deliveryMethod == 'pickup-store' || deliveryMethod == 'courier')) {
-      methods.add({
-        'id': 'cod',
-        'name': 'При получении',
-        'icon': 'assets/payment/hand-money-cash-hold-coins.svg',
-        'description': 'Оплата при получении заказа',
-      });
+      ids.add('cod');
     }
-
-    // Картой онлайн — только RUB
-    methods.add({
-      'id': 'card',
-      'name': 'Картой',
-      'icon': 'assets/payment/card-credit-finance.svg',
-      'description': 'Банковской картой онлайн',
-    });
-
+    ids.add('card'); // Картой онлайн — только RUB
     // Подели — только RUB и сумма ≤ podeli_max (SSOT: PaymentService::limits)
-    if (total <= podeliMax) {
-      methods.add({
-        'id': 'podeli',
-        'name': 'Подели',
-        'icon': 'assets/payment/logo_podeli.png',
-        'description': 'Оплата частями без переплат',
-      });
-    }
-
+    if (total <= podeliMax) ids.add('podeli');
     // Сплит — только RUB и сумма ≤ split_max (SSOT: PaymentService::limits)
-    if (total <= splitMax) {
-      methods.add({
-        'id': 'yandex_split',
-        'name': 'Сплит',
-        'icon': 'assets/payment/ya_split.png',
-        'description': 'Оплата частями от Яндекса',
-      });
-    }
+    if (total <= splitMax) ids.add('yandex_split');
 
-    return methods;
+    return _methodsFromIds(ids);
   }
 
   List<double> _calculateInstallments(double total) {
