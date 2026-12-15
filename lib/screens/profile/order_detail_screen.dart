@@ -6,8 +6,6 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/payment_method_meta.dart';
-import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/models/order_detail_view.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
@@ -17,11 +15,10 @@ import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_items_section.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_sheet.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_price_summary.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
 import 'package:beauty_rosha/services/auth_service.dart';
@@ -460,17 +457,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final order = _order!;
     final view = OrderDetailView.fromOrder(order);
-    final saleDiscount = view.saleDiscount;
-    final loyaltyDiscount = view.loyaltyDiscount;
-    final promoDiscount = view.promoDiscount;
-    final firstOrderDiscount = view.firstOrderDiscount;
-    final bonusDiscount = view.bonusDiscount;
-    final deliveryCost = view.deliveryCost;
     final total = view.total;
-    final subtotal = view.subtotal;
     final deliveryMethod = view.deliveryMethod;
     final paymentMethod = view.paymentMethod;
-    final isPaid = view.isPaid;
     final orderStatus = view.orderStatus;
     final canPay = view.canPay;
     final canCancel = view.canCancel;
@@ -557,191 +546,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           onLoadDetail: _loadDetail,
                         ),
                         const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          color: context.colors.surface,
-                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    formatItemsCount(itemCount),
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: context.colors.textPrimary,
-                                    ),
-                                  ),
-                                  OrderPriceText(price: subtotal),
-                                ],
-                              ),
-                              if (saleDiscount > 0) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Скидка по акции',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.success,
-                                      ),
-                                    ),
-                                    OrderPriceText(
-                                      price: saleDiscount,
-                                      color: context.colors.success,
-                                      prefix: '−',
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              if (promoDiscount > 0) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Промо-акция',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.success,
-                                      ),
-                                    ),
-                                    OrderPriceText(
-                                      price: promoDiscount,
-                                      color: context.colors.success,
-                                      prefix: '−',
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              if (loyaltyDiscount > 0) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Скидка по Б-карте',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.success,
-                                      ),
-                                    ),
-                                    OrderPriceText(
-                                      price: loyaltyDiscount,
-                                      color: context.colors.success,
-                                      prefix: '−',
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              if (firstOrderDiscount > 0) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Иные скидки',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.success,
-                                      ),
-                                    ),
-                                    OrderPriceText(
-                                      price: firstOrderDiscount,
-                                      color: context.colors.success,
-                                      prefix: '−',
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              if (bonusDiscount > 0) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Списано бонусов',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.success,
-                                      ),
-                                    ),
-                                    OrderPriceText(
-                                      price: bonusDiscount,
-                                      color: context.colors.success,
-                                      prefix: '−',
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              if (deliveryCost > 0) ...[
-                                const SizedBox(height: 4),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Доставка',
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        color: context.colors.textPrimary,
-                                      ),
-                                    ),
-                                    OrderPriceText(
-                                      price: deliveryCost,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              const SizedBox(height: 8),
-                              const Divider(),
-                              const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Итого',
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  OrderPriceText(
-                                    price: total,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.brand,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  OrderStatusPill(
-                                    text: isPaid ? 'Оплачен' : 'Не оплачен',
-                                    isPaid: isPaid,
-                                  ),
-                                  const SizedBox(width: 10),
-                                  OrderPaymentMethodChip(
-                                    text: PaymentMethodMeta.labelOf(
-                                      paymentMethod,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                        OrderPriceSummary(itemCount: itemCount, view: view),
                         if (canCancel) ...[
                           const SizedBox(height: 16),
                           Padding(
