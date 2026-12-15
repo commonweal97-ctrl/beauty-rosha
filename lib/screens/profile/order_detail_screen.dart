@@ -17,7 +17,7 @@ import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart'
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_payment_option.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_payment_sheet.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
@@ -205,7 +205,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final order = _order;
     if (order == null) return;
 
-    final orderId = widget.orderId;
     final total = _parseDouble(order['total']);
     final deliveryMethod = asString(order['delivery_method']) ?? '';
     final deliveryCost = _parseDouble(order['delivery_cost']);
@@ -232,87 +231,41 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        builder: (ctx) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: context.colors.border,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Выберите способ оплаты',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 20),
-                OrderPaymentOption(
-                  iconPath: 'assets/payment/card-credit-finance.svg',
-                  title: 'Картой онлайн',
-                  subtitle: 'Банковской картой',
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _startPayment(orderId, total, 'card');
-                  },
-                ),
-                if (isAwaitingPayment &&
-                    deliveryCost == 0 &&
-                    (deliveryMethod == 'pickup-store' ||
-                        deliveryMethod == 'courier'))
-                  OrderPaymentOption(
-                    iconPath: 'assets/payment/hand-money-cash-hold-coins.svg',
-                    title: 'При получении',
-                    subtitle: 'Оплата при получении заказа',
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      OrdersApi.setPaymentMethod(orderId, 'cod').then((result) {
-                        if (result.isFailure) {
-                          AppLogger.warning(
-                            _logTag,
-                            'set payment-method (cod) failed: '
-                            '${result.errorOrNull?.message}',
-                          );
-                        }
-                      });
-                      _loadDetail();
-                    },
-                  ),
-                if (total <= 30000)
-                  OrderPaymentOption(
-                    iconPath: 'assets/payment/logo_podeli.png',
-                    title: 'Подели',
-                    subtitle: 'Оплата частями без переплат',
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _startPayment(orderId, total, 'podeli');
-                    },
-                  ),
-                const SizedBox(height: 12),
-                if (total <= 50000)
-                  OrderPaymentOption(
-                    iconPath: 'assets/payment/ya_split.png',
-                    title: 'Сплит',
-                    subtitle: 'Оплата частями от Яндекса',
-                    onTap: () {
-                      Navigator.pop(ctx);
-                      _startPayment(orderId, total, 'yandex_split');
-                    },
-                  ),
-                const SizedBox(height: 12),
-              ],
-            ),
-          ),
+        builder: (ctx) => OrderPaymentSheet(
+          total: total,
+          isAwaitingPayment: isAwaitingPayment,
+          deliveryCost: deliveryCost,
+          deliveryMethod: deliveryMethod,
+          onCard: () {
+            Navigator.pop(ctx);
+            _startPayment(widget.orderId, total, 'card');
+          },
+          onCod: () {
+            Navigator.pop(ctx);
+            _handleCod(widget.orderId);
+          },
+          onPodeli: () {
+            Navigator.pop(ctx);
+            _startPayment(widget.orderId, total, 'podeli');
+          },
+          onSplit: () {
+            Navigator.pop(ctx);
+            _startPayment(widget.orderId, total, 'yandex_split');
+          },
         ),
       ),
     );
+  }
+
+  Future<void> _handleCod(int orderId) async {
+    final result = await OrdersApi.setPaymentMethod(orderId, 'cod');
+    if (result.isFailure) {
+      AppLogger.warning(
+        _logTag,
+        'set payment-method (cod) failed: ${result.errorOrNull?.message}',
+      );
+    }
+    await _loadDetail();
   }
 
   Future<void> _startPayment(int orderId, double total, String method) async {
