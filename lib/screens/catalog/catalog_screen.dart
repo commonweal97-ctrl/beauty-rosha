@@ -4,17 +4,16 @@ import 'dart:async';
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/scroll_utils.dart';
 import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/models/category.dart';
 import 'package:beauty_rosha/models/filter_result.dart';
-import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/screens/catalog/also_products_pager.dart';
 import 'package:beauty_rosha/screens/catalog/filter_screen.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/catalog_brand_header.dart';
@@ -79,10 +78,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _priceFromController = TextEditingController();
   final TextEditingController _priceToController = TextEditingController();
-  List<Product> _alsoProducts = [];
-  bool _alsoLoading = false;
-  bool _alsoHasMore = true;
-  int _alsoPage = 1;
+  late final AlsoProductsPager _alsoPager;
   int? _brandId;
   String? _brandLogo;
 
@@ -152,6 +148,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   @override
   void initState() {
     super.initState();
+    _alsoPager = AlsoProductsPager()..addListener(_onAlsoChanged);
     AnalyticsService.logScreen('catalog');
     // Ozon-fix: белые системные иконки (батарея, Wi-Fi) на красном фоне.
     SystemChrome.setSystemUIOverlayStyle(
@@ -200,6 +197,10 @@ class _CatalogScreenState extends State<CatalogScreen> {
     _scrollController.addListener(_onScroll);
   }
 
+  void _onAlsoChanged() {
+    if (mounted) setState(() {});
+  }
+
   void _onScroll() {
     if (!_scrollController.hasClients) return;
 
@@ -209,128 +210,34 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (currentScroll >= maxScroll - 1000) {
       final catalog = context.read<CatalogProvider>();
 
-      if (catalog.isLoading || _alsoLoading) return;
+      if (catalog.isLoading || _alsoPager.loading) return;
 
       if (catalog.hasMore) {
         catalog.loadProducts(context);
-      } else if (catalog.products.isNotEmpty && _alsoHasMore) {
+      } else if (catalog.products.isNotEmpty && _alsoPager.hasMore) {
         _loadAlsoProducts();
       }
     }
   }
 
   Future<void> _loadAlsoProducts() async {
-    if (_alsoLoading || !_alsoHasMore) return;
-
-    _alsoLoading = true;
-    if (mounted) setState(() {});
-
-    try {
-      final catalog = context.read<CatalogProvider>();
-
-      final existingIds = <int>{}
-        ..addAll(catalog.products.map((p) => p.id))
-        ..addAll(_alsoProducts.map((p) => p.id));
-
-      var newProducts = <Product>[];
-      var hasMoreFromApi = true;
-
-      if (_alsoPage == 1) {
-        final firstProductId = catalog.products.isNotEmpty
-            ? catalog.products.first.id
-            : null;
-
-        if (firstProductId != null) {
-          final rec = context.read<HomeRecommendationProvider>();
-          final similarProducts = await rec.loadSimilarProducts(firstProductId);
-
-          newProducts = similarProducts
-              .where((p) => !existingIds.contains(p.id))
-              .toList();
-        }
-
-        _alsoPage = 2;
-        hasMoreFromApi = true;
-      } else {
-        final apiPage = _alsoPage - 1;
-
-        final result = await ApiService.get(
-          '/api/recommendations/user',
-          queryParams: {'page': apiPage.toString(), 'limit': '24'},
-        );
-
-        if (!mounted) return;
-
-        if (result.isFailure) {
-          AppLogger.warning(
-            _logTag,
-            'loadAlsoProducts(page=$apiPage) failed: '
-            '${result.errorOrNull?.message}',
-          );
-          hasMoreFromApi = false;
-        } else {
-          final data = result.valueOrNull?['data'];
-          final productsJson = _extractProductList(data);
-          hasMoreFromApi = asBool(asMap(data)?['has_more']) ?? false;
-
-          final allProducts = productsJson
-              .whereType<Map<String, dynamic>>()
-              .map(Product.fromJson)
-              .toList();
-          newProducts = allProducts
-              .where((p) => !existingIds.contains(p.id))
-              .toList();
-        }
-      }
-
-      if (!mounted) return;
-
-      setState(() {
-        _alsoProducts.addAll(newProducts);
-        _alsoLoading = false;
-
-        if (newProducts.isNotEmpty) {
-          _alsoPage++;
-        } else if (_alsoPage == 2) {
-          _alsoPage++;
-          _alsoHasMore = true;
-        } else {
-          _alsoHasMore = hasMoreFromApi;
-        }
-      });
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'loadAlsoProducts failed', e, st);
-      if (!mounted) return;
-      setState(() {
-        _alsoLoading = false;
-        _alsoHasMore = false;
-      });
-    }
+    final catalog = context.read<CatalogProvider>();
+    final rec = context.read<HomeRecommendationProvider>();
+    await _alsoPager.loadNext(
+      catalogProducts: catalog.products,
+      loadSimilar: rec.loadSimilarProducts,
+    );
   }
 
-  List<dynamic> _extractProductList(dynamic data) {
-    if (data is Map) {
-      final raw = asMap(data)?['products'];
-      if (raw is List) return raw;
-      return const [];
-    }
-    if (data is List) return data;
-    return const [];
-  }
-
-  void _resetAlsoProducts() {
-    setState(() {
-      _alsoProducts = [];
-      _alsoPage = 1;
-      _alsoHasMore = true;
-    });
-  }
+  void _resetAlsoProducts() => _alsoPager.reset();
 
   @override
   void dispose() {
     _scrollController.dispose();
     _priceFromController.dispose();
     _priceToController.dispose();
+    _alsoPager.removeListener(_onAlsoChanged);
+    _alsoPager.dispose();
     super.dispose();
   }
 
@@ -961,20 +868,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                           const AdaptiveProductGridDelegate(),
                                       delegate: SliverChildBuilderDelegate(
                                         (ctx, index) {
-                                          if (index >= _alsoProducts.length) {
-                                            if (!_alsoHasMore &&
-                                                !_alsoLoading) {
+                                          if (index >=
+                                              _alsoPager.products.length) {
+                                            if (!_alsoPager.hasMore &&
+                                                !_alsoPager.loading) {
                                               return null;
                                             }
                                             return const ProductCardSkeleton();
                                           }
                                           return ProductCard(
-                                            product: _alsoProducts[index],
+                                            product: _alsoPager.products[index],
                                           );
                                         },
                                         childCount:
-                                            _alsoProducts.length +
-                                            (_alsoHasMore || _alsoLoading
+                                            _alsoPager.products.length +
+                                            (_alsoPager.hasMore ||
+                                                    _alsoPager.loading
                                                 ? 4
                                                 : 0),
                                       ),
