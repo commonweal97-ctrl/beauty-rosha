@@ -46,6 +46,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -240,6 +241,17 @@ void main() async {
   // A-3 perf: гидратация не блокирует первый кадр (ЛК мигнёт, если есть кэш)
   unawaited(userProvider.hydrateFromCache());
 
+  // SSOT: версия релиза для Sentry — из pubspec (PackageInfo), не хардкод.
+  var appVersion = '1.1.77';
+  var appBuild = '6211';
+  try {
+    final pi = await PackageInfo.fromPlatform();
+    appVersion = pi.version;
+    appBuild = pi.buildNumber;
+  } on Exception catch (_) {
+    // fallback — если PackageInfo недоступен (тесты/платформа)
+  }
+
   await SentryFlutter.init(
     (options) {
       options.dsn = const String.fromEnvironment(
@@ -250,7 +262,7 @@ void main() async {
       // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
       options.tracesSampleRate = 0.1;
       options.environment = kDebugMode ? 'debug' : 'production';
-      options.release = 'beauty_rosha@1.1.76+6210';
+      options.release = 'beauty_rosha@$appVersion+$appBuild';
     },
     appRunner: () {
       // G-1 RUM: cold start (до runApp, после первого кадра)
