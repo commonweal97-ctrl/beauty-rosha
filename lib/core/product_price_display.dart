@@ -30,7 +30,10 @@ class ProductPriceDisplay {
       );
     }
 
-    final resolvedCardPrice = (cardPrice != null && cardPrice > 0)
+    // SSOT (сервер ProductPrice::effective): card_price применяется ТОЛЬКО
+    // при наличии Б-карты (hasActiveCard). Иначе — regularPrice.
+    final resolvedCardPrice =
+        (hasActiveCard && cardPrice != null && cardPrice > 0)
         ? cardPrice
         : regularPrice;
     final hasDistinctCardPrice = resolvedCardPrice < regularPrice;
