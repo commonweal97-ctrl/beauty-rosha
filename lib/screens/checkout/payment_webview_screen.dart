@@ -1,16 +1,16 @@
 // lib/screens/checkout/payment_webview_screen.dart
 import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/bank_deep_link.dart';
+import 'package:beauty_rosha/core/payment_url_classifier.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/common/cancel_payment_dialog.dart';
 import 'package:beauty_rosha/widgets/network_error_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 
 /// WebView оплаты (Яндекс Пэй/СБП, §2.4).
@@ -84,37 +84,6 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     c?.dispose();
     // _safeCloseBrowser() не вызываем — Safari-шторка уже закрыта
     super.dispose();
-  }
-
-  bool _isBankDeepLink(String url) {
-    if (url.contains('qr.nspk.ru')) return true;
-    if (url.contains('sbp.nspk.ru')) return true;
-
-    final bankSchemes = [
-      'sberbank://',
-      'sbp://',
-      'tbanksbp://',
-      'tinkoffbank://',
-      'openbank://',
-      'vtb://',
-      'alfa://',
-      'raiffeisen://',
-      'gazprombank://',
-      'psb://',
-      'rshb://',
-      'mirpay://',
-    ];
-
-    for (final scheme in bankSchemes) {
-      if (url.startsWith(scheme)) return true;
-    }
-
-    if (url.contains('://') && url.toLowerCase().contains('bank')) {
-      final scheme = url.split('://').first;
-      if (scheme != 'http' && scheme != 'https') return true;
-    }
-
-    return false;
   }
 
   /// 🔥 Вызывает наш попап NetworkErrorBanner
@@ -238,6 +207,19 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     }
   }
 
+  void _onPaymentSuccessUrl(String url) {
+    if (_paymentCompleted) return;
+    if (!isPaymentSuccessUrl(url)) return;
+    _paymentCompleted = true;
+    _stopStatusCheck();
+
+    _showReviewIfNeeded();
+
+    Future<void>.delayed(const Duration(milliseconds: 500), () {
+      if (mounted && !_disposed) Navigator.of(context).pop(true);
+    });
+  }
+
   void _onPaymentConfirmed() {
     if (_paymentCompleted || _disposed) return;
     _paymentCompleted = true;
@@ -268,76 +250,13 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
 
   Future<void> _showReviewIfNeeded() async {}
 
-  void _checkPaymentSuccess(String url) {
-    if (_paymentCompleted) return;
-    final isSuccess =
-        url.contains('/thank-you') && url.contains('paid=1') ||
-        url.contains('pay.modulbank.ru/success') ||
-        url.contains('transaction_id=') && url.contains('success') ||
-        url.contains('/profile/orders') && url.contains('paid=') ||
-        url.contains('podeli-success') && url.contains('order_id=');
-    if (isSuccess) {
-      _paymentCompleted = true;
-      _stopStatusCheck();
-
-      _showReviewIfNeeded();
-
-      Future<void>.delayed(const Duration(milliseconds: 500), () {
-        if (mounted && !_disposed) Navigator.of(context).pop(true);
-      });
-    }
-  }
-
-  Future<bool> _verifyPaidBeforeExit() async {
-    try {
-      final isYandexPay = widget.paymentUrl.contains('yandex-pay');
-      final primaryEndpoint = isYandexPay
-          ? '/api/payment/yandex-pay-check-status'
-          : '/api/payment/check-status';
-
-      final headers = <String, String>{'Accept': 'application/json'};
-      if (widget.authToken != null && widget.authToken!.isNotEmpty) {
-        headers['Cookie'] = 'remember_token=${widget.authToken}';
-      }
-
-      for (final ep in [primaryEndpoint, '/api/orders/status']) {
-        final uri = Uri.parse('${widget.baseUrl}$ep').replace(
-          queryParameters: {
-            'order_id': widget.orderId.toString(),
-            'token': widget.authToken ?? '',
-          },
-        );
-        final resp = await http
-            .get(uri, headers: headers)
-            .timeout(const Duration(seconds: 3));
-        if (resp.statusCode == 200) {
-          final raw =
-              (json.decode(resp.body) as Map<String, dynamic>?) ??
-              <String, dynamic>{};
-          final nested = raw['data'] is Map
-              ? raw['data'] as Map
-              : const <String, dynamic>{};
-          final pStatus =
-              (raw['status'] ??
-                      raw['payment_status'] ??
-                      nested['status'] ??
-                      nested['payment_status'] ??
-                      '')
-                  .toString();
-          final oStatus = (raw['order_status'] ?? nested['order_status'] ?? '')
-              .toString();
-          if (pStatus == 'paid' ||
-              pStatus == 'completed' ||
-              pStatus == 'captured' ||
-              pStatus == 'processing' ||
-              oStatus == 'processing' ||
-              oStatus == 'completed') {
-            return true;
-          }
-        }
-      }
-    } on Exception catch (_) {}
-    return false;
+  Future<bool> _verifyPaidBeforeExit() {
+    return PaymentVerifier.verifyPaid(
+      baseUrl: widget.baseUrl,
+      orderId: widget.orderId,
+      paymentUrl: widget.paymentUrl,
+      token: widget.authToken,
+    );
   }
 
   void _showCancelDialog() {
@@ -480,12 +399,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                   if (!_isOpeningBankApp) setState(() => _isLoading = true);
                   // #3: быстрая проверка при возврате (НЕ ждём onLoadStop)
                   final u = url?.toString() ?? '';
-                  final isReturn =
-                      u.contains('/checkout') ||
-                      u.contains('/thank-you') ||
-                      u.contains('podeli-success') ||
-                      u.contains('modulbank.ru/success') ||
-                      u.contains('/profile/orders');
+                  final isReturn = isReturnUrl(u);
                   if (isReturn && !_paymentCompleted && !_disposed && mounted) {
                     final paid = await _verifyPaidBeforeExit();
                     if (paid && mounted && !_disposed && !_paymentCompleted) {
@@ -508,7 +422,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                     })();
                   ''',
                   );
-                  _checkPaymentSuccess(url?.toString() ?? '');
+                  _onPaymentSuccessUrl(url?.toString() ?? '');
                   // #2: авто-проверка после возврата
                   // (URL не success, но заказ уже оплачен)
                   if (!_paymentCompleted && !_disposed && mounted) {
@@ -520,8 +434,8 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
                 },
                 shouldOverrideUrlLoading: (controller, navigationAction) async {
                   final url = navigationAction.request.url?.toString() ?? '';
-                  _checkPaymentSuccess(url);
-                  if (_isBankDeepLink(url) && !_isOpeningBankApp) {
+                  _onPaymentSuccessUrl(url);
+                  if (isBankDeepLink(url) && !_isOpeningBankApp) {
                     unawaited(_openExternalApp(url));
                     return NavigationActionPolicy.CANCEL;
                   }

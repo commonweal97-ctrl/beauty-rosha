@@ -85,4 +85,45 @@ class PaymentVerifier {
         ? '/api/payment/yandex-pay-check-status'
         : '/api/payment/check-status';
   }
+
+  /// Проверяет, оплачен ли заказ (fallback на `/api/orders/status`).
+  ///
+  /// Единый источник для payment_webview и checkout_button (правило 100).
+  /// Возвращает `true`, если [classify] дал [PaymentStatus.paid] хотя бы
+  /// по одному из endpoint'ов.
+  static Future<bool> verifyPaid({
+    required String baseUrl,
+    required int orderId,
+    required String paymentUrl,
+    String? token,
+    Duration timeout = const Duration(seconds: 5),
+    http.Client? client,
+  }) async {
+    for (final ep in [endpointFor(paymentUrl), '/api/orders/status']) {
+      final uri = Uri.parse('$baseUrl$ep').replace(
+        queryParameters: {'order_id': orderId.toString(), 'token': token ?? ''},
+      );
+      final headers = <String, String>{'Accept': 'application/json'};
+      if (token != null && token.isNotEmpty) {
+        headers['Cookie'] = 'remember_token=$token';
+      }
+      try {
+        final c = client ?? http.Client();
+        final resp = await c.get(uri, headers: headers).timeout(timeout);
+        if (resp.statusCode == 200) {
+          final raw =
+              (json.decode(resp.body) as Map<String, dynamic>?) ??
+              <String, dynamic>{};
+          final nested = raw['data'] is Map<String, dynamic>
+              ? raw['data'] as Map<String, dynamic>
+              : const <String, dynamic>{};
+          final merged = <String, dynamic>{...raw, ...nested};
+          if (classify(merged) == PaymentStatus.paid) return true;
+        }
+      } on Exception {
+        // пробуем следующий endpoint
+      }
+    }
+    return false;
+  }
 }

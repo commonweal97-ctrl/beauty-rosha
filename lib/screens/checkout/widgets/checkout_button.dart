@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/api_error.dart';
@@ -16,11 +15,11 @@ import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/app_review_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 // lib/screens/checkout/widgets/checkout_button.dart
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -330,51 +329,13 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     required int orderId,
     required String token,
     required String method,
-  }) async {
-    try {
-      final primaryEndpoint = method == 'yandex_split'
-          ? '/api/payment/yandex-pay-check-status'
-          : '/api/payment/check-status';
-      final headers = <String, String>{'Accept': 'application/json'};
-      if (token.isNotEmpty) {
-        headers['Cookie'] = 'remember_token=$token';
-      }
-
-      for (final ep in [primaryEndpoint, '/api/orders/status']) {
-        final uri = Uri.parse('$baseUrl$ep').replace(
-          queryParameters: {'order_id': orderId.toString(), 'token': token},
-        );
-        final resp = await http
-            .get(uri, headers: headers)
-            .timeout(const Duration(seconds: 4));
-        if (resp.statusCode == 200) {
-          final raw = json.decode(resp.body);
-          if (raw is Map) {
-            final nested = raw['data'] is Map
-                ? raw['data'] as Map
-                : const <String, dynamic>{};
-            final pStatus =
-                (raw['status'] ??
-                        raw['payment_status'] ??
-                        nested['status'] ??
-                        nested['payment_status'] ??
-                        '')
-                    .toString();
-            final oStatus =
-                (raw['order_status'] ?? nested['order_status'] ?? '')
-                    .toString();
-            if (pStatus == 'paid' ||
-                pStatus == 'completed' ||
-                pStatus == 'captured' ||
-                oStatus == 'processing' ||
-                oStatus == 'completed') {
-              return true;
-            }
-          }
-        }
-      }
-    } on Exception catch (_) {}
-    return false;
+  }) {
+    return PaymentVerifier.verifyPaid(
+      baseUrl: baseUrl,
+      orderId: orderId,
+      paymentUrl: method == 'yandex_split' ? 'yandex-pay' : 'other',
+      token: token,
+    );
   }
 
   Future<void> _completeOrderNavigation({
