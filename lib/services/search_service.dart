@@ -30,6 +30,8 @@ class SearchService {
     if (color != null && color.isNotEmpty) params['color'] = color;
     if (priceFrom != null) params['price_from'] = priceFrom.toString();
     if (priceTo != null) params['price_to'] = priceTo.toString();
+    // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB).
+    if (priceFrom != null || priceTo != null) params['price_in'] = 'user';
     if (stock != 'all') params['stock'] = stock;
     if (categoryId != null) params['category'] = categoryId.toString();
 

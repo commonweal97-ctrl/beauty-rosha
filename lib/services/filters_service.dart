@@ -21,6 +21,8 @@ class FiltersService {
     if (categoryId != null) params['category'] = categoryId.toString();
     if (priceFrom != null) params['price_from'] = priceFrom.toString();
     if (priceTo != null) params['price_to'] = priceTo.toString();
+    // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB).
+    if (priceFrom != null || priceTo != null) params['price_in'] = 'user';
     if (stock != null && stock != 'all') params['stock'] = stock;
     if (q != null && q.isNotEmpty) params['q'] = q;
 
@@ -56,6 +58,8 @@ class FiltersService {
     if (categoryId != null) params['category'] = categoryId.toString();
     if (priceFrom != null) params['price_from'] = priceFrom.toString();
     if (priceTo != null) params['price_to'] = priceTo.toString();
+    // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB).
+    if (priceFrom != null || priceTo != null) params['price_in'] = 'user';
     if (stock != null && stock != 'all') params['stock'] = stock;
     if (q != null && q.isNotEmpty) params['q'] = q;
 

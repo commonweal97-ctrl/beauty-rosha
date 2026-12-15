@@ -11,7 +11,6 @@ import 'package:beauty_rosha/models/category.dart';
 import 'package:beauty_rosha/models/filter_result.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
@@ -20,6 +19,7 @@ import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/catalog_brand_header.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/catalog_search_header.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/category_sheet.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -446,130 +446,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   void _showPriceSheet() {
     final catalog = context.read<CatalogProvider>();
-    // Ozon-fix: цены в БД/каталоге — RUB. Пользователь видит BYN (RUB / rate).
-    final currency = context.read<CurrencyProvider>();
-    _priceFromController.text = catalog.priceFrom != null
-        ? currency.convert(catalog.priceFrom!).toStringAsFixed(0)
-        : '';
-    _priceToController.text = catalog.priceTo != null
-        ? currency.convert(catalog.priceTo!).toStringAsFixed(0)
-        : '';
-
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Цена, ${currency.symbol}',
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w700,
-                color: context.colors.textPrimary,
-                fontFamily: currency.fontFamily,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(child: _buildPriceInput('От', _priceFromController)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    '—',
-                    style: TextStyle(
-                      color: context.colors.textMuted,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-                Expanded(child: _buildPriceInput('До', _priceToController)),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                if (catalog.priceFrom != null || catalog.priceTo != null)
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        _applyFilter();
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        side: BorderSide(color: context.colors.border),
-                      ),
-                      child: Text(
-                        'Сбросить',
-                        style: TextStyle(
-                          color: context.colors.textSecondary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                if (catalog.priceFrom != null || catalog.priceTo != null)
-                  const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      final from = double.tryParse(_priceFromController.text);
-                      final to = double.tryParse(_priceToController.text);
-                      Navigator.pop(ctx);
-                      _applyFilter(
-                        priceFrom: from?.toString(),
-                        priceTo: to?.toString(),
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.colors.brand,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Применить',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
+    PriceSheet.show(
+      context,
+      priceFrom: catalog.priceFrom,
+      priceTo: catalog.priceTo,
+      hasActive: catalog.priceFrom != null || catalog.priceTo != null,
+      hintMinRub: catalog.minPrice,
+      hintMaxRub: catalog.maxPrice,
+      onApply: (from, to) {
+        _applyFilter(priceFrom: from?.toString(), priceTo: to?.toString());
+      },
     );
   }
 
@@ -1141,17 +1027,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (result.stock != null && result.stock != catalog.stock) {
       catalog.setStock(result.stock!);
     }
-    // Ozon-fix: цена в фильтре — в валюте пользователя (BYN).
-    // Бэкенд фильтрует в RUB → конвертируем BYN → RUB.
-    final currency = context.read<CurrencyProvider>();
-    var priceFromRub = result.priceFrom;
-    var priceToRub = result.priceTo;
-    if (currency.currency != 'RUB') {
-      if (priceFromRub != null) priceFromRub = priceFromRub * currency.rate;
-      if (priceToRub != null) priceToRub = priceToRub * currency.rate;
-    }
-    if (priceFromRub != catalog.priceFrom || priceToRub != catalog.priceTo) {
-      catalog.setPriceRange(priceFromRub, priceToRub);
+    // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB,
+    // единый механизм CurrencyHelper::convertToRub, price_in=user).
+    if (result.priceFrom != catalog.priceFrom ||
+        result.priceTo != catalog.priceTo) {
+      catalog.setPriceRange(result.priceFrom, result.priceTo);
     }
 
     // Загружаем товары с новыми фильтрами (API /api/products?brand=...&category_id=...).
@@ -1160,47 +1040,6 @@ class _CatalogScreenState extends State<CatalogScreen> {
     // UI: сброс «показать ещё» и скролл вверх.
     _resetAlsoProducts();
     _scrollToTop();
-  }
-
-  Widget _buildPriceInput(String label, TextEditingController controller) {
-    final currency = context.watch<CurrencyProvider>();
-    final rate = currency.rate > 0 ? currency.rate : 1.0;
-    final minPrice = context.read<CatalogProvider>().minPrice;
-    final maxPrice = context.read<CatalogProvider>().maxPrice;
-    final hint = label == 'От'
-        ? (minPrice > 0 ? (minPrice / rate).toStringAsFixed(0) : label)
-        : (maxPrice > 0 ? (maxPrice / rate).toStringAsFixed(0) : label);
-    return TextField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: TextStyle(color: context.colors.textMuted),
-        prefixIcon: Padding(
-          padding: const EdgeInsets.only(left: 14, right: 6),
-          child: Text(
-            currency.symbol,
-            style: TextStyle(
-              fontSize: currency.fontFamily == 'NBRB' ? 22 : 16,
-              fontFamily: currency.fontFamily,
-              color: context.colors.textMuted,
-            ),
-          ),
-        ),
-        prefixIconConstraints: const BoxConstraints(),
-        filled: true,
-        fillColor: context.colors.surfaceAlt,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        isDense: true,
-      ),
-    );
   }
 
   Widget _buildSearchBody() {

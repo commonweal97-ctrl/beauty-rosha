@@ -66,6 +66,9 @@ class CatalogService {
     if (sort != 'popular') params['sort'] = sort;
     if (priceFrom != null) params['price_from'] = priceFrom.toString();
     if (priceTo != null) params['price_to'] = priceTo.toString();
+    // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB,
+    // единый механизм CurrencyHelper::convertToRub).
+    if (priceFrom != null || priceTo != null) params['price_in'] = 'user';
     if (brand != null && brand.isNotEmpty) params['brand'] = brand;
     if (stock != 'all') params['stock'] = stock;
     if (color != null && color.isNotEmpty) params['color'] = color;

@@ -14,6 +14,7 @@ import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
@@ -409,132 +410,23 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showPriceSheet() {
-    _priceFromController.text = _priceFrom?.toString() ?? '';
-    _priceToController.text = _priceTo?.toString() ?? '';
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Цена, Р',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(child: _buildPriceInput('От', _priceFromController)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Text(
-                    '—',
-                    style: TextStyle(
-                      color: context.colors.textMuted,
-                      fontSize: 18,
-                    ),
-                  ),
-                ),
-                Expanded(child: _buildPriceInput('До', _priceToController)),
-              ],
-            ),
-            const SizedBox(height: 20),
-            Row(
-              children: [
-                if (_priceFrom != null || _priceTo != null)
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () {
-                        Navigator.pop(ctx);
-                        setState(() {
-                          _priceFrom = null;
-                          _priceTo = null;
-                          _page = 1;
-                          _hasMore = true;
-                          _products = [];
-                          _alsoProducts = [];
-                        });
-                        _search();
-                        _scrollToTop();
-                      },
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        side: BorderSide.none,
-                      ),
-                      child: Text(
-                        'Сбросить',
-                        style: TextStyle(
-                          color: context.colors.textSecondary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-                if (_priceFrom != null || _priceTo != null)
-                  const SizedBox(width: 12),
-                Expanded(
-                  child: ElevatedButton(
-                    onPressed: () {
-                      final from = double.tryParse(_priceFromController.text);
-                      final to = double.tryParse(_priceToController.text);
-                      Navigator.pop(ctx);
-                      setState(() {
-                        _priceFrom = from;
-                        _priceTo = to;
-                        _page = 1;
-                        _hasMore = true;
-                        _products = [];
-                        _alsoProducts = [];
-                      });
-                      _search();
-                      _scrollToTop();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: context.colors.brand,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    child: const Text(
-                      'Применить',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
+    PriceSheet.show(
+      context,
+      priceFrom: _priceFrom,
+      priceTo: _priceTo,
+      hasActive: _priceFrom != null || _priceTo != null,
+      onApply: (from, to) {
+        setState(() {
+          _priceFrom = from;
+          _priceTo = to;
+          _page = 1;
+          _hasMore = true;
+          _products = [];
+          _alsoProducts = [];
+        });
+        _search();
+        _scrollToTop();
+      },
     );
   }
 
@@ -672,27 +564,6 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildPriceInput(String label, TextEditingController controller) {
-    return TextField(
-      controller: controller,
-      keyboardType: TextInputType.number,
-      decoration: InputDecoration(
-        hintText: label,
-        filled: true,
-        fillColor: context.colors.surfaceAlt,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 12,
-        ),
-        isDense: true,
       ),
     );
   }
