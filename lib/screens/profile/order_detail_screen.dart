@@ -13,12 +13,14 @@ import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/live_activity_bridge.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
@@ -693,258 +695,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         useRootNavigator: true,
-        builder: (ctx) => _buildTrackingSheet(ctx, history, url),
-      ),
-    );
-  }
-
-  Widget _buildTrackingSheet(
-    BuildContext sheetContext,
-    List<Map<String, dynamic>> history,
-    String? url,
-  ) {
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.7,
-      ),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 8, bottom: 4),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: context.colors.border,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Отслеживание заказа',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close_rounded),
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, color: context.colors.border),
-          if (_trackingLoading)
-            const Padding(
-              padding: EdgeInsets.all(40),
-              child: CircularProgressIndicator(),
-            )
-          else if (history.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(40),
-              child: Text(
-                'Нет данных для отслеживания',
-                style: TextStyle(color: context.colors.textMuted),
-              ),
-            )
-          else
-            Flexible(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-                shrinkWrap: true,
-                children: [
-                  if (url != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
-                      child: _buildGradientButton(
-                        text: 'Отследить на сайте',
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFF97316), Color(0xFFEA580C)],
-                        ),
-                        shadowColor: const Color(0xFFF97316),
-                        icon: Icons.open_in_new,
-                        onTap: () async {
-                          final uri = Uri.parse(url);
-                          if (await canLaunchUrl(uri)) {
-                            await launchUrl(
-                              uri,
-                              mode: LaunchMode.externalApplication,
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                  ...history.asMap().entries.map((entry) {
-                    final event = entry.value;
-                    final isActive = entry.key == 0;
-                    final isLast = entry.key == history.length - 1;
-                    final eventStr =
-                        '${event['date'] ?? ''} · ${event['time'] ?? ''}';
-                    return IntrinsicHeight(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          SizedBox(
-                            width: 20,
-                            child: Column(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: isActive
-                                          ? const Color(0xFFF97316)
-                                          : context.colors.border,
-                                    ),
-                                  ),
-                                ),
-                                if (!isLast)
-                                  Expanded(
-                                    child: Container(
-                                      width: 2,
-                                      color: context.colors.border,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                bottom: isLast ? 0 : 20,
-                                top: 2,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    asString(event['title']) ??
-                                        asString(event['status']) ??
-                                        '',
-                                    style: TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: isActive
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isActive
-                                          ? const Color(0xFFF97316)
-                                          : context.colors.textPrimary,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    eventStr,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: isActive
-                                          ? const Color(0xFFF97316)
-                                          : context.colors.textMuted,
-                                    ),
-                                  ),
-                                  if ((event['city'] ?? '')
-                                      .toString()
-                                      .isNotEmpty)
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Text(
-                                        event['city']?.toString() ?? '',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGradientButton({
-    required LinearGradient gradient,
-    required Color shadowColor,
-    required VoidCallback onTap,
-    String? text,
-    Widget? child,
-    IconData? icon,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        gradient: gradient,
-        boxShadow: [
-          BoxShadow(
-            color: shadowColor.withValues(alpha: 0.35),
-            blurRadius: 14,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          splashColor: Colors.white.withValues(alpha: 0.2),
-          highlightColor: Colors.white.withValues(alpha: 0.1),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (icon != null) ...[
-                      Icon(icon, size: 20, color: Colors.white),
-                      const SizedBox(width: 8),
-                    ],
-                    if (child != null)
-                      child
-                    else if (text != null)
-                      Text(
-                        text,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                        ),
-                        maxLines: 1,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ),
+        builder: (ctx) => OrderTrackingSheet(
+          history: history,
+          url: url,
+          isLoading: _trackingLoading,
+          onClose: () => Navigator.of(ctx).pop(),
         ),
       ),
     );
@@ -1621,7 +1376,17 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           ),
                         )
                       else
-                        _buildGradientButton(
+                        OrderGradientButton(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              context.colors.brand,
+                              context.colors.brandDark,
+                            ],
+                          ),
+                          shadowColor: context.colors.brand,
+                          onTap: _openPayment,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1641,20 +1406,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                               ),
                             ],
                           ),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              context.colors.brand,
-                              context.colors.brandDark,
-                            ],
-                          ),
-                          shadowColor: context.colors.brand,
-                          onTap: _openPayment,
                         ),
                     if (canPay && showTracking) const SizedBox(height: 8),
                     if (showTracking)
-                      _buildGradientButton(
+                      OrderGradientButton(
                         text: 'Отследить',
                         gradient: const LinearGradient(
                           begin: Alignment.topLeft,
