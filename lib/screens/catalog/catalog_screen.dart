@@ -21,6 +21,7 @@ import 'package:beauty_rosha/screens/catalog/widgets/catalog_search_header.dart'
 import 'package:beauty_rosha/screens/catalog/widgets/category_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/color_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/sort_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/stock_sheet.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
@@ -346,102 +347,21 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   void _showSortSheet() {
     final catalog = context.read<CatalogProvider>();
-    final sorts = [
-      {'key': 'popular', 'label': 'Популярные'},
-      {'key': 'price_asc', 'label': 'Дешевле'},
-      {'key': 'price_desc', 'label': 'Дороже'},
-      {'key': 'newest', 'label': 'Новинки'},
-    ];
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Какие товары показывать сначала',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: context.colors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            ...sorts.map(
-              (s) =>
-                  _buildSortOption(s['label']!, catalog.sort == s['key'], () {
-                    Navigator.pop(ctx);
-                    final search = context.read<SearchProvider>();
-                    if (search.isSearching) {
-                      search.setSort(s['key']!);
-                    } else {
-                      catalog.setSort(s['key']!);
-                      _resetAlsoProducts();
-                      _scrollToTop();
-                      catalog.loadProducts(context, refresh: true);
-                    }
-                  }),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSortOption(String label, bool isSelected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? context.colors.brandLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected
-                      ? context.colors.brand
-                      : context.colors.textPrimary,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: context.colors.brand,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check, color: Colors.white, size: 14),
-              ),
-          ],
-        ),
+    unawaited(
+      SortSheet.show(
+        context,
+        currentSort: catalog.sort,
+        onSelect: (key) {
+          final search = context.read<SearchProvider>();
+          if (search.isSearching) {
+            search.setSort(key);
+          } else {
+            catalog.setSort(key);
+            _resetAlsoProducts();
+            _scrollToTop();
+            catalog.loadProducts(context, refresh: true);
+          }
+        },
       ),
     );
   }
