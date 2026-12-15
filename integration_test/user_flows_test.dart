@@ -20,7 +20,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-import '../test/helpers/fakes.dart';
 import '../test/helpers/pump_app.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(
@@ -66,30 +65,35 @@ void main() {
   });
 
   testWidgets('login flow: email -> OtpScreen (навигация)', (tester) async {
-    ApiService.setClient(MockClient((req) async {
-      final p = req.url.path;
-      if (p == '/api/auth/check-user') {
-        return _json({
-          'success': true,
-          'data': {'exists': true, 'user_id': 1},
-        });
-      }
-      if (p == '/api/auth/check') {
-        return _json({
-          'success': true,
-          'data': {
-            'user_email': 'test@mail.ru',
-            'has_email': true,
-            'user_name': 'Test',
-            'methods': {'pin': false},
-          },
-        });
-      }
-      if (p == '/api/auth/send-otp') {
-        return _json({'success': true, 'data': {'ok': true}});
-      }
-      return _json({'success': true, 'data': <String, dynamic>{}});
-    }));
+    ApiService.setClient(
+      MockClient((req) async {
+        final p = req.url.path;
+        if (p == '/api/auth/check-user') {
+          return _json({
+            'success': true,
+            'data': {'exists': true, 'user_id': 1},
+          });
+        }
+        if (p == '/api/auth/check') {
+          return _json({
+            'success': true,
+            'data': {
+              'user_email': 'test@mail.ru',
+              'has_email': true,
+              'user_name': 'Test',
+              'methods': {'pin': false},
+            },
+          });
+        }
+        if (p == '/api/auth/send-otp') {
+          return _json({
+            'success': true,
+            'data': {'ok': true},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      }),
+    );
 
     await tester.pumpWidget(_loginFlow());
     await tester.pump(const Duration(milliseconds: 100));
@@ -115,8 +119,11 @@ void main() {
   });
 
   testWidgets('pumpAndSettle: login screen стабилен', (tester) async {
-    ApiService.setClient(MockClient((req) async =>
-        _json({'success': true, 'data': <String, dynamic>{}})));
+    ApiService.setClient(
+      MockClient(
+        (req) async => _json({'success': true, 'data': <String, dynamic>{}}),
+      ),
+    );
     await tester.pumpWidget(_loginFlow());
     await tester.pumpAndSettle();
     expect(find.text('Телефон'), findsWidgets);
