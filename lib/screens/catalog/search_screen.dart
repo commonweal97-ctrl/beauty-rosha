@@ -13,6 +13,7 @@ import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
@@ -538,229 +539,21 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showBrandSheet() {
-    final brandSearch = TextEditingController();
-    var filteredBrands = List<Brand>.from(_brandsList);
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) => GestureDetector(
-          onTap: () => Navigator.pop(ctx),
-          child: ColoredBox(
-            color: Colors.transparent,
-            child: GestureDetector(
-              onTap: () {},
-              child: DraggableScrollableSheet(
-                initialChildSize: 0.7,
-                minChildSize: 0.4,
-                maxChildSize: 0.9,
-                builder: (ctx, scrollController) => Container(
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(24),
-                    ),
-                  ),
-                  child: Column(
-                    children: [
-                      Center(
-                        child: Container(
-                          margin: const EdgeInsets.only(top: 12),
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: context.colors.border,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Бренд',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: TextField(
-                          controller: brandSearch,
-                          onChanged: (val) => setSheetState(() {
-                            filteredBrands = val.isEmpty
-                                ? List.from(_brandsList)
-                                : _brandsList
-                                      .where(
-                                        (b) => b.name.toLowerCase().contains(
-                                          val.toLowerCase(),
-                                        ),
-                                      )
-                                      .toList();
-                          }),
-                          decoration: InputDecoration(
-                            hintText: 'Поиск бренда...',
-                            prefixIcon: Icon(
-                              Icons.search,
-                              color: context.colors.textMuted,
-                              size: 20,
-                            ),
-                            filled: true,
-                            fillColor: context.colors.surfaceAlt,
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: ListView(
-                          controller: scrollController,
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          children: [
-                            _buildBrandTile(
-                              'Все бренды',
-                              null,
-                              _brand == null,
-                              () {
-                                Navigator.pop(ctx);
-                                setState(() {
-                                  _brand = null;
-                                  _page = 1;
-                                  _hasMore = true;
-                                  _products = [];
-                                  _alsoProducts = [];
-                                });
-                                _search();
-                                _scrollToTop();
-                              },
-                            ),
-                            ...filteredBrands.map(
-                              (b) => _buildBrandTile(
-                                b.name,
-                                b.logoUrl,
-                                _brand == b.name,
-                                () {
-                                  Navigator.pop(ctx);
-                                  setState(() {
-                                    _brand = b.name;
-                                    _page = 1;
-                                    _hasMore = true;
-                                    _products = [];
-                                    _alsoProducts = [];
-                                  });
-                                  _search();
-                                  _scrollToTop();
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBrandTile(
-    String name,
-    String? logoUrl,
-    bool isSelected,
-    VoidCallback onTap,
-  ) {
-    final initials = name == 'Все бренды'
-        ? '+'
-        : name.isNotEmpty
-        ? name.substring(0, 2).toUpperCase()
-        : '?';
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? context.colors.brandLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? context.colors.brand.withValues(alpha: 0.1)
-                    : context.colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: logoUrl != null && logoUrl.isNotEmpty
-                  ? ImageLoader(
-                      imageUrl: logoUrl,
-                      width: 36,
-                      height: 36,
-                      borderRadius: 8,
-                      errorIcon: Icons.business,
-                      errorIconSize: 14,
-                    )
-                  : Center(
-                      child: Text(
-                        initials,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: isSelected
-                              ? context.colors.brand
-                              : context.colors.textMuted,
-                        ),
-                      ),
-                    ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                name,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected
-                      ? context.colors.brand
-                      : context.colors.textPrimary,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: context.colors.brand,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check, color: Colors.white, size: 14),
-              ),
-          ],
-        ),
-      ),
+    BrandSheet.show(
+      context,
+      brands: _brandsList,
+      selectedBrand: _brand,
+      onSelect: (brand) {
+        setState(() {
+          _brand = brand;
+          _page = 1;
+          _hasMore = true;
+          _products = [];
+          _alsoProducts = [];
+        });
+        _search();
+        _scrollToTop();
+      },
     );
   }
 

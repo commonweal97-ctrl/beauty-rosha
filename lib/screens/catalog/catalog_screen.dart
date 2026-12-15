@@ -6,6 +6,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/plural.dart';
+import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/models/category.dart';
 import 'package:beauty_rosha/models/filter_result.dart';
 import 'package:beauty_rosha/models/product.dart';
@@ -858,11 +859,57 @@ class _CatalogScreenState extends State<CatalogScreen> {
     );
   }
 
-  Future<void> _showBrandSheet() => BrandSheet.show(
-    context,
-    onResetAlso: _resetAlsoProducts,
-    onScrollTop: _scrollToTop,
-  );
+  Future<void> _showBrandSheet() async {
+    final catalog = context.read<CatalogProvider>();
+    final search = context.read<SearchProvider>();
+
+    // Ozon-fix: в режиме поиска — бренды из выборки
+    // (FiltersService.brands с q).
+    List<Brand> brands;
+    if (search.isSearching) {
+      final list = await FiltersService.brands(
+        q: search.query,
+        brand: search.brand,
+        priceFrom: search.priceFrom != null && search.priceFrom!.isNotEmpty
+            ? double.tryParse(search.priceFrom!)
+            : null,
+        priceTo: search.priceTo != null && search.priceTo!.isNotEmpty
+            ? double.tryParse(search.priceTo!)
+            : null,
+        stock: search.stock,
+      );
+      brands = list.map((m) {
+        final name = (m['name'] ?? '').toString();
+        return Brand(
+          id: (m['id'] ?? 0) as int?,
+          name: name,
+          logoUrl: (m['logo_url'] ?? '').toString(),
+          initials: (m['initials'] ?? '').toString().isNotEmpty
+              ? (m['initials'] ?? '').toString()
+              : (name.isNotEmpty
+                    ? name
+                          .substring(0, name.length < 2 ? name.length : 2)
+                          .toUpperCase()
+                    : '?'),
+        );
+      }).toList();
+    } else {
+      brands = catalog.brandsList;
+    }
+    if (!mounted) return;
+
+    await BrandSheet.show(
+      context,
+      brands: brands,
+      selectedBrand: catalog.brand,
+      onSelect: (brand) {
+        catalog.setBrand(brand);
+        _resetAlsoProducts();
+        _scrollToTop();
+        catalog.loadProducts(context, refresh: true);
+      },
+    );
+  }
 
   void _applyFilter({
     String? color,
