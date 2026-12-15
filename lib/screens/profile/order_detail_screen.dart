@@ -19,6 +19,7 @@ import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_option.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
@@ -160,71 +161,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   /// RichText с правильным шрифтом для символа валюты (NBRB для BYN).
-  Widget _priceText(
-    double price, {
-    double fontSize = 14,
-    FontWeight fontWeight = FontWeight.w600,
-    Color? color,
-    String prefix = '',
-    TextDecoration? decoration,
-  }) {
-    final currency = context.read<CurrencyProvider>();
-    final isByn = currency.currency == 'BYN';
-    // Конвертация RUB → BYN/KZT (orders.total всегда в RUB)
-    final rate = currency.rate == 0 ? 1.0 : currency.rate;
-    final converted = (isByn || currency.currency == 'KZT')
-        ? price / rate
-        : price;
-    final priceStr = (isByn || currency.currency == 'KZT')
-        ? converted.toStringAsFixed(2)
-        : (converted == converted.roundToDouble()
-              ? converted.toInt().toString()
-              : converted.toStringAsFixed(2));
-    final symbolFontSize = isByn ? fontSize * 1.15 : fontSize;
-
-    return Text.rich(
-      TextSpan(
-        children: [
-          if (prefix.isNotEmpty)
-            TextSpan(
-              text: prefix,
-              style: TextStyle(
-                fontSize: fontSize,
-                fontWeight: fontWeight,
-                color: color,
-                decoration: decoration,
-              ),
-            ),
-          TextSpan(
-            text: priceStr,
-            style: TextStyle(
-              fontFamily: isByn ? 'NBRB' : null,
-              fontSize: fontSize,
-              fontWeight: fontWeight,
-              color: color,
-              decoration: decoration,
-            ),
-          ),
-          TextSpan(
-            text: ' ${currency.symbol}',
-            style: TextStyle(
-              fontFamily: isByn ? 'NBRB' : null,
-              fontSize: symbolFontSize,
-              fontWeight: fontWeight,
-              color: color,
-              decoration: decoration,
-            ),
-          ),
-        ],
-      ),
-      style: TextStyle(
-        fontSize: fontSize,
-        fontWeight: fontWeight,
-        color: color,
-      ),
-    );
-  }
-
   String _getPaymentMethodText(String method) {
     switch (method) {
       case 'card':
@@ -936,8 +872,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                           ),
                                                         )
                                                       else
-                                                        _priceText(
-                                                          displayPrice,
+                                                        OrderPriceText(
+                                                          price: displayPrice,
                                                           fontSize: 18,
                                                           fontWeight:
                                                               FontWeight.w700,
@@ -951,8 +887,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                                         const SizedBox(
                                                           width: 8,
                                                         ),
-                                                        _priceText(
-                                                          price * qty,
+                                                        OrderPriceText(
+                                                          price: price * qty,
                                                           fontSize: 13,
                                                           fontWeight:
                                                               FontWeight.w500,
@@ -1031,7 +967,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       color: context.colors.textPrimary,
                                     ),
                                   ),
-                                  _priceText(subtotal),
+                                  OrderPriceText(price: subtotal),
                                 ],
                               ),
                               if (saleDiscount > 0) ...[
@@ -1047,8 +983,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         color: context.colors.success,
                                       ),
                                     ),
-                                    _priceText(
-                                      saleDiscount,
+                                    OrderPriceText(
+                                      price: saleDiscount,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1068,8 +1004,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         color: context.colors.success,
                                       ),
                                     ),
-                                    _priceText(
-                                      promoDiscount,
+                                    OrderPriceText(
+                                      price: promoDiscount,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1089,8 +1025,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         color: context.colors.success,
                                       ),
                                     ),
-                                    _priceText(
-                                      loyaltyDiscount,
+                                    OrderPriceText(
+                                      price: loyaltyDiscount,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1110,8 +1046,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         color: context.colors.success,
                                       ),
                                     ),
-                                    _priceText(
-                                      firstOrderDiscount,
+                                    OrderPriceText(
+                                      price: firstOrderDiscount,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1131,8 +1067,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         color: context.colors.success,
                                       ),
                                     ),
-                                    _priceText(
-                                      bonusDiscount,
+                                    OrderPriceText(
+                                      price: bonusDiscount,
                                       color: context.colors.success,
                                       prefix: '−',
                                     ),
@@ -1152,8 +1088,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                         color: context.colors.textPrimary,
                                       ),
                                     ),
-                                    _priceText(
-                                      deliveryCost,
+                                    OrderPriceText(
+                                      price: deliveryCost,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ],
@@ -1173,8 +1109,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
-                                  _priceText(
-                                    total,
+                                  OrderPriceText(
+                                    price: total,
                                     fontSize: 22,
                                     fontWeight: FontWeight.w700,
                                     color: context.colors.brand,
@@ -1320,8 +1256,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                   color: Colors.white,
                                 ),
                               ),
-                              _priceText(
-                                total,
+                              OrderPriceText(
+                                price: total,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
