@@ -20,16 +20,19 @@ import '../../helpers/pump_app.dart';
 Map<String, dynamic> _order({
   double total = 1000,
   String status = 'awaiting_payment',
+  String paymentStatus = 'pending',
+  String deliveryMethod = 'pickup-store',
+  Map<String, dynamic> deliveryData = const {},
 }) => {
   'id': 42,
   'status': status,
-  'payment_status': 'pending',
+  'payment_status': paymentStatus,
   'total': total,
   'created_at': '2026-12-12 10:00:00',
-  'delivery_method': 'pickup-store',
+  'delivery_method': deliveryMethod,
   'payment_method': 'card',
   'delivery_cost': 0,
-  'delivery_data': <String, dynamic>{},
+  'delivery_data': deliveryData,
 };
 
 Widget _wrap() => MultiProvider(
@@ -51,10 +54,11 @@ http.Client _mock({Map<String, dynamic>? order, int status = 200}) {
   return MockClient((req) async {
     if (req.url.path.contains('/api/orders/detail')) {
       if (status != 200) return http.Response('{}', status);
+      // SSOT: /api/orders/detail -> data = массив (fetchAll, order + item)
       return http.Response(
         jsonEncode({
           'success': true,
-          'data': {'order': order ?? _order(), 'items': <dynamic>[]},
+          'data': [order ?? _order()],
         }),
         200,
         headers: {'content-type': 'application/json'},
@@ -135,7 +139,7 @@ void main() {
           return http.Response(
             jsonEncode({
               'success': true,
-              'data': {'order': _order(), 'items': <dynamic>[]},
+              'data': [_order()],
             }),
             200,
             headers: {'content-type': 'application/json'},
@@ -164,5 +168,71 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(OrderDetailScreen), findsOneWidget);
+  });
+  testWidgets('paid -> статус «Оплачен»', (tester) async {
+    ApiService.setClient(_mock(order: _order(paymentStatus: 'paid')));
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Оплачен'), findsWidgets);
+  });
+
+  testWidgets('pending -> статус «Не оплачен»', (tester) async {
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Не оплачен'), findsWidgets);
+  });
+
+  testWidgets('pickup-store -> «Самовывоз из магазина»', (tester) async {
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Самовывоз из магазина'), findsWidgets);
+  });
+
+  testWidgets('courier -> «Курьерская доставка» + адрес', (tester) async {
+    ApiService.setClient(
+      _mock(
+        order: _order(
+          deliveryMethod: 'courier',
+          deliveryData: {'address': 'ул. Ленина, 1'},
+        ),
+      ),
+    );
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Курьерская доставка'), findsWidgets);
+    expect(find.text('ул. Ленина, 1'), findsWidgets);
+  });
+
+  testWidgets('pickup-point -> «Пункт выдачи» + point_name', (tester) async {
+    ApiService.setClient(
+      _mock(
+        order: _order(
+          deliveryMethod: 'pickup-point',
+          deliveryData: {
+            'point_name': 'ПВЗ №1',
+            'point_address': 'ул. Мира, 2',
+            'provider': 'cdek',
+          },
+        ),
+      ),
+    );
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Пункт выдачи'), findsWidgets);
+    expect(find.text('ПВЗ №1'), findsWidgets);
+  });
+
+  testWidgets('total 60000 -> нет Подели/Сплит', (tester) async {
+    ApiService.setClient(_mock(order: _order(total: 60000)));
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Подели'), findsNothing);
+    expect(find.text('Сплит'), findsNothing);
   });
 }
