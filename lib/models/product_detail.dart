@@ -9,7 +9,66 @@ import 'package:beauty_rosha/services/cdn_service.dart';
 
 /// Детальная карточка товара (§2.2: `data.product`).
 /// Поля: цены, галерея, варианты, отзывы, доставка, кросс-сейлы.
-class ProductDetail {
+/// Общая логика цены/скидок/изображений для ProductDetail и ProductCrossSell (SSOT).
+/// Требует поля: price, salePrice, cardPrice, videoUrl, mainImage, gallery.
+/// Общая логика цены/скидок/изображений для ProductDetail и ProductCrossSell (SSOT).
+mixin ProductCommon {
+  /// Базовая цена, RUB.
+  double get price;
+
+  /// Цена со скидкой, RUB (если акция).
+  double? get salePrice;
+
+  /// Цена по Б-карте, RUB.
+  double? get cardPrice;
+
+  /// URL видео.
+  String? get videoUrl;
+
+  /// Главное изображение (original).
+  String? get mainImage;
+
+  /// Галерея (URL).
+  List<String> get gallery;
+
+  /// Есть ли скидка (`salePrice < price`).
+  bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
+
+  /// Есть ли видео.
+  bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
+
+  /// URL видео для воспроизведения (mp4/HLS).
+  String? get videoUrlForPlayback {
+    if (videoUrl == null) return null;
+    return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
+  }
+
+  /// Итоговая цена: cardPrice < salePrice < price.
+  double get effectivePrice {
+    if (hasSale) return salePrice!;
+    if (cardPrice != null && cardPrice! < price) return cardPrice!;
+    return price;
+  }
+
+  /// Процент скидки (0–100).
+  int get salePercent {
+    if (!hasSale) return 0;
+    return ((1 - salePrice! / price) * 100).round();
+  }
+
+  /// Все изображения (главное + галерея, без дублей).
+  List<String> get allImages {
+    final images = <String>[];
+    if (mainImage != null && mainImage!.isNotEmpty) images.add(mainImage!);
+    for (final img in gallery) {
+      if (img != mainImage) images.add(img);
+    }
+    return images;
+  }
+}
+
+/// Карточка товара (полное описание + цены + галерея).
+class ProductDetail with ProductCommon {
   /// Создаёт карточку товара.
   ProductDetail({
     required this.id,
@@ -209,18 +268,22 @@ class ProductDetail {
   final String? article;
 
   /// Базовая цена, RUB.
+  @override
   final double price;
 
   /// Цена со скидкой, RUB (если акция).
+  @override
   final double? salePrice;
 
   /// Цена по Б-карте, RUB.
+  @override
   final double? cardPrice;
 
   /// Остаток на складе.
   final int stock;
 
   /// Главное изображение (original).
+  @override
   final String? mainImage;
 
   /// Главное изображение (card, 500×500).
@@ -236,6 +299,7 @@ class ProductDetail {
   final String? mainImageOriginal;
 
   /// Галерея (URL).
+  @override
   final List<String> gallery;
 
   /// Бренд.
@@ -293,6 +357,7 @@ class ProductDetail {
   final Map<String, dynamic>? purchaseItem;
 
   /// URL видео.
+  @override
   final String? videoUrl;
 
   /// Дата начала акции.
@@ -301,14 +366,8 @@ class ProductDetail {
   /// Дата окончания акции.
   final DateTime? saleDateTo;
 
-  /// Есть ли скидка (`salePrice < price`).
-  bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
-
   /// В наличии ли.
   bool get inStock => stock > 0;
-
-  /// Есть ли видео.
-  bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
 
   // 🔥 Есть ли действующая акция со сроком
   /// Активна ли дата акции (сейчас в диапазоне).
@@ -317,35 +376,6 @@ class ProductDetail {
 
   /// Дата окончания акции.
   DateTime? get saleEndDate => saleDateTo;
-
-  /// URL видео для воспроизведения (mp4/HLS).
-  String? get videoUrlForPlayback {
-    if (videoUrl == null) return null;
-    return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
-  }
-
-  /// Итоговая цена: cardPrice < salePrice < price.
-  double get effectivePrice {
-    if (hasSale) return salePrice!;
-    if (cardPrice != null && cardPrice! < price) return cardPrice!;
-    return price;
-  }
-
-  /// Процент скидки (0–100).
-  int get salePercent {
-    if (!hasSale) return 0;
-    return ((1 - salePrice! / price) * 100).round();
-  }
-
-  /// Все изображения (главное + галерея, без дублей).
-  List<String> get allImages {
-    final images = <String>[];
-    if (mainImage != null && mainImage!.isNotEmpty) images.add(mainImage!);
-    for (final img in gallery) {
-      if (img != mainImage) images.add(img);
-    }
-    return images;
-  }
 
   /// URL галереи с правильными размерами:
   ///   - main → detail (28 KB)
@@ -484,7 +514,7 @@ class VariantItem {
 }
 
 /// Кросс-сейл (рекомендация §2.2, P1-9).
-class ProductCrossSell {
+class ProductCrossSell with ProductCommon {
   /// Создаёт кросс-сейл.
   ProductCrossSell({
     required this.id,
@@ -543,15 +573,19 @@ class ProductCrossSell {
   final String slug;
 
   /// Цена, RUB.
+  @override
   final double price;
 
   /// Цена со скидкой, RUB.
+  @override
   final double? salePrice;
 
   /// Цена по Б-карте, RUB.
+  @override
   final double? cardPrice;
 
   /// Главное изображение (original).
+  @override
   final String? mainImage;
 
   /// Изображение (card).
@@ -564,48 +598,15 @@ class ProductCrossSell {
   final String? mainImageThumb;
 
   /// Галерея.
+  @override
   final List<String> gallery;
 
   /// Остаток.
   final int stock;
 
   /// URL видео.
+  @override
   final String? videoUrl;
-
-  /// Есть ли скидка.
-  bool get hasSale => salePrice != null && salePrice! > 0 && salePrice! < price;
-
-  /// Есть ли видео.
-  bool get hasVideo => videoUrl != null && videoUrl!.isNotEmpty;
-
-  /// URL видео для воспроизведения.
-  String? get videoUrlForPlayback {
-    if (videoUrl == null) return null;
-    return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
-  }
-
-  /// Итоговая цена: cardPrice < salePrice < price.
-  double get effectivePrice {
-    if (hasSale) return salePrice!;
-    if (cardPrice != null && cardPrice! < price) return cardPrice!;
-    return price;
-  }
-
-  /// Процент скидки.
-  int get salePercent {
-    if (!hasSale) return 0;
-    return ((1 - salePrice! / price) * 100).round();
-  }
-
-  /// Все изображения.
-  List<String> get allImages {
-    final images = <String>[];
-    if (mainImage != null && mainImage!.isNotEmpty) images.add(mainImage!);
-    for (final img in gallery) {
-      if (img != mainImage) images.add(img);
-    }
-    return images;
-  }
 
   /// URL главного изображения.
   String get imageUrl {
