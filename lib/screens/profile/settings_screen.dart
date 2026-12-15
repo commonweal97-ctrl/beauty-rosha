@@ -12,7 +12,7 @@ import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/theme_provider.dart';
 import 'package:beauty_rosha/providers/user_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
-import 'package:beauty_rosha/screens/profile/notifications_screen.dart';
+import 'package:beauty_rosha/screens/profile/notification_settings_screen.dart';
 import 'package:beauty_rosha/screens/profile/security_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/common/index.dart';
@@ -1286,7 +1286,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               onTap: () {
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
-                                    builder: (_) => const NotificationsScreen(),
+                                    builder: (_) =>
+                                        const NotificationSettingsScreen(),
                                   ),
                                 );
                               },
