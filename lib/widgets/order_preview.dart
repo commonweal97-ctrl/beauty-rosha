@@ -9,7 +9,6 @@ import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/profile/orders_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/services/store_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -162,59 +161,6 @@ class OrderPreviewState extends State<OrderPreview> {
       AppLogger.warning(_logTag, 'parseDeliveryData failed', e);
     }
     return {};
-  }
-
-  String _getDeliveryLabel(Map<String, dynamic> order) {
-    final method = order['delivery_method'] ?? '';
-    final data = _parseDeliveryData(order);
-    switch (method) {
-      case 'pickup-point':
-        final provider = (data['provider'] ?? '').toString().toUpperCase();
-        switch (provider) {
-          case 'CDEK':
-            return 'Доставка СДЭК';
-          case 'YANDEX':
-            return 'Доставка Яндекс';
-          case 'FIVEPOST':
-            return 'Доставка 5Post';
-          case 'RUSSIAN_POST':
-            return 'Доставка Почта России';
-          case 'OZON':
-            return 'Доставка Ozon';
-          default:
-            return 'Доставка в ПВЗ';
-        }
-      case 'courier':
-        return 'Курьером до двери';
-      case 'pickup-store':
-        return 'Самовывоз';
-      default:
-        return '';
-    }
-  }
-
-  String _getDeliverySubtitle(Map<String, dynamic> order) {
-    final method = order['delivery_method'] ?? '';
-    final data = _parseDeliveryData(order);
-    switch (method) {
-      case 'pickup-point':
-        return asString(data['point_address']) ?? '';
-      case 'courier':
-        final date = asString(data['delivery_date']) ?? '';
-        final time = asString(data['delivery_time']) ?? '';
-        if (date.isNotEmpty && time.isNotEmpty) {
-          final d = DateTime.tryParse(date);
-          if (d != null) {
-            return '${d.day.toString().padLeft(2, '0')}.'
-                '${d.month.toString().padLeft(2, '0')} $time';
-          }
-        }
-        return asString(data['address']) ?? '';
-      case 'pickup-store':
-        return StoreService.getDefaultAddress();
-      default:
-        return '';
-    }
   }
 
   Widget _getProviderIcon(String provider) {
@@ -402,8 +348,8 @@ class OrderPreviewState extends State<OrderPreview> {
       asString(order['status_color']),
       fallback: const Color(0xFF004085),
     );
-    final deliveryLabel = _getDeliveryLabel(order);
-    final deliverySubtitle = _getDeliverySubtitle(order);
+    final deliveryLabel = asString(order['delivery_label']) ?? '';
+    final deliverySubtitle = asString(order['delivery_subtitle']) ?? '';
     final dateText = _formatDate(asString(order['created_at']) ?? '');
     final timeText = _formatTime(asString(order['created_at']) ?? '');
     final data = _parseDeliveryData(order);
