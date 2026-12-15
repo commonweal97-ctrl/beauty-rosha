@@ -16,6 +16,7 @@ import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/stock_sheet.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
@@ -365,120 +366,21 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _showStockSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Наличие',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            _buildStockOption('Все товары', 'all', _stock, () {
-              Navigator.pop(ctx);
-              setState(() {
-                _stock = 'all';
-                _page = 1;
-                _hasMore = true;
-                _products = [];
-                _alsoProducts = [];
-              });
-              _search();
-              _scrollToTop();
-            }),
-            _buildStockOption('В наличии', 'in_stock', _stock, () {
-              Navigator.pop(ctx);
-              setState(() {
-                _stock = 'in_stock';
-                _page = 1;
-                _hasMore = true;
-                _products = [];
-                _alsoProducts = [];
-              });
-              _search();
-              _scrollToTop();
-            }),
-            _buildStockOption('Нет в наличии', 'out_of_stock', _stock, () {
-              Navigator.pop(ctx);
-              setState(() {
-                _stock = 'out_of_stock';
-                _page = 1;
-                _hasMore = true;
-                _products = [];
-                _alsoProducts = [];
-              });
-              _search();
-              _scrollToTop();
-            }),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStockOption(
-    String label,
-    String value,
-    String current,
-    VoidCallback onTap,
-  ) {
-    final isSelected = current == value;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(
-          color: isSelected ? context.colors.brandLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                  color: isSelected
-                      ? context.colors.brand
-                      : context.colors.textPrimary,
-                ),
-              ),
-            ),
-            if (isSelected)
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: context.colors.brand,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.check, color: Colors.white, size: 14),
-              ),
-          ],
-        ),
+    unawaited(
+      StockSheet.show(
+        context,
+        currentStock: _stock,
+        onSelect: (value) {
+          setState(() {
+            _stock = value;
+            _page = 1;
+            _hasMore = true;
+            _products = [];
+            _alsoProducts = [];
+          });
+          _search();
+          _scrollToTop();
+        },
       ),
     );
   }
