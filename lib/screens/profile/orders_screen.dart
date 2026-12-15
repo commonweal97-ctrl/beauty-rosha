@@ -3,12 +3,12 @@ import 'dart:convert';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/profile/order_detail_screen.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/services/orders_service.dart';
-import 'package:beauty_rosha/services/store_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
@@ -79,73 +79,6 @@ class _OrdersScreenState extends State<OrdersScreen> {
       if (_groupedOrders.isEmpty) {
         showAppleSnackBar(context, 'Не удалось загрузить заказы');
       }
-    }
-  }
-
-  String _getStatusText(Map<String, dynamic> order) {
-    final status = order['status'] ?? '';
-    final delivery = order['delivery_method'] ?? '';
-
-    switch (status) {
-      case 'pending':
-        return 'Черновик';
-      case 'awaiting_payment':
-        return 'Ожидает оплаты';
-      case 'cancelled':
-        return 'Отменён';
-      case 'returned':
-        return 'Возвращён';
-      case 'completed':
-        return 'Уже доставили';
-      case 'processing':
-        return delivery == 'pickup-store'
-            ? 'Готовим к самовывозу'
-            : 'Собираем ваш заказ';
-      case 'shipping':
-        return 'Доставляется';
-      case 'ready_pickup':
-        return delivery == 'pickup-store'
-            ? 'Готов к получению'
-            : 'Прибыл в пункт выдачи';
-      default:
-        return 'В обработке';
-    }
-  }
-
-  Color _getStatusColor(Map<String, dynamic> order) {
-    final status = order['status'] ?? '';
-    final payment = order['payment_status'] ?? '';
-
-    if (status == 'awaiting_payment') return const Color(0xFF856404);
-    if (status == 'cancelled') return const Color(0xFFB0B0B0);
-    if (payment == 'paid') return const Color(0xFF155724);
-    return const Color(0xFF004085);
-  }
-
-  String _getDeliveryText(Map<String, dynamic> order) {
-    final method = order['delivery_method'] ?? '';
-    switch (method) {
-      case 'pickup-store':
-        return 'Самовывоз: ${StoreService.getDefaultAddress()}';
-      case 'courier':
-        return 'Курьерская доставка';
-      case 'pickup-point':
-        final deliveryData = asString(order['delivery_data']);
-        var data = <String, dynamic>{};
-        if (deliveryData is String) {
-          try {
-            data = asMap(jsonDecode(asString(deliveryData) ?? '{}')) ?? {};
-          } on Exception catch (_) {
-            // Не удалось распарсить — оставляем пустым.
-          }
-        }
-        final pointAddress = data['point_address'] ?? '';
-        if (pointAddress is String && pointAddress.isNotEmpty) {
-          return pointAddress;
-        }
-        return 'Пункт выдачи';
-      default:
-        return '';
     }
   }
 
@@ -387,9 +320,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
   }
 
   Widget _buildOrderCard(Map<String, dynamic> order) {
-    final statusText = _getStatusText(order);
-    final statusColor = _getStatusColor(order);
-    final deliveryText = _getDeliveryText(order);
+    final statusText = asString(order['status_text']) ?? '';
+    final statusColor = hexToColor(
+      asString(order['status_color']),
+      fallback: const Color(0xFF004085),
+    );
+    final deliveryText = asString(order['delivery_text']) ?? '';
     final dateText = _formatDate(asString(order['created_at']) ?? '');
     final timeText = _formatTime(asString(order['created_at']) ?? '');
     // Первая картинка заказа — OrdersService (batch-details, main_image_thumb).

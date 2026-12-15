@@ -107,6 +107,8 @@ void main() {
           {
             'id': 42,
             'status': 'processing',
+            'status_text': 'Готовим к самовывозу',
+            'status_color': '#004085',
             'delivery_method': 'pickup-store',
             'created_at': '2026-12-12T10:30:00',
           },
@@ -123,7 +125,7 @@ void main() {
     await _pumpOrderPreview(tester);
 
     expect(find.text('Заказы'), findsOneWidget);
-    expect(find.text('Собираем ваш заказ'), findsOneWidget);
+    expect(find.text('Готовим к самовывозу'), findsOneWidget);
     expect(find.textContaining('#42 от'), findsOneWidget);
     expect(find.text('Все заказы →'), findsOneWidget);
     expect(find.byType(ImageLoader), findsOneWidget);
@@ -141,10 +143,24 @@ void main() {
 
   testWidgets('статусы/доставка: таблица', (tester) async {
     final cases = <Map<String, dynamic>, String>{
-      {'status': 'pending', 'delivery_method': 'courier'}: 'Черновик',
-      {'status': 'awaiting_payment', 'delivery_method': 'pickup-store'}:
-          'Ожидает оплаты',
-      {'status': 'completed', 'delivery_method': 'courier'}: 'Уже доставили',
+      {
+        'status': 'pending',
+        'status_text': 'Черновик',
+        'status_color': '#004085',
+        'delivery_method': 'courier',
+      }: 'Черновик',
+      {
+        'status': 'awaiting_payment',
+        'status_text': 'Ожидает оплаты',
+        'status_color': '#856404',
+        'delivery_method': 'pickup-store',
+      }: 'Ожидает оплаты',
+      {
+        'status': 'completed',
+        'status_text': 'Уже доставили',
+        'status_color': '#155724',
+        'delivery_method': 'courier',
+      }: 'Уже доставили',
     };
     for (final entry in cases.entries) {
       // static _cache между итерациями: clear, иначе cache hit -> старый статус.

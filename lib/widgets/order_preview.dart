@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
@@ -150,27 +151,6 @@ class OrderPreviewState extends State<OrderPreview> {
       _images = images;
       _isLoading = false;
     });
-  }
-
-  String _getStatusText(Map<String, dynamic> order) {
-    final status = order['status'] ?? '';
-    if (status == 'pending') return 'Черновик';
-    if (status == 'awaiting_payment') return 'Ожидает оплаты';
-    if (status == 'cancelled') return 'Отменён';
-    if (status == 'returned') return 'Возвращён';
-    if (status == 'completed') return 'Уже доставили';
-    if (status == 'processing') return 'Собираем ваш заказ';
-    if (status == 'shipping') return 'Доставляется';
-    if (status == 'ready_pickup') return 'Готов к получению';
-    return 'В обработке';
-  }
-
-  Color _getStatusColor(Map<String, dynamic> order) {
-    final status = order['status'] ?? '';
-    if (status == 'awaiting_payment') return const Color(0xFF856404);
-    if (status == 'cancelled') return const Color(0xFFB0B0B0);
-    if (order['payment_status'] == 'paid') return const Color(0xFF155724);
-    return const Color(0xFF004085);
   }
 
   Map<String, dynamic> _parseDeliveryData(Map<String, dynamic> order) {
@@ -417,8 +397,11 @@ class OrderPreviewState extends State<OrderPreview> {
     if (_lastOrder == null) return const SizedBox.shrink();
 
     final order = _lastOrder!;
-    final statusText = _getStatusText(order);
-    final statusColor = _getStatusColor(order);
+    final statusText = asString(order['status_text']) ?? '';
+    final statusColor = hexToColor(
+      asString(order['status_color']),
+      fallback: const Color(0xFF004085),
+    );
     final deliveryLabel = _getDeliveryLabel(order);
     final deliverySubtitle = _getDeliverySubtitle(order);
     final dateText = _formatDate(asString(order['created_at']) ?? '');

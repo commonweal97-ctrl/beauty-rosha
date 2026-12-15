@@ -14,11 +14,44 @@ import 'package:beauty_rosha/widgets/cat_widget.dart';
 import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
+String _statusText(String status) {
+  switch (status) {
+    case 'pending':
+      return 'Черновик';
+    case 'awaiting_payment':
+      return 'Ожидает оплаты';
+    case 'cancelled':
+      return 'Отменён';
+    case 'returned':
+      return 'Возвращён';
+    case 'completed':
+      return 'Уже доставили';
+    case 'processing':
+      return 'Собираем ваш заказ';
+    case 'shipping':
+      return 'Доставляется';
+    case 'ready_pickup':
+      return 'Прибыл в пункт выдачи';
+    default:
+      return 'В обработке';
+  }
+}
+
+String _statusColor(String status) {
+  if (status == 'awaiting_payment') return '#856404';
+  if (status == 'cancelled') return '#B0B0B0';
+  if (status == 'completed') return '#155724';
+  return '#004085';
+}
+
 Map<String, dynamic> _order(int id, {String status = 'completed'}) => {
   'id': id,
   'status': status,
+  'status_text': _statusText(status),
+  'status_color': _statusColor(status),
   'payment_status': status == 'completed' ? 'paid' : 'pending',
   'delivery_method': 'courier',
+  'delivery_text': 'Курьерская доставка',
   'total': 1000,
   'created_at': '2026-12-01T10:00:00',
 };
