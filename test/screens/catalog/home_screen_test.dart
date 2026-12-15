@@ -7,7 +7,6 @@ import 'package:beauty_rosha/screens/catalog/home_screen.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 Product _product(int id, String name) => Product.fromJson({

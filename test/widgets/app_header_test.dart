@@ -12,7 +12,6 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:beauty_rosha/widgets/app_header.dart';
 
-import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
 Widget _wrap({required bool loggedIn, int bonus = 0, FakeCity? city}) =>

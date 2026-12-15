@@ -7,7 +7,6 @@ import 'package:beauty_rosha/screens/cart/cart_screen.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 Map<String, dynamic> _item(int id, String name, double price, int qty) => {

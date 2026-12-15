@@ -10,7 +10,6 @@ import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 Widget _wrap() => MultiProvider(

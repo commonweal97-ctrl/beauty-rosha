@@ -11,7 +11,6 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/payment_methods_block.dart';
 
 import '../../helpers/pump_app.dart';
-import '../../helpers/fakes.dart';
 
 Widget _wrap({
   required CheckoutProvider checkout,

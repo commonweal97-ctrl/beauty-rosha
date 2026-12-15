@@ -12,7 +12,6 @@ import 'package:beauty_rosha/screens/profile/profile_screen.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(

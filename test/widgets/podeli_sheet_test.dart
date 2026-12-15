@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/widgets/product/podeli_sheet.dart';
 
-import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
 Finder _textRich(String contains) => find.byWidgetPredicate((w) {

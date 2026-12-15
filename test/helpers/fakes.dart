@@ -105,7 +105,7 @@ class FakeCart extends CartProvider {
 class FakeAuth extends AuthProvider {
   FakeAuth({this.isLoggedIn = false});
   @override
-  final bool isLoggedIn;
+  bool isLoggedIn;
   int logoutCount = 0;
   int setLoggedInCount = 0;
   @override
@@ -123,6 +123,7 @@ class FakeAuth extends AuthProvider {
     String? token,
   }) {
     setLoggedInCount++;
+    this.isLoggedIn = isLoggedIn;
     super.setLoggedIn(
       isLoggedIn: isLoggedIn,
       userId: userId,

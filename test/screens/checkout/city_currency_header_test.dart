@@ -10,7 +10,6 @@ import 'package:beauty_rosha/screens/checkout/widgets/city_currency_header.dart'
 import 'package:beauty_rosha/widgets/cart/free_delivery_progress_bar.dart';
 
 import '../../helpers/pump_app.dart';
-import '../../helpers/fakes.dart';
 
 Widget _wrap({
   required String city,

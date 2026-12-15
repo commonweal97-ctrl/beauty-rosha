@@ -16,7 +16,6 @@ import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 Map<String, dynamic> _productJson({double price = 1000, double? sale}) => {

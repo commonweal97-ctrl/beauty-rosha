@@ -10,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fake_http.dart';
-import '../../../helpers/fakes.dart';
 import '../../../helpers/pump_app.dart';
 
 Widget _wrap({String initialAddress = ''}) =>

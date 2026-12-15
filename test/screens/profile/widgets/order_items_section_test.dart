@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import '../../../helpers/fakes.dart';
 import '../../../helpers/pump_app.dart';
 
 Map<String, dynamic> _item({int qty = 2, double price = 500}) => {

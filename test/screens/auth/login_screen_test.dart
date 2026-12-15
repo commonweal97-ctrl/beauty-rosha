@@ -13,7 +13,6 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(

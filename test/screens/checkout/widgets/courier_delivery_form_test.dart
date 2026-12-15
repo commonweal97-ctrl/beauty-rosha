@@ -10,7 +10,6 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/fake_http.dart';
-import '../../../helpers/fakes.dart';
 import '../../../helpers/pump_app.dart';
 
 void _mockCost({double cost = 350, bool isFree = false}) {

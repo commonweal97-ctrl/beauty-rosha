@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:beauty_rosha/screens/checkout/widgets/order_items_block.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 
 Map<String, dynamic> _item(int id, String name, int qty) => {

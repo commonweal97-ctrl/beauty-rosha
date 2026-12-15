@@ -22,6 +22,7 @@ import 'package:beauty_rosha/providers/menu_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'package:beauty_rosha/providers/banner_provider.dart';
 import 'fakes.dart';
+export 'fakes.dart';
 
 /// Прод-тема приложения (ThemeExtension AppColors) — как в main.dart.
 /// Виджеты читают context.colors.* через Theme.of(context).extension-AppColors-!,

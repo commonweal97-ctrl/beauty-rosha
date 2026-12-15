@@ -12,7 +12,6 @@ import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 
-import '../../helpers/fakes.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/fake_http.dart';
 

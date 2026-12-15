@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
-import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
 Widget _wrap(FakeBonus bonus) => MultiProvider(

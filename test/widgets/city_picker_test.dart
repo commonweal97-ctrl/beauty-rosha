@@ -8,7 +8,6 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 
-import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
 Widget _wrap({

@@ -18,7 +18,6 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/models/store.dart';
 
 import '../../helpers/pump_app.dart';
-import '../../helpers/fakes.dart';
 
 Widget _wrap({
   required CheckoutProvider checkout,

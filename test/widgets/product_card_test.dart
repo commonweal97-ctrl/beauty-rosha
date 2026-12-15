@@ -7,7 +7,6 @@ import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/widgets/cat_widget.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 
-import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 
 Widget _card(Product p, {Key? key}) => SizedBox(
