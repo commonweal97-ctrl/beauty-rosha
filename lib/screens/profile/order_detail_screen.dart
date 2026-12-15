@@ -9,13 +9,13 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
-import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
-import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/screens/profile/widgets/address_details_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/delivery_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/expiration_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/free_badge.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_info_row.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_item_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
@@ -26,7 +26,6 @@ import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/services/store_service.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
 import 'package:flutter/material.dart';
@@ -1005,7 +1004,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               top: 0,
               left: 0,
               right: 0,
-              child: _buildHeader(topPadding, 'Заказ', ''),
+              child: OrderHeader(
+                topPadding: topPadding,
+                title: 'Заказ',
+                subtitle: '',
+              ),
             ),
           ],
         ),
@@ -1027,7 +1030,11 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               top: 0,
               left: 0,
               right: 0,
-              child: _buildHeader(topPadding, 'Заказ', ''),
+              child: OrderHeader(
+                topPadding: topPadding,
+                title: 'Заказ',
+                subtitle: '',
+              ),
             ),
           ],
         ),
@@ -1648,10 +1655,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: _buildHeader(
-              topPadding,
-              'Заказ №${widget.orderId}',
-              _formatDate(asString(order['created_at']) ?? ''),
+            child: OrderHeader(
+              topPadding: topPadding,
+              title: 'Заказ №${widget.orderId}',
+              subtitle: _formatDate(asString(order['created_at']) ?? ''),
             ),
           ),
           if (canPay || showTracking)
@@ -1761,76 +1768,6 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     );
   }
 
-  Widget _buildHeader(double topPadding, String title, String subtitle) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
-      child: Container(
-        padding: EdgeInsets.only(top: topPadding, bottom: 4),
-        color: context.colors.surface,
-        child: Row(
-          children: [
-            const SizedBox(width: 8),
-            IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: context.colors.error,
-                size: 22,
-              ),
-              onPressed: () => Navigator.pop(context),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                  if (subtitle.isNotEmpty)
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.colors.textMuted,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () =>
-                    MainShell.push<void>(context, const SupportScreen()),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: SupportIconWithBadge(
-                      color: context.colors.textPrimary,
-                      padding: 0,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildStoreInfo() {
     return Container(
       width: double.infinity,
@@ -1868,7 +1805,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             ),
             child: Column(
               children: [
-                const _InfoRow(
+                const OrderInfoRow(
                   label: 'График',
                   value: 'Будни: 10:00–19:00\nВыходные: 10:00–18:00',
                 ),
@@ -2238,33 +2175,5 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       return 'товара';
     }
     return 'товаров';
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            value,
-            style: const TextStyle(fontSize: 14),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
-    );
   }
 }
