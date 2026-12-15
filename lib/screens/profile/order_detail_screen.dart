@@ -318,14 +318,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                     subtitle: 'Оплата при получении заказа',
                     onTap: () {
                       Navigator.pop(ctx);
-                      ApiService.post('/api/admin/orders/update-detail', {
+                      ApiService.post('/api/orders/payment-method', {
                         'order_id': orderId,
                         'payment_method': 'cod',
                       }).then((result) {
                         if (result.isFailure) {
                           AppLogger.warning(
                             _logTag,
-                            'update-detail (cod) failed: '
+                            'set payment-method (cod) failed: '
                             '${result.errorOrNull?.message}',
                           );
                         }
