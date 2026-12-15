@@ -93,4 +93,77 @@ void main() {
     expect(p.balance, 42);
     expect(p.isLoaded, isTrue);
   });
+
+  test('loadBalance: bonus_rate из API', () async {
+    mockJson(
+      '{"success":true,"data":{"points":50,"bonus_rate":{"amount":0.5,"currency":"BYN","decimals":2,"symbol":"BYN","formatted":"0.5 BYN","label":"1 бонус = 0.5 BYN"}}}',
+    );
+    final p = BonusProvider();
+    await p.loadBalance(forceRefresh: true);
+    expect(p.balance, 50);
+    expect(p.bonusRate.amount, 0.5);
+  });
+
+  test('loadExpiringBatches: failure → без краша', () async {
+    mockJson('', fail: true);
+    final p = BonusProvider();
+    await p.loadExpiringBatches();
+    expect(p.expiringBatches, isEmpty);
+    expect(p.totalExpiringSoon, 0);
+    expect(p.isExpiringLoading, isFalse);
+  });
+
+  test('loadHistory: success → items, page++, hasMore', () async {
+    mockJson(
+      '{"success":true,"data":{"items":[{"id":1,"amount":100},{"id":2,"amount":-50}],"total":5}}',
+    );
+    final p = BonusProvider();
+    await p.loadHistory();
+    expect(p.history.length, 2);
+    expect(p.totalHistory, 5);
+    expect(p.hasMoreHistory, isTrue);
+    expect(p.isHistoryLoading, isFalse);
+  });
+
+  test('loadHistory: failure → без краша', () async {
+    mockJson('', fail: true);
+    final p = BonusProvider();
+    await p.loadHistory();
+    expect(p.history, isEmpty);
+    expect(p.isHistoryLoading, isFalse);
+  });
+
+  test('resetHistory: очистка', () async {
+    mockJson(
+      '{"success":true,"data":{"items":[{"id":1,"amount":100}],"total":1}}',
+    );
+    final p = BonusProvider();
+    await p.loadHistory();
+    expect(p.history.length, 1);
+    p.resetHistory();
+    expect(p.history, isEmpty);
+    expect(p.totalHistory, 0);
+    expect(p.hasMoreHistory, isFalse);
+  });
+
+  test('addBonus / spendBonus: начисление и списание, clamp >= 0', () {
+    final p = BonusProvider();
+    p.setBalance(100);
+    p.addBonus(50);
+    expect(p.balance, 150);
+    p.spendBonus(30);
+    expect(p.balance, 120);
+    p.spendBonus(999);
+    expect(p.balance, 0);
+  });
+
+  test('clearCache: сброс баланса и кэша', () async {
+    mockJson('{"success":true,"data":{"points":100}}');
+    final p = BonusProvider();
+    await p.loadBalance(forceRefresh: true);
+    expect(p.balance, 100);
+    await p.clearCache();
+    expect(p.balance, 0);
+    expect(p.isLoaded, isFalse);
+  });
 }
