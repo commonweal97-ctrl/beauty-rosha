@@ -6,6 +6,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/plural.dart';
+import 'package:beauty_rosha/core/scroll_utils.dart';
 import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/models/category.dart';
 import 'package:beauty_rosha/models/filter_result.dart';
@@ -333,17 +334,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
     super.dispose();
   }
 
-  void _scrollToTop() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_scrollController.hasClients) {
-        _scrollController.animateTo(
-          0,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOut,
-        );
-      }
-    });
-  }
+  void _scrollToTop() => scrollToTop(_scrollController);
 
   void _showSortSheet() {
     final catalog = context.read<CatalogProvider>();
