@@ -1,5 +1,6 @@
 // lib/screens/catalog/color_filter_screen.dart
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/services/filters_service.dart';
 import 'package:flutter/material.dart';
 
@@ -56,16 +57,6 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
       priceTo: widget.priceTo,
       stock: widget.stock,
     );
-  }
-
-  Color _hexColor(String hex) {
-    try {
-      var h = hex.replaceAll('#', '');
-      if (h.length == 3) h = h.split('').map((c) => '$c$c').join();
-      return Color(int.parse('FF$h', radix: 16));
-    } on Exception catch (_) {
-      return Colors.grey;
-    }
   }
 
   @override
@@ -258,7 +249,7 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: _hexColor(hex),
+                  color: hexToColor(hex, fallback: Colors.grey),
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.black12),
                 ),

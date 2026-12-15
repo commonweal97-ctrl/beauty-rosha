@@ -1,5 +1,6 @@
 // lib/widgets/product_card.dart
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/product.dart';
@@ -343,7 +344,10 @@ class _ProductCardState extends State<ProductCard> {
                             vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: _parseColor(product.badge?.color, context),
+                            color: hexToColor(
+                              product.badge?.color,
+                              fallback: context.colors.brand,
+                            ),
                             borderRadius: const BorderRadius.only(
                               topLeft: Radius.circular(20),
                               bottomRight: Radius.circular(8),
@@ -754,17 +758,6 @@ class _ProductCardState extends State<ProductCard> {
         ),
       ],
     );
-  }
-
-  Color _parseColor(String? hex, BuildContext context) {
-    if (hex == null || hex.isEmpty) return context.colors.brand;
-    try {
-      var c = hex.replaceFirst('#', '');
-      if (c.length == 6) c = 'FF$c';
-      return Color(int.parse(c, radix: 16));
-    } on Exception catch (_) {
-      return context.colors.brand;
-    }
   }
 }
 

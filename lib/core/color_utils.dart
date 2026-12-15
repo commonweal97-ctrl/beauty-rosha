@@ -12,7 +12,11 @@ Color hexToColor(String? hex, {Color fallback = Colors.black}) {
   var s = hex.trim();
   if (s.isEmpty) return fallback;
   s = s.replaceFirst('#', '');
+  if (s.length == 3) {
+    s = s.split('').map((c) => '$c$c').join();
+  }
   if (s.length == 6) s = 'FF$s';
+  if (s.length != 8) return fallback;
   final value = int.tryParse(s, radix: 16);
   if (value == null) return fallback;
   return Color(value);

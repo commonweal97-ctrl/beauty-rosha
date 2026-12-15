@@ -4,6 +4,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
@@ -655,12 +656,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: product.badge?.color != null
-                                      ? _parseColor(
-                                          product.badge!.color!,
-                                          context,
-                                        )
-                                      : context.colors.brand,
+                                  color: hexToColor(
+                                    product.badge?.color,
+                                    fallback: context.colors.brand,
+                                  ),
                                   borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(20),
                                     bottomRight: Radius.circular(10),
@@ -837,16 +836,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         Positioned(top: 0, left: 0, right: 0, child: _buildAppBar()),
       ],
     );
-  }
-
-  Color _parseColor(String hex, BuildContext context) {
-    try {
-      var colorStr = hex.replaceFirst('#', '');
-      if (colorStr.length == 6) colorStr = 'FF$colorStr';
-      return Color(int.parse(colorStr, radix: 16));
-    } on Exception catch (_) {
-      return context.colors.brand;
-    }
   }
 
   Widget _buildTabsHeader() {

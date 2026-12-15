@@ -4,6 +4,7 @@
 // Цвета — с сервера (FiltersService.colors), future передаётся снаружи.
 
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:flutter/material.dart';
 
 /// Нижний лист фильтра по цвету.
@@ -203,14 +204,7 @@ class ColorSheet {
     bool isSelected,
     VoidCallback onTap,
   ) {
-    var color = Colors.transparent;
-    if (hex != null) {
-      try {
-        var h = hex.replaceAll('#', '');
-        if (h.length == 3) h = h.split('').map((c) => '$c$c').join();
-        color = Color(int.parse('FF$h', radix: 16));
-      } on FormatException catch (_) {}
-    }
+    final color = hexToColor(hex, fallback: Colors.transparent);
 
     return GestureDetector(
       onTap: onTap,
