@@ -218,45 +218,23 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     _statusCheckAttempts++;
 
     try {
-      // Единая проверка статуса оплаты для онлайн-методов (включая Модульбанк)
-      final endpoint = PaymentVerifier.endpointFor(widget.paymentUrl);
-
-      final uri = Uri.parse('${widget.baseUrl}$endpoint').replace(
-        queryParameters: {
-          'order_id': widget.orderId.toString(),
-          'token': widget.authToken ?? '',
-        },
+      // SSOT: PaymentVerifier.checkStatus (HTTP + classify).
+      final result = await PaymentVerifier.checkStatus(
+        baseUrl: widget.baseUrl,
+        paymentUrl: widget.paymentUrl,
+        orderId: widget.orderId,
+        token: widget.authToken,
       );
-      // 🔥 Передаем remember_token в заголовке Cookie для авторизации
-      final headers = <String, String>{'Accept': 'application/json'};
-      if (widget.authToken != null && widget.authToken!.isNotEmpty) {
-        headers['Cookie'] = 'remember_token=${widget.authToken}';
+      if (result == PaymentStatus.paid) {
+        _onPaymentConfirmed();
+        return;
       }
-
-      final response = await http
-          .get(uri, headers: headers)
-          .timeout(const Duration(seconds: 5));
-
-      if (response.statusCode == 200) {
-        final data =
-            (json.decode(response.body) as Map<String, dynamic>?) ??
-            <String, dynamic>{};
-        // Наш API yandex-pay-check-status возвращает
-        // {"success": true, "status": "paid"}
-        // а /api/orders/status может возвращать payment_status
-        final result = PaymentVerifier.classify(data);
-        if (result == PaymentStatus.paid) {
-          _onPaymentConfirmed();
-          return;
-        }
-        if (result == PaymentStatus.failed) {
-          _onPaymentFailed();
-          return;
-        }
+      if (result == PaymentStatus.failed) {
+        _onPaymentFailed();
+        return;
       }
     } on Exception catch (e) {
       debugPrint('[PAY] checkOrderStatus failed: $e');
-      // Используем print, чтобы лог точно появился в терминале
     }
   }
 

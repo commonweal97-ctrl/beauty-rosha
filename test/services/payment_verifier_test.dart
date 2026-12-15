@@ -1,4 +1,6 @@
 import 'package:beauty_rosha/services/payment_verifier.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -56,6 +58,84 @@ void main() {
         PaymentVerifier.endpointFor('https://pay.example/sbp'),
         '/api/payment/check-status',
       );
+    });
+  });
+  group('PaymentVerifier.checkStatus', () {
+    test('200 paid -> PaymentStatus.paid', () async {
+      final client = MockClient(
+        (req) async => http.Response(
+          '{"status":"paid"}',
+          200,
+          headers: {'content-type': 'application/json'},
+        ),
+      );
+      final r = await PaymentVerifier.checkStatus(
+        baseUrl: 'https://example.test',
+        paymentUrl: 'https://pay.yandex.ru?yandex-pay',
+        orderId: 42,
+        token: 'tok',
+        client: client,
+      );
+      expect(r, PaymentStatus.paid);
+    });
+
+    test('200 failed -> PaymentStatus.failed', () async {
+      final client = MockClient(
+        (req) async => http.Response(
+          '{"status":"failed"}',
+          200,
+          headers: {'content-type': 'application/json'},
+        ),
+      );
+      final r = await PaymentVerifier.checkStatus(
+        baseUrl: 'https://example.test',
+        paymentUrl: 'https://pay.example/sbp',
+        orderId: 42,
+        client: client,
+      );
+      expect(r, PaymentStatus.failed);
+    });
+
+    test('200 pending -> PaymentStatus.pending', () async {
+      final client = MockClient(
+        (req) async => http.Response(
+          '{"status":"new"}',
+          200,
+          headers: {'content-type': 'application/json'},
+        ),
+      );
+      final r = await PaymentVerifier.checkStatus(
+        baseUrl: 'https://example.test',
+        paymentUrl: 'https://pay.example/sbp',
+        orderId: 42,
+        client: client,
+      );
+      expect(r, PaymentStatus.pending);
+    });
+
+    test('401 -> PaymentStatus.pending', () async {
+      final client = MockClient((req) async => http.Response('', 401));
+      final r = await PaymentVerifier.checkStatus(
+        baseUrl: 'https://example.test',
+        paymentUrl: 'https://pay.example/sbp',
+        orderId: 42,
+        client: client,
+      );
+      expect(r, PaymentStatus.pending);
+    });
+
+    test('timeout -> PaymentStatus.pending', () async {
+      final client = MockClient((req) async {
+        await Future<void>.delayed(const Duration(seconds: 10));
+        return http.Response('{"status":"paid"}', 200);
+      });
+      final r = await PaymentVerifier.checkStatus(
+        baseUrl: 'https://example.test',
+        paymentUrl: 'https://pay.example/sbp',
+        orderId: 42,
+        client: client,
+      );
+      expect(r, PaymentStatus.pending);
     });
   });
 }
