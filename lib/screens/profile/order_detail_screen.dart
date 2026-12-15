@@ -1,7 +1,6 @@
 // lib/screens/profile/order_detail_screen.dart
 import 'dart:async';
 
-import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/date_format.dart';
@@ -11,6 +10,7 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/order_detail_actions.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
@@ -21,7 +21,6 @@ import 'package:beauty_rosha/screens/profile/widgets/order_price_summary.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
-import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:beauty_rosha/services/live_activity_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
@@ -110,7 +109,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     try {
       // 1. Preview
-      final preview = await OrdersApi.cancelPreview(widget.orderId);
+      final preview = await OrderDetailActions.cancelPreview(widget.orderId);
       if (!mounted) return;
 
       if (preview.isFailure) {
@@ -141,7 +140,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       if (confirmed != true || !mounted) return;
 
       // 3. Отмена
-      final cancelResult = await OrdersApi.cancel(widget.orderId);
+      final cancelResult = await OrderDetailActions.cancel(widget.orderId);
       if (!mounted) return;
 
       if (cancelResult.isSuccess) {
@@ -227,7 +226,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Future<void> _handleCod(int orderId) async {
-    final result = await OrdersApi.setPaymentMethod(orderId, 'cod');
+    final result = await OrderDetailActions.setCod(orderId);
     if (result.isFailure) {
       AppLogger.warning(
         _logTag,
@@ -238,16 +237,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   }
 
   Future<void> _startPayment(int orderId, double total, String method) async {
-    var token = await AuthService.currentToken();
-    final refreshed = await AuthService.refreshToken();
-    if (refreshed != null && refreshed.isNotEmpty) {
-      token = refreshed;
-    }
-
+    final tokenResult = await OrderDetailActions.refreshPaymentToken();
     if (!mounted) return;
-
-    if (token.isEmpty) {
-      if (!mounted) return;
+    if (tokenResult.isFailure) {
       showAppleSnackBar(
         context,
         'Ошибка авторизации. Перезайдите в приложение.',
@@ -255,29 +247,13 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       );
       return;
     }
-
-    final String url;
-    if (method == 'podeli') {
-      url =
-          '${ApiConfig.baseUrl}/api/payment/podeli-pay'
-          '?order_id=$orderId'
-          '&amount=${total.toInt()}'
-          '&token=$token';
-    } else if (method == 'yandex_split') {
-      url =
-          '${ApiConfig.baseUrl}/api/payment/yandex-pay'
-          '?order_id=$orderId'
-          '&amount=${total.toInt()}'
-          '&token=$token';
-    } else {
-      url =
-          '${ApiConfig.baseUrl}/api/payment/pay'
-          '?order_id=$orderId'
-          '&amount=${total.toInt()}'
-          '&token=$token';
-    }
-
-    if (!mounted) return;
+    final token = tokenResult.valueOrNull!;
+    final url = OrderDetailActions.buildPaymentUrl(
+      orderId: orderId,
+      total: total,
+      method: method,
+      token: token,
+    );
 
     final paymentResult = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -317,9 +293,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final deliveryData = OrderDetailView.parseDeliveryData(
       order['delivery_data'],
     );
-    final provider = deliveryData['provider'] ?? '';
+    final provider = asString(deliveryData['provider']) ?? '';
 
-    final result = await OrdersApi.track(widget.orderId);
+    final result = await OrderDetailActions.track(widget.orderId);
 
     if (!mounted) return;
 
@@ -333,52 +309,20 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
       return;
     }
 
-    final response = result.valueOrNull ?? const {};
-    final historyRaw = response['history'];
-    final history = historyRaw is List
-        ? historyRaw.whereType<Map<String, dynamic>>().toList()
-        : <Map<String, dynamic>>[];
+    final data = result.valueOrNull!;
+    final history = data.history.map((e) => e.toJson()).toList();
 
-    final estimatedDate = asString(response['estimated_delivery_date']);
+    final estimatedDate = data.estimatedDeliveryDate;
     if (estimatedDate != null && _order != null) {
       _order!['estimated_delivery_date'] = estimatedDate;
     }
 
-    String? url;
-    switch (provider) {
-      case 'cdek':
-        final cdekNumber = asString(response['cdek_number']);
-        if (cdekNumber != null) {
-          url = 'https://www.cdek.ru/ru/tracking/?order_id=$cdekNumber';
-        }
-      case 'russian_post':
-        final trackingNumber = asString(response['tracking_number']);
-        if (trackingNumber != null) {
-          url = 'https://www.pochta.ru/tracking#$trackingNumber';
-        } else {
-          url = order['custom_tracking_url'] as String?;
-        }
-      case 'ozon':
-        final trackingUrl = asString(response['tracking_url']);
-        if (trackingUrl != null && trackingUrl.isNotEmpty) {
-          url = trackingUrl;
-        } else {
-          url = order['custom_tracking_url'] as String?;
-        }
-      case 'fivepost':
-        final customUrl = asString(order['custom_tracking_url']) ?? '';
-        if (customUrl.isNotEmpty) {
-          url = customUrl;
-        } else {
-          final senderOrderId =
-              order['fivepost_sender_order_id']?.toString() ?? '';
-          if (senderOrderId.isNotEmpty) {
-            url = 'https://fivepost.ru/tracking/$senderOrderId';
-          }
-        }
-      case 'yandex':
-        url = order['custom_tracking_url'] as String?;
-    }
+    final url = OrderDetailActions.trackingUrl(
+      provider: provider,
+      data: data,
+      customTrackingUrl: asString(order['custom_tracking_url']),
+      fivepostSenderOrderId: asString(order['fivepost_sender_order_id']),
+    );
 
     setState(() {
       _trackingLoading = false;
