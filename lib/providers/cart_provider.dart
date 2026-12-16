@@ -141,6 +141,18 @@ class CartProvider extends ChangeNotifier {
   /// Количество товара в корзине (0 — нет).
   int getQuantity(int productId) => _items[productId] ?? 0;
 
+  /// SSOT: payload [{product_id, quantity}] для checkout/initiate (правило 100).
+  /// Приоритет _items (актуален), fallback details[pid]['quantity'], иначе 1.
+  List<Map<String, dynamic>> itemsPayload(List<int> ids) {
+    final out = <Map<String, dynamic>>[];
+    for (final pid in ids) {
+      final q =
+          _items[pid] ?? (_details[pid]?['quantity'] as num?)?.toInt() ?? 1;
+      out.add({'product_id': pid, 'quantity': q});
+    }
+    return out;
+  }
+
   /// Товар в корзине?
   bool isInCart(int productId) => _items.containsKey(productId);
 

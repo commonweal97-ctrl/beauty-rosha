@@ -1,4 +1,5 @@
 // lib/screens/checkout/widgets/bonus_block.dart
+import 'dart:async';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/bonus_rate.dart';
@@ -75,8 +76,12 @@ class _BonusBlockState extends State<BonusBlock> {
 
     // bonus_amount на бекенде — ВСЕГДА в RUB (1 бонус = 1 RUB).
     // _maxBonusConverted (BYN/KZT) — только для отображения, НЕ для отправки.
-    context.read<CheckoutProvider>().setBonusAmount(
-      value ? _maxBonusRub.toDouble() : 0,
+    final cart = context.read<CartProvider>();
+    final ids = cart.checkedIds.toList();
+    final checkout = context.read<CheckoutProvider>()
+      ..setBonusAmount(value ? _maxBonusRub.toDouble() : 0);
+    unawaited(
+      checkout.recalcWithBonus(productIds: ids, items: cart.itemsPayload(ids)),
     );
   }
 
@@ -150,8 +155,15 @@ class _BonusBlockState extends State<BonusBlock> {
 
     // bonus_amount на бекенде — ВСЕГДА в RUB (1 бонус = 1 RUB).
     // convertedAmount (BYN/KZT) — только для отображения, НЕ для отправки.
-    context.read<CheckoutProvider>().setBonusAmount(
-      _useBonus ? _bonusToSpend.toDouble() : 0.0,
+    final cart2 = context.read<CartProvider>();
+    final ids2 = cart2.checkedIds.toList();
+    final checkout2 = context.read<CheckoutProvider>()
+      ..setBonusAmount(_useBonus ? _bonusToSpend.toDouble() : 0.0);
+    unawaited(
+      checkout2.recalcWithBonus(
+        productIds: ids2,
+        items: cart2.itemsPayload(ids2),
+      ),
     );
   }
 

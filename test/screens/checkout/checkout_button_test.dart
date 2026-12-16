@@ -623,6 +623,7 @@ class _NoDraftCheckout extends FakeCheckout {
   @override
   Future<bool> ensureDraft(
     List<int> productIds, {
+    List<Map<String, dynamic>>? items,
     bool forceRecalc = false,
   }) async => false;
 }

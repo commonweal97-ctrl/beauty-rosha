@@ -24,6 +24,8 @@ class CheckoutProvider extends ChangeNotifier {
   Store? _selectedStore;
   PickupPoint? _selectedPickupPoint;
   double _bonusAmount = 0;
+  List<int> _lastProductIds = <int>[];
+  List<Map<String, dynamic>>? _lastItems;
   // Серверные данные (P1 server-totals): если есть — приоритет
   // над локальным расчётом.
   double? _serverTotal;
@@ -119,17 +121,27 @@ class CheckoutProvider extends ChangeNotifier {
   /// Единственная точка initiate (мега-правило: сервер — источник логики).
   /// productIds — из cart.checkedIds / productId / crossSellId.
   /// Идемпотентно: если _orderId есть и forceRecalc=false — no-op.
+
   Future<bool> ensureDraft(
     List<int> productIds, {
+    List<Map<String, dynamic>>? items,
     bool forceRecalc = false,
   }) async {
     if (productIds.isEmpty) return false;
+    _lastProductIds = List<int>.from(productIds);
+    _lastItems = items;
     if (_orderId != null && !forceRecalc) return true;
 
+    // SSOT: items (product_id + quantity) передаёт вызывающий
+    // (cart.checkedIds),
+    // сервер строит черновик, если cart_items пуст
+    // (после cleanup/повторный checkout).
     final result = await ApiService.post('/api/orders/initiate', {
       'product_ids': productIds,
+      if (items != null) 'items': items,
       'payment_method': _paymentMethod,
-      'delivery_cost': _deliveryCost,
+      'delivery_cost': effectiveDeliveryCost,
+      'bonus_amount': _bonusAmount,
       if (forceRecalc) 'force_recalc': true,
     });
     if (result.isFailure) {
@@ -340,7 +352,18 @@ class CheckoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Установить сумму списания бонусов.
+  /// Пересчёт total с бонусами на сервере (initiate с bonus_amount).
+  /// Вызывается после [setBonusAmount] — бонусы должны попасть в serverTotal.
+  Future<void> recalcWithBonus({
+    List<int>? productIds,
+    List<Map<String, dynamic>>? items,
+  }) async {
+    final ids = productIds ?? _lastProductIds;
+    if (ids.isEmpty) return;
+    await ensureDraft(ids, items: items ?? _lastItems, forceRecalc: true);
+  }
+
+  /// Установить сумму списания бонусов (RUB).
   void setBonusAmount(double amount) {
     _bonusAmount = amount;
 
