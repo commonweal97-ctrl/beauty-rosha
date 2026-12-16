@@ -744,6 +744,7 @@ class DeliveryEstimate {
     required this.subtitle,
     required this.city,
     this.providers = const [],
+    this.methods = const [],
   });
 
   /// Парсит из JSON.
@@ -754,6 +755,11 @@ class DeliveryEstimate {
       city: asString(json['city']) ?? '',
       providers:
           (json['providers'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      methods:
+          (json['delivery_methods'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -771,4 +777,9 @@ class DeliveryEstimate {
 
   /// Провайдеры (FivePost, СДЭК, …).
   final List<String> providers;
+
+  /// Доступные способы доставки (SSOT с сервера):
+  /// `pickup-store` / `pickup-point` / `courier`.
+  /// Пусто — старый сервер, клиент использует fallback.
+  final List<String> methods;
 }

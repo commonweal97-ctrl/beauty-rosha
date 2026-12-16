@@ -6,7 +6,6 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/services/city_service.dart';
-import 'package:beauty_rosha/services/dadata_service.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:provider/provider.dart';
@@ -83,54 +82,16 @@ class _CityPickerState extends State<CityPicker> {
       setState(() => _isSearching = true);
 
       try {
-        final rawSuggestions = await DadataService.suggest(trimmed);
-
-        final seen = <String>{};
-        final merged = <Map<String, dynamic>>[];
-
-        for (final item in rawSuggestions) {
-          final rawCity = (item['city'] ?? '').toString().trim();
-          final rawValue = (item['value'] ?? '').toString().trim();
-          if (rawCity.isEmpty && rawValue.isEmpty) continue;
-
-          final parts = rawValue
-              .split(',')
-              .map((s) => s.trim())
-              .where((s) => s.isNotEmpty)
-              .toList();
-
-          final name = rawCity.isNotEmpty
-              ? rawCity
-              : (parts.isNotEmpty ? parts.first : '');
-          if (name.isEmpty) continue;
-
-          final rest = parts.length > 1 ? parts.sublist(1) : <String>[];
-          final country =
-              rest.isNotEmpty &&
-                  (rest.last == 'Россия' ||
-                      rest.last == 'Беларусь' ||
-                      rest.last == 'Казахстан')
-              ? rest.last
-              : 'Россия';
-          final region = rest.isNotEmpty
-              ? (country == rest.last
-                    ? rest.sublist(0, rest.length - 1).join(', ')
-                    : rest.join(', '))
-              : '';
-
-          final key =
-              '${name.toLowerCase()}|'
-              '${region.toLowerCase()}|${country.toLowerCase()}';
-          if (seen.add(key)) {
-            merged.add({'name': name, 'region': region, 'country': country});
-          }
-        }
+        // SSOT (правило 120): города — /api/city/search (CityService).
+        // Отрадное (Брянский район) — есть (Dadata-адресный suggest
+        // фильтруется CourierZoneService и отсекает его).
+        final cities = await CityService.searchCities(trimmed);
 
         if (mounted) {
           setState(() {
             _searchResults
               ..clear()
-              ..addAll(merged);
+              ..addAll(cities);
             _isSearching = false;
           });
         }
@@ -219,9 +180,9 @@ class _CityPickerState extends State<CityPicker> {
     }
   }
 
-  void _selectCity(String city, String country) {
+  void _selectCity(String city, String country, {String region = ''}) {
     _searchFocus.unfocus();
-    context.read<CityProvider>().setCity(city, country);
+    context.read<CityProvider>().setCity(city, country, region: region);
     widget.onSelect(city, country);
     if (mounted) Navigator.pop(context);
   }
@@ -594,12 +555,13 @@ class _CityPickerState extends State<CityPicker> {
         final country = (result['country'] ?? 'Россия').toString();
         final region = (result['region'] ?? '').toString();
         final subtitle = region.isNotEmpty ? '$region · $country' : country;
+        // region пробрасывается в _selectCity ниже (для неоднозначных городов)
 
         return Material(
           color: colors.surfaceAlt,
           borderRadius: BorderRadius.circular(12),
           child: InkWell(
-            onTap: () => _selectCity(name, country),
+            onTap: () => _selectCity(name, country, region: region),
             borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

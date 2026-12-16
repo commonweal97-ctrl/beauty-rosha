@@ -89,7 +89,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   }
 
   void _updateDeliveryMethodForCity(CheckoutProvider checkout, String city) {
-    final methods = _getLocalMethods(city);
+    final methods = _resolveMethods(context, city);
     if (methods.isEmpty) return;
 
     if (!methods.contains(checkout.deliveryMethod)) {
@@ -128,7 +128,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         final methods = methodsRaw.whereType<String>().toList(growable: false);
         if (methods.isNotEmpty) {
           unawaited(HapticService.light());
-          checkout.setDeliveryMethod(methods.first);
+          checkout
+            ..resetDeliveryForCity()
+            ..setDeliveryMethod(methods.first);
         }
       }
     } else {
@@ -136,10 +138,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         _logTag,
         'check-city("$city") failed: ${result.errorOrNull?.message}',
       );
-      final localMethods = _getLocalMethods(city);
+      final localMethods = _resolveMethods(context, city);
       if (localMethods.isNotEmpty) {
         unawaited(HapticService.light());
-        checkout.setDeliveryMethod(localMethods.first);
+        checkout
+          ..resetDeliveryForCity()
+          ..setDeliveryMethod(localMethods.first);
       }
     }
 
@@ -148,6 +152,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     await context.read<CityProvider>().setCity(city, country);
   }
 
+  /// SSOT: способы доставки — с сервера (`estimate.delivery_methods`).
+  /// Fallback на локальную логику — только если сервер поле не отдал.
+  List<String> _resolveMethods(BuildContext context, String city) {
+    final server = context.read<CityProvider>().deliveryMethods;
+    if (server.isNotEmpty) return server;
+    return _getLocalMethods(city);
+  }
+
+  /// FALLBACK (не SSOT): старая клиентская логика по имени города.
+  /// Используется только если сервер не вернул delivery_methods.
   List<String> _getLocalMethods(String city) {
     final lower = city.toLowerCase();
     if (['брянск', 'путевка', 'супонево'].any(lower.contains)) {

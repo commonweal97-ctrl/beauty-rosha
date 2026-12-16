@@ -162,9 +162,18 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     } on Exception catch (_) {
       try {
         if (!mounted) return;
-        final city = context.read<CityProvider>().city;
+        final cp = context.read<CityProvider>();
+        final fallbackBbox = (cp.cityLat != null && cp.cityLng != null)
+            ? '${cp.cityLat! - 0.15},${cp.cityLng! - 0.15},'
+                  '${cp.cityLat! + 0.15},${cp.cityLng! + 0.15}'
+            : '50,30,60,40';
         final result = await ApiService.get(
-          pickupClustersUrl(city: city, bbox: '50,30,60,40', zoom: 11),
+          pickupClustersUrl(
+            city: cp.city,
+            region: cp.region,
+            bbox: fallbackBbox,
+            zoom: 11,
+          ),
         );
 
         if (!mounted) return;
@@ -209,8 +218,10 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       final checkedTotal = cart.finalTotal;
       final searchParam = (search ?? '').trim();
 
+      final cp = context.read<CityProvider>();
       final url = pickupPointsUrl(
-        city: context.read<CityProvider>().city,
+        city: cp.city,
+        region: cp.region,
         limit: _pageSize,
         offset: 0,
         cartTotal: checkedTotal,
@@ -283,8 +294,10 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     final cart = context.read<CartProvider>();
     final checkedTotal = cart.finalTotal;
     final searchParam = _searchQuery.trim();
+    final cp = context.read<CityProvider>();
     final url = pickupPointsUrl(
-      city: context.read<CityProvider>().city,
+      city: cp.city,
+      region: cp.region,
       limit: _pageSize,
       offset: _offset,
       cartTotal: checkedTotal,
@@ -366,9 +379,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
 
     try {
       if (zoom < 15) {
+        final cp = context.read<CityProvider>();
         final res = await ApiService.get(
           pickupClustersUrl(
-            city: context.read<CityProvider>().city,
+            city: cp.city,
+            region: cp.region,
             bbox: bbox,
             zoom: zoom,
             cartTotal: cartTotal,
@@ -401,8 +416,10 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
           }
         }
       } else {
+        final cp = context.read<CityProvider>();
         final url = pickupPointsUrl(
-          city: context.read<CityProvider>().city,
+          city: cp.city,
+          region: cp.region,
           bbox: bbox,
           limit: 500,
           cartTotal: cartTotal,

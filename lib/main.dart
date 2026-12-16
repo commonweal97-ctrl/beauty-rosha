@@ -301,6 +301,10 @@ void main() async {
                     asString(data['country']) ?? 'Россия',
                   );
                 }
+                // SSOT: region (Брянский район) — только из prefs (app-init его
+                // не отдаёт). loadCity подхватывает guest_region → estimate
+                // уходит с регионом → Брянск вместо Хабаровска.
+                Future<void>.microtask(provider.loadCity);
                 return provider;
               },
             ),

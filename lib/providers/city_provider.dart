@@ -12,6 +12,7 @@ class CityProvider extends ChangeNotifier {
 
   String _city = ApiConfig.defaultCity;
   String _country = 'Россия';
+  String _region = '';
   bool _loaded = false;
   bool _disposed = false;
   int _freeDeliveryThreshold = 5000;
@@ -21,12 +22,16 @@ class CityProvider extends ChangeNotifier {
   double? _cityLng;
   String? _deliveryEstimate;
   DeliveryEstimate? _deliveryInfo;
+  List<String> _deliveryMethods = const [];
 
   /// Текущий город.
   String get city => _city;
 
   /// Страна.
   String get country => _country;
+
+  /// Регион (район/область) — для неоднозначных городов (Отрадное).
+  String get region => _region;
 
   /// Загружен.
   bool get loaded => _loaded;
@@ -52,6 +57,10 @@ class CityProvider extends ChangeNotifier {
   /// Инфо о доставке.
   DeliveryEstimate? get deliveryInfo => _deliveryInfo;
 
+  /// Доступные способы доставки (SSOT с сервера: pickup-store/pickup-point/courier).
+  /// Пусто — старый сервер / ещё не загружено → fallback на клиентскую логику.
+  List<String> get deliveryMethods => _deliveryMethods;
+
   @override
   void dispose() {
     _disposed = true;
@@ -63,16 +72,19 @@ class CityProvider extends ChangeNotifier {
   }
 
   /// Установить город/страну из init.
-  void setFromInit(String city, String country) {
+  void setFromInit(String city, String country, {String region = ''}) {
     _city = city;
     _country = country;
+    _region = region;
     _loaded = true;
     _safeNotify();
     _loadDeliveryInfo();
   }
 
   Future<void> _loadDeliveryInfo() async {
-    final result = await ApiService.get('/api/pickup/estimate?city=$_city');
+    final result = await ApiService.get(
+      '/api/pickup/estimate?city=$_city&region=${Uri.encodeComponent(_region)}',
+    );
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -92,6 +104,11 @@ class CityProvider extends ChangeNotifier {
     _cityLat = (data['city_lat'] as num?)?.toDouble();
     _cityLng = (data['city_lng'] as num?)?.toDouble();
     _deliveryEstimate = data['title'] as String?;
+    _deliveryMethods =
+        (data['delivery_methods'] as List<dynamic>?)
+            ?.map((p) => p.toString())
+            .toList() ??
+        const [];
     _deliveryInfo = DeliveryEstimate(
       title: (data['title'] as String?) ?? '',
       subtitle: (data['subtitle'] as String?) ?? '',
@@ -101,6 +118,7 @@ class CityProvider extends ChangeNotifier {
               ?.map((p) => p.toString())
               .toList() ??
           [],
+      methods: _deliveryMethods,
     );
     _safeNotify();
   }
@@ -113,12 +131,25 @@ class CityProvider extends ChangeNotifier {
   /// Загрузить город (prefs/сервер).
   Future<void> loadCity() async {
     final prefs = await SharedPreferences.getInstance();
-    final savedCity = prefs.getString('city');
-    final savedCountry = prefs.getString('country');
+    // SSOT: setCity пишет guest_* — loadCity читает их же
+    // (fallback — старые city/country).
+    // region — только из prefs (app-init его не отдаёт);
+    // иначе estimate уходит без региона → Хабаровск
+    // для «село Отрадное» (неоднозначное имя).
+    final savedCity = prefs.getString('guest_city') ?? prefs.getString('city');
+    final savedCountry =
+        prefs.getString('guest_country') ?? prefs.getString('country');
+    final savedRegion = prefs.getString('guest_region') ?? '';
 
+    AppLogger.info(
+      _logTag,
+      'loadCity prefs: city="$savedCity" country="$savedCountry" '
+      'region="$savedRegion"',
+    );
     if (savedCity != null && savedCity.isNotEmpty) {
       _city = savedCity;
       _country = savedCountry ?? 'Россия';
+      _region = savedRegion;
     }
 
     final result = await ApiService.get('/api/city/get');
@@ -160,21 +191,48 @@ class CityProvider extends ChangeNotifier {
   }
 
   /// Установить город (API + prefs).
-  Future<void> setCity(String city, String country) async {
-    if (_city == city && _country == country) return;
+  Future<void> setCity(
+    String city,
+    String country, {
+    String region = '',
+  }) async {
+    AppLogger.info(
+      _logTag,
+      'setCity("$city", "$country", region: "$region") '
+      'current=("$_city", "$_country", "$_region")',
+    );
+    // SSOT: не затирать region пустым при том же городе.
+    // Перевыбор «село Отрадное» из пикера приходит с region="" (популярные /
+    // повторный тап) — если город тот же, сохраняем текущий region
+    // (Брянский район), иначе estimate уходит без региона → Хабаровск.
+    final effectiveRegion = region.isNotEmpty
+        ? region
+        : (city == _city ? _region : '');
+    if (_city == city && _country == country && _region == effectiveRegion) {
+      AppLogger.info(_logTag, 'setCity: same city/region — skip');
+      return;
+    }
 
     _city = city;
     _country = country;
+    _region = effectiveRegion;
 
     // Сохраняем локально
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('guest_city', city);
     await prefs.setString('guest_country', country);
+    await prefs.setString('guest_region', region);
 
     // Отправляем на сервер
+    AppLogger.info(
+      _logTag,
+      'setCity -> POST /api/city/save city="$city" country="$country" '
+      'region="$effectiveRegion"',
+    );
     final saveResult = await ApiService.post('/api/city/save', {
       'city': city,
       'country': country,
+      'region': effectiveRegion,
     });
 
     if (saveResult.isFailure) {
@@ -182,6 +240,8 @@ class CityProvider extends ChangeNotifier {
         _logTag,
         'setCity/save failed: ${saveResult.errorOrNull?.message}',
       );
+    } else {
+      AppLogger.info(_logTag, 'setCity/save OK: ${saveResult.valueOrNull}');
     }
 
     // Сбрасываем ПВЗ при смене города

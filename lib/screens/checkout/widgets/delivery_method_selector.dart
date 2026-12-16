@@ -6,6 +6,7 @@ import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/pickup_map_screen.dart';
 import 'package:beauty_rosha/screens/checkout/store_map_screen.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_delivery_form.dart';
@@ -57,6 +58,17 @@ class DeliveryMethodSelector extends StatelessWidget {
     return oblastCities.any(lower.contains);
   }
 
+  /// SSOT: способы доставки — с сервера (`estimate.delivery_methods`).
+  /// Fallback на локальную логику — только если сервер поле не отдал
+  /// (старый бэкенд / ещё не загружено).
+  List<String> _resolveMethods(BuildContext context, String city) {
+    final server = context.read<CityProvider>().deliveryMethods;
+    if (server.isNotEmpty) return server;
+    return _getAvailableMethods(city);
+  }
+
+  /// FALLBACK (не SSOT): старая клиентская логика по имени города.
+  /// Используется только если сервер не вернул delivery_methods.
   List<String> _getAvailableMethods(String city) {
     if (_isBryanskCity(city)) return ['pickup-store', 'courier'];
     if (_isBryanskOblast(city)) return ['pickup-store', 'pickup-point'];
@@ -88,7 +100,7 @@ class DeliveryMethodSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final checkout = context.watch<CheckoutProvider>();
-    final methods = _getAvailableMethods(city);
+    final methods = _resolveMethods(context, city);
     final hasCourier = methods.contains('courier');
     final hasPickupPoint = methods.contains('pickup-point');
     final showSwitcher = hasCourier;
@@ -201,7 +213,7 @@ class DeliveryMethodSelector extends StatelessWidget {
     BuildContext context,
     bool hasPickupPoint,
   ) {
-    final methods = _getAvailableMethods(city);
+    final methods = _resolveMethods(context, city);
     final hasStore = methods.contains('pickup-store');
 
     return Column(
