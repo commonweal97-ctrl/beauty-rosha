@@ -9,7 +9,12 @@ import 'package:flutter/material.dart';
 /// Шит «Подели» (кредит/рассрочка, деньги).
 class PodeliSheet extends StatelessWidget {
   /// Создаёт шит.
-  const PodeliSheet({required this.price, super.key, this.productImage});
+  const PodeliSheet({
+    required this.price,
+    super.key,
+    this.productImage,
+    this.podeli,
+  });
 
   /// Цена товара, RUB.
   final double price;
@@ -17,20 +22,34 @@ class PodeliSheet extends StatelessWidget {
   /// Изображение товара.
   final String? productImage;
 
-  double get _monthlyPayment => (price / 4).roundToDouble();
+  /// SSOT: график Подели с сервера (installments) + лимит.
+  final Map<String, dynamic>? podeli;
+
+  double get _monthlyPayment {
+    final ins = podeli?['installments'];
+    if (ins is Map && ins['amount'] is num) {
+      return (ins['amount'] as num).toDouble();
+    }
+    return (price / 4).roundToDouble();
+  }
 
   /// Показывает шит.
   static void show(
     BuildContext context, {
     required double price,
     String? productImage,
+    Map<String, dynamic>? podeli,
   }) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => PodeliSheet(price: price, productImage: productImage),
+      builder: (_) => PodeliSheet(
+        price: price,
+        productImage: productImage,
+        podeli: podeli,
+      ),
     );
   }
 

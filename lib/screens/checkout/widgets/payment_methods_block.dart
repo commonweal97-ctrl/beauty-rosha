@@ -175,8 +175,17 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     final total =
         checkout.serverTotal ??
         (cart.finalTotal + checkout.effectiveDeliveryCost);
-    final installments = _calculateInstallments(total);
-    final dates = _getPaymentDates();
+    // SSOT: график платежей с сервера (PaymentService::installments).
+    // Fallback — локальный расчёт (старый бэкенд).
+    final serverIns = checkout.installments;
+    final amountsRaw = serverIns?['amounts'];
+    final installments = amountsRaw is List
+        ? amountsRaw.map((e) => (e as num).toDouble()).toList()
+        : _calculateInstallments(total);
+    final datesRaw = serverIns?['dates'];
+    final dates = datesRaw is List && datesRaw.isNotEmpty
+        ? datesRaw.map((e) => e.toString()).toList()
+        : _getPaymentDates();
 
     return Container(
       color: context.colors.surface,

@@ -33,6 +33,7 @@ class CheckoutProvider extends ChangeNotifier {
   int? _bonusMax;
   List<String>? _methodsAvailable;
   List<Map<String, dynamic>>? _methodsMeta;
+  Map<String, dynamic>? _installments;
   Map<String, dynamic>? _limits;
   Map<String, dynamic>? _serverDelivery;
   Map<String, dynamic>? _orderData;
@@ -83,6 +84,9 @@ class CheckoutProvider extends ChangeNotifier {
 
   /// Server-totals: методы оплаты с available/reason (SSOT DTO, Шаг 3).
   List<Map<String, dynamic>>? get methodsMeta => _methodsMeta;
+
+  /// SSOT: график платежей Подели/Сплит с сервера (count/amount/amounts/dates).
+  Map<String, dynamic>? get installments => _installments;
 
   /// Server-totals: лимиты (podeli_max/split_max).
   Map<String, dynamic>? get limits => _limits;
@@ -420,6 +424,8 @@ class CheckoutProvider extends ChangeNotifier {
         : null;
     final lim = data['limits'];
     _limits = lim is Map ? Map<String, dynamic>.from(lim) : null;
+    final ins = data['installments'];
+    _installments = ins is Map ? Map<String, dynamic>.from(ins) : null;
     final sd = data['delivery'];
     _serverDelivery = sd is Map ? Map<String, dynamic>.from(sd) : null;
     notifyListeners();

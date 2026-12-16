@@ -706,10 +706,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                     onTap: _navigateToProduct,
                   ),
                 ),
-              if (product.effectivePrice <= 30000)
+              if (product.podeli?['available'] == true ||
+                  (product.podeli == null && product.effectivePrice <= 30000))
                 SliverToBoxAdapter(
                   child: PodeliBanner(
                     price: product.effectivePrice,
+                    podeli: product.podeli,
                     productImage: product.imageUrlCard,
                   ),
                 ),

@@ -7,7 +7,12 @@ import 'package:flutter/material.dart';
 /// Баннер «Подели» (оплата частями).
 class PodeliBanner extends StatelessWidget {
   /// Создаёт [PodeliBanner].
-  const PodeliBanner({required this.price, super.key, this.productImage});
+  const PodeliBanner({
+    required this.price,
+    super.key,
+    this.productImage,
+    this.podeli,
+  });
 
   /// Цена товара.
   final double price;
@@ -15,13 +20,27 @@ class PodeliBanner extends StatelessWidget {
   /// Картинка товара (для превью).
   final String? productImage;
 
-  double get _monthlyPayment => (price / 4).roundToDouble();
+  /// SSOT: график Подели с сервера (installments) + лимит.
+  final Map<String, dynamic>? podeli;
+
+  double get _monthlyPayment {
+    final ins = podeli?['installments'];
+    if (ins is Map && ins['amount'] is num) {
+      return (ins['amount'] as num).toDouble();
+    }
+    return (price / 4).roundToDouble();
+  }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        PodeliSheet.show(context, price: price, productImage: productImage);
+        PodeliSheet.show(
+          context,
+          price: price,
+          productImage: productImage,
+          podeli: podeli,
+        );
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),

@@ -92,6 +92,7 @@ class ProductDetail with ProductCommon {
     this.averageRating = 0,
     this.reviewCount = 0,
     this.attributes,
+    this.podeli,
     this.crossSells = const [],
     this.upsells = const [],
     this.variantGroup,
@@ -229,6 +230,9 @@ class ProductDetail with ProductCommon {
       averageRating: asDouble(product['average_rating']) ?? 0,
       reviewCount: asInt(product['review_count']) ?? 0,
       attributes: attributes,
+      podeli: json['podeli'] is Map<String, dynamic>
+          ? Map<String, dynamic>.from(json['podeli'] as Map)
+          : null,
       crossSells: crossSells,
       upsells: upsells,
       variantGroup: variantGroup,
@@ -319,6 +323,9 @@ class ProductDetail with ProductCommon {
 
   /// Атрибуты (характеристики, JSON).
   final Map<String, dynamic>? attributes;
+
+  /// SSOT: график Подели/Сплит с сервера (installments) + лимит.
+  final Map<String, dynamic>? podeli;
 
   /// Кросс-сейлы (P1-9: deprecated до 27.05.2027, §2.2).
   final List<ProductCrossSell> crossSells;

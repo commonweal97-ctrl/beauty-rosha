@@ -254,11 +254,14 @@ void main() async {
 
   await SentryFlutter.init(
     (options) {
-      options.dsn = const String.fromEnvironment(
-        'SENTRY_DSN',
-        defaultValue:
-            'https://53ce141ce907cb995cc23d7918d3568a@o4511863262019584.ingest.de.sentry.io/4511863279583312',
-      );
+      // Только release: в debug/тестах DSN пустой → Sentry не шлёт (шум с Mac/эмулятора).
+      options.dsn = kReleaseMode
+          ? const String.fromEnvironment(
+              'SENTRY_DSN',
+              defaultValue:
+                  'https://53ce141ce907cb995cc23d7918d3568a@o4511863262019584.ingest.de.sentry.io/4511863279583312',
+            )
+          : '';
       // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
       options.tracesSampleRate = 0.1;
       options.environment = kDebugMode ? 'debug' : 'production';
