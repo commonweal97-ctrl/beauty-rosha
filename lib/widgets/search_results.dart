@@ -308,7 +308,8 @@ class _SearchResultsState extends State<SearchResults> {
                 }
                 return ProductCard(product: pager.products[index]);
               },
-              childCount: widget.alsoPager!.products.length +
+              childCount:
+                  widget.alsoPager!.products.length +
                   ((widget.alsoPager!.hasMore || widget.alsoPager!.loading)
                       ? 4
                       : 0),
