@@ -1,7 +1,9 @@
 // lib/widgets/product/podeli_banner.dart
+import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/product/podeli_sheet.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// Баннер «Подели» (оплата частями).
@@ -32,6 +34,31 @@ class PodeliBanner extends StatelessWidget {
     return null;
   }
 
+  /// Виджет-конфиг с сервера (SSOT: title/subtitle/icon).
+  Map<String, dynamic>? get _widget {
+    final w = podeli?['widget'];
+    return w is Map ? Map<String, dynamic>.from(w) : null;
+  }
+
+  String get _title {
+    final t = _widget?['title'];
+    return t is String && t.isNotEmpty ? t : 'Подели на 4 платежа';
+  }
+
+  String get _subtitle {
+    final t = _widget?['subtitle'];
+    return t is String && t.isNotEmpty ? t : 'Без переплат, первый платёж ';
+  }
+
+  /// URL иконки с сервера (SSOT). Нет — fallback на asset.
+  String? get _iconUrl {
+    final u = _widget?['icon_url'];
+    if (u is String && u.isNotEmpty) {
+      return u.startsWith('http') ? u : '${ApiConfig.baseUrl}$u';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final monthly = _monthlyPayment;
@@ -57,11 +84,23 @@ class PodeliBanner extends StatelessWidget {
           child: Row(
             children: [
               // Иконка Подели
-              Image.asset(
-                'assets/payment/logo_podeli.png',
-                width: 28,
-                height: 28,
-              ),
+              if (_iconUrl != null)
+                CachedNetworkImage(
+                  imageUrl: _iconUrl!,
+                  width: 28,
+                  height: 28,
+                  errorWidget: (_, __, ___) => Image.asset(
+                    'assets/payment/logo_podeli.png',
+                    width: 28,
+                    height: 28,
+                  ),
+                )
+              else
+                Image.asset(
+                  'assets/payment/logo_podeli.png',
+                  width: 28,
+                  height: 28,
+                ),
               const SizedBox(width: 12),
               // Текст
               Expanded(
@@ -69,7 +108,7 @@ class PodeliBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Подели на 4 платежа',
+                      _title,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -80,7 +119,7 @@ class PodeliBanner extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'Без переплат, первый платёж ',
+                          _subtitle,
                           style: TextStyle(
                             fontSize: 13,
                             color: context.colors.textMuted,

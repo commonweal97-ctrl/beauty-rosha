@@ -34,6 +34,31 @@ class PodeliSheet extends StatelessWidget {
     return 0;
   }
 
+  /// FAQ с сервера (SSOT: widget.faq), fallback — константы.
+  List<(String, String)> get _faqItems {
+    final w = podeli?['widget'];
+    final raw = w is Map ? w['faq'] : null;
+    if (raw is List && raw.isNotEmpty) {
+      final out = <(String, String)>[];
+      for (final e in raw) {
+        if (e is Map && e['q'] is String && e['a'] is String) {
+          out.add((e['q'] as String, e['a'] as String));
+        }
+      }
+      if (out.isNotEmpty) return out;
+    }
+    return [
+      (_faqQ1, _faqA1),
+      (_faqQ2, _faqA2),
+      (_faqQ3, _faqA3),
+      (_faqQ4, _faqA4),
+      (_faqQ5, _faqA5),
+      (_faqQ6, _faqA6),
+      (_faqQ7, _faqA7),
+      (_faqQ8, _faqA8),
+    ];
+  }
+
   /// Показывает шит.
   static void show(
     BuildContext context, {
@@ -414,14 +439,9 @@ class PodeliSheet extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                _buildFaqItem(context, _faqQ1, _faqA1),
-                                _buildFaqItem(context, _faqQ2, _faqA2),
-                                _buildFaqItem(context, _faqQ3, _faqA3),
-                                _buildFaqItem(context, _faqQ4, _faqA4),
-                                _buildFaqItem(context, _faqQ5, _faqA5),
-                                _buildFaqItem(context, _faqQ6, _faqA6),
-                                _buildFaqItem(context, _faqQ7, _faqA7),
-                                _buildFaqItem(context, _faqQ8, _faqA8),
+                                ..._faqItems.map(
+                                  (f) => _buildFaqItem(context, f.$1, f.$2),
+                                ),
                               ],
                             ),
                           ),
