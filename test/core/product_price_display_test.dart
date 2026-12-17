@@ -18,7 +18,6 @@ void main() {
         expect(d.secondaryPrice, 1000);
         expect(d.strikethroughSecondary, isTrue);
         expect(d.showCardIcon, isFalse);
-        expect(d.discountAmount, 200);
       });
 
       test('sale >= price — не sale, идёт card', () {
@@ -54,7 +53,6 @@ void main() {
         expect(d.primaryPrice, 1000);
         expect(d.secondaryPrice, isNull);
         expect(d.showCardIcon, isFalse);
-        expect(d.discountAmount, isNull);
       });
 
       test('cardPrice null — regular', () {

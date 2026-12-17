@@ -7,7 +7,6 @@ class ProductPriceDisplay {
     required this.isSale,
     required this.showCardIcon,
     this.secondaryPrice,
-    this.discountAmount,
   });
 
   /// Резолвит отображение из цен: sale > card > regular (Ozon-way).
@@ -26,7 +25,6 @@ class ProductPriceDisplay {
         strikethroughSecondary: true,
         isSale: true,
         showCardIcon: false,
-        discountAmount: regularPrice - salePrice,
       );
     }
 
@@ -44,9 +42,6 @@ class ProductPriceDisplay {
       strikethroughSecondary: hasDistinctCardPrice && hasActiveCard,
       isSale: false,
       showCardIcon: hasDistinctCardPrice,
-      discountAmount: hasDistinctCardPrice && hasActiveCard
-          ? regularPrice - resolvedCardPrice
-          : null,
     );
   }
 
@@ -64,7 +59,4 @@ class ProductPriceDisplay {
 
   /// Показывать иконку Б-карты.
   final bool showCardIcon;
-
-  /// Сумма скидки (если есть).
-  final double? discountAmount;
 }
