@@ -72,7 +72,14 @@ void main() {
     });
 
     test('toJson с subunit=null → ключ есть, значение null', () {
-      final j = BonusRate.fallbackRub.toJson();
+      final j = BonusRate.fromJson(<String, dynamic>{
+        'amount': 1,
+        'currency': 'RUB',
+        'decimals': 0,
+        'symbol': '₽',
+        'formatted': '1 ₽',
+        'label': '1 бонус = 1 ₽',
+      }).toJson();
       expect(j.containsKey('subunit_label'), isTrue);
       expect(j['subunit_label'], isNull);
     });
@@ -93,26 +100,17 @@ void main() {
     });
 
     test('без subunitLabel → label', () {
-      expect(BonusRate.fallbackRub.displayLabel, '1 бонус = 1 ₽');
-    });
-  });
-
-  group('BonusRate.fallbackRub', () {
-    test('значения fallback', () {
-      const r = BonusRate.fallbackRub;
-      expect(r.amount, 1.0);
-      expect(r.currency, 'RUB');
-      expect(r.decimals, 0);
-      expect(r.symbol, '₽');
-      expect(r.formatted, '1 ₽');
-      expect(r.label, '1 бонус = 1 ₽');
-      expect(r.subunitLabel, isNull);
-    });
-
-    test('fallbackRub — const (compile-time)', () {
-      // BonusRate.fallbackRub объявлен как const → доступен в const-контексте.
-      const r = BonusRate.fallbackRub;
-      expect(r.amount, 1.0);
+      expect(
+        BonusRate.fromJson(<String, dynamic>{
+          'amount': 1,
+          'currency': 'RUB',
+          'decimals': 0,
+          'symbol': '₽',
+          'formatted': '1 ₽',
+          'label': '1 бонус = 1 ₽',
+        }).displayLabel,
+        '1 бонус = 1 ₽',
+      );
     });
   });
 }

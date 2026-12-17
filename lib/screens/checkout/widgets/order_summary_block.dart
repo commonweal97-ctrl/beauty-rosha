@@ -27,9 +27,8 @@ class OrderSummaryBlock extends StatelessWidget {
     final promoDiscount = cart.promoDiscount;
     final firstOrderDiscount = cart.firstOrderDiscount;
     final deliveryCost = checkout.deliveryCost;
-    final finalTotal =
-        checkout.serverTotal ??
-        (cart.finalTotal + deliveryCost - checkout.bonusAmount);
+    // Деньги: серверный total (SSOT). Fallback УДАЛЁН (правило 128).
+    final serverTotal = checkout.serverTotal;
     final hasCard = cart.hasCard;
 
     final saleDiscount = cart.saleDiscount;
@@ -120,12 +119,17 @@ class OrderSummaryBlock extends StatelessWidget {
           _buildRow(
             context,
             'К оплате',
-            context.formatPrice(
-              finalTotal,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-              color: context.colors.brand,
-            ),
+            serverTotal != null
+                ? context.formatPrice(
+                    serverTotal,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: context.colors.brand,
+                  )
+                : const Text(
+                    '—',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                  ),
             currency,
             isTotal: true,
           ),

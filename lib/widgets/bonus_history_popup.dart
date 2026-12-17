@@ -76,28 +76,34 @@ class _BonusHistoryPopupState extends State<BonusHistoryPopup> {
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
             child: Row(
               children: [
-                Expanded(
+                // SSOT: заголовок не обрезаем многоточием (UX, уровень Ozon).
+                // Занимает всё доступное место; счётчик — компактно справа.
+                const Expanded(
                   child: Text(
                     'История бонусов',
+                    maxLines: 1,
+                    softWrap: false,
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
                       letterSpacing: -0.3,
                     ),
                   ),
                 ),
                 if (_bp.totalHistory > 0)
-                  Text(
-                    '$_bp.totalHistory ${_pluralize(_bp.totalHistory)}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: context.colors.textMuted,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      '${_bp.totalHistory} ${_pluralize(_bp.totalHistory)}',
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: context.colors.textMuted,
+                      ),
                     ),
                   ),
-                const SizedBox(width: 8),
-                const SizedBox(width: 36),
               ],
             ),
           ),

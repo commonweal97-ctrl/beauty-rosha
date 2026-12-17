@@ -204,6 +204,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           isAwaitingPayment: isAwaitingPayment,
           deliveryCost: deliveryCost,
           deliveryMethod: deliveryMethod,
+          limits: order['limits'] is Map
+              ? Map<String, dynamic>.from(order['limits'] as Map)
+              : null,
           onCard: () {
             Navigator.pop(ctx);
             _startPayment(widget.orderId, total, 'card');

@@ -37,4 +37,26 @@ void main() {
       expect(formatDateShort('abc'), 'abc');
     });
   });
+
+  group('formatDateDayMonth', () {
+    test('2026-12-16 -> «16 дек»', () {
+      expect(formatDateDayMonth('2026-12-16'), '16 дек');
+    });
+
+    test('2026-01-01 -> «1 янв» (день без нуля)', () {
+      expect(formatDateDayMonth('2026-01-01'), '1 янв');
+    });
+
+    test('2026-05-09 -> «9 мая»', () {
+      expect(formatDateDayMonth('2026-05-09'), '9 мая');
+    });
+
+    test('пусто -> пусто', () {
+      expect(formatDateDayMonth(''), '');
+    });
+
+    test('невалидно -> исходная строка', () {
+      expect(formatDateDayMonth('не дата'), 'не дата');
+    });
+  });
 }

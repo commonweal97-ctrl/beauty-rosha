@@ -21,6 +21,7 @@ class BonusRate {
     required this.formatted,
     required this.label,
     this.subunitLabel,
+    this.serverDisplayLabel,
   });
 
   /// Парсит [BonusRate] из JSON ответа API.
@@ -33,6 +34,7 @@ class BonusRate {
       formatted: json['formatted'] as String? ?? '1 ₽',
       label: json['label'] as String? ?? '1 бонус = 1 ₽',
       subunitLabel: json['subunit_label'] as String?,
+      serverDisplayLabel: json['display_label'] as String?,
     );
   }
 
@@ -58,9 +60,15 @@ class BonusRate {
   /// null — использовать [formatted].
   final String? subunitLabel;
 
+  /// SSOT: готовая строка для UI с сервера (`display_label`).
+  /// BYN -> «1 бонус ≈ 4 копейки», RUB/KZT -> label.
+  final String? serverDisplayLabel;
+
   /// Готовая строка для UI: «1 бонус ≈ 4 копейки» / «1 бонус = 1 ₽».
+  /// SSOT: сервер (`display_label`) — приоритет; fallback — собрать/label.
   String get displayLabel =>
-      subunitLabel != null ? '1 бонус ≈ $subunitLabel' : label;
+      serverDisplayLabel ??
+      (subunitLabel != null ? '1 бонус ≈ $subunitLabel' : label);
 
   /// Сериализация в JSON (обратно [BonusRate.fromJson]).
   Map<String, dynamic> toJson() => {
@@ -71,16 +79,6 @@ class BonusRate {
     'formatted': formatted,
     'label': label,
     'subunit_label': subunitLabel,
+    'display_label': serverDisplayLabel,
   };
-
-  /// Fallback, если API не вернул `bonus_rate` (старый бекенд / оффлайн).
-  /// Ozon-way: лучше показать «1 бонус = 1 ₽», чем ничего.
-  static const fallbackRub = BonusRate(
-    amount: 1,
-    currency: 'RUB',
-    decimals: 0,
-    symbol: '₽',
-    formatted: '1 ₽',
-    label: '1 бонус = 1 ₽',
-  );
 }

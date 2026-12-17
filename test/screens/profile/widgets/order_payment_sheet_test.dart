@@ -23,6 +23,7 @@ OrderPaymentSheet _sheet({
     onCod: onCod ?? () {},
     onPodeli: onPodeli ?? () {},
     onSplit: onSplit ?? () {},
+    limits: const {'podeli_max': 30000, 'split_max': 50000},
   );
 }
 

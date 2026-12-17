@@ -13,31 +13,48 @@ Finder _textRich(String contains) => find.byWidgetPredicate((w) {
   return t.contains(contains);
 });
 
-Widget _wrap(double price) => MultiProvider(
+Map<String, dynamic> _ins(double amount) => <String, dynamic>{
+  'installments': {'amount': amount},
+};
+
+Widget _wrap(double price, {Map<String, dynamic>? podeli}) => MultiProvider(
   providers: [
     ChangeNotifierProvider<CurrencyProvider>.value(
       value: FakeCurrency('RUB', 1),
     ),
   ],
-  child: pumpApp(SizedBox(height: 800, child: PodeliSheet(price: price))),
+  child: pumpApp(
+    SizedBox(
+      height: 800,
+      child: PodeliSheet(price: price, podeli: podeli),
+    ),
+  ),
 );
 
 void main() {
-  testWidgets('monthlyPayment: 10000/4 = 2500 (формат 2500 ₽)', (tester) async {
-    await tester.pumpWidget(_wrap(10000));
+  testWidgets('monthlyPayment: 10000 -> amount 2500 с сервера', (tester) async {
+    await tester.pumpWidget(_wrap(10000, podeli: _ins(2500)));
     await tester.pump();
     expect(_textRich('2500 ₽'), findsWidgets);
   });
 
-  testWidgets('monthlyPayment: 10001/4 round = 2500', (tester) async {
-    await tester.pumpWidget(_wrap(10001));
+  testWidgets('monthlyPayment: 10001 -> amount 2500 с сервера', (tester) async {
+    await tester.pumpWidget(_wrap(10001, podeli: _ins(2500)));
     await tester.pump();
 
     expect(_textRich('2500 ₽'), findsWidgets);
+  });
+
+  testWidgets('без installments.amount -> 0 (fallback удалён)', (tester) async {
+    await tester.pumpWidget(_wrap(10000));
+    await tester.pump();
+    // fallback (price/4) удалён — сумма 0
+    expect(_textRich('0 ₽'), findsWidgets);
+    expect(_textRich('2500 ₽'), findsNothing);
   });
 
   testWidgets('заголовок: «Частями ... x 4»', (tester) async {
-    await tester.pumpWidget(_wrap(10000));
+    await tester.pumpWidget(_wrap(10000, podeli: _ins(2500)));
     await tester.pump();
 
     expect(find.text('Частями '), findsOneWidget);
@@ -63,9 +80,10 @@ void main() {
             ),
           ],
           child: pumpApp(
-            const PodeliSheet(
+            PodeliSheet(
               price: 5000,
               productImage: 'https://cdn.example.com/p.webp',
+              podeli: _ins(1250),
             ),
           ),
         ),

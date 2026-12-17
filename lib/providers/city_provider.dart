@@ -23,6 +23,8 @@ class CityProvider extends ChangeNotifier {
   String? _deliveryEstimate;
   DeliveryEstimate? _deliveryInfo;
   List<String> _deliveryMethods = const [];
+  DeliveryProgress? _deliveryProgress;
+  String _courierUnavailableMessage = '';
 
   /// Текущий город.
   String get city => _city;
@@ -61,6 +63,14 @@ class CityProvider extends ChangeNotifier {
   /// Пусто — старый сервер / ещё не загружено → fallback на клиентскую логику.
   List<String> get deliveryMethods => _deliveryMethods;
 
+  /// Прогресс до бесплатной доставки
+  /// (SSOT с сервера: estimate.delivery_progress).
+  /// null — старый сервер / ещё не загружено → fallback на клиентскую логику.
+  DeliveryProgress? get deliveryProgress => _deliveryProgress;
+
+  /// SSOT: текст «курьер недоступен» (с сервера, /api/pickup/estimate).
+  String get courierUnavailableMessage => _courierUnavailableMessage;
+
   @override
   void dispose() {
     _disposed = true;
@@ -75,6 +85,7 @@ class CityProvider extends ChangeNotifier {
   void setFromInit(String city, String country, {String region = ''}) {
     _city = city;
     _country = country;
+    _courierUnavailableMessage = '';
     _region = region;
     _loaded = true;
     _safeNotify();
@@ -109,6 +120,13 @@ class CityProvider extends ChangeNotifier {
             ?.map((p) => p.toString())
             .toList() ??
         const [];
+    _courierUnavailableMessage =
+        (data['courier_unavailable_message'] as String?) ?? '';
+    _deliveryProgress = data['delivery_progress'] is Map<String, dynamic>
+        ? DeliveryProgress.fromJson(
+            data['delivery_progress'] as Map<String, dynamic>,
+          )
+        : null;
     _deliveryInfo = DeliveryEstimate(
       title: (data['title'] as String?) ?? '',
       subtitle: (data['subtitle'] as String?) ?? '',
@@ -119,6 +137,7 @@ class CityProvider extends ChangeNotifier {
               .toList() ??
           [],
       methods: _deliveryMethods,
+      progress: _deliveryProgress,
     );
     _safeNotify();
   }

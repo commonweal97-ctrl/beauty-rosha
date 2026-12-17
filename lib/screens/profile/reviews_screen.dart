@@ -1,6 +1,5 @@
 // lib/screens/profile/reviews_screen.dart
 import 'dart:async';
-import 'dart:math';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
@@ -403,8 +402,8 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           if (bonusAmount > 0) ...[
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 4,
+                                horizontal: 8,
+                                vertical: 3,
                               ),
                               decoration: BoxDecoration(
                                 color: context.colors.brandLight,
@@ -418,12 +417,12 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const BonusLogoIcon(size: 28),
-                                  const SizedBox(width: 4),
+                                  const BonusLogoIcon(),
+                                  const SizedBox(width: 3),
                                   Text(
                                     '+$bonusAmount',
                                     style: TextStyle(
-                                      fontSize: 16,
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w800,
                                       color: context.colors.brand,
                                       height: 1,
@@ -436,80 +435,36 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                           ],
                           GestureDetector(
                             onTap: () {
-                              Map<String, dynamic> editItem;
-
-                              if (price < 300 && price > 0) {
-                                editItem = <String, dynamic>{
-                                  ...review,
-                                  'id': asInt(review['product_id']) ?? 0,
-                                  'name': asString(review['name']) ?? '',
-                                  'brand':
-                                      asString(review['brand']) ?? 'Без бренда',
-                                  'main_image':
-                                      asString(review['main_image']) ?? '',
-                                  'order_date':
-                                      asString(review['created_at']) ?? '',
-                                  'price': price,
-                                  'max_bonus': 10,
-                                  'review_id': reviewId,
-                                  'existing_rating': rating,
-                                  'existing_text':
-                                      asString(review['text']) ?? '',
-                                  'existing_pros':
-                                      asString(review['pros']) ?? '',
-                                  'existing_cons':
-                                      asString(review['cons']) ?? '',
-                                  'existing_photos':
-                                      asList<String>(review['images']) ?? [],
-                                  'existing_video': asString(review['video']),
-                                  'is_edit': true,
-                                  'comment_bonus': 0,
-                                  'photo_bonus': 5,
-                                  'video_bonus': 5,
-                                };
-                              } else {
-                                final maxBonus = price > 0
-                                    ? min(200, (price * 0.05).floor())
-                                    : 0;
-                                final commentBonus = price >= 300
-                                    ? min(50, max(5, (price * 0.01).floor()))
-                                    : 0;
-                                final photoBonus = price > 0
-                                    ? min(50, max(5, (price * 0.01).floor()))
-                                    : 0;
-                                final videoBonus = price > 0
-                                    ? min(100, max(5, (price * 0.02).floor()))
-                                    : 0;
-
-                                editItem = <String, dynamic>{
-                                  ...review,
-                                  'id': asInt(review['product_id']) ?? 0,
-                                  'name': asString(review['name']) ?? '',
-                                  'brand':
-                                      asString(review['brand']) ?? 'Без бренда',
-                                  'main_image':
-                                      asString(review['main_image']) ?? '',
-                                  'order_date':
-                                      asString(review['created_at']) ?? '',
-                                  'price': price,
-                                  'max_bonus': maxBonus,
-                                  'review_id': reviewId,
-                                  'existing_rating': rating,
-                                  'existing_text':
-                                      asString(review['text']) ?? '',
-                                  'existing_pros':
-                                      asString(review['pros']) ?? '',
-                                  'existing_cons':
-                                      asString(review['cons']) ?? '',
-                                  'existing_photos':
-                                      asList<String>(review['images']) ?? [],
-                                  'existing_video': asString(review['video']),
-                                  'is_edit': true,
-                                  'comment_bonus': commentBonus,
-                                  'photo_bonus': photoBonus,
-                                  'video_bonus': videoBonus,
-                                };
-                              }
+                              // SSOT: бонусы с сервера (to_rate: max_bonus/comment_bonus/
+                              // photo_bonus/video_bonus) — Flutter не считает price*0.05.
+                              final editItem = <String, dynamic>{
+                                ...review,
+                                'id': asInt(review['product_id']) ?? 0,
+                                'name': asString(review['name']) ?? '',
+                                'brand':
+                                    asString(review['brand']) ?? 'Без бренда',
+                                'main_image':
+                                    asString(review['main_image']) ?? '',
+                                'order_date':
+                                    asString(review['created_at']) ?? '',
+                                'price': price,
+                                'max_bonus': asInt(review['max_bonus']) ?? 0,
+                                'review_id': reviewId,
+                                'existing_rating': rating,
+                                'existing_text': asString(review['text']) ?? '',
+                                'existing_pros': asString(review['pros']) ?? '',
+                                'existing_cons': asString(review['cons']) ?? '',
+                                'existing_photos':
+                                    asList<String>(review['images']) ?? [],
+                                'existing_video': asString(review['video']),
+                                'is_edit': true,
+                                'comment_bonus':
+                                    asInt(review['comment_bonus']) ?? 0,
+                                'photo_bonus':
+                                    asInt(review['photo_bonus']) ?? 0,
+                                'video_bonus':
+                                    asInt(review['video_bonus']) ?? 0,
+                              };
 
                               RateProductSheet.show(
                                 context,

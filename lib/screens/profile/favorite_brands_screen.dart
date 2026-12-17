@@ -352,7 +352,8 @@ class _FavoriteBrandsScreenState extends State<FavoriteBrandsScreen> {
         Navigator.push(
           context,
           MaterialPageRoute<void>(
-            builder: (_) => CatalogScreen(initialBrand: name),
+            builder: (_) =>
+                CatalogScreen(initialBrand: name, initialBrandId: brandId),
           ),
         );
       },

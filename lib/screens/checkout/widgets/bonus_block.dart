@@ -53,6 +53,11 @@ class _BonusBlockState extends State<BonusBlock> {
     _bonusAvailable = bonus.balance;
     _bonusToSpend = _bonusAvailable;
     _loading = bonus.isLoading;
+    if (!bonus.isLoaded || _bonusRate == null) {
+      // SSOT: bonus_rate мог не загрузиться (смена валюты / кэш без rate)
+      // — грузим с сервера: показываем серверный display_label (SSOT).
+      unawaited(bonus.loadBalance(forceRefresh: true));
+    }
     if (bonus.isLoaded) {
       _calculateMaxBonus();
     }
@@ -219,7 +224,6 @@ class _BonusBlockState extends State<BonusBlock> {
                     builder: (ctx) {
                       final cur = context.watch<CurrencyProvider>();
                       final isRub = cur.currency == 'RUB';
-                      final bonusRate = _bonusRate ?? BonusRate.fallbackRub;
                       final rate = isRub
                           ? 1.0
                           : (1.0 / (cur.rate == 0 ? 1 : cur.rate));
@@ -274,22 +278,22 @@ class _BonusBlockState extends State<BonusBlock> {
                               ),
                             ),
                           const SizedBox(height: 2),
-                          if (isRub)
+                          if (isRub && _bonusRate != null)
                             Text(
-                              '${bonusRate.displayLabel} · '
+                              '${_bonusRate!.displayLabel} · '
                               'не более $_maxBonusRub',
                               style: TextStyle(
                                 fontSize: 13,
                                 color: context.colors.textMuted,
                               ),
                             )
-                          else
+                          else if (_bonusRate != null)
                             Text.rich(
                               TextSpan(
                                 children: [
                                   TextSpan(
                                     text:
-                                        '${bonusRate.displayLabel} · '
+                                        '${_bonusRate!.displayLabel} · '
                                         'не более $maxStr ',
                                     style: TextStyle(
                                       fontSize: 13,
@@ -523,13 +527,14 @@ class _BonusBlockState extends State<BonusBlock> {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          (_bonusRate ?? BonusRate.fallbackRub).displayLabel,
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: context.colors.textMuted,
+                        if (_bonusRate != null)
+                          Text(
+                            _bonusRate!.displayLabel,
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: context.colors.textMuted,
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),

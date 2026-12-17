@@ -16,7 +16,6 @@ class ApiConfig {
   static const String defaultCity = 'Брянск';
 
   /// Города с курьерской доставкой.
-  static const List<String> courierCities = ['Брянск', 'Путевка', 'Супонево'];
 
   // ===== Срок доставки (DeliveryCostService::DEFAULT_DELIVERY_DAYS) =====
   /// Срок доставки (отображение).

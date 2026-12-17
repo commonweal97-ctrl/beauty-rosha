@@ -1487,7 +1487,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Text(
                         '$_displayBonus',
                         style: const TextStyle(
@@ -1497,7 +1497,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                           height: 1,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(
                         _pluralize(_displayBonus, 'бонус', 'бонуса', 'бонусов'),
                         style: TextStyle(
@@ -1511,7 +1511,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
-                            vertical: 6,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white,

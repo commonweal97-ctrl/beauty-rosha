@@ -1,5 +1,8 @@
 // lib/providers/bonus_provider.dart
+import 'dart:convert';
+
 import 'package:beauty_rosha/core/app_logger.dart';
+
 import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -30,13 +33,14 @@ class BonusProvider extends ChangeNotifier {
   // Кэш
   static const String _cacheKey = 'cached_bonus_balance';
   static const String _cacheTimeKey = 'cached_bonus_balance_time';
+  static const String _cacheRateKey = 'cached_bonus_rate';
   static const int _cacheTtlSeconds = 300; // 5 минут
 
   /// Баланс бонусов (RUB).
   int get balance => _balance;
 
-  /// Курс бонуса (из API `bonus_rate`). Fallback — 1 ₽.
-  BonusRate get bonusRate => _bonusRate ?? BonusRate.fallbackRub;
+  /// Курс бонуса (из API `bonus_rate`). null — ещё не загружен.
+  BonusRate? get bonusRate => _bonusRate;
 
   /// Загрузка баланса.
   bool get isLoading => _isLoading;
@@ -71,8 +75,9 @@ class BonusProvider extends ChangeNotifier {
 
     if (!forceRefresh) {
       final cached = await _loadFromCache();
-      if (cached != null) {
-        _balance = cached;
+      if (cached != null && cached.rate != null) {
+        _balance = cached.balance;
+        _bonusRate = cached.rate;
         _isLoaded = true;
         AppLogger.info(_logTag, 'loaded from cache = $_balance');
         notifyListeners();
@@ -104,7 +109,7 @@ class BonusProvider extends ChangeNotifier {
             }
             _isLoaded = true;
             loaded = true;
-            await _saveToCache(_balance);
+            await _saveToCache(_balance, _bonusRate);
             AppLogger.info(_logTag, 'balance loaded from API = $_balance');
             break;
           }
@@ -126,7 +131,8 @@ class BonusProvider extends ChangeNotifier {
     if (!loaded) {
       final cached = await _loadFromCache();
       if (cached != null) {
-        _balance = cached;
+        _balance = cached.balance;
+        _bonusRate = cached.rate ?? _bonusRate;
         _isLoaded = true;
         AppLogger.info(_logTag, 'fallback to cache = $_balance');
       }
@@ -220,7 +226,7 @@ class BonusProvider extends ChangeNotifier {
     _balance = balance;
     _isLoaded = true;
     AppLogger.info(_logTag, 'balance set manually = $_balance');
-    _saveToCache(_balance);
+    _saveToCache(_balance, _bonusRate);
     notifyListeners();
   }
 
@@ -228,7 +234,7 @@ class BonusProvider extends ChangeNotifier {
   void addBonus(int amount) {
     _balance += amount;
     AppLogger.info(_logTag, 'added $amount, new balance = $_balance');
-    _saveToCache(_balance);
+    _saveToCache(_balance, _bonusRate);
     notifyListeners();
   }
 
@@ -237,7 +243,7 @@ class BonusProvider extends ChangeNotifier {
     _balance -= amount;
     if (_balance < 0) _balance = 0;
     AppLogger.info(_logTag, 'spent $amount, new balance = $_balance');
-    _saveToCache(_balance);
+    _saveToCache(_balance, _bonusRate);
     notifyListeners();
   }
 
@@ -261,29 +267,41 @@ class BonusProvider extends ChangeNotifier {
 
   // ========== Приватные методы кеширования ==========
 
-  Future<void> _saveToCache(int balance) async {
+  Future<void> _saveToCache(int balance, BonusRate? rate) async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt(_cacheKey, balance);
       await prefs.setInt(_cacheTimeKey, DateTime.now().millisecondsSinceEpoch);
+      if (rate != null) {
+        await prefs.setString(_cacheRateKey, jsonEncode(rate.toJson()));
+      }
     } on Exception catch (e) {
       AppLogger.warning(_logTag, 'saveToCache failed', e);
     }
   }
 
-  Future<int?> _loadFromCache() async {
+  Future<({int balance, BonusRate? rate})?> _loadFromCache() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cachedTime = prefs.getInt(_cacheTimeKey);
-
       if (cachedTime == null) return null;
-
       final now = DateTime.now().millisecondsSinceEpoch;
-      if (now - cachedTime > _cacheTtlSeconds * 1000) {
-        return null;
+      if (now - cachedTime > _cacheTtlSeconds * 1000) return null;
+      final balance = prefs.getInt(_cacheKey);
+      if (balance == null) return null;
+      BonusRate? rate;
+      final rawRate = prefs.getString(_cacheRateKey);
+      if (rawRate != null) {
+        try {
+          final decoded = jsonDecode(rawRate);
+          if (decoded is Map) {
+            rate = BonusRate.fromJson(Map<String, dynamic>.from(decoded));
+          }
+        } on Exception {
+          rate = null;
+        }
       }
-
-      return prefs.getInt(_cacheKey);
+      return (balance: balance, rate: rate);
     } on Exception catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed', e);
       return null;

@@ -101,7 +101,12 @@ void main() {
     final p = BonusProvider();
     await p.loadBalance(forceRefresh: true);
     expect(p.balance, 50);
-    expect(p.bonusRate.amount, 0.5);
+    expect(p.bonusRate!.amount, 0.5);
+  });
+
+  test('bonusRate: до загрузки — null', () {
+    final p = BonusProvider();
+    expect(p.bonusRate, isNull);
   });
 
   test('loadExpiringBatches: failure → без краша', () async {

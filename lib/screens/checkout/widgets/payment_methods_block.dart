@@ -65,9 +65,10 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     Map<String, dynamic>? limits,
   }) {
     final total = subtotal + deliveryCost;
-    // SSOT: лимиты с сервера (PaymentService::limits), fallback 30000/50000
-    final podeliMax = (limits?['podeli_max'] as num?)?.toDouble() ?? 30000.0;
-    final splitMax = (limits?['split_max'] as num?)?.toDouble() ?? 50000.0;
+    // SSOT: лимиты с сервера (PaymentService::limits). Fallback УДАЛЁН.
+    // limits == null -> podeli/split не показываем (сервер не прислал).
+    final podeliMax = (limits?['podeli_max'] as num?)?.toDouble();
+    final splitMax = (limits?['split_max'] as num?)?.toDouble();
 
     // 🔥 Для BYN и KZT — только оплата в валюте (invoice, имя с валютой)
     if (currency != 'RUB') {
@@ -92,45 +93,11 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
     }
     ids.add('card'); // Картой онлайн — только RUB
     // Подели — только RUB и сумма ≤ podeli_max (SSOT: PaymentService::limits)
-    if (total <= podeliMax) ids.add('podeli');
+    if (podeliMax != null && total <= podeliMax) ids.add('podeli');
     // Сплит — только RUB и сумма ≤ split_max (SSOT: PaymentService::limits)
-    if (total <= splitMax) ids.add('yandex_split');
+    if (splitMax != null && total <= splitMax) ids.add('yandex_split');
 
     return _methodsFromIds(ids);
-  }
-
-  List<double> _calculateInstallments(double total) {
-    if (total <= 0) return [0, 0, 0, 0];
-    final base = (total / 4).floorToDouble();
-    final parts = [base, base, base, base];
-    final sum = parts.reduce((a, b) => a + b);
-    final remainder = total - sum;
-    if (remainder != 0) parts[3] += remainder;
-    return parts;
-  }
-
-  List<String> _getPaymentDates() {
-    final now = DateTime.now();
-    final months = [
-      'янв',
-      'фев',
-      'мар',
-      'апр',
-      'мая',
-      'июн',
-      'июл',
-      'авг',
-      'сен',
-      'окт',
-      'ноя',
-      'дек',
-    ];
-    final dates = ['Сегодня'];
-    for (var i = 1; i < 4; i++) {
-      final date = now.add(Duration(days: i * 14));
-      dates.add('${date.day} ${months[date.month - 1]}');
-    }
-    return dates;
   }
 
   @override
@@ -170,22 +137,27 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
 
     if (methods.isEmpty) return const SizedBox();
 
-    // Деньги: серверный total (single source of truth).
-    // Fallback — cart + delivery.
-    final total =
-        checkout.serverTotal ??
-        (cart.finalTotal + checkout.effectiveDeliveryCost);
+    // Деньги: серверный total (SSOT). Fallback УДАЛЁН (правило 128).
+    final total = checkout.serverTotal;
+    if (total == null) return const SizedBox();
     // SSOT: график платежей с сервера (PaymentService::installments).
-    // Fallback — локальный расчёт (старый бэкенд).
+    // Fallback на клиенте УДАЛЁН (правило 128: сервер = источник).
+    // Нет данных с сервера — блок Подели/Сплит не рендерим.
     final serverIns = checkout.installments;
     final amountsRaw = serverIns?['amounts'];
-    final installments = amountsRaw is List
-        ? amountsRaw.map((e) => (e as num).toDouble()).toList()
-        : _calculateInstallments(total);
     final datesRaw = serverIns?['dates'];
-    final dates = datesRaw is List && datesRaw.isNotEmpty
-        ? datesRaw.map((e) => e.toString()).toList()
-        : _getPaymentDates();
+    if (amountsRaw is! List || datesRaw is! List || datesRaw.isEmpty) {
+      return const SizedBox();
+    }
+    final installments = amountsRaw
+        .whereType<num>()
+        .map((e) => e.toDouble())
+        .toList();
+    final labelsRaw = serverIns?['dates_labels'];
+    final dates = (labelsRaw is List && labelsRaw.length == datesRaw.length)
+        ? labelsRaw.map((d) => d.toString()).toList()
+        : datesRaw.map((d) => d.toString()).toList();
+    if (installments.isEmpty || dates.isEmpty) return const SizedBox();
 
     return Container(
       color: context.colors.surface,

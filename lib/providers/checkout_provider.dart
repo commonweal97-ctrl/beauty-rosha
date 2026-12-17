@@ -18,7 +18,7 @@ class CheckoutProvider extends ChangeNotifier {
   int? _orderId;
   double _cartTotal = 0;
 
-  String _deliveryMethod = 'pickup-store';
+  String? _deliveryMethod = 'pickup-store';
   double _deliveryCost = 0;
   String _paymentMethod = 'card';
   Store? _selectedStore;
@@ -45,7 +45,7 @@ class CheckoutProvider extends ChangeNotifier {
   int? get orderId => _orderId;
 
   /// Способ доставки (pickup-store / pickup-point / courier).
-  String get deliveryMethod => _deliveryMethod;
+  String get deliveryMethod => _deliveryMethod ?? 'pickup-store';
 
   /// Стоимость доставки (RUB).
   double get deliveryCost => _deliveryCost;
@@ -133,7 +133,7 @@ class CheckoutProvider extends ChangeNotifier {
   }) async {
     if (productIds.isEmpty) return false;
     _lastProductIds = List<int>.from(productIds);
-    _lastItems = items;
+    _lastItems = items ?? _lastItems;
     if (_orderId != null && !forceRecalc) return true;
 
     // SSOT: items (product_id + quantity) передаёт вызывающий
@@ -269,6 +269,11 @@ class CheckoutProvider extends ChangeNotifier {
 
     CrashlyticsService.log('Delivery method selected: $method');
 
+    // SSOT: _serverDelivery устарел при смене метода — сбрасываем,
+    // чтобы effectiveDeliveryCost не взял cost прошлого города/ПВЗ
+    // (баг: Воронеж ПВЗ 310 -> Брянск pickup-store, total не обновлялся).
+    _serverDelivery = null;
+
     if (method == 'pickup-store') {
       _deliveryCost = 0;
       _selectedPickupPoint = null;
@@ -279,6 +284,13 @@ class CheckoutProvider extends ChangeNotifier {
     }
 
     notifyListeners();
+
+    // SSOT: serverTotal пересчитать (delivery_cost) при смене доставки
+    if (_orderId != null && _lastProductIds.isNotEmpty) {
+      unawaited(
+        ensureDraft(_lastProductIds, items: _lastItems, forceRecalc: true),
+      );
+    }
 
     // Fire-and-forget: не блокируем UI
     ApiService.post('/api/delivery/save-method', {'method': method}).then((
@@ -293,11 +305,30 @@ class CheckoutProvider extends ChangeNotifier {
     });
   }
 
+  /// Сброс доставки при смене города (перед setDeliveryMethod).
+  /// Сервер — источник истины: старые _serverDelivery/ПВЗ/стоимость
+  /// не должны попадать в initiate нового города (правило 127/128).
+  void resetDeliveryForCity() {
+    _serverDelivery = null;
+    _selectedPickupPoint = null;
+    _selectedStore = null;
+    _deliveryCost = 0;
+    _deliveryMethod = null;
+    notifyListeners();
+  }
+
   /// Установить стоимость доставки.
   void setDeliveryCost(double cost) {
     if (_deliveryCost == cost) return;
     _deliveryCost = cost;
     notifyListeners();
+
+    // SSOT: serverTotal пересчитать (delivery_cost)
+    if (_orderId != null && _lastProductIds.isNotEmpty) {
+      unawaited(
+        ensureDraft(_lastProductIds, items: _lastItems, forceRecalc: true),
+      );
+    }
   }
 
   /// Выбрать способ оплаты.
@@ -350,10 +381,20 @@ class CheckoutProvider extends ChangeNotifier {
   void setSelectedPickupPoint(PickupPoint point) {
     _selectedPickupPoint = point;
     _deliveryCost = point.deliveryCost;
+    // SSOT: _serverDelivery устарел после выбора ПВЗ — сбрасываем
+    // чтобы effectiveDeliveryCost взял свежий _deliveryCost (250 для 5Post).
+    _serverDelivery = null;
 
     CrashlyticsService.log('Pickup point selected: ${point.id}');
 
     notifyListeners();
+
+    // SSOT: serverTotal пересчитать (delivery_cost) при смене доставки
+    if (_orderId != null && _lastProductIds.isNotEmpty) {
+      unawaited(
+        ensureDraft(_lastProductIds, items: _lastItems, forceRecalc: true),
+      );
+    }
   }
 
   /// Пересчёт total с бонусами на сервере (initiate с bonus_amount).

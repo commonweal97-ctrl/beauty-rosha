@@ -24,6 +24,64 @@ class FreeDeliveryProgressBar extends StatelessWidget {
     final currency = context.watch<CurrencyProvider>();
 
     final total = cart.finalTotal;
+
+    // SSOT: прогресс считает сервер (estimate.delivery_progress),
+    // Flutter только рисует. Fallback — старая логика (если поля нет).
+    final server = city.deliveryProgress;
+    if (server != null) {
+      if (server.isFree || server.stage == 'all_open') {
+        return _buildBar(
+          context,
+          currency,
+          progress: 1,
+          fillColor: context.colors.success,
+          text: _buildText(
+            context,
+            currency,
+            remaining: 0,
+            provider: '',
+            done: true,
+            allOpened: server.stage == 'all_open',
+          ),
+        );
+      }
+      if (server.stage == 'other') {
+        return _buildBar(
+          context,
+          currency,
+          progress: 1,
+          fillColor: _ozonColor,
+          overlay: _OverlayBar(
+            progress: server.progress.clamp(0.0, 1.0),
+            color: context.colors.brand,
+          ),
+          text: _buildText(
+            context,
+            currency,
+            remaining: server.remaining.round(),
+            provider: server.providerLabel,
+            done: false,
+            ozonOpened: true,
+          ),
+        );
+      }
+      // stage == 'ozon' (и всё остальное) — до порога Ozon
+      return _buildBar(
+        context,
+        currency,
+        progress: server.progress.clamp(0.0, 1.0),
+        fillColor: _ozonColor,
+        text: _buildText(
+          context,
+          currency,
+          remaining: server.remaining.round(),
+          provider: server.providerLabel,
+          done: false,
+        ),
+      );
+    }
+
+    // FALLBACK (старый сервер): старая клиентская логика.
     // Если Ozon недоступен (город в skip_regions) — ozonThreshold = 0
     // из API. Тогда используем только otherThreshold (обычный порог).
     final rawOzon = city.ozonThreshold;

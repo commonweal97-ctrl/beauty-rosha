@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/bonus_block.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
@@ -162,7 +163,21 @@ void main() {
   ) async {
     ApiService.setClient(_mock(maxSpendRub: 9999));
     final co = FakeCheckout();
-    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 300));
+    await _pump(
+      tester,
+      co: co,
+      bonus: FakeBonus(
+        balanceValue: 300,
+        bonusRateValue: BonusRate.fromJson(<String, dynamic>{
+          'amount': 1,
+          'currency': 'RUB',
+          'decimals': 0,
+          'symbol': '₽',
+          'formatted': '1 ₽',
+          'label': '1 бонус = 1 ₽',
+        }),
+      ),
+    );
     // toggle on -> _bonusToSpend=300
     await tester.tap(find.byType(Switch).first);
     await tester.pump(const Duration(milliseconds: 200));
@@ -172,5 +187,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     // в диалоге «не более 300» (clamp)
     expect(find.textContaining('не более 300'), findsWidgets);
+  });
+
+  testWidgets('6c. bonusRate == null -> «не более 300» скрыто (SSOT)', (
+    tester,
+  ) async {
+    ApiService.setClient(_mock(maxSpendRub: 9999));
+    final co = FakeCheckout();
+    await _pump(tester, co: co, bonus: FakeBonus(balanceValue: 300));
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(find.textContaining('бонусов').first);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.textContaining('не более 300'), findsNothing);
   });
 }

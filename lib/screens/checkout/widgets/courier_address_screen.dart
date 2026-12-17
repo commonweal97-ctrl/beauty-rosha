@@ -166,8 +166,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     final coords = CourierAddress.coordsFromSuggestion(suggestion);
     if (coords != null) {
       final latLng = LatLng(coords.lat!, coords.lon!);
-      setState(() => _selectedLatLng = latLng);
-      _mapController?.move(latLng, 16);
+      if (mounted) {
+        setState(() => _selectedLatLng = latLng);
+        _mapController?.move(latLng, 16);
+      }
     }
   }
 
@@ -241,6 +243,25 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
   }
 
   void _confirmAddress() {
+    // SSOT: если пользователь не кликнул подсказку, берём первую
+    // (канонический адрес + координаты с сервера /api/address/suggest).
+    if (_suggestions.isNotEmpty) {
+      final current = _addressController.text.trim();
+      final first = _suggestions.first;
+      final firstValue = (first['value'] as String?)?.trim() ?? '';
+      if (firstValue.isNotEmpty && current != firstValue) {
+        _ignoreTextChanges = true;
+        _addressController.text = CourierAddress.fromSuggestion(first);
+        _ignoreTextChanges = false;
+        final coords = CourierAddress.coordsFromSuggestion(first);
+        if (coords != null && coords.lat != null && coords.lon != null) {
+          _selectedLatLng = LatLng(coords.lat!, coords.lon!);
+        }
+        _showSuggestions = false;
+        _suggestions = [];
+      }
+    }
+
     final address = _addressController.text.trim();
 
     if (!CourierAddress.isValidText(address)) {

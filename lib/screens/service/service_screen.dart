@@ -1,7 +1,8 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/services/dadata_service.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -13,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Экран сервиса (цены, магазины, курьер).
@@ -26,23 +28,16 @@ class ServiceScreen extends StatefulWidget {
 
 class _ServiceScreenState extends State<ServiceScreen>
     with TickerProviderStateMixin {
-  final _addressController = TextEditingController();
   final _itemsController = TextEditingController();
   bool _agreed = false;
   bool _loading = false;
   bool _success = false;
   String? _selectedDate;
   String? _selectedTime;
-  String _addressError = '';
-  bool _addressValid = false;
-  bool _showSlots = false;
-  List<Map<String, dynamic>> _suggestions = [];
-  bool _showSuggestions = false;
   List<Map<String, dynamic>> _dates = [];
   bool _loadingDates = false;
-  bool _ignoreTextChanges = false;
-
-  final _allowedCities = ['брянск', 'путевка', 'супонево'];
+  String _courierAddress = '';
+  Map<String, String>? _addressDetails;
 
   AnimationController? _carouselAnimController;
   late PageController _pageController;
@@ -52,7 +47,7 @@ class _ServiceScreenState extends State<ServiceScreen>
     if (_selectedDate == null) return [];
     final row = _dates.firstWhere(
       (d) => d['value'] == _selectedDate,
-      orElse: () => {'slots': <String>[]},
+      orElse: () => <String, dynamic>{'slots': <String>[]},
     );
     return asList<String>(row['slots']) ?? [];
   }
@@ -86,6 +81,7 @@ class _ServiceScreenState extends State<ServiceScreen>
   Map<String, dynamic> _courierPrices = {};
   Map<String, dynamic> _contact = {};
   final ScrollController _scrollController = ScrollController();
+  bool _showBottomButton = true;
   final GlobalKey _formKey = GlobalKey();
 
   /// 🔥 Загружаем цены из API
@@ -123,10 +119,10 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   @override
   void initState() {
+    _scrollController.addListener(_onScroll);
     super.initState();
     _loadPrices();
     _loadSchedule();
-    _addressController.addListener(_onAddressChanged);
 
     _carouselAnimController = AnimationController(
       vsync: this,
@@ -178,8 +174,8 @@ class _ServiceScreenState extends State<ServiceScreen>
     if (!mounted) return;
 
     _dates = dates
-        .map(
-          (d) => {
+        .map<Map<String, dynamic>>(
+          (d) => <String, dynamic>{
             'value': d['value'] as String,
             'label': d['display'] as String,
             'chip_label': d['chip_label'] as String,
@@ -207,71 +203,32 @@ class _ServiceScreenState extends State<ServiceScreen>
     setState(() => _loadingDates = false);
   }
 
-  Future<void> _onAddressChanged() async {
-    if (_ignoreTextChanges) return;
-
-    final text = _addressController.text.trim();
-    _validateCity(text);
-
-    if (text.length >= 3) {
-      final suggestions = await DadataService.suggest(text);
-      if (!mounted) return;
-      setState(() {
-        _suggestions = suggestions;
-        _showSuggestions = suggestions.isNotEmpty;
-      });
-    } else {
-      if (!mounted) return;
-      setState(() {
-        _suggestions = [];
-        _showSuggestions = false;
-      });
+  Future<void> _openAddressMap() async {
+    if (!context.read<CityProvider>().deliveryMethods.contains('courier')) {
+      return;
     }
-  }
-
-  void _validateCity(String text) {
-    final lower = text.toLowerCase();
-    if (lower.length >= 3) {
-      final found = _allowedCities.any(lower.contains);
-      setState(() {
-        _addressValid = found;
-        _addressError = found
-            ? ''
-            : 'Доставка только по Брянску, Путевке и Супонево';
-        _showSlots = found;
-      });
-    } else {
-      setState(() {
-        _addressValid = false;
-        _addressError = '';
-        _showSlots = false;
-      });
-    }
-  }
-
-  void _selectSuggestion(Map<String, dynamic> suggestion) {
-    _ignoreTextChanges = true;
-    _addressController.text = suggestion['value'] as String;
-    final city = (suggestion['city'] as String?) ?? '';
+    final result = await Navigator.of(context, rootNavigator: true)
+        .push<Map<String, String>>(
+          MaterialPageRoute<Map<String, String>>(
+            builder: (_) {
+              final cityProvider = context.read<CityProvider>();
+              return CourierAddressScreen(
+                initialCity: cityProvider.city,
+                userLatitude: cityProvider.cityLat,
+                userLongitude: cityProvider.cityLng,
+              );
+            },
+          ),
+        );
+    if (!mounted || result == null) return;
     setState(() {
-      _showSuggestions = false;
-      _suggestions = [];
+      _courierAddress = result['address'] ?? '';
+      _addressDetails = result;
     });
-    _validateCity(city);
-    _ignoreTextChanges = false;
   }
 
   Future<void> _submit() async {
-    if (_addressController.text.trim().length < 5) {
-      setState(() => _addressError = 'Укажите полный адрес');
-      return;
-    }
-    if (!_addressValid) {
-      setState(
-        () => _addressError = 'Доставка только по Брянску, Путевке и Супонево',
-      );
-      return;
-    }
+    if (_loading) return;
     if (!_agreed) return;
     if (_selectedTime == null) {
       showAppleSnackBar(context, 'Выберите время доставки');
@@ -282,10 +239,16 @@ class _ServiceScreenState extends State<ServiceScreen>
 
     try {
       final result = await ServiceService.submitCourierRequest(
-        address: _addressController.text.trim(),
+        address: _courierAddress,
+        apartment: _addressDetails?['apartment'] ?? '',
+        floor: _addressDetails?['floor'] ?? '',
+        entrance: _addressDetails?['entrance'] ?? '',
+        doorphone: _addressDetails?['doorphone'] ?? '',
+        comment: _addressDetails?['comment'] ?? '',
         date: _selectedDate!,
         time: _selectedTime!,
         items: _itemsController.text.trim(),
+        region: context.read<CityProvider>().region,
       );
 
       if (!mounted) return;
@@ -309,6 +272,16 @@ class _ServiceScreenState extends State<ServiceScreen>
     }
   }
 
+  void _onScroll() {
+    final offset = _scrollController.hasClients
+        ? _scrollController.offset
+        : 0.0;
+    final show = offset < 120.0;
+    if (show != _showBottomButton) {
+      setState(() => _showBottomButton = show);
+    }
+  }
+
   void _scrollToForm() {
     final ctx = _formKey.currentContext;
     if (ctx != null) {
@@ -322,8 +295,8 @@ class _ServiceScreenState extends State<ServiceScreen>
 
   @override
   void dispose() {
-    _addressController.dispose();
     _itemsController.dispose();
+    _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _pageController.dispose();
     _carouselAnimController?.dispose();
@@ -342,6 +315,10 @@ class _ServiceScreenState extends State<ServiceScreen>
 
     final isDarkTheme = Theme.of(context).brightness == Brightness.dark;
 
+    final cityProvider = context.watch<CityProvider>();
+    final courierAvailable = cityProvider.deliveryMethods.contains('courier');
+    final cityName = cityProvider.city;
+    final courierUnavailableMessage = cityProvider.courierUnavailableMessage;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
@@ -358,7 +335,16 @@ class _ServiceScreenState extends State<ServiceScreen>
               child: Column(
                 children: [
                   SizedBox(height: topPadding + 48),
-                  Expanded(child: _success ? _buildSuccess() : _buildForm()),
+                  Expanded(
+                    child: _success
+                        ? _buildSuccess()
+                        : _buildForm(
+                            courierAvailable: courierAvailable,
+                            cityName: cityName,
+                            courierUnavailableMessage:
+                                courierUnavailableMessage,
+                          ),
+                  ),
                 ],
               ),
             ),
@@ -437,52 +423,73 @@ class _ServiceScreenState extends State<ServiceScreen>
                 bottom: bottomPadding > 0 ? bottomPadding + 5 : 16,
                 left: 16,
                 right: 16,
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [context.colors.brand, context.colors.brandDark],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.colors.brand.withValues(alpha: 0.35),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                      BoxShadow(
-                        color: context.colors.brand.withValues(alpha: 0.15),
-                        blurRadius: 24,
-                        offset: const Offset(0, 10),
-                      ),
-                    ],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(16),
-                    child: InkWell(
-                      onTap: _scrollToForm,
-                      borderRadius: BorderRadius.circular(16),
-                      splashColor: Colors.white.withValues(alpha: 0.2),
-                      highlightColor: Colors.white.withValues(alpha: 0.1),
+                child: IgnorePointer(
+                  ignoring: !_showBottomButton,
+                  child: AnimatedSlide(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                    offset: _showBottomButton
+                        ? Offset.zero
+                        : const Offset(0, 1.2),
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 250),
+                      opacity: _showBottomButton ? 1 : 0,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 16,
-                        ),
-                        child: const Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Вызвать курьера',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                letterSpacing: -0.2,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              context.colors.brand,
+                              context.colors.brandDark,
+                            ],
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.colors.brand.withValues(
+                                alpha: 0.35,
                               ),
-                              maxLines: 1,
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                            BoxShadow(
+                              color: context.colors.brand.withValues(
+                                alpha: 0.15,
+                              ),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
+                          child: InkWell(
+                            onTap: _scrollToForm,
+                            borderRadius: BorderRadius.circular(16),
+                            splashColor: Colors.white.withValues(alpha: 0.2),
+                            highlightColor: Colors.white.withValues(alpha: 0.1),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 16,
+                              ),
+                              child: const Center(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    'Вызвать курьера',
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                      letterSpacing: -0.2,
+                                    ),
+                                    maxLines: 1,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -533,7 +540,11 @@ class _ServiceScreenState extends State<ServiceScreen>
     );
   }
 
-  Widget _buildForm() {
+  Widget _buildForm({
+    required bool courierAvailable,
+    required String cityName,
+    required String courierUnavailableMessage,
+  }) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     final totalPages = (_sharpening.length / 2).ceil();
 
@@ -813,89 +824,92 @@ class _ServiceScreenState extends State<ServiceScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'АДРЕС ЗАБОРА',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.textMuted,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: context.colors.surfaceAlt,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: _addressError.isNotEmpty
-                                      ? context.colors.brand.withValues(
-                                          alpha: 0.5,
-                                        )
-                                      : context.colors.border,
-                                ),
-                              ),
-                              child: TextField(
-                                controller: _addressController,
-                                decoration: InputDecoration(
-                                  hintText: 'Начните вводить адрес...',
-                                  hintStyle: TextStyle(color: Colors.grey[400]),
-                                  border: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 14,
+                            if (_courierAddress.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: context.colors.surfaceAlt,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: context.colors.border,
                                   ),
-                                  errorText: _addressError.isNotEmpty
-                                      ? _addressError
-                                      : null,
-                                  errorStyle: const TextStyle(fontSize: 12),
                                 ),
-                              ),
-                            ),
-                            if (_showSuggestions)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: _suggestions.map((suggestion) {
-                                    return Material(
-                                      color: Colors.transparent,
-                                      child: InkWell(
-                                        onTap: () =>
-                                            _selectSuggestion(suggestion),
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 12,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.location_on_outlined,
+                                      size: 18,
+                                      color: context.colors.brand,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Выбранный адрес',
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                              color: context.colors.textMuted,
+                                            ),
                                           ),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                Icons.location_on_outlined,
-                                                size: 16,
-                                                color:
-                                                    context.colors.textDisabled,
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: Text(
-                                                  suggestion['value'] as String,
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: context
-                                                        .colors
-                                                        .textSecondary,
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            _courierAddress,
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: context.colors.textPrimary,
+                                            ),
                                           ),
+                                        ],
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: _openAddressMap,
+                                      child: Text(
+                                        'Изменить',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: context.colors.brand,
                                         ),
                                       ),
-                                    );
-                                  }).toList(),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            if (_showSlots && _loadingDates)
+                            ],
+                            if (courierAvailable) ...[
+                              const SizedBox(height: 12),
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.colors.surface,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                    color: context.colors.border,
+                                  ),
+                                ),
+                                child: Text(
+                                  'Вы можете вызвать курьера для забора или '
+                                  'доставки оборудования и инструмента.',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: context.colors.textSecondary,
+                                  ),
+                                ),
+                              ),
+                            ],
+                            if (courierAvailable &&
+                                _courierAddress.isNotEmpty &&
+                                _loadingDates)
                               Padding(
                                 padding: const EdgeInsets.only(top: 12),
                                 child: Center(
@@ -904,7 +918,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                                   ),
                                 ),
                               )
-                            else if (_showSlots && _dates.isNotEmpty) ...[
+                            else if (courierAvailable &&
+                                _courierAddress.isNotEmpty &&
+                                _dates.isNotEmpty) ...[
                               const SizedBox(height: 12),
                               Text(
                                 'ДАТА',
@@ -1042,104 +1058,142 @@ class _ServiceScreenState extends State<ServiceScreen>
                                     }).toList(),
                                   ),
                                 ),
-                            ] else ...[
-                              if (_addressError.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Text(
-                                    _addressError,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: context.colors.brand,
-                                    ),
-                                  ),
-                                )
-                              else
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: Text(
-                                    'Введите адрес в Брянске '
-                                    'для выбора даты и времени',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: context.colors.textMuted,
-                                    ),
-                                  ),
-                                ),
                             ],
-                            const SizedBox(height: 16),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SizedBox(
-                                  width: 22,
-                                  height: 22,
-                                  child: Checkbox(
-                                    value: _agreed,
-                                    onChanged: (v) =>
-                                        setState(() => _agreed = v ?? false),
-                                    activeColor: context.colors.brand,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(6),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: GestureDetector(
-                                    onTap: () async {
-                                      final uri = Uri.parse(
-                                        'https://бьютироща.рф/privacy',
-                                      );
-                                      if (await canLaunchUrl(uri)) {
-                                        await launchUrl(
-                                          uri,
-                                          mode: LaunchMode.externalApplication,
-                                        );
-                                      }
-                                    },
-                                    child: Text.rich(
-                                      TextSpan(
-                                        text:
-                                            'Согласен с правилами и условиями '
-                                            'забора '
-                                            'и доставки инструмента, а также ',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: context.colors.textMuted,
-                                        ),
-                                        children: [
-                                          TextSpan(
-                                            text:
-                                                'политикой конфиденциальности.',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              color: context.colors.brand,
-                                            ),
-                                          ),
-                                        ],
+                            if (courierAvailable) ...[
+                              const SizedBox(height: 16),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    width: 22,
+                                    height: 22,
+                                    child: Checkbox(
+                                      value: _agreed,
+                                      onChanged: (v) =>
+                                          setState(() => _agreed = v ?? false),
+                                      activeColor: context.colors.brand,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            SizedBox(
-                              width: double.infinity,
-                              child: GradientButton(
-                                text: 'Отправить заявку',
-                                onPressed:
-                                    (_agreed &&
-                                        _addressValid &&
-                                        !_loading &&
-                                        _selectedTime != null)
-                                    ? _submit
-                                    : null,
-                                isLoading: _loading,
-                                fontSize: 15,
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: GestureDetector(
+                                      onTap: () async {
+                                        final uri = Uri.parse(
+                                          'https://бьютироща.рф/privacy',
+                                        );
+                                        if (await canLaunchUrl(uri)) {
+                                          await launchUrl(
+                                            uri,
+                                            mode:
+                                                LaunchMode.externalApplication,
+                                          );
+                                        }
+                                      },
+                                      child: Text.rich(
+                                        TextSpan(
+                                          text:
+                                              'Согласен с правилами '
+                                              'и условиями '
+                                              'забора '
+                                              'и доставки инструмента, '
+                                              'а также ',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            color: context.colors.textMuted,
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                              text:
+                                                  'политикой '
+                                                  'конфиденциальности.',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: context.colors.brand,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
+                            ],
+                            if (!courierAvailable)
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 14,
+                                  horizontal: 12,
+                                ),
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: context.colors.brand.withValues(
+                                      alpha: 0.3,
+                                    ),
+                                  ),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  courierUnavailableMessage.isNotEmpty
+                                      ? courierUnavailableMessage
+                                      : 'Курьер недоступен по этому адресу',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: context.colors.brand,
+                                  ),
+                                ),
+                              )
+                            else ...[
+                              const SizedBox(height: 16),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                switchInCurve: Curves.easeOut,
+                                switchOutCurve: Curves.easeIn,
+                                transitionBuilder: (child, animation) {
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: SizeTransition(
+                                      sizeFactor: animation,
+                                      alignment: Alignment.topCenter,
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: _courierAddress.isEmpty
+                                    ? SizedBox(
+                                        key: const ValueKey('call-courier'),
+                                        width: double.infinity,
+                                        child: GradientButton(
+                                          text: 'Вызвать курьера',
+                                          onPressed: (_agreed && !_loading)
+                                              ? _openAddressMap
+                                              : null,
+                                          isLoading: _loading,
+                                          fontSize: 15,
+                                        ),
+                                      )
+                                    : SizedBox(
+                                        key: const ValueKey('send-request'),
+                                        width: double.infinity,
+                                        child: GradientButton(
+                                          text: 'Отправить заявку',
+                                          onPressed:
+                                              (_agreed &&
+                                                  !_loading &&
+                                                  _selectedTime != null)
+                                              ? _submit
+                                              : null,
+                                          isLoading: _loading,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                              ),
+                            ],
                           ],
                         ),
                       ),

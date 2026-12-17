@@ -66,7 +66,7 @@ class _DeliverySlotsState extends State<DeliverySlots> {
   void _applyTimesForDate(String dateValue, {bool notify = true}) {
     final date = _dates.firstWhere(
       (d) => d['value'] == dateValue,
-      orElse: () => {'slots': <String>[]},
+      orElse: () => <String, dynamic>{'slots': <String>[]},
     );
     final slots = asList<String>(date['slots']) ?? [];
     _availableTimes = slots;
@@ -286,7 +286,7 @@ class _DeliverySlotsState extends State<DeliverySlots> {
     if (_selectedDate == null) return '';
     final date = _dates.firstWhere(
       (d) => d['value'] == _selectedDate,
-      orElse: () => {'full_label': ''},
+      orElse: () => <String, dynamic>{'full_label': ''},
     );
     return (date['full_label'] ?? '') as String;
   }

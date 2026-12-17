@@ -57,10 +57,10 @@ http.Client _mock({
         final b = jsonDecode(req.body) as Map<String, dynamic>;
         onInitiateBody(b);
       }
-      final data = <String, dynamic>{'order_id': orderId};
-      if (initiateTotal != null) {
-        data['total'] = initiateTotal;
-      }
+      final data = <String, dynamic>{
+        'order_id': orderId,
+        'total': initiateTotal ?? createTotal,
+      };
       if (methodsAvailable != null) {
         data['methods_available'] = methodsAvailable;
       }
@@ -145,6 +145,9 @@ void main() {
         ),
       );
 
+      ApiService.setClient(_mock(orderId: 42));
+      await checkout.ensureDraft(const [1]);
+
       await tester.pumpWidget(
         _wrap(
           checkout: checkout,
@@ -179,6 +182,9 @@ void main() {
           pickupDate: '',
         ),
       );
+
+      ApiService.setClient(_mock(orderId: 42));
+      await checkout.ensureDraft(const [1]);
 
       await tester.pumpWidget(
         _wrap(
@@ -222,6 +228,8 @@ void main() {
           onInitiate: () => initCount++,
         ),
       );
+      await checkout.ensureDraft(const [1]);
+      initCount = 0;
 
       await tester.pumpWidget(
         _wrap(
@@ -273,6 +281,7 @@ void main() {
     );
 
     ApiService.setClient(_mock(orderId: 42, createStatus: 500));
+    await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
       _wrap(
@@ -324,6 +333,7 @@ void main() {
 
     var createCount = 0;
     ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
       _wrap(
@@ -389,6 +399,7 @@ void main() {
         return http.Response('{}', 200);
       }),
     );
+    await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
       _wrap(
@@ -399,7 +410,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('1000 ₽', findRichText: true), findsOneWidget);
+    expect(find.text('777 ₽', findRichText: true), findsOneWidget);
 
     await tester.tap(find.byType(InkWell).first);
     await tester.pump();
@@ -453,6 +464,7 @@ void main() {
         return http.Response('{}', 200);
       }),
     );
+    await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
       _wrap(
@@ -495,6 +507,7 @@ void main() {
     ApiService.setClient(
       _mock(orderId: 42, createStatus: 400, createErrorCode: 'PRICE_CHANGED'),
     );
+    await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
         checkout: checkout,
@@ -523,6 +536,7 @@ void main() {
     checkout.setPaymentMethod('cod');
     var createCount = 0;
     ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
         checkout: checkout,
@@ -558,6 +572,7 @@ void main() {
     );
     var createCount = 0;
     ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
         checkout: checkout,
@@ -592,6 +607,7 @@ void main() {
       ),
     );
     ApiService.setClient(_mock(orderId: 42, createOmitOrderId: true));
+    await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
         checkout: checkout,

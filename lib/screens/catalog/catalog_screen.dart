@@ -42,6 +42,7 @@ class CatalogScreen extends StatefulWidget {
     super.key,
     this.initialCategoryId,
     this.initialBrand,
+    this.initialBrandId,
     this.initialSearch = false,
     this.initialSort,
     this.searchQuery,
@@ -53,6 +54,9 @@ class CatalogScreen extends StatefulWidget {
 
   /// Начальный бренд.
   final String? initialBrand;
+
+  /// ID бренда (если известен — без async-поиска по /api/brands).
+  final int? initialBrandId;
 
   /// Ozon-fix: открыть сразу в режиме поиска (фокус на SearchBar).
   final bool initialSearch;
@@ -175,7 +179,12 @@ class _CatalogScreenState extends State<CatalogScreen> {
         catalog.loadWithParams(context, categoryId: widget.initialCategoryId);
       } else if (widget.initialBrand != null) {
         catalog.loadWithParams(context, brand: widget.initialBrand);
-        _loadBrandId(widget.initialBrand!);
+        final id = widget.initialBrandId;
+        if (id != null) {
+          setState(() => _brandId = id);
+        } else {
+          _loadBrandId(widget.initialBrand!);
+        }
         _loadBrandLogo(widget.initialBrand!);
       } else {
         catalog
@@ -719,20 +728,22 @@ class _CatalogScreenState extends State<CatalogScreen> {
                                   SliverToBoxAdapter(
                                     child: Consumer<FavoriteBrandsProvider>(
                                       builder: (context, favProvider, _) {
+                                        final id = brandId;
                                         final isFav =
-                                            brandId != null &&
-                                            favProvider.isFavorite(brandId);
+                                            id != null &&
+                                            favProvider.isFavorite(id);
                                         return CatalogBrandHeader(
                                           brandName: catalog.brand!,
                                           total: catalog.total,
                                           brandId: brandId,
                                           isFavorite: isFav,
-                                          isLoadingFav: favProvider.isLoading(
-                                            brandId!,
-                                          ),
+                                          isLoadingFav:
+                                              id != null &&
+                                              favProvider.isLoading(id),
                                           brandLogo: brandLogo,
-                                          onToggleFav: () =>
-                                              favProvider.toggle(brandId!),
+                                          onToggleFav: id == null
+                                              ? () {}
+                                              : () => favProvider.toggle(id),
                                           pluralItems: itemsWord,
                                         );
                                       },

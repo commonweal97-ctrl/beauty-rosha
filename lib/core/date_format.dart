@@ -37,3 +37,28 @@ String formatDateShort(String dateStr) {
     return dateStr;
   }
 }
+
+/// День + краткий месяц: «1 янв». Пусто/невалидно → исходная строка.
+String formatDateDayMonth(String dateStr) {
+  if (dateStr.isEmpty) return '';
+  try {
+    final date = DateTime.parse(dateStr);
+    const months = [
+      'янв',
+      'фев',
+      'мар',
+      'апр',
+      'мая',
+      'июн',
+      'июл',
+      'авг',
+      'сен',
+      'окт',
+      'ноя',
+      'дек',
+    ];
+    return '${date.day} ${months[date.month - 1]}';
+  } on Object catch (_) {
+    return dateStr;
+  }
+}

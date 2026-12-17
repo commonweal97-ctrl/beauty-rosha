@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
@@ -150,6 +151,7 @@ class FakeAuth extends AuthProvider {
 class FakeBonus extends BonusProvider {
   FakeBonus({
     this.balanceValue = 0,
+    this.bonusRateValue,
     this.historyValue = const [],
     this.expiringBatchesValue = const [],
     this.isHistoryLoadingValue = false,
@@ -157,6 +159,7 @@ class FakeBonus extends BonusProvider {
     this.totalHistoryValue = 0,
   });
   final int balanceValue;
+  final BonusRate? bonusRateValue;
   final List<Map<String, dynamic>> historyValue;
   final List<Map<String, dynamic>> expiringBatchesValue;
   final bool isHistoryLoadingValue;
@@ -166,6 +169,8 @@ class FakeBonus extends BonusProvider {
   int loadExpiringCalls = 0;
   @override
   int get balance => balanceValue;
+  @override
+  BonusRate? get bonusRate => bonusRateValue;
   @override
   bool get isLoaded => true;
   @override
@@ -271,10 +276,15 @@ class FakeCity extends CityProvider {
   String get city => cityOverride;
 
   /// Записи вызовов setCity (для тестов CityPicker).
-  final List<({String city, String country})> citySelections = [];
+  final List<({String city, String country, String region})> citySelections =
+      [];
   @override
-  Future<void> setCity(String city, String country) async {
-    citySelections.add((city: city, country: country));
+  Future<void> setCity(
+    String city,
+    String country, {
+    String region = '',
+  }) async {
+    citySelections.add((city: city, country: country, region: region));
     cityOverride = city;
     notifyListeners();
   }
@@ -350,7 +360,7 @@ class FakeCheckout extends CheckoutProvider {
   @override
   double get deliveryCost => deliveryCostValue;
   @override
-  double? get serverTotal => serverTotalValue ?? _st;
+  double? get serverTotal => serverTotalValue ?? _st ?? super.serverTotal;
 
   @override
   int? get bonusMax => bonusMaxValue;

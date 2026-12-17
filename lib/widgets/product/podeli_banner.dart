@@ -23,16 +23,19 @@ class PodeliBanner extends StatelessWidget {
   /// SSOT: график Подели с сервера (installments) + лимит.
   final Map<String, dynamic>? podeli;
 
-  double get _monthlyPayment {
+  /// Платёж с сервера (installments.amount). Нет — баннер скрыт.
+  double? get _monthlyPayment {
     final ins = podeli?['installments'];
     if (ins is Map && ins['amount'] is num) {
       return (ins['amount'] as num).toDouble();
     }
-    return (price / 4).roundToDouble();
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final monthly = _monthlyPayment;
+    if (monthly == null) return const SizedBox.shrink();
     return GestureDetector(
       onTap: () {
         PodeliSheet.show(
@@ -84,7 +87,7 @@ class PodeliBanner extends StatelessWidget {
                           ),
                         ),
                         context.formatPrice(
-                          _monthlyPayment,
+                          monthly,
                           fontSize: 13,
                           color: context.colors.textMuted,
                         ),

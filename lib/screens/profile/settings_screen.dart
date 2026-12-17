@@ -5,6 +5,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
@@ -58,6 +59,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _setCurrency(String currency) async {
     await context.read<CurrencyProvider>().setCurrency(currency);
     if (!mounted) return;
+    // SSOT: bonus_rate перезагрузить под новую валюту (1 бонус = 0.04 BYN).
+    unawaited(context.read<BonusProvider>().loadBalance(forceRefresh: true));
     unawaited(context.read<CatalogProvider>().refreshProducts());
     unawaited(context.read<CartProvider>().loadFullCart());
     unawaited(context.read<HomeRecommendationProvider>().refresh());

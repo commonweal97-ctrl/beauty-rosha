@@ -55,12 +55,25 @@ class ServiceService {
     required String date,
     required String time,
     required String items,
+    String apartment = '',
+    String floor = '',
+    String entrance = '',
+    String doorphone = '',
+    String comment = '',
+    String region = '',
   }) async {
     return ApiService.post('/api/service/courier-request', {
       'address': address,
       'date': date,
       'time': time,
       'items': items,
+      'region': region,
+      // SSOT: детали адреса (единый CourierAddressScreen) — расширение API.
+      'apartment': apartment,
+      'floor': floor,
+      'entrance': entrance,
+      'doorphone': doorphone,
+      'comment': comment,
     });
   }
 }

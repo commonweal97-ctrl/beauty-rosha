@@ -25,12 +25,13 @@ class PodeliSheet extends StatelessWidget {
   /// SSOT: график Подели с сервера (installments) + лимит.
   final Map<String, dynamic>? podeli;
 
+  /// Платёж с сервера (installments.amount). Нет — 0 (fallback удалён).
   double get _monthlyPayment {
     final ins = podeli?['installments'];
     if (ins is Map && ins['amount'] is num) {
       return (ins['amount'] as num).toDouble();
     }
-    return (price / 4).roundToDouble();
+    return 0;
   }
 
   /// Показывает шит.
@@ -45,11 +46,8 @@ class PodeliSheet extends StatelessWidget {
       isScrollControlled: true,
       useRootNavigator: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => PodeliSheet(
-        price: price,
-        productImage: productImage,
-        podeli: podeli,
-      ),
+      builder: (_) =>
+          PodeliSheet(price: price, productImage: productImage, podeli: podeli),
     );
   }
 

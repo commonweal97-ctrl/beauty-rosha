@@ -32,12 +32,31 @@ CheckoutProvider _checkout({
   double deliveryCost = 0,
   String paymentMethod = 'card',
   double bonusAmount = 0,
+  double serverTotal = 1000,
+  List<String>? methodsAvailable,
+  Map<String, dynamic>? limits,
+  Map<String, dynamic>? installments,
+  String currency = 'RUB',
 }) {
   final c = CheckoutProvider();
   c.setDeliveryMethod(deliveryMethod);
   c.setDeliveryCost(deliveryCost);
   c.setPaymentMethod(paymentMethod);
   c.setBonusAmount(bonusAmount);
+  c.setFromInitiate({
+    'total': serverTotal,
+    'bonus_available': 1000,
+    'bonus_max': 1000,
+    'methods_available':
+        methodsAvailable ?? (currency == 'RUB' ? null : ['invoice']),
+    'limits': limits ?? {'podeli_max': 30000, 'split_max': 50000},
+    'installments':
+        installments ??
+        {
+          'amounts': [250.0, 250.0, 250.0, 250.0],
+          'dates': ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01'],
+        },
+  });
   return c;
 }
 
@@ -165,7 +184,12 @@ void main() {
   testWidgets('Тап на Подели -> выбран, installments-блок (4 платежа)', (
     tester,
   ) async {
-    final checkout = _checkout();
+    final checkout = _checkout(
+      installments: {
+        'amounts': [2500.0, 2500.0, 2500.0, 2500.0],
+        'dates': ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01'],
+      },
+    );
     await tester.pumpWidget(
       _wrap(
         checkout: checkout,
@@ -232,6 +256,11 @@ void main() {
       'order_id': 1,
       'total': 40000,
       'methods_available': ['card', 'podeli'],
+      'limits': {'podeli_max': 30000, 'split_max': 50000},
+      'installments': {
+        'amounts': [10000.0, 10000.0, 10000.0, 10000.0],
+        'dates': ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01'],
+      },
     });
 
     await tester.pumpWidget(
@@ -252,6 +281,14 @@ void main() {
   ) async {
     final c = _checkout();
     c.setFromInitiate(<String, dynamic>{
+      'total': 60000,
+      'bonus_available': 1000,
+      'bonus_max': 1000,
+      'limits': {'podeli_max': 30000, 'split_max': 50000},
+      'installments': {
+        'amounts': [15000.0, 15000.0, 15000.0, 15000.0],
+        'dates': ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01'],
+      },
       'methods_meta': [
         {'id': 'card', 'available': true, 'limit': null, 'reason': null},
         {'id': 'podeli', 'available': false, 'limit': 30000, 'reason': 'limit'},
@@ -280,6 +317,14 @@ void main() {
   testWidgets('methods_meta: podeli available=true -> показан', (tester) async {
     final c = _checkout();
     c.setFromInitiate(<String, dynamic>{
+      'total': 20000,
+      'bonus_available': 1000,
+      'bonus_max': 1000,
+      'limits': {'podeli_max': 30000, 'split_max': 50000},
+      'installments': {
+        'amounts': [5000.0, 5000.0, 5000.0, 5000.0],
+        'dates': ['2026-01-01', '2026-02-01', '2026-03-01', '2026-04-01'],
+      },
       'methods_meta': [
         {'id': 'card', 'available': true, 'limit': null, 'reason': null},
         {'id': 'podeli', 'available': true, 'limit': 30000, 'reason': null},

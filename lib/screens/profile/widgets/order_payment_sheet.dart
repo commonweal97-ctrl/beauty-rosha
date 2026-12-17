@@ -15,6 +15,7 @@ class OrderPaymentSheet extends StatelessWidget {
     required this.onCod,
     required this.onPodeli,
     required this.onSplit,
+    this.limits,
     super.key,
   });
 
@@ -41,6 +42,9 @@ class OrderPaymentSheet extends StatelessWidget {
 
   /// Яндекс Сплит.
   final VoidCallback onSplit;
+
+  /// SSOT: лимиты способов оплаты (PaymentService::limits).
+  final Map<String, dynamic>? limits;
 
   @override
   Widget build(BuildContext context) {
@@ -82,15 +86,20 @@ class OrderPaymentSheet extends StatelessWidget {
                 subtitle: PaymentMethodMeta.of('cod')!.description,
                 onTap: onCod,
               ),
-            if (total <= 30000)
+            // SSOT: лимиты с сервера (PaymentService::limits),
+            // fallback не используется.
+            if ((limits?['podeli_max'] as num?) != null &&
+                total <= (limits!['podeli_max'] as num)) ...[
               OrderPaymentOption(
                 iconPath: PaymentMethodMeta.of('podeli')!.icon,
                 title: PaymentMethodMeta.of('podeli')!.label,
                 subtitle: PaymentMethodMeta.of('podeli')!.description,
                 onTap: onPodeli,
               ),
-            const SizedBox(height: 12),
-            if (total <= 50000)
+              const SizedBox(height: 12),
+            ],
+            if ((limits?['split_max'] as num?) != null &&
+                total <= (limits!['split_max'] as num))
               OrderPaymentOption(
                 iconPath: PaymentMethodMeta.of('yandex_split')!.icon,
                 title: PaymentMethodMeta.of('yandex_split')!.label,

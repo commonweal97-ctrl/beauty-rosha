@@ -40,15 +40,13 @@ class _CheckoutButtonState extends State<CheckoutButton> {
   @override
   Widget build(BuildContext context) {
     final checkout = context.watch<CheckoutProvider>();
-    final cart = context.watch<CartProvider>();
     final currency = context.watch<CurrencyProvider>();
 
-    final deliveryCost = checkout.effectiveDeliveryCost;
     final method = checkout.deliveryMethod;
     final paymentMethod = checkout.paymentMethod;
-    // Деньги: серверный total (single source of truth, P1).
-    // Fallback (сервер не вернул / ошибка) — cart + delivery.
-    final finalTotal = checkout.serverTotal ?? (cart.finalTotal + deliveryCost);
+    // Деньги: серверный total (SSOT, P1). Fallback УДАЛЁН (правило 128).
+    // serverTotal == null -> кнопка disabled (не считаем на клиенте).
+    final serverTotal = checkout.serverTotal;
 
     var isReady = false;
     var buttonLabel = '';
@@ -78,14 +76,20 @@ class _CheckoutButtonState extends State<CheckoutButton> {
         buttonLabel = 'Выберите способ доставки';
     }
 
+    final hasTotal = serverTotal != null;
+    if (isReady && !hasTotal) {
+      buttonLabel = 'Ошибка расчёта';
+    }
+    final ready = isReady && hasTotal;
+
     return Padding(
       padding: const EdgeInsets.only(left: 24, right: 24, bottom: 16, top: 8),
       child: GradientButton(
         text: buttonLabel,
-        trailing: isReady ? _buildPriceWidget(finalTotal, currency) : null,
-        onPressed: (isReady && !_isLoading) ? _submitOrder : null,
+        trailing: ready ? _buildPriceWidget(serverTotal, currency) : null,
+        onPressed: (ready && !_isLoading) ? _submitOrder : null,
         isLoading: _isLoading,
-        enabled: isReady,
+        enabled: ready,
         borderRadius: 16,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       ),
