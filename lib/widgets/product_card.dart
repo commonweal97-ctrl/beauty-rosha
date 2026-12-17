@@ -405,8 +405,8 @@ class _ProductCardState extends State<ProductCard> {
                       ),
                     ),
 
-                    // Скидка
-                    if (product.hasSale)
+                    // Скидка (SSOT: discount_percent > 0)
+                    if (product.salePercent > 0)
                       Positioned(
                         bottom: 5,
                         left: 6,

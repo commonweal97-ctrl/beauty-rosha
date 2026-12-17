@@ -176,7 +176,23 @@ void main() {
     expect(d.questionCount, 3);
   });
 
-  test('12. hasSale/effectivePrice/salePercent', () {
+  test('12. hasSale/effectivePrice/salePercent с сервера', () {
+    final d = ProductDetail.fromJson(<String, dynamic>{
+      'product': <String, dynamic>{
+        'id': 1,
+        'price': 1000,
+        'sale_price': 800,
+        'discount_percent': 25,
+        'stock': 1,
+      },
+    });
+    expect(d.hasSale, isTrue);
+    expect(d.effectivePrice, 800);
+    expect(d.discountPercent, 25);
+    expect(d.salePercent, 25);
+  });
+
+  test('13. без discount_percent -> salePercent 0 (fallback убран)', () {
     final d = ProductDetail.fromJson(<String, dynamic>{
       'product': <String, dynamic>{
         'id': 1,
@@ -186,7 +202,34 @@ void main() {
       },
     });
     expect(d.hasSale, isTrue);
-    expect(d.effectivePrice, 800);
-    expect(d.salePercent, 20);
+    expect(d.discountPercent, isNull);
+    expect(d.salePercent, 0);
+  });
+
+  test('14. ProductCrossSell: discount_percent с сервера -> salePercent', () {
+    final c = ProductCrossSell.fromJson(<String, dynamic>{
+      'id': 7,
+      'name': 'Кросс',
+      'slug': 'kross',
+      'price': 1000,
+      'sale_price': 750,
+      'discount_percent': 25,
+      'stock': 2,
+    });
+    expect(c.serverDiscountPercent, 25);
+    expect(c.salePercent, 25);
+  });
+
+  test('15. ProductCrossSell: без discount_percent -> salePercent 0', () {
+    final c = ProductCrossSell.fromJson(<String, dynamic>{
+      'id': 7,
+      'name': 'Кросс',
+      'slug': 'kross',
+      'price': 1000,
+      'sale_price': 750,
+      'stock': 2,
+    });
+    expect(c.serverDiscountPercent, isNull);
+    expect(c.salePercent, 0);
   });
 }

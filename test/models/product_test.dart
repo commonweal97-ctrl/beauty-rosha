@@ -154,4 +154,45 @@ void main() {
     expect(p.saleDateFrom, DateTime.parse('2026-12-01T00:00:00'));
     expect(p.saleDateTo, DateTime.parse('2026-12-31T23:59:59'));
   });
+
+  test('10. salePercent: discount_percent с сервера (SSOT)', () {
+    final p = Product.fromJson(<String, dynamic>{
+      'id': 1,
+      'name': 'X',
+      'slug': 'x',
+      'price': 1000,
+      'sale_price': 750,
+      'discount_percent': 25,
+      'stock': 1,
+    });
+    expect(p.hasSale, isTrue);
+    expect(p.discountPercent, 25);
+    expect(p.salePercent, 25);
+  });
+
+  test('11. salePercent: без discount_percent -> 0 (fallback убран)', () {
+    final p = Product.fromJson(<String, dynamic>{
+      'id': 1,
+      'name': 'X',
+      'slug': 'x',
+      'price': 1000,
+      'sale_price': 750,
+      'stock': 1,
+    });
+    expect(p.hasSale, isTrue);
+    expect(p.discountPercent, isNull);
+    expect(p.salePercent, 0);
+  });
+
+  test('12. salePercent: без sale_price -> 0', () {
+    final p = Product.fromJson(<String, dynamic>{
+      'id': 1,
+      'name': 'X',
+      'slug': 'x',
+      'price': 1000,
+      'stock': 1,
+    });
+    expect(p.hasSale, isFalse);
+    expect(p.salePercent, 0);
+  });
 }

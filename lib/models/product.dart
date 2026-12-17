@@ -19,6 +19,7 @@ class Product {
     this.sku,
     this.salePrice,
     this.cardPrice,
+    this.discountPercent,
     this.mainImage,
     this.mainImageCard,
     this.mainImageDetail,
@@ -60,6 +61,7 @@ class Product {
     final price = asDouble(json['price']) ?? 0;
     final salePrice = asDouble(json['sale_price']);
     final cardPrice = asDouble(json['card_price']);
+    final discountPercent = asInt(json['discount_percent']);
 
     String? videoUrl;
     if (json['video_url'] != null && json['video_url'].toString().isNotEmpty) {
@@ -75,6 +77,7 @@ class Product {
       price: price,
       salePrice: salePrice,
       cardPrice: cardPrice,
+      discountPercent: discountPercent,
       stock: asInt(json['stock']) ?? 0,
       mainImage: asString(json['main_image']),
       mainImageCard: asString(json['main_image_card']),
@@ -122,6 +125,9 @@ class Product {
 
   /// Цена по Б-карте, RUB.
   final double? cardPrice;
+
+  /// Процент скидки с сервера (SSOT).
+  final int? discountPercent;
 
   /// Остаток на складе.
   final int stock;
@@ -181,6 +187,7 @@ class Product {
       'price': price,
       'sale_price': salePrice,
       'card_price': cardPrice,
+      'discount_percent': discountPercent,
       'stock': stock,
       'main_image': mainImage,
       'main_image_card': mainImageCard,
@@ -231,10 +238,13 @@ class Product {
     return price;
   }
 
-  /// Процент скидки (0–100).
+  /// Процент скидки (0–100): SSOT с сервера (discount_percent).
+  /// Нет с сервера -> 0 (не показываем скидку, без саморасчёта).
   int get salePercent {
     if (!hasSale) return 0;
-    return ((1 - salePrice! / price) * 100).round();
+    return discountPercent != null && discountPercent! > 0
+        ? discountPercent!
+        : 0;
   }
 
   /// Все изображения (главное + галерея).

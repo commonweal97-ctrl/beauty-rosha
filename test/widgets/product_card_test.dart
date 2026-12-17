@@ -20,6 +20,7 @@ Product _product({
   String name = 'Товар А',
   double price = 100,
   double? salePrice,
+  int? discountPercent,
   int stock = 10,
 }) {
   return Product.fromJson({
@@ -28,6 +29,7 @@ Product _product({
     'slug': 'p$id',
     'price': price,
     'sale_price': salePrice,
+    'discount_percent': discountPercent,
     'stock': stock,
     'main_image': 'https://example.com/$id.webp',
     'gallery': <String>[],
@@ -86,5 +88,26 @@ void main() {
     // есть текст с 150 (sale) и 200 (regular, зачёркнут)
     expect(find.textContaining('150'), findsWidgets);
     expect(find.textContaining('200'), findsWidgets);
+  });
+
+  testWidgets('6. бейдж скидки: discount_percent с сервера -> −25%', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      pumpProductCard(
+        _card(_product(price: 200, salePrice: 150, discountPercent: 25)),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('−25%'), findsOneWidget);
+  });
+
+  testWidgets('7. бейдж скидки: без discount_percent -> скрыт', (tester) async {
+    await tester.pumpWidget(
+      pumpProductCard(_card(_product(price: 200, salePrice: 150))),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.textContaining('−0%'), findsNothing);
+    expect(find.textContaining('−'), findsNothing);
   });
 }

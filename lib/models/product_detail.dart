@@ -50,10 +50,15 @@ mixin ProductCommon {
     return price;
   }
 
-  /// Процент скидки (0–100).
+  /// Процент скидки с сервера (если передан).
+  int? get serverDiscountPercent => null;
+
+  /// Процент скидки (0–100): SSOT с сервера (discount_percent).
+  /// Нет с сервера -> 0 (не показываем скидку, без саморасчёта).
   int get salePercent {
     if (!hasSale) return 0;
-    return ((1 - salePrice! / price) * 100).round();
+    final fromServer = serverDiscountPercent;
+    return fromServer != null && fromServer > 0 ? fromServer : 0;
   }
 
   /// Все изображения (главное + галерея, без дублей).
@@ -80,6 +85,7 @@ class ProductDetail with ProductCommon {
     this.article,
     this.salePrice,
     this.cardPrice,
+    this.discountPercent,
     this.mainImage,
     this.mainImageCard,
     this.mainImageDetail,
@@ -217,6 +223,7 @@ class ProductDetail with ProductCommon {
       price: asDouble(product['price']) ?? 0,
       salePrice: asDouble(product['sale_price']),
       cardPrice: asDouble(product['card_price']),
+      discountPercent: asInt(product['discount_percent']),
       stock: asInt(product['stock']) ?? 0,
       mainImage: asString(product['main_image']),
       mainImageCard: asString(product['main_image_card']),
@@ -282,6 +289,12 @@ class ProductDetail with ProductCommon {
   /// Цена по Б-карте, RUB.
   @override
   final double? cardPrice;
+
+  /// Процент скидки с сервера.
+  final int? discountPercent;
+
+  @override
+  int? get serverDiscountPercent => discountPercent;
 
   /// Остаток на складе.
   final int stock;
@@ -456,6 +469,7 @@ class ProductDetail with ProductCommon {
       'price': price,
       'sale_price': salePrice,
       'card_price': cardPrice,
+      'discount_percent': discountPercent,
       'main_image': mainImage ?? '',
       'stock': stock,
       'brand': brand ?? '',
@@ -531,6 +545,7 @@ class ProductCrossSell with ProductCommon {
     required this.stock,
     this.salePrice,
     this.cardPrice,
+    this.discountPercent,
     this.mainImage,
     this.mainImageCard,
     this.mainImageDetail,
@@ -560,6 +575,7 @@ class ProductCrossSell with ProductCommon {
       price: asDouble(json['price']) ?? 0,
       salePrice: asDouble(json['sale_price']),
       cardPrice: asDouble(json['card_price']),
+      discountPercent: asInt(json['discount_percent']),
       mainImage: asString(json['main_image']),
       mainImageCard: asString(json['main_image_card']),
       mainImageDetail: asString(json['main_image_detail']),
@@ -590,6 +606,12 @@ class ProductCrossSell with ProductCommon {
   /// Цена по Б-карте, RUB.
   @override
   final double? cardPrice;
+
+  /// Процент скидки с сервера.
+  final int? discountPercent;
+
+  @override
+  int? get serverDiscountPercent => discountPercent;
 
   /// Главное изображение (original).
   @override
