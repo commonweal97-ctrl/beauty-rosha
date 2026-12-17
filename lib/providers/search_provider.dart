@@ -297,7 +297,7 @@ class SearchProvider extends ChangeNotifier {
             : null,
         stock: _stock,
         sort: _sort,
-      );
+      ).timeout(const Duration(seconds: 15));
       final productsRaw = data['products'];
       final products = productsRaw is List
           ? productsRaw
@@ -312,10 +312,10 @@ class SearchProvider extends ChangeNotifier {
       }
       _total = (data['total'] ?? 0) as int;
       _hasMore = _products.length < _total;
-      _isLoading = false;
-      notifyListeners();
     } on Exception catch (e) {
+      // Таймаут/ошибка сети: не залипаем на бесконечном скролле.
       AppLogger.warning(_logTag, 'search failed: $e');
+    } finally {
       _isLoading = false;
       notifyListeners();
     }

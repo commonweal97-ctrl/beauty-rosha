@@ -112,31 +112,40 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
 
-      // Поля ввода
+      // Поля ввода (стиль «Детали доставки»)
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: c.surfaceAlt,
+        fillColor: c.surface,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+          horizontal: 18,
+          vertical: 18,
         ),
-        hintStyle: AppTypography.input.copyWith(color: c.textMuted),
+        hintStyle: TextStyle(
+          fontSize: 17,
+          color: c.textMuted,
+          fontWeight: FontWeight.w400,
+          letterSpacing: -0.2,
+        ),
         labelStyle: AppTypography.caption.copyWith(color: c.textSecondary),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.brand, width: 2),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c.brand, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.error),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c.error, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c.error, width: 1.5),
         ),
       ),
 
@@ -280,28 +289,37 @@ class AppTheme {
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: c.surfaceAlt,
+        fillColor: c.surface,
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
+          horizontal: 18,
+          vertical: 18,
         ),
-        hintStyle: AppTypography.input.copyWith(color: c.textMuted),
+        hintStyle: TextStyle(
+          fontSize: 17,
+          color: c.textMuted,
+          fontWeight: FontWeight.w400,
+          letterSpacing: -0.2,
+        ),
         labelStyle: AppTypography.caption.copyWith(color: c.textSecondary),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.border),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.brand, width: 2),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c.brand, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: c.error),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c.error, width: 1.5),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: c.error, width: 1.5),
         ),
       ),
 

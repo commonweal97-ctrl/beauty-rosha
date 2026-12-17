@@ -243,8 +243,10 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
   }
 
   void _confirmAddress() {
-    // SSOT: если пользователь не кликнул подсказку, берём первую
+    // SSOT: если пользователь не кликнул подсказку — берём первую
     // (канонический адрес + координаты с сервера /api/address/suggest).
+    // Dadata вызывается при вводе (debounce, _onAddressChanged);
+    // здесь не дёргаем сеть — не блокируем переход и не ломаем тесты.
     if (_suggestions.isNotEmpty) {
       final current = _addressController.text.trim();
       final first = _suggestions.first;
@@ -761,7 +763,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                 child: TextField(
                   controller: _apartmentController,
                   style: _inputStyle,
-                  decoration: _dec('Квартира'),
+                  decoration: const InputDecoration(hintText: 'Квартира'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -769,7 +771,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                 child: TextField(
                   controller: _floorController,
                   style: _inputStyle,
-                  decoration: _dec('Этаж'),
+                  decoration: const InputDecoration(hintText: 'Этаж'),
                 ),
               ),
             ],
@@ -781,7 +783,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                 child: TextField(
                   controller: _entranceController,
                   style: _inputStyle,
-                  decoration: _dec('Подъезд'),
+                  decoration: const InputDecoration(hintText: 'Подъезд'),
                 ),
               ),
               const SizedBox(width: 8),
@@ -789,7 +791,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                 child: TextField(
                   controller: _doorphoneController,
                   style: _inputStyle,
-                  decoration: _dec('Домофон'),
+                  decoration: const InputDecoration(hintText: 'Домофон'),
                 ),
               ),
             ],
@@ -799,7 +801,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
             controller: _commentController,
             maxLines: 3,
             style: _inputStyle,
-            decoration: _dec('Комментарий курьеру'),
+            decoration: const InputDecoration(hintText: 'Комментарий курьеру'),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -837,41 +839,6 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
     color: context.colors.textPrimary,
     letterSpacing: -0.2,
   );
-
-  InputDecoration _dec(String h) {
-    return InputDecoration(
-      hintText: h,
-      hintStyle: TextStyle(
-        fontSize: 17,
-        color: Colors.grey[400],
-        fontWeight: FontWeight.w400,
-        letterSpacing: -0.2,
-      ),
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: context.colors.brand, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: context.colors.error, width: 1.5),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: context.colors.error, width: 1.5),
-      ),
-    );
-  }
 }
 
 class _ZoomButton extends StatelessWidget {

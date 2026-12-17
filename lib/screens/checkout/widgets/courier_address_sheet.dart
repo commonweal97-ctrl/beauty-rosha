@@ -416,14 +416,14 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
               Expanded(
                 child: TextField(
                   controller: _apartmentController,
-                  decoration: _inputDecoration('Квартира'),
+                  decoration: const InputDecoration(hintText: 'Квартира'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   controller: _floorController,
-                  decoration: _inputDecoration('Этаж'),
+                  decoration: const InputDecoration(hintText: 'Этаж'),
                 ),
               ),
             ],
@@ -434,14 +434,14 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
               Expanded(
                 child: TextField(
                   controller: _entranceController,
-                  decoration: _inputDecoration('Подъезд'),
+                  decoration: const InputDecoration(hintText: 'Подъезд'),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: TextField(
                   controller: _doorphoneController,
-                  decoration: _inputDecoration('Домофон'),
+                  decoration: const InputDecoration(hintText: 'Домофон'),
                 ),
               ),
             ],
@@ -450,7 +450,7 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
           TextField(
             controller: _commentController,
             maxLines: 3,
-            decoration: _inputDecoration('Комментарий курьеру'),
+            decoration: const InputDecoration(hintText: 'Комментарий курьеру'),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -473,19 +473,6 @@ class _CourierAddressSheetState extends State<CourierAddressSheet> {
           ),
         ],
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      filled: true,
-      fillColor: context.colors.surfaceAlt,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
     );
   }
 }

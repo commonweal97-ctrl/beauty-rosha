@@ -1,8 +1,7 @@
 // lib/providers/bonus_provider.dart
+import 'dart:async';
 import 'dart:convert';
-
 import 'package:beauty_rosha/core/app_logger.dart';
-
 import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -140,6 +139,10 @@ class BonusProvider extends ChangeNotifier {
 
     _isLoading = false;
     notifyListeners();
+
+    // SSOT: вместе с балансом подтягиваем «скоро сгорят» (сервер /api/bonus/expiring),
+    // чтобы плашка на профиле появлялась сразу, а не после клика на историю.
+    unawaited(loadExpiringBatches());
   }
 
   /// Загрузка информации об истекающих бонусах.
