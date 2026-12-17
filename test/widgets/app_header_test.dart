@@ -23,9 +23,7 @@ Widget _wrap({required bool loggedIn, int bonus = 0, FakeCity? city}) =>
         ChangeNotifierProvider<BonusProvider>.value(
           value: FakeBonus(balanceValue: bonus),
         ),
-        ChangeNotifierProvider<CityProvider>.value(
-          value: city ?? FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
-        ),
+        ChangeNotifierProvider<CityProvider>.value(value: city ?? FakeCity()),
         ChangeNotifierProvider<NotificationProvider>.value(
           value: FakeNotification(),
         ),

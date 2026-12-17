@@ -15,9 +15,7 @@ class CityProvider extends ChangeNotifier {
   String _region = '';
   bool _loaded = false;
   bool _disposed = false;
-  int _freeDeliveryThreshold = 5000;
-  int _ozonThreshold = 0;
-  int _otherThreshold = 0;
+  int _freeDeliveryThreshold = 0;
   double? _cityLat;
   double? _cityLng;
   String? _deliveryEstimate;
@@ -42,10 +40,8 @@ class CityProvider extends ChangeNotifier {
   int get freeDeliveryThreshold => _freeDeliveryThreshold;
 
   /// Порог Ozon (RUB).
-  int get ozonThreshold => _ozonThreshold;
 
   /// Порог других провайдеров (RUB).
-  int get otherThreshold => _otherThreshold;
 
   /// Широта города.
   double? get cityLat => _cityLat;
@@ -109,9 +105,7 @@ class CityProvider extends ChangeNotifier {
     final data = result.valueOrNull?['data'];
     if (data is! Map) return;
 
-    _freeDeliveryThreshold = (data['free_threshold'] ?? 5000) as int;
-    _ozonThreshold = (data['ozon_threshold'] ?? 0) as int;
-    _otherThreshold = (data['other_threshold'] ?? 0) as int;
+    _freeDeliveryThreshold = (data['free_threshold'] ?? 0) as int;
     _cityLat = (data['city_lat'] as num?)?.toDouble();
     _cityLng = (data['city_lng'] as num?)?.toDouble();
     _deliveryEstimate = data['title'] as String?;

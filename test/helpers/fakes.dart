@@ -253,20 +253,15 @@ class FakeCurrency extends CurrencyProvider {
 
 /// Фейк CityProvider для widget-тестов (пороги доставки + deliveryInfo, без prefs/сети).
 class FakeCity extends CityProvider {
-  FakeCity({int ozonThreshold = 0, int otherThreshold = 0})
-    : _ozon = ozonThreshold,
-      _other = otherThreshold;
-
-  final int _ozon;
-  final int _other;
-
   /// Публичное поле info (вместо getter/setter-обёртки); deliveryInfo — override.
   DeliveryEstimate? info;
 
+  /// SSOT: серверный delivery_progress (для тестов прогресс-бара).
+  DeliveryProgress? progressOverride;
+
   @override
-  int get ozonThreshold => _ozon;
-  @override
-  int get otherThreshold => _other;
+  DeliveryProgress? get deliveryProgress => progressOverride;
+
   @override
   DeliveryEstimate? get deliveryInfo => info;
 

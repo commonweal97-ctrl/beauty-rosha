@@ -37,7 +37,7 @@ void main() {
         city: 'Москва',
         onTap: () {},
         cart: FakeCart(1000),
-        cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
+        cityProvider: FakeCity(),
         currency: FakeCurrency('RUB', 1),
       ),
     );
@@ -52,7 +52,7 @@ void main() {
         city: long,
         onTap: () {},
         cart: FakeCart(1000),
-        cityProvider: FakeCity(ozonThreshold: 2000),
+        cityProvider: FakeCity(),
         currency: FakeCurrency('RUB', 1),
       ),
     );
@@ -68,7 +68,7 @@ void main() {
         city: 'Москва',
         onTap: () => taps++,
         cart: FakeCart(1000),
-        cityProvider: FakeCity(ozonThreshold: 2000),
+        cityProvider: FakeCity(),
         currency: FakeCurrency('RUB', 1),
       ),
     );
@@ -86,7 +86,7 @@ void main() {
         city: 'Москва',
         onTap: () {},
         cart: FakeCart(1000),
-        cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000)
+        cityProvider: FakeCity()
           ..info = DeliveryEstimate(
             title: '',
             subtitle: '',
@@ -109,7 +109,7 @@ void main() {
         city: 'Москва',
         onTap: () {},
         cart: FakeCart(1000),
-        cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
+        cityProvider: FakeCity(),
         currency: FakeCurrency('RUB', 1),
       ),
     );
@@ -118,18 +118,28 @@ void main() {
     expect(find.byType(Image), findsNothing);
   });
 
-  testWidgets('progress bar: total < ozon -> текст "до Ozon"', (tester) async {
+  testWidgets('progress bar: SSOT deliveryProgress -> текст "до Ozon"', (
+    tester,
+  ) async {
+    const progress = DeliveryProgress(
+      stage: 'ozon',
+      provider: 'ozon',
+      providerLabel: 'Ozon',
+      threshold: 2000,
+      remaining: 1500,
+      progress: 0.25,
+      isFree: false,
+    );
     await tester.pumpWidget(
       _wrap(
         city: 'Москва',
         onTap: () {},
         cart: FakeCart(500),
-        cityProvider: FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
+        cityProvider: FakeCity()..progressOverride = progress,
         currency: FakeCurrency('RUB', 1),
       ),
     );
     await tester.pumpAndSettle();
-    // 2000 - 500 = 1500 до Ozon (текст может быть Text.rich -> findRichText)
     expect(find.textContaining('1500', findRichText: true), findsOneWidget);
   });
 }

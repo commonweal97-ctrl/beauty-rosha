@@ -15,9 +15,7 @@ Widget _wrap({
   FakeCity? city,
 }) => MultiProvider(
   providers: [
-    ChangeNotifierProvider<CityProvider>.value(
-      value: city ?? FakeCity(ozonThreshold: 2000, otherThreshold: 5000),
-    ),
+    ChangeNotifierProvider<CityProvider>.value(value: city ?? FakeCity()),
   ],
   child: pumpApp(Scaffold(body: CityPicker(onSelect: onSelect))),
 );
@@ -50,7 +48,7 @@ void main() {
   });
 
   testWidgets('тап Москва -> onSelect + setCity', (tester) async {
-    final city = FakeCity(ozonThreshold: 2000, otherThreshold: 5000);
+    final city = FakeCity();
     String? selected;
     String? country;
     await tester.pumpWidget(
@@ -118,8 +116,7 @@ void main() {
   });
 
   testWidgets('currentCity (Москва) — highlight/выбор', (tester) async {
-    final city = FakeCity(ozonThreshold: 2000, otherThreshold: 5000)
-      ..cityOverride = 'Москва';
+    final city = FakeCity()..cityOverride = 'Москва';
     await tester.pumpWidget(_wrap(onSelect: (_, _) {}, city: city));
     await tester.pump();
 

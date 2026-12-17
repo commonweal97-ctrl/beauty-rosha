@@ -4,7 +4,6 @@
 //   2) После Ozon — красная шкала до порога других ТК (5000 ₽).
 
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
@@ -19,11 +18,8 @@ class FreeDeliveryProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cart = context.watch<CartProvider>();
     final city = context.watch<CityProvider>();
     final currency = context.watch<CurrencyProvider>();
-
-    final total = cart.finalTotal;
 
     // SSOT: прогресс считает сервер (estimate.delivery_progress),
     // Flutter только рисует. Fallback — старая логика (если поля нет).
@@ -81,83 +77,8 @@ class FreeDeliveryProgressBar extends StatelessWidget {
       );
     }
 
-    // FALLBACK (старый сервер): старая клиентская логика.
-    // Если Ozon недоступен (город в skip_regions) — ozonThreshold = 0
-    // из API. Тогда используем только otherThreshold (обычный порог).
-    final rawOzon = city.ozonThreshold;
-    final otherThreshold = city.otherThreshold;
-    final ozonThreshold = rawOzon > 0 ? rawOzon : otherThreshold;
-
-    // Если пороги не заданы — не показываем
-    if (ozonThreshold <= 0 || total <= 0) {
-      return const SizedBox.shrink();
-    }
-
-    // Если пороги совпадают — рисуем одну шкалу (как раньше)
-    final sameThreshold = ozonThreshold == otherThreshold;
-
-    // === СТАДИЯ 1: до Ozon ===
-    if (total < ozonThreshold) {
-      return _buildBar(
-        context,
-        currency,
-        progress: total / ozonThreshold,
-        fillColor: _ozonColor,
-        text: _buildText(
-          context,
-          currency,
-          remaining: (ozonThreshold - total).toInt(),
-          // Если sameThreshold — Ozon недоступен (Брянск и т.п.),
-          // пишем без провайдера («до бесплатной доставки»).
-          provider: sameThreshold ? '' : 'Ozon',
-          done: false,
-        ),
-      );
-    }
-
-    // === СТАДИЯ 2: Ozon уже открыт, добираем до остальных ===
-    if (!sameThreshold && total < otherThreshold) {
-      // Первая полоска — 100% (Ozon открыт).
-      // Вторая — прогресс от ozonThreshold до otherThreshold.
-      final progress2 =
-          (total - ozonThreshold) /
-          (otherThreshold - ozonThreshold).clamp(1, double.infinity);
-
-      return _buildBar(
-        context,
-        currency,
-        progress: 1, // синяя полностью
-        fillColor: _ozonColor,
-        overlay: _OverlayBar(
-          progress: progress2.clamp(0.0, 1.0),
-          color: context.colors.brand,
-        ),
-        text: _buildText(
-          context,
-          currency,
-          remaining: (otherThreshold - total).toInt(),
-          provider: 'СДЭК, Яндекс, Почты',
-          done: false,
-          ozonOpened: true,
-        ),
-      );
-    }
-
-    // === ВСЁ ОТКРЫТО ===
-    return _buildBar(
-      context,
-      currency,
-      progress: 1,
-      fillColor: context.colors.success,
-      text: _buildText(
-        context,
-        currency,
-        remaining: 0,
-        provider: '',
-        done: true,
-        allOpened: !sameThreshold,
-      ),
-    );
+    // SSOT: delivery_progress всегда с сервера (estimate). Fallback убран.
+    return const SizedBox.shrink();
   }
 
   // ============ ТЕКСТ ============
