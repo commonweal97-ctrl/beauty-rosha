@@ -446,11 +446,6 @@ class _CheckoutButtonState extends State<CheckoutButton> {
           '$baseUrl/api/payment/yandex-pay'
           '?order_id=$orderId'
           '&token=$token';
-    } else if (method == 'sber') {
-      paymentUrl =
-          '$baseUrl/api/payment/sber-pay'
-          '?order_id=$orderId'
-          '&token=$token';
     } else {
       paymentUrl =
           '$baseUrl/api/payment/pay'
