@@ -42,17 +42,9 @@ class OrderDetailView {
     final bonusDiscount = ju.asDouble(order['bonus_discount']) ?? 0;
     final deliveryCost = ju.asDouble(order['delivery_cost']) ?? 0;
     final total = ju.asDouble(order['total']) ?? 0;
-    // Сервер — источник (orders.subtotal в GET /api/orders/detail).
-    // Fallback — формула для старых ответов без поля.
-    final subtotal =
-        ju.asDouble(order['subtotal']) ??
-        (total +
-            saleDiscount +
-            loyaltyDiscount +
-            promoDiscount +
-            firstOrderDiscount +
-            bonusDiscount -
-            deliveryCost);
+    // Сервер — единственный источник (orders.subtotal в GET /api/orders/detail).
+    // Fallback убран: сервер всегда шлёт subtotal.
+    final subtotal = ju.asDouble(order['subtotal']) ?? 0;
 
     final deliveryMethod = asString(order['delivery_method']) ?? '';
     final paymentMethod = asString(order['payment_method']) ?? '';

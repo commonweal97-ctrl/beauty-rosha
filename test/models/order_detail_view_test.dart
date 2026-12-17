@@ -38,7 +38,7 @@ void main() {
   });
 
   group('fromOrder — деньги', () {
-    test('subtotal = total + скидки − доставка', () {
+    test('subtotal без поля — 0 (fallback убран, SSOT сервер)', () {
       final v = OrderDetailView.fromOrder({
         'sale_discount': 100,
         'loyalty_discount': 50,
@@ -48,7 +48,7 @@ void main() {
         'delivery_cost': 300,
         'total': 1000,
       });
-      expect(v.subtotal, 1000 + 100 + 50 + 25 + 10 + 15 - 300);
+      expect(v.subtotal, 0);
       expect(v.total, 1000);
     });
 
