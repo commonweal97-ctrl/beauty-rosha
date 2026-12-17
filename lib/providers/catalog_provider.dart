@@ -29,6 +29,7 @@ class CatalogProvider extends ChangeNotifier {
   String? _brand;
   String? _searchQuery;
   String? _color;
+  String? _collection;
   String _sort = 'popular';
   double? _priceFrom;
   double? _priceTo;
@@ -70,6 +71,9 @@ class CatalogProvider extends ChangeNotifier {
 
   /// Фильтр: цвет.
   String? get color => _color;
+
+  /// Фильтр: коллекция.
+  String? get collection => _collection;
 
   /// Сортировка.
   String get sort => _sort;
@@ -205,6 +209,7 @@ class CatalogProvider extends ChangeNotifier {
           page: _currentPage,
           brand: _brand,
           color: _color,
+          collection: _collection,
           priceFrom: _priceFrom,
           priceTo: _priceTo,
           stock: _stock,
@@ -236,6 +241,7 @@ class CatalogProvider extends ChangeNotifier {
           categoryId: _categoryId,
           brand: _brand,
           color: _color,
+          collection: _collection,
           sort: _sort,
           priceFrom: _priceFrom,
           priceTo: _priceTo,
@@ -306,6 +312,7 @@ class CatalogProvider extends ChangeNotifier {
         page: _currentPage,
         categoryId: _categoryId,
         brand: _brand,
+        collection: _collection,
         sort: _sort,
         priceFrom: _priceFrom,
         priceTo: _priceTo,
@@ -345,6 +352,12 @@ class CatalogProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Фильтр: коллекция.
+  void setCollection(String? c) {
+    _collection = c;
+    notifyListeners();
+  }
+
   /// Фильтр: бренд.
   void setBrand(String? brand) {
     if (_brand == brand) return;
@@ -379,6 +392,7 @@ class CatalogProvider extends ChangeNotifier {
   void resetFilters() {
     _categoryId = null;
     _brand = null;
+    _collection = null;
     _sort = 'popular';
     _priceFrom = null;
     _priceTo = null;

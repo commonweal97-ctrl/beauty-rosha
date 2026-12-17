@@ -56,6 +56,7 @@ class CatalogService {
     double? priceTo,
     String stock = 'all',
     String? color,
+    String? collection,
   }) async {
     final params = <String, String>{
       'page': page.toString(),
@@ -72,6 +73,9 @@ class CatalogService {
     if (brand != null && brand.isNotEmpty) params['brand'] = brand;
     if (stock != 'all') params['stock'] = stock;
     if (color != null && color.isNotEmpty) params['color'] = color;
+    if (collection != null && collection.isNotEmpty) {
+      params['collection'] = collection;
+    }
 
     final queryString = params.entries
         .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')

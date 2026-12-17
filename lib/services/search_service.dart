@@ -14,6 +14,7 @@ class SearchService {
     String sort = 'popular',
     String? brand,
     String? color,
+    String? collection,
     double? priceFrom,
     double? priceTo,
     String stock = 'all',
@@ -28,6 +29,9 @@ class SearchService {
     if (sort != 'popular') params['sort'] = sort;
     if (brand != null) params['brand'] = brand;
     if (color != null && color.isNotEmpty) params['color'] = color;
+    if (collection != null && collection.isNotEmpty) {
+      params['collection'] = collection;
+    }
     if (priceFrom != null) params['price_from'] = priceFrom.toString();
     if (priceTo != null) params['price_to'] = priceTo.toString();
     // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB).

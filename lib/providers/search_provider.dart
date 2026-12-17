@@ -30,6 +30,7 @@ class SearchProvider extends ChangeNotifier {
   String _query = '';
   // Ozon-fix: фильтры поиска (симметрично каталогу).
   String? _color;
+  String? _collection;
   String _stock = 'in_stock'; // Ozon-fix: априори «В наличии» (как в каталоге)
   String _sort = 'popular';
   String? _brand;
@@ -171,6 +172,9 @@ class SearchProvider extends ChangeNotifier {
   /// Фильтр: цвет.
   String? get color => _color;
 
+  /// Фильтр: коллекция.
+  String? get collection => _collection;
+
   /// Фильтр: наличие.
   String get stock => _stock;
 
@@ -186,6 +190,7 @@ class SearchProvider extends ChangeNotifier {
   /// Есть активные фильтры?
   bool get hasAnyFilter =>
       _color != null ||
+      _collection != null ||
       _stock != 'all' ||
       _brand != null ||
       _priceFrom != null ||
@@ -194,6 +199,14 @@ class SearchProvider extends ChangeNotifier {
   /// Фильтр: цвет.
   void setColor(String? v) {
     _color = v;
+    _page = 1;
+    _search();
+    notifyListeners();
+  }
+
+  /// Фильтр: коллекция.
+  void setCollection(String? v) {
+    _collection = v;
     _page = 1;
     _search();
     notifyListeners();
@@ -238,12 +251,14 @@ class SearchProvider extends ChangeNotifier {
   /// Применить фильтры (цвет/наличие/бренд/цена).
   void applyFilters({
     String? color,
+    String? collection,
     String? stock,
     String? brand,
     String? priceFrom,
     String? priceTo,
   }) {
     _color = color;
+    _collection = collection;
     if (stock != null) _stock = stock;
     _brand = brand;
     _priceFrom = priceFrom;
@@ -256,6 +271,7 @@ class SearchProvider extends ChangeNotifier {
   /// Сбросить фильтры.
   void resetFilters() {
     _color = null;
+    _collection = null;
     _stock = 'all';
     _brand = null;
     _priceFrom = null;
@@ -272,6 +288,7 @@ class SearchProvider extends ChangeNotifier {
         page: _page,
         brand: _brand,
         color: _color,
+        collection: _collection,
         priceFrom: _priceFrom != null && _priceFrom!.isNotEmpty
             ? double.tryParse(_priceFrom!)
             : null,
@@ -288,7 +305,11 @@ class SearchProvider extends ChangeNotifier {
                 .map(Product.fromJson)
                 .toList()
           : <Product>[];
-      _products = products;
+      if (_page == 1) {
+        _products = products;
+      } else {
+        _products.addAll(products);
+      }
       _total = (data['total'] ?? 0) as int;
       _hasMore = _products.length < _total;
       _isLoading = false;

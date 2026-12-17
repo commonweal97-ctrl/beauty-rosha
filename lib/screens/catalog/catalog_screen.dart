@@ -217,6 +217,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
     final currentScroll = _scrollController.position.pixels;
 
     if (currentScroll >= maxScroll - 1000) {
+      final search = context.read<SearchProvider>();
+      // поиск листает SearchResults сам (SearchProvider.loadMore)
+      if (search.isSearching) return;
       final catalog = context.read<CatalogProvider>();
 
       if (catalog.isLoading || _alsoPager.loading) return;
@@ -512,6 +515,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (result.brand != catalog.brand) {
       catalog.setBrand(result.brand);
     }
+    if (result.collection != catalog.collection) {
+      catalog.setCollection(result.collection);
+    }
     if (result.color != catalog.color) {
       catalog.setColor(result.color);
     }
@@ -538,6 +544,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
     if (search.isSearching) {
       return SearchResults(
         scrollController: _scrollController,
+        alsoPager: _alsoPager,
+        onAlsoLoadMore: _loadAlsoProducts,
         onPriceTap: _showPriceSheet,
         onBrandTap: _showBrandSheet,
         onStockTap: _showStockSheet,

@@ -14,6 +14,7 @@ class FilterResult {
   const FilterResult({
     this.categoryId,
     this.brand,
+    this.collection,
     this.color,
     this.stock,
     this.priceFrom,
@@ -24,6 +25,7 @@ class FilterResult {
   const FilterResult.empty()
     : categoryId = null,
       brand = null,
+      collection = null,
       color = null,
       stock = null,
       priceFrom = null,
@@ -34,6 +36,9 @@ class FilterResult {
 
   /// Бренд (null = все).
   final String? brand;
+
+  /// Коллекция (null = все).
+  final String? collection;
 
   /// Цвет (null = все).
   final String? color;
@@ -49,6 +54,7 @@ class FilterResult {
   /// Есть ли активные фильтры (для UI: счётчик / подсветка кнопки).
   bool get hasAny =>
       (brand != null && brand!.isNotEmpty) ||
+      (collection != null && collection!.isNotEmpty) ||
       (color != null && color!.isNotEmpty) ||
       (stock != null && stock != 'all') ||
       (priceFrom != null && priceFrom! > 0) ||
@@ -58,11 +64,13 @@ class FilterResult {
   FilterResult copyWith({
     int? categoryId,
     String? brand,
+    String? collection,
     String? color,
     String? stock,
     double? priceFrom,
     double? priceTo,
     bool clearBrand = false,
+    bool clearCollection = false,
     bool clearColor = false,
     bool clearStock = false,
     bool clearPrice = false,
@@ -70,6 +78,7 @@ class FilterResult {
     return FilterResult(
       categoryId: categoryId ?? this.categoryId,
       brand: clearBrand ? null : (brand ?? this.brand),
+      collection: clearCollection ? null : (collection ?? this.collection),
       color: clearColor ? null : (color ?? this.color),
       stock: clearStock ? null : (stock ?? this.stock),
       priceFrom: clearPrice ? null : (priceFrom ?? this.priceFrom),
@@ -80,6 +89,7 @@ class FilterResult {
   /// Для отладки.
   @override
   String toString() =>
-      'FilterResult(categoryId=$categoryId, brand=$brand, color=$color, '
+      'FilterResult(categoryId=$categoryId, brand=$brand, '
+      'collection=$collection, color=$color, '
       'stock=$stock, priceFrom=$priceFrom, priceTo=$priceTo)';
 }

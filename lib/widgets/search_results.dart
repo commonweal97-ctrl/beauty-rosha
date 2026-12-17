@@ -9,6 +9,7 @@
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/screens/catalog/also_products_pager.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +30,8 @@ class SearchResults extends StatefulWidget {
     this.hasStock = false,
     this.hasColor = false,
     this.hasAnyFilter = false,
+    this.alsoPager,
+    this.onAlsoLoadMore,
   });
 
   /// Скролл-контроллер.
@@ -64,6 +67,12 @@ class SearchResults extends StatefulWidget {
   /// Любой фильтр.
   final bool hasAnyFilter;
 
+  /// Пагинатор блока «Смотрите также» (рекомендации).
+  final AlsoProductsPager? alsoPager;
+
+  /// Загрузчик следующей страницы «Смотрите также».
+  final VoidCallback? onAlsoLoadMore;
+
   @override
   State<SearchResults> createState() => _SearchResultsState();
 }
@@ -96,6 +105,11 @@ class _SearchResultsState extends State<SearchResults> {
       final search = context.read<SearchProvider>();
       if (search.hasMore && !search.isLoading) {
         search.loadMore();
+      } else if (widget.alsoPager != null &&
+          widget.alsoPager!.hasMore &&
+          !widget.alsoPager!.loading &&
+          widget.onAlsoLoadMore != null) {
+        widget.onAlsoLoadMore!();
       }
     }
   }
@@ -268,6 +282,38 @@ class _SearchResultsState extends State<SearchResults> {
             );
           }, childCount: search.products.length + (search.hasMore ? 4 : 0)),
         ),
+        if (widget.alsoPager != null && widget.alsoPager!.products.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+              child: Text(
+                'Смотрите также',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
+            ),
+          ),
+        if (widget.alsoPager != null && widget.alsoPager!.products.isNotEmpty)
+          SliverGrid(
+            gridDelegate: const AdaptiveProductGridDelegate(),
+            delegate: SliverChildBuilderDelegate(
+              (ctx, index) {
+                final pager = widget.alsoPager!;
+                if (index >= pager.products.length) {
+                  if (!pager.hasMore && !pager.loading) return null;
+                  return const ProductCardSkeleton();
+                }
+                return ProductCard(product: pager.products[index]);
+              },
+              childCount: widget.alsoPager!.products.length +
+                  ((widget.alsoPager!.hasMore || widget.alsoPager!.loading)
+                      ? 4
+                      : 0),
+            ),
+          ),
         const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
     );

@@ -3,8 +3,10 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/filter_result.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/screens/catalog/brand_filter_screen.dart';
+import 'package:beauty_rosha/screens/catalog/collection_filter_screen.dart';
 import 'package:beauty_rosha/screens/catalog/color_filter_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/services/filters_service.dart';
 import 'package:flutter/material.dart';
 
 /// Бренд.
@@ -87,22 +89,39 @@ class _FilterScreenState extends State<FilterScreen> {
   // При «Применить» → Navigator.pop(FilterResult) → CatalogScreen применит.
   int? _categoryId;
   String? _brand;
+  String? _collection;
   String? _color;
   String? _stock;
   double? _priceFrom;
   double? _priceTo;
+  List<Map<String, dynamic>> _schema = [];
 
   @override
   void initState() {
     super.initState();
     _categoryId = widget.categoryId;
     _brand = widget.brand;
+    _collection = null;
     _color = widget.color;
     _stock = widget.stock ?? 'all';
     _priceFrom = widget.priceFrom;
     _priceTo = widget.priceTo;
     _priceFromCtrl = TextEditingController(text: _priceFrom?.toString() ?? '');
     _priceToCtrl = TextEditingController(text: _priceTo?.toString() ?? '');
+    _loadSchema();
+  }
+
+  Future<void> _loadSchema() async {
+    final list = await FiltersService.schema(
+      q: widget.q,
+      categoryId: _categoryId,
+      brand: _brand,
+      priceFrom: _priceFrom,
+      priceTo: _priceTo,
+      stock: _stock,
+    );
+    if (!mounted) return;
+    setState(() => _schema = list);
   }
 
   @override
@@ -138,146 +157,7 @@ class _FilterScreenState extends State<FilterScreen> {
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              children: [
-                _sectionTitle('Наличие'),
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _chip(
-                      'Все',
-                      _stock == 'all',
-                      () => setState(() => _stock = 'all'),
-                    ),
-                    _chip(
-                      'В наличии',
-                      _stock == 'in_stock',
-                      () => setState(() => _stock = 'in_stock'),
-                    ),
-                    _chip(
-                      'Нет в наличии',
-                      _stock == 'out_of_stock',
-                      () => setState(() => _stock = 'out_of_stock'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                _sectionTitle('Цена'),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _priceField('От', _priceFromCtrl, widget.minPrice),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 8),
-                      child: Text('—'),
-                    ),
-                    Expanded(
-                      child: _priceField('До', _priceToCtrl, widget.maxPrice),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
-                // Цвет — переход на отдельную страницу
-                InkWell(
-                  onTap: () async {
-                    final picked = await MainShell.push<String?>(
-                      context,
-                      ColorFilterScreen(
-                        selected: _color,
-                        brand: _brand,
-                        categoryId: _categoryId,
-                        priceFrom: _priceFrom,
-                        priceTo: _priceTo,
-                        stock: _stock,
-                      ),
-                      fullscreen: true,
-                    );
-                    if (picked != null) {
-                      setState(() => _color = picked.isEmpty ? null : picked);
-                    }
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _sectionTitle('Цвет'),
-                        Row(
-                          children: [
-                            if (_color != null && _color!.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: Text(
-                                  _color!,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: context.colors.brand,
-                                  ),
-                                ),
-                              ),
-                            Icon(
-                              Icons.chevron_right,
-                              color: context.colors.textMuted,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                // Бренд — переход на отдельную страницу
-                InkWell(
-                  onTap: () async {
-                    final picked = await MainShell.push<String?>(
-                      context,
-                      BrandFilterScreen(
-                        selected: _brand,
-                        categoryId: _categoryId,
-                        priceFrom: _priceFrom,
-                        priceTo: _priceTo,
-                        stock: _stock,
-                      ),
-                      fullscreen: true,
-                    );
-                    if (picked != null) {
-                      setState(() => _brand = picked.isEmpty ? null : picked);
-                    }
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        _sectionTitle('Бренд'),
-                        Row(
-                          children: [
-                            if (_brand != null && _brand!.isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(right: 6),
-                                child: Text(
-                                  _brand!,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: context.colors.brand,
-                                  ),
-                                ),
-                              ),
-                            Icon(
-                              Icons.chevron_right,
-                              color: context.colors.textMuted,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
+              children: _buildSections(context),
             ),
           ),
           // Фиксированный футер (safe-area)
@@ -301,6 +181,7 @@ class _FilterScreenState extends State<FilterScreen> {
                         // Ozon-fix: категория — контекст (CatalogScreen).
                         // «Сбросить» сбрасывает только brand/color/stock/price.
                         _brand = null;
+                        _collection = null;
                         _color = null;
                         _stock = 'all';
                         _priceFrom = null;
@@ -336,6 +217,7 @@ class _FilterScreenState extends State<FilterScreen> {
                         FilterResult(
                           categoryId: _categoryId,
                           brand: _brand,
+                          collection: _collection,
                           color: _color,
                           stock: _stock,
                           priceFrom: _priceFrom,
@@ -365,6 +247,254 @@ class _FilterScreenState extends State<FilterScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  List<Widget> _buildSections(BuildContext context) {
+    // SSOT: рендер по схеме с сервера (порядок как отдаёт сервер).
+    // Fallback — текущий хардкод (если схема не загрузилась/пуста).
+    if (_schema.isEmpty) {
+      return _fallbackSections(context);
+    }
+    final widgets = <Widget>[];
+    for (final f in _schema) {
+      final id = (f['id'] ?? '').toString();
+      final type = (f['type'] ?? '').toString();
+      if (type == 'range') {
+        widgets
+          ..addAll(_priceSection())
+          ..add(const SizedBox(height: 24));
+      } else if (id == 'stock' && type == 'single_select') {
+        widgets
+          ..addAll(_stockSection(f))
+          ..add(const SizedBox(height: 24));
+      } else if (id == 'color' && type == 'multi_select') {
+        widgets
+          ..add(_colorRow(context))
+          ..add(const SizedBox(height: 24));
+      } else if (id == 'brand' && type == 'multi_select') {
+        widgets
+          ..add(_brandRow(context))
+          ..add(const SizedBox(height: 24));
+      } else if (id == 'collection' && type == 'multi_select') {
+        widgets
+          ..add(_collectionRow(context))
+          ..add(const SizedBox(height: 24));
+      }
+    }
+    return widgets;
+  }
+
+  List<Widget> _fallbackSections(BuildContext context) {
+    return [
+      ..._stockSection(const {}),
+      const SizedBox(height: 24),
+      ..._priceSection(),
+      const SizedBox(height: 24),
+      _colorRow(context),
+      const SizedBox(height: 24),
+      _brandRow(context),
+      const SizedBox(height: 24),
+    ];
+  }
+
+  List<Widget> _stockSection(Map<String, dynamic> f) {
+    final opts = (f['options'] is List)
+        ? (f['options'] as List).whereType<Map<String, dynamic>>().toList()
+        : <Map<String, dynamic>>[];
+    final chips = <Widget>[];
+    if (opts.isEmpty) {
+      chips
+        ..add(
+          _chip('Все', _stock == 'all', () => setState(() => _stock = 'all')),
+        )
+        ..add(
+          _chip(
+            'В наличии',
+            _stock == 'in_stock',
+            () => setState(() => _stock = 'in_stock'),
+          ),
+        )
+        ..add(
+          _chip(
+            'Нет в наличии',
+            _stock == 'out_of_stock',
+            () => setState(() => _stock = 'out_of_stock'),
+          ),
+        );
+    } else {
+      for (final o in opts) {
+        final val = (o['value'] ?? '').toString();
+        final label = (o['label'] ?? val).toString();
+        chips.add(
+          _chip(label, _stock == val, () => setState(() => _stock = val)),
+        );
+      }
+    }
+    return [
+      _sectionTitle('Наличие'),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: chips),
+    ];
+  }
+
+  List<Widget> _priceSection() {
+    return [
+      _sectionTitle('Цена'),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(child: _priceField('От', _priceFromCtrl, widget.minPrice)),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: Text('—'),
+          ),
+          Expanded(child: _priceField('До', _priceToCtrl, widget.maxPrice)),
+        ],
+      ),
+    ];
+  }
+
+  Widget _colorRow(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final picked = await MainShell.push<String?>(
+          context,
+          ColorFilterScreen(
+            selected: _color,
+            brand: _brand,
+            categoryId: _categoryId,
+            priceFrom: _priceFrom,
+            priceTo: _priceTo,
+            stock: _stock,
+            q: widget.q,
+          ),
+          fullscreen: true,
+        );
+        if (picked != null) {
+          setState(() => _color = picked.isEmpty ? null : picked);
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _sectionTitle('Цвет'),
+            Row(
+              children: [
+                if (_color != null && _color!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text(
+                      _color!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.colors.brand,
+                      ),
+                    ),
+                  ),
+                Icon(Icons.chevron_right, color: context.colors.textMuted),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _brandRow(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final picked = await MainShell.push<String?>(
+          context,
+          BrandFilterScreen(
+            selected: _brand,
+            categoryId: _categoryId,
+            priceFrom: _priceFrom,
+            priceTo: _priceTo,
+            stock: _stock,
+            q: widget.q,
+          ),
+          fullscreen: true,
+        );
+        if (picked != null) {
+          setState(() => _brand = picked.isEmpty ? null : picked);
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _sectionTitle('Бренд'),
+            Row(
+              children: [
+                if (_brand != null && _brand!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text(
+                      _brand!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.colors.brand,
+                      ),
+                    ),
+                  ),
+                Icon(Icons.chevron_right, color: context.colors.textMuted),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _collectionRow(BuildContext context) {
+    return InkWell(
+      onTap: () async {
+        final picked = await MainShell.push<String?>(
+          context,
+          CollectionFilterScreen(
+            selected: _collection,
+            brand: _brand,
+            categoryId: _categoryId,
+            priceFrom: _priceFrom,
+            priceTo: _priceTo,
+            stock: _stock,
+            q: widget.q,
+          ),
+          fullscreen: true,
+        );
+        if (picked != null) {
+          setState(() => _collection = picked.isEmpty ? null : picked);
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _sectionTitle('Коллекция'),
+            Row(
+              children: [
+                if (_collection != null && _collection!.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Text(
+                      _collection!,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: context.colors.brand,
+                      ),
+                    ),
+                  ),
+                Icon(Icons.chevron_right, color: context.colors.textMuted),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

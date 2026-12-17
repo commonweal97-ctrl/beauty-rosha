@@ -17,6 +17,7 @@ class ColorFilterScreen extends StatefulWidget {
     this.priceFrom,
     this.priceTo,
     this.stock,
+    this.q,
   });
 
   /// Выбранный цвет (null = все).
@@ -37,6 +38,9 @@ class ColorFilterScreen extends StatefulWidget {
   /// Наличие.
   final String? stock;
 
+  /// Поисковый запрос.
+  final String? q;
+
   @override
   State<ColorFilterScreen> createState() => _ColorFilterScreenState();
 }
@@ -56,6 +60,7 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
       priceFrom: widget.priceFrom,
       priceTo: widget.priceTo,
       stock: widget.stock,
+      q: widget.q,
     );
   }
 
