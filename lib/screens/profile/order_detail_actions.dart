@@ -18,14 +18,13 @@ class OrderDetailActions {
     required String method,
     required String token,
   }) {
-    final amount = total.toInt();
     if (method == 'podeli') {
-      return '${ApiConfig.baseUrl}/api/payment/podeli-pay?order_id=$orderId&amount=$amount&token=$token';
+      return '${ApiConfig.baseUrl}/api/payment/podeli-pay?order_id=$orderId&token=$token';
     }
     if (method == 'yandex_split') {
-      return '${ApiConfig.baseUrl}/api/payment/yandex-pay?order_id=$orderId&amount=$amount&token=$token';
+      return '${ApiConfig.baseUrl}/api/payment/yandex-pay?order_id=$orderId&token=$token';
     }
-    return '${ApiConfig.baseUrl}/api/payment/pay?order_id=$orderId&amount=$amount&token=$token';
+    return '${ApiConfig.baseUrl}/api/payment/pay?order_id=$orderId&token=$token';
   }
 
   /// URL трекинга по провайдеру (cdek/russian_post/ozon/fivepost/yandex).

@@ -467,7 +467,6 @@ class _QrPopupState extends State<QrPopup> {
     }
 
     final orderId = data['order_id'];
-    final amount = data['amount'];
     final paymentMethod = data['payment_method'] ?? 'card';
 
     // Для invoice (BYN/KZT) — не открываем WebView
@@ -552,7 +551,6 @@ class _QrPopupState extends State<QrPopup> {
     final url =
         '${ApiService.baseUrl}/api/payment/pay'
         '?order_id=$orderId'
-        '&amount=${(amount as num).toInt()}'
         '&token=$token';
 
     final paymentResult = await Navigator.of(context).push<bool>(

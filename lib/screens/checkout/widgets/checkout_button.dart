@@ -440,25 +440,21 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       paymentUrl =
           '$baseUrl/api/payment/podeli-pay'
           '?order_id=$orderId'
-          '&amount=${total.toInt()}'
           '&token=$token';
     } else if (method == 'yandex_split') {
       paymentUrl =
           '$baseUrl/api/payment/yandex-pay'
           '?order_id=$orderId'
-          '&amount=${total.toInt()}'
           '&token=$token';
     } else if (method == 'sber') {
       paymentUrl =
           '$baseUrl/api/payment/sber-pay'
           '?order_id=$orderId'
-          '&amount=${total.toInt()}'
           '&token=$token';
     } else {
       paymentUrl =
           '$baseUrl/api/payment/pay'
           '?order_id=$orderId'
-          '&amount=${total.toInt()}'
           '&token=$token';
     }
 

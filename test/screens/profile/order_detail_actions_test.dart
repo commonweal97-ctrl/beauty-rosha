@@ -20,7 +20,7 @@ void main() {
       );
       expect(url, contains('/api/payment/pay'));
       expect(url, contains('order_id=123'));
-      expect(url, contains('amount=5000'));
+      expect(url, isNot(contains('amount=')));
       expect(url, contains('token=tok'));
     });
     test('podeli: /api/payment/podeli-pay', () {
@@ -41,7 +41,7 @@ void main() {
         token: 't',
       );
       expect(url, contains('/api/payment/yandex-pay'));
-      expect(url, contains('amount=2000'));
+      expect(url, isNot(contains('amount=')));
     });
   });
 
