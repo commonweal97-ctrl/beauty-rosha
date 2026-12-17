@@ -148,7 +148,12 @@ class ProductPriceBlock extends StatelessWidget {
       );
     }
 
-    final effectiveCardPrice = product.cardPrice ?? (product.price * 0.95);
+    final double effectiveCardPrice;
+    if (hasActiveCard) {
+      effectiveCardPrice = product.cardPrice ?? product.price;
+    } else {
+      effectiveCardPrice = product.price;
+    }
 
     return GestureDetector(
       onTap: () {
