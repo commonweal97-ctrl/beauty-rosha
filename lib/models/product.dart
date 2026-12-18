@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 
@@ -19,6 +20,7 @@ class Product {
     this.sku,
     this.salePrice,
     this.cardPrice,
+    this.priceDisplay,
     this.discountPercent,
     this.mainImage,
     this.mainImageCard,
@@ -61,6 +63,10 @@ class Product {
     final price = asDouble(json['price']) ?? 0;
     final salePrice = asDouble(json['sale_price']);
     final cardPrice = asDouble(json['card_price']);
+    final priceDisplayJson = json['price_display'];
+    final priceDisplay = priceDisplayJson is Map<String, dynamic>
+        ? ProductPriceDisplay.fromJson(priceDisplayJson)
+        : null;
     final discountPercent = asInt(json['discount_percent']);
 
     String? videoUrl;
@@ -77,6 +83,7 @@ class Product {
       price: price,
       salePrice: salePrice,
       cardPrice: cardPrice,
+      priceDisplay: priceDisplay,
       discountPercent: discountPercent,
       stock: asInt(json['stock']) ?? 0,
       mainImage: asString(json['main_image']),
@@ -125,6 +132,9 @@ class Product {
 
   /// Цена по Б-карте, RUB.
   final double? cardPrice;
+
+  /// Отображение цены с сервера (SSOT, `price_display`).
+  final ProductPriceDisplay? priceDisplay;
 
   /// Процент скидки с сервера (SSOT).
   final int? discountPercent;
@@ -187,6 +197,7 @@ class Product {
       'price': price,
       'sale_price': salePrice,
       'card_price': cardPrice,
+      'price_display': priceDisplay?.toJson(),
       'discount_percent': discountPercent,
       'stock': stock,
       'main_image': mainImage,

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 
@@ -21,6 +22,9 @@ mixin ProductCommon {
 
   /// Цена по Б-карте, RUB.
   double? get cardPrice;
+
+  /// Отображение цены с сервера (SSOT, `price_display`).
+  ProductPriceDisplay? get priceDisplay;
 
   /// URL видео.
   String? get videoUrl;
@@ -85,6 +89,7 @@ class ProductDetail with ProductCommon {
     this.article,
     this.salePrice,
     this.cardPrice,
+    this.priceDisplay,
     this.discountPercent,
     this.mainImage,
     this.mainImageCard,
@@ -223,6 +228,11 @@ class ProductDetail with ProductCommon {
       price: asDouble(product['price']) ?? 0,
       salePrice: asDouble(product['sale_price']),
       cardPrice: asDouble(product['card_price']),
+      priceDisplay: product['price_display'] is Map<String, dynamic>
+          ? ProductPriceDisplay.fromJson(
+              product['price_display'] as Map<String, dynamic>,
+            )
+          : null,
       discountPercent: asInt(product['discount_percent']),
       stock: asInt(product['stock']) ?? 0,
       mainImage: asString(product['main_image']),
@@ -289,6 +299,10 @@ class ProductDetail with ProductCommon {
   /// Цена по Б-карте, RUB.
   @override
   final double? cardPrice;
+
+  /// Отображение цены с сервера (SSOT).
+  @override
+  final ProductPriceDisplay? priceDisplay;
 
   /// Процент скидки с сервера.
   final int? discountPercent;
@@ -469,6 +483,7 @@ class ProductDetail with ProductCommon {
       'price': price,
       'sale_price': salePrice,
       'card_price': cardPrice,
+      'price_display': priceDisplay?.toJson(),
       'discount_percent': discountPercent,
       'main_image': mainImage ?? '',
       'stock': stock,
@@ -545,6 +560,7 @@ class ProductCrossSell with ProductCommon {
     required this.stock,
     this.salePrice,
     this.cardPrice,
+    this.priceDisplay,
     this.discountPercent,
     this.mainImage,
     this.mainImageCard,
@@ -575,6 +591,11 @@ class ProductCrossSell with ProductCommon {
       price: asDouble(json['price']) ?? 0,
       salePrice: asDouble(json['sale_price']),
       cardPrice: asDouble(json['card_price']),
+      priceDisplay: json['price_display'] is Map<String, dynamic>
+          ? ProductPriceDisplay.fromJson(
+              json['price_display'] as Map<String, dynamic>,
+            )
+          : null,
       discountPercent: asInt(json['discount_percent']),
       mainImage: asString(json['main_image']),
       mainImageCard: asString(json['main_image_card']),
@@ -606,6 +627,10 @@ class ProductCrossSell with ProductCommon {
   /// Цена по Б-карте, RUB.
   @override
   final double? cardPrice;
+
+  /// Отображение цены с сервера (SSOT).
+  @override
+  final ProductPriceDisplay? priceDisplay;
 
   /// Процент скидки с сервера.
   final int? discountPercent;

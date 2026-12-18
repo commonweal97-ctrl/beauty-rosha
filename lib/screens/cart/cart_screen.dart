@@ -716,13 +716,11 @@ class _CartScreenState extends State<CartScreen> {
 
   Widget _buildCartItem(Map<String, dynamic> item, CartProvider cart) {
     final auth = context.read<AuthProvider>();
-    final cartProvider = context.read<CartProvider>();
     final pid = item['product_id'] as int;
     final qty = asInt(item['quantity']) ?? 0;
     final name = asString(item['name']) ?? '';
     final brand = asString(item['brand']) ?? '';
     final price = asDouble(item['price']) ?? 0;
-    final cardPrice = asDouble(item['card_price']) ?? price;
     final salePrice = asDouble(item['sale_price']);
     final imageRaw =
         asString(item['main_image_detail']) ??
@@ -741,12 +739,15 @@ class _CartScreenState extends State<CartScreen> {
     final isRemoving = _removingItems.contains(pid);
     final attributes = _getAttributes(item);
 
-    final priceDisplay = ProductPriceDisplay.resolve(
-      regularPrice: price,
-      cardPrice: cardPrice,
-      salePrice: salePrice,
-      hasActiveCard: cartProvider.hasCard,
-    );
+    final priceDisplayJson = item['price_display'];
+    final priceDisplay = priceDisplayJson is Map<String, dynamic>
+        ? ProductPriceDisplay.fromJson(priceDisplayJson)
+        : const ProductPriceDisplay(
+            primaryPrice: 0,
+            strikethroughSecondary: false,
+            isSale: false,
+            showCardIcon: false,
+          );
     final displayPrice = priceDisplay.primaryPrice;
     final oldPrice = priceDisplay.secondaryPrice;
     final oldPriceStrikethrough = priceDisplay.strikethroughSecondary;

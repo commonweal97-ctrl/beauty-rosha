@@ -53,19 +53,11 @@ class OrderItemsSection extends StatelessWidget {
           ...items.where((item) => item['name'] != null).map((item) {
             final price = asDouble(item['price']) ?? 0;
             const strikeThrough = TextDecoration.lineThrough;
-            final salePrice = item['sale_price'] != null
-                ? asDouble(item['sale_price']) ?? 0
-                : null;
-            final cardPrice = item['card_price'] != null
-                ? asDouble(item['card_price']) ?? 0
-                : null;
 
-            final actualPrice = ProductPriceDisplay.resolve(
-              regularPrice: price,
-              hasActiveCard: true,
-              cardPrice: cardPrice,
-              salePrice: salePrice,
-            ).primaryPrice;
+            final priceDisplayJson = item['price_display'];
+            final actualPrice = priceDisplayJson is Map<String, dynamic>
+                ? ProductPriceDisplay.fromJson(priceDisplayJson).primaryPrice
+                : 0.0;
 
             final qty = asInt(item['quantity']) ?? 0;
             final freeQty = asInt(item['free_quantity']) ?? 0;

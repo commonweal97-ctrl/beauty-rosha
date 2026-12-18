@@ -23,6 +23,7 @@ Product _product({
   int? discountPercent,
   int stock = 10,
 }) {
+  final hasSale = salePrice != null && salePrice > 0 && salePrice < price;
   return Product.fromJson({
     'id': id,
     'name': name,
@@ -34,6 +35,13 @@ Product _product({
     'main_image': 'https://example.com/$id.webp',
     'gallery': <String>[],
     'attributes': <String, dynamic>{},
+    'price_display': <String, dynamic>{
+      'primary': hasSale ? salePrice : price,
+      'primary_kind': hasSale ? 'sale' : 'regular',
+      'secondary': hasSale ? price : null,
+      'secondary_strikethrough': hasSale,
+      'show_card_icon': false,
+    },
   });
 }
 

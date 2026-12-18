@@ -1,7 +1,6 @@
 // lib/widgets/product/product_price_block.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/widgets/product/price_detail_sheet.dart';
@@ -117,12 +116,10 @@ class ProductPriceBlock extends StatelessWidget {
   }
 
   Widget _buildPrice(bool hasActiveCard, BuildContext context) {
-    final display = ProductPriceDisplay.resolve(
-      regularPrice: product.price,
-      cardPrice: product.cardPrice,
-      salePrice: product.hasSale ? product.salePrice : null,
-      hasActiveCard: hasActiveCard,
-    );
+    final display = product.priceDisplay;
+    if (display == null) {
+      return const SizedBox.shrink();
+    }
 
     if (display.isSale) {
       return Row(
@@ -148,12 +145,7 @@ class ProductPriceBlock extends StatelessWidget {
       );
     }
 
-    final double effectiveCardPrice;
-    if (hasActiveCard) {
-      effectiveCardPrice = product.cardPrice ?? product.price;
-    } else {
-      effectiveCardPrice = product.price;
-    }
+    final effectiveCardPrice = display.primaryPrice;
 
     return GestureDetector(
       onTap: () {

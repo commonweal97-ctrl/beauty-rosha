@@ -2,7 +2,6 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -200,7 +199,6 @@ class _ProductCardState extends State<ProductCard> {
     final maxDots = (product.hasVideo ? 1 : 0) + images.length;
     final displayDots = maxDots > 5 ? 5 : maxDots;
     final cart = context.watch<CartProvider>();
-    final hasActiveCard = cart.hasCard;
     final inCartQty = cart.getQuantity(product.id);
     final canAddMore = product.inStock && inCartQty < product.stock;
 
@@ -537,14 +535,10 @@ class _ProductCardState extends State<ProductCard> {
                           height: 24,
                           child: Builder(
                             builder: (context) {
-                              final display = ProductPriceDisplay.resolve(
-                                regularPrice: product.price,
-                                cardPrice: product.cardPrice,
-                                salePrice: product.hasSale
-                                    ? product.salePrice
-                                    : null,
-                                hasActiveCard: hasActiveCard,
-                              );
+                              final display = product.priceDisplay;
+                              if (display == null) {
+                                return const SizedBox.shrink();
+                              }
 
                               if (display.isSale) {
                                 return Row(

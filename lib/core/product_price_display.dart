@@ -1,4 +1,5 @@
 /// Отображение цены товара: скидка / карта / обычная (VO).
+/// SSOT — сервер (`ProductPrice::displayFor`), Flutter только отображает.
 class ProductPriceDisplay {
   /// Создаёт [ProductPriceDisplay].
   const ProductPriceDisplay({
@@ -9,40 +10,29 @@ class ProductPriceDisplay {
     this.secondaryPrice,
   });
 
-  /// Резолвит отображение из цен: sale > card > regular (Ozon-way).
-  factory ProductPriceDisplay.resolve({
-    required double regularPrice,
-    required bool hasActiveCard,
-    double? cardPrice,
-    double? salePrice,
-  }) {
-    final hasValidSale =
-        salePrice != null && salePrice > 0 && salePrice < regularPrice;
-    if (hasValidSale) {
-      return ProductPriceDisplay(
-        primaryPrice: salePrice,
-        secondaryPrice: regularPrice,
-        strikethroughSecondary: true,
-        isSale: true,
-        showCardIcon: false,
-      );
-    }
-
-    // SSOT (сервер ProductPrice::effective): card_price применяется ТОЛЬКО
-    // при наличии Б-карты (hasActiveCard). Иначе — regularPrice.
-    final resolvedCardPrice =
-        (hasActiveCard && cardPrice != null && cardPrice > 0)
-        ? cardPrice
-        : regularPrice;
-    final hasDistinctCardPrice = resolvedCardPrice < regularPrice;
-
+  /// Парсит `price_display` с сервера (правило 120: сервер считает).
+  factory ProductPriceDisplay.fromJson(Map<String, dynamic> json) {
+    final kind = json['primary_kind'] as String? ?? 'regular';
     return ProductPriceDisplay(
-      primaryPrice: resolvedCardPrice,
-      secondaryPrice: hasDistinctCardPrice ? regularPrice : null,
-      strikethroughSecondary: hasDistinctCardPrice && hasActiveCard,
-      isSale: false,
-      showCardIcon: hasDistinctCardPrice,
+      primaryPrice: (json['primary'] as num).toDouble(),
+      secondaryPrice: json['secondary'] != null
+          ? (json['secondary'] as num).toDouble()
+          : null,
+      strikethroughSecondary: json['secondary_strikethrough'] == true,
+      isSale: kind == 'sale',
+      showCardIcon: json['show_card_icon'] == true,
     );
+  }
+
+  /// Сериализация обратно в `price_display` (для кэша/передачи).
+  Map<String, dynamic> toJson() {
+    return <String, dynamic>{
+      'primary': primaryPrice,
+      'primary_kind': isSale ? 'sale' : 'card',
+      'secondary': secondaryPrice,
+      'secondary_strikethrough': strikethroughSecondary,
+      'show_card_icon': showCardIcon,
+    };
   }
 
   /// Основная цена (крупная).
