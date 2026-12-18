@@ -1003,6 +1003,7 @@ class _CartScreenState extends State<CartScreen> {
                                       oldPriceStrikethrough:
                                           oldPriceStrikethrough,
                                       salePrice: salePrice,
+                                      isSale: priceDisplay.isSale,
                                       qty: qty,
                                       freeQty: freeQty,
                                       paidQty: paidQty,

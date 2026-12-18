@@ -47,8 +47,11 @@ mixin ProductCommon {
     return videoUrl!.replaceFirst(ApiConfig.cdnUrl, ApiConfig.baseUrl);
   }
 
-  /// Итоговая цена: cardPrice < salePrice < price.
+  /// Итоговая цена: SSOT с сервера (`price_display.primaryPrice`),
+  /// fallback — локальный расчёт для старых данных без `price_display`.
   double get effectivePrice {
+    final fromServer = priceDisplay?.primaryPrice;
+    if (fromServer != null) return fromServer;
     if (hasSale) return salePrice!;
     if (cardPrice != null && cardPrice! < price) return cardPrice!;
     return price;

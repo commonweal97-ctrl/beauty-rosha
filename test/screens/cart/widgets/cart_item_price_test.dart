@@ -13,6 +13,7 @@ Widget _wrap({
   double? oldPrice,
   bool oldPriceStrikethrough = false,
   double? salePrice,
+  bool isSale = false,
   int qty = 1,
   int freeQty = 0,
   int paidQty = 1,
@@ -28,6 +29,7 @@ Widget _wrap({
         oldPrice: oldPrice,
         oldPriceStrikethrough: oldPriceStrikethrough,
         salePrice: salePrice,
+        isSale: isSale,
         qty: qty,
         freeQty: freeQty,
         paidQty: paidQty,
@@ -73,7 +75,9 @@ void main() {
   });
 
   testWidgets('5. sale -> «%» + красная цена', (tester) async {
-    await tester.pumpWidget(_wrap(price: 100, displayPrice: 90, salePrice: 90));
+    await tester.pumpWidget(
+      _wrap(price: 100, displayPrice: 90, salePrice: 90, isSale: true),
+    );
     await tester.pump();
     expect(find.text('%'), findsOneWidget);
     expect(find.textContaining('90'), findsWidgets);
@@ -85,6 +89,7 @@ void main() {
         price: 100,
         displayPrice: 90,
         salePrice: 90,
+        isSale: true,
         oldPrice: 100,
         oldPriceStrikethrough: true,
       ),

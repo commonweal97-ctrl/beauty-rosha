@@ -1,6 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -72,7 +73,14 @@ class WaitlistItem extends StatelessWidget {
     double? oldPrice;
     bool oldPriceStrikethrough;
 
-    if (salePrice != null && salePrice > 0 && salePrice < price) {
+    // SSOT: price_display с сервера (правило 120); fallback — локальный расчёт.
+    final pdJson = item['price_display'];
+    if (pdJson is Map<String, dynamic>) {
+      final pd = ProductPriceDisplay.fromJson(pdJson);
+      displayPrice = pd.primaryPrice;
+      oldPrice = pd.secondaryPrice;
+      oldPriceStrikethrough = pd.strikethroughSecondary;
+    } else if (salePrice != null && salePrice > 0 && salePrice < price) {
       displayPrice = salePrice;
       oldPrice = price;
       oldPriceStrikethrough = true;

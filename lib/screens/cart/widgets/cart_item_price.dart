@@ -13,6 +13,7 @@ class CartItemPrice extends StatelessWidget {
     required this.oldPrice,
     required this.oldPriceStrikethrough,
     required this.salePrice,
+    required this.isSale,
     required this.qty,
     required this.freeQty,
     required this.paidQty,
@@ -37,6 +38,9 @@ class CartItemPrice extends StatelessWidget {
   /// Цена со скидкой (RUB), если есть.
   final double? salePrice;
 
+  /// Признак акционной цены (SSOT `price_display.primary_kind == 'sale'`).
+  final bool isSale;
+
   /// Количество.
   final int qty;
 
@@ -55,8 +59,7 @@ class CartItemPrice extends StatelessWidget {
   /// Валюта пользователя.
   final CurrencyProvider currency;
 
-  bool get _hasSale =>
-      salePrice != null && salePrice! > 0 && salePrice! < price;
+  bool get _hasSale => isSale;
 
   @override
   Widget build(BuildContext context) {
