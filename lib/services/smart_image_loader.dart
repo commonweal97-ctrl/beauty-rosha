@@ -20,12 +20,14 @@ class SmartImageLoader {
   @visibleForTesting
   static Future<void> Function(String url, {int priority})? loadOverride;
 
-  /// Сброс состояния синглтона (тесты): очередь, таймер, completer'ы.
+  /// DI seam для тестов: если задан — вместо сети/кэша используется он.
+  /// @visibleForTesting
+  @visibleForTesting
+  static Future<void> Function(String url)? fetchOverride;
+
+  /// Сброс состояния синглтона (тесты): очередь, загрузки, completer'ы.
   @visibleForTesting
   void reset() {
-    _queueTimer?.cancel();
-    _queueTimer = null;
-    _isProcessing = false;
     _activeLoads = 0;
     _queue.clear();
     _loading.clear();
@@ -38,9 +40,6 @@ class SmartImageLoader {
   final Set<String> _loading = {};
   final Set<String> _loaded = {};
   final Map<String, Completer<void>> _completers = {};
-
-  Timer? _queueTimer;
-  bool _isProcessing = false;
 
   // Максимальное количество одновременных загрузок
   /// Максимум одновременных загрузок.
@@ -79,36 +78,21 @@ class SmartImageLoader {
     return completer.future;
   }
 
+  /// Запускает задачи из очереди, пока есть свободные слоты (без опроса
+  /// таймером: слот освободился — сразу стартует следующая задача).
   void _processQueue() {
-    if (_isProcessing) return;
-    _isProcessing = true;
-
-    _queueTimer?.cancel();
-    _queueTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
-      _processNextBatch();
-    });
+    while (_queue.isNotEmpty && _activeLoads < maxConcurrent) {
+      final task = _queue.removeAt(0);
+      if (_loading.contains(task.url) || _loaded.contains(task.url)) {
+        continue;
+      }
+      _loading.add(task.url);
+      _activeLoads++;
+      unawaited(_runTask(task));
+    }
   }
 
-  Future<void> _processNextBatch() async {
-    if (_queue.isEmpty) {
-      _queueTimer?.cancel();
-      _isProcessing = false;
-      return;
-    }
-
-    if (_activeLoads >= maxConcurrent) {
-      _queueTimer?.cancel();
-      return;
-    }
-
-    final task = _queue.removeAt(0);
-    if (_loading.contains(task.url) || _loaded.contains(task.url)) {
-      return;
-    }
-
-    _loading.add(task.url);
-    _activeLoads++;
-
+  Future<void> _runTask(_ImageTask task) async {
     try {
       await _loadWithRetry(task.url);
       _loaded.add(task.url);
@@ -128,11 +112,16 @@ class SmartImageLoader {
       _loading.remove(task.url);
       _activeLoads--;
       _completers.remove(task.url);
-      if (_queue.isNotEmpty) _processQueue();
+      _processQueue();
     }
   }
 
   Future<void> _loadWithRetry(String url) async {
+    final fetch = fetchOverride;
+    if (fetch != null) {
+      await fetch(url);
+      return;
+    }
     var attempts = 0;
 
     while (attempts < maxRetries) {
