@@ -674,6 +674,7 @@ class CartProvider extends ChangeNotifier {
                 ?.toDouble();
             entry.value['card_price'] = (priceData['card_price'] as num?)
                 ?.toDouble();
+            entry.value['price_display'] = priceData['price_display'];
             entry.value['free_qty'] = (priceData['free_qty'] as int?) ?? 0;
             entry.value['paid_qty'] =
                 (priceData['paid_qty'] as int?) ??

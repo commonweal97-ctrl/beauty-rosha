@@ -742,11 +742,11 @@ class _CartScreenState extends State<CartScreen> {
     final priceDisplayJson = item['price_display'];
     final priceDisplay = priceDisplayJson is Map<String, dynamic>
         ? ProductPriceDisplay.fromJson(priceDisplayJson)
-        : const ProductPriceDisplay(
-            primaryPrice: 0,
-            strikethroughSecondary: false,
-            isSale: false,
-            showCardIcon: false,
+        : ProductPriceDisplay.fallback(
+            price: price,
+            salePrice: salePrice,
+            cardPrice: asDouble(item['card_price']),
+            hasCard: cart.hasCard,
           );
     final displayPrice = priceDisplay.primaryPrice;
     final oldPrice = priceDisplay.secondaryPrice;

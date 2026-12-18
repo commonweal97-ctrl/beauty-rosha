@@ -639,7 +639,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 images: product.allImagesDetail,
                                 heroTag: 'product_${product.id}',
                                 videoUrl: product.videoUrl,
-                                salePercent: product.hasSale
+                                salePercent:
+                                    (product.priceDisplay?.isSale ??
+                                        product.hasSale)
                                     ? product.salePercent
                                     : null,
                               ),
@@ -709,6 +711,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               if (product.podeli?['available'] == true)
                 SliverToBoxAdapter(
                   child: PodeliBanner(
+                    // Podeli — от суммы платежа (деньги, не стимул):
+                    // effective, не primary.
                     price: product.effectivePrice,
                     podeli: product.podeli,
                     productImage: product.imageUrlCard,
@@ -1038,18 +1042,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                       ),
-                      if (_product!.hasSale)
-                        context.formatPrice(
-                          _product!.salePrice!,
-                          fontSize: 12,
-                          color: Colors.white70,
-                        )
-                      else
-                        context.formatPrice(
-                          _product!.cardPrice ?? _product!.price,
-                          fontSize: 12,
-                          color: Colors.white70,
-                        ),
+                      context.formatPrice(
+                        _product!.priceDisplay?.primaryPrice ??
+                            (_product!.hasSale
+                                ? _product!.salePrice!
+                                : (_product!.cardPrice ?? _product!.price)),
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
                     ],
                   ),
                 ),

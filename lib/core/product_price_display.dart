@@ -24,6 +24,53 @@ class ProductPriceDisplay {
     );
   }
 
+  /// Fallback для старых данных без `price_display` (правило 120).
+  /// Зеркало серверного `ProductPrice::displayFor`:
+  /// sale → card (только при карте) → price.
+  /// Гость видит `card_price` как стимул (secondary = price, без зачёркивания).
+  factory ProductPriceDisplay.fallback({
+    required double price,
+    double? salePrice,
+    double? cardPrice,
+    bool hasCard = false,
+  }) {
+    final hasSale = salePrice != null && salePrice < price;
+    if (hasSale) {
+      return ProductPriceDisplay(
+        primaryPrice: salePrice,
+        secondaryPrice: price,
+        strikethroughSecondary: true,
+        isSale: true,
+        showCardIcon: false,
+      );
+    }
+    if (cardPrice != null && cardPrice < price) {
+      if (hasCard) {
+        return ProductPriceDisplay(
+          primaryPrice: cardPrice,
+          secondaryPrice: price,
+          strikethroughSecondary: true,
+          isSale: false,
+          showCardIcon: true,
+        );
+      }
+      // Гость: стимул card_price, price серым без зачёркивания.
+      return ProductPriceDisplay(
+        primaryPrice: cardPrice,
+        secondaryPrice: price,
+        strikethroughSecondary: false,
+        isSale: false,
+        showCardIcon: true,
+      );
+    }
+    return ProductPriceDisplay(
+      primaryPrice: price,
+      strikethroughSecondary: false,
+      isSale: false,
+      showCardIcon: false,
+    );
+  }
+
   /// Сериализация обратно в `price_display` (для кэша/передачи).
   Map<String, dynamic> toJson() {
     return <String, dynamic>{

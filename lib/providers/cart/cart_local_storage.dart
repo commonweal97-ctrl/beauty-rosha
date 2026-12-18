@@ -23,6 +23,7 @@ class CartLocalStorage {
         'price': detail?['price'] ?? 0,
         'card_price': detail?['card_price'],
         'sale_price': detail?['sale_price'],
+        'price_display': detail?['price_display'],
         'main_image': detail?['main_image'] ?? '',
         'main_image_card':
             detail?['main_image_card'] ??

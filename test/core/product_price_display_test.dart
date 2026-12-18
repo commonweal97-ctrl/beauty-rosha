@@ -92,4 +92,51 @@ void main() {
       expect(d.isSale, isFalse);
     });
   });
+
+  group('ProductPriceDisplay.fallback (зеркало displayFor, старые данные)', () {
+    test('regular: обычная цена', () {
+      final d = ProductPriceDisplay.fallback(price: 1157);
+      expect(d.primaryPrice, 1157);
+      expect(d.isSale, isFalse);
+      expect(d.secondaryPrice, isNull);
+      expect(d.strikethroughSecondary, isFalse);
+      expect(d.showCardIcon, isFalse);
+    });
+
+    test('sale важнее карты, secondary зачёркнут', () {
+      final d = ProductPriceDisplay.fallback(
+        price: 1157,
+        salePrice: 999,
+        cardPrice: 1099,
+        hasCard: true,
+      );
+      expect(d.primaryPrice, 999);
+      expect(d.isSale, isTrue);
+      expect(d.secondaryPrice, 1157);
+      expect(d.strikethroughSecondary, isTrue);
+      expect(d.showCardIcon, isFalse);
+    });
+
+    test('card + hasCard: платит по карте, secondary зачёркнут', () {
+      final d = ProductPriceDisplay.fallback(
+        price: 1157,
+        cardPrice: 1099,
+        hasCard: true,
+      );
+      expect(d.primaryPrice, 1099);
+      expect(d.isSale, isFalse);
+      expect(d.secondaryPrice, 1157);
+      expect(d.strikethroughSecondary, isTrue);
+      expect(d.showCardIcon, isTrue);
+    });
+
+    test('card + гость: стимул card_price, secondary НЕ зачёркнут', () {
+      final d = ProductPriceDisplay.fallback(price: 1157, cardPrice: 1099);
+      expect(d.primaryPrice, 1099);
+      expect(d.isSale, isFalse);
+      expect(d.secondaryPrice, 1157);
+      expect(d.strikethroughSecondary, isFalse);
+      expect(d.showCardIcon, isTrue);
+    });
+  });
 }
