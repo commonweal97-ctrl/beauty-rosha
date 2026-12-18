@@ -132,9 +132,11 @@ class CheckoutProvider extends ChangeNotifier {
     bool forceRecalc = false,
   }) async {
     if (productIds.isEmpty) return false;
+    final prevKey = _lastProductIds.join(',');
+    final newKey = productIds.join(',');
     _lastProductIds = List<int>.from(productIds);
     _lastItems = items ?? _lastItems;
-    if (_orderId != null && !forceRecalc) return true;
+    if (_orderId != null && !forceRecalc && prevKey == newKey) return true;
 
     // SSOT: items (product_id + quantity) передаёт вызывающий
     // (cart.checkedIds),

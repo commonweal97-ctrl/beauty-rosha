@@ -125,7 +125,7 @@ void main() {
   });
 
   test(
-    'ensureDraft: _orderId есть + forceRecalc=false -> no-op (без POST)',
+    'ensureDraft: _orderId есть + тот же выбор + forceRecalc=false -> no-op (без POST)',
     () async {
       var postCount = 0;
       ApiService.setClient(
@@ -150,6 +150,30 @@ void main() {
       expect(postCount, 2);
     },
   );
+
+  test('ensureDraft: смена productIds -> POST (не no-op)', () async {
+    var postCount = 0;
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/orders/initiate') {
+          postCount++;
+          return http.Response(
+            '{"success":true,"order_id":77,"data":{"total":1}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{"success":true,"data":{}}', 200);
+      }),
+    );
+    final p = CheckoutProvider();
+    await p.ensureDraft([1]); // POST #1
+    expect(postCount, 1);
+    await p.ensureDraft([1, 2]); // выбор изменился -> POST #2
+    expect(postCount, 2);
+    await p.ensureDraft([1, 2]); // тот же выбор -> no-op
+    expect(postCount, 2);
+  });
 
   test('setCourierData: address.length > 3 -> courierReady=true', () {
     final p = CheckoutProvider();
