@@ -1118,11 +1118,11 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
         PickupMapControls(
           onZoomIn: () => _mapController?.move(
             _mapController?.camera.center ?? const LatLng(53.23, 34.32),
-            _mapController?.camera.zoom ?? 12 + 1,
+            (_mapController?.camera.zoom ?? 12) + 1,
           ),
           onZoomOut: () => _mapController?.move(
             _mapController?.camera.center ?? const LatLng(53.23, 34.32),
-            _mapController?.camera.zoom ?? 12 - 1,
+            (_mapController?.camera.zoom ?? 12) - 1,
           ),
           onLocate: _goToMyLocation,
           isLocating: _isLocating,

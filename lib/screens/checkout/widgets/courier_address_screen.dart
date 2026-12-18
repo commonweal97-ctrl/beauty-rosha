@@ -461,7 +461,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                               onTap: () => _mapController?.move(
                                 _mapController?.camera.center ??
                                     const LatLng(53.23, 34.32),
-                                _mapController?.camera.zoom ?? 14 + 1,
+                                (_mapController?.camera.zoom ?? 14) + 1,
                               ),
                             ),
                             Container(
@@ -473,7 +473,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                               onTap: () => _mapController?.move(
                                 _mapController?.camera.center ??
                                     const LatLng(53.23, 34.32),
-                                _mapController?.camera.zoom ?? 14 - 1,
+                                (_mapController?.camera.zoom ?? 14) - 1,
                               ),
                             ),
                           ],

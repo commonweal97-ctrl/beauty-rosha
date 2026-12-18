@@ -636,7 +636,7 @@ class CartProvider extends ChangeNotifier {
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
 
     _updateCardState(
-      !isGuest && ((promoData['has_card'] as bool?) ?? false),
+      (promoData['has_card'] as bool?) ?? false,
       isGuest
           ? 0
           : ((sum?['card_discount'] ?? promoData['card_discount']) as num? ?? 0)

@@ -416,6 +416,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
 
     final deliveryData = view.deliveryData;
     final showTracking = view.showTracking;
+    final showDeliveryProgress = view.showDeliveryProgress;
 
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
@@ -443,47 +444,53 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                             store: deliveryData,
                             onCallPhone: _callPhone,
                           ),
-                          const SizedBox(height: 12),
-                          DeliveryProgressBar(
-                            status: orderStatus,
-                            deliveryMethod: deliveryMethod,
-                            createdAt: formatDateLong(
-                              asString(order['created_at']) ?? '',
+                          if (showDeliveryProgress) ...[
+                            const SizedBox(height: 12),
+                            DeliveryProgressBar(
+                              status: orderStatus,
+                              deliveryMethod: deliveryMethod,
+                              createdAt: formatDateLong(
+                                asString(order['created_at']) ?? '',
+                              ),
+                              completedAt: asString(order['paid_at']),
                             ),
-                            completedAt: asString(order['paid_at']),
-                          ),
+                          ],
                         ],
                         if (deliveryMethod == 'courier') ...[
                           OrderCourierInfo(data: deliveryData),
-                          const SizedBox(height: 12),
-                          DeliveryProgressBar(
-                            status: orderStatus,
-                            deliveryMethod: deliveryMethod,
-                            createdAt: formatDateLong(
-                              asString(order['created_at']) ?? '',
+                          if (showDeliveryProgress) ...[
+                            const SizedBox(height: 12),
+                            DeliveryProgressBar(
+                              status: orderStatus,
+                              deliveryMethod: deliveryMethod,
+                              createdAt: formatDateLong(
+                                asString(order['created_at']) ?? '',
+                              ),
+                              completedAt: asString(order['paid_at']),
                             ),
-                            completedAt: asString(order['paid_at']),
-                          ),
+                          ],
                         ],
                         if (deliveryMethod == 'pickup-point') ...[
                           OrderPickupInfo(order: order, data: deliveryData),
-                          const SizedBox(height: 12),
-                          DeliveryProgressBar(
-                            status: orderStatus,
-                            deliveryMethod: deliveryMethod,
-                            createdAt: formatDateLong(
-                              asString(order['created_at']) ?? '',
+                          if (showDeliveryProgress) ...[
+                            const SizedBox(height: 12),
+                            DeliveryProgressBar(
+                              status: orderStatus,
+                              deliveryMethod: deliveryMethod,
+                              createdAt: formatDateLong(
+                                asString(order['created_at']) ?? '',
+                              ),
+                              shippingAt:
+                                  asString(order['cdek_exported_at']) ??
+                                  asString(order['yandex_exported_at']) ??
+                                  asString(order['fivepost_exported_at']) ??
+                                  asString(order['russianpost_exported_at']),
+                              completedAt: asString(order['paid_at']),
+                              estimatedDeliveryDate: asString(
+                                order['estimated_delivery_date'],
+                              ),
                             ),
-                            shippingAt:
-                                asString(order['cdek_exported_at']) ??
-                                asString(order['yandex_exported_at']) ??
-                                asString(order['fivepost_exported_at']) ??
-                                asString(order['russianpost_exported_at']),
-                            completedAt: asString(order['paid_at']),
-                            estimatedDeliveryDate: asString(
-                              order['estimated_delivery_date'],
-                            ),
-                          ),
+                          ],
                         ],
                         const SizedBox(height: 12),
                         OrderItemsSection(

@@ -221,10 +221,9 @@ class CityProvider extends ChangeNotifier {
     final effectiveRegion = region.isNotEmpty
         ? region
         : (city == _city ? _region : '');
-    if (_city == city && _country == country && _region == effectiveRegion) {
-      AppLogger.info(_logTag, 'setCity: same city/region — skip');
-      return;
-    }
+    // SSOT (правило 120): сервер — источник, локальный «same» не повод
+    // пропускать /api/city/save (рассинхрон «локально СПб, сервер Брянск»).
+    // При том же городе/регионе save идемпотентен — шлём всегда.
 
     _city = city;
     _country = country;

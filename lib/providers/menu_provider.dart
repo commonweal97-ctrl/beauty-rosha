@@ -1,11 +1,11 @@
 // lib/providers/menu_provider.dart
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/models/mobile_menu_data.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/image_memory_cache.dart';
 import 'package:beauty_rosha/services/mobile_menu_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 /// Провайдер мобильного меню: открытие, данные, preload иконок.
 class MenuProvider extends ChangeNotifier {
@@ -124,7 +124,7 @@ class MenuProvider extends ChangeNotifier {
             final fullUrl = CdnService.imageUrl(
               url,
             ); // WebP (быстрее декодируется)
-            final file = await DefaultCacheManager().getSingleFile(fullUrl);
+            final file = await AppCacheManager.instance.getSingleFile(fullUrl);
             final bytes = await file.readAsBytes();
             ImageMemoryCache().put(fullUrl, bytes);
           } on Exception catch (_) {

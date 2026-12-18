@@ -2,14 +2,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/app_init_cache.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -1029,7 +1028,7 @@ class ApiService {
         final menu = data['menu'];
         if (menu is! List) return;
 
-        final cacheManager = DefaultCacheManager();
+        final cacheManager = AppCacheManager.instance;
         for (final item in menu) {
           if (item is! Map) continue;
           final iconUrl = item['icon_url'] ?? item['image_url'] ?? '';

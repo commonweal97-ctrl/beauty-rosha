@@ -1,8 +1,8 @@
 // lib/screens/main_shell.dart
 import 'dart:async';
 import 'dart:io';
-
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/navigation.dart';
@@ -38,7 +38,6 @@ import 'package:beauty_rosha/widgets/network_error_banner.dart';
 import 'package:beauty_rosha/widgets/push_permission_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -764,7 +763,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       try {
         final menu = context.read<MenuProvider>();
         final categories = menu.data?.categories ?? [];
-        final cacheManager = DefaultCacheManager();
+        final cacheManager = AppCacheManager.instance;
 
         // 🔥 1. Загружаем иконки (диск + RAM + ImageCache)
         final iconFutures = <Future<void>>[];

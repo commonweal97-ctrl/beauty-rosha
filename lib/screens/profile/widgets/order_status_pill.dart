@@ -1,21 +1,47 @@
+import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:flutter/material.dart';
 
-/// Статус оплаты заказа (пилюля): «Оплачен» (зелёная) / «Не оплачен» (жёлтая).
+/// Статус заказа (пилюля): текст/цвет/класс — с сервера (SSOT, правило 120).
+/// Fallback по [isPaid] — только для старых данных без полей статуса.
 class OrderStatusPill extends StatelessWidget {
   /// Создаёт [OrderStatusPill].
-  const OrderStatusPill({required this.text, required this.isPaid, super.key});
+  const OrderStatusPill({
+    required this.text,
+    required this.isPaid,
+    this.color,
+    this.statusClass,
+    super.key,
+  });
 
   /// Текст статуса.
   final String text;
 
-  /// Оплачен ли заказ.
+  /// Оплачен ли заказ (fallback для старых данных без color).
   final bool isPaid;
+
+  /// Цвет статуса с сервера (hex, SSOT, правило 120; null — старые данные).
+  final String? color;
+
+  /// Класс статуса с сервера (paid/awaiting/cancelled/processing; null — старые данные).
+  final String? statusClass;
 
   @override
   Widget build(BuildContext context) {
-    final bg = isPaid ? const Color(0xFFE8F5E9) : const Color(0xFFFFF8E1);
-    final fg = isPaid ? const Color(0xFF2E7D32) : const Color(0xFFF57F17);
-    final icon = isPaid ? Icons.check_circle_rounded : Icons.schedule_rounded;
+    // SSOT (правило 120): цвет — с сервера (status_color).
+    // Fallback — старые данные.
+    final serverColor = color != null ? hexToColor(color) : null;
+    final fg =
+        serverColor ??
+        (isPaid ? const Color(0xFF2E7D32) : const Color(0xFFF57F17));
+    final bg = fg.withValues(alpha: 0.12);
+    // Иконка — по классу статуса с сервера (SSOT). Fallback — старые данные.
+    final icon = switch (statusClass) {
+      'paid' => Icons.check_circle_rounded,
+      'awaiting' => Icons.schedule_rounded,
+      'cancelled' => Icons.cancel_rounded,
+      'processing' => Icons.autorenew_rounded,
+      _ => isPaid ? Icons.check_circle_rounded : Icons.schedule_rounded,
+    };
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

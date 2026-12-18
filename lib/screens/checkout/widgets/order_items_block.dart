@@ -1,6 +1,8 @@
 // lib/screens/checkout/widgets/order_items_block.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -48,6 +50,7 @@ class OrderItemsBlock extends StatelessWidget {
               separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (_, i) {
                 final item = items[i];
+                final slug = item['slug'] as String? ?? '';
                 final image =
                     item['main_image_card'] as String? ??
                     item['main_image'] as String? ??
@@ -57,7 +60,12 @@ class OrderItemsBlock extends StatelessWidget {
                 final fallbackUrl = CdnService.imageUrlFallback(image);
 
                 return GestureDetector(
-                  onTap: () {},
+                  onTap: slug.isEmpty
+                      ? null
+                      : () => MainShell.push<void>(
+                          context,
+                          ProductDetailScreen(slug: slug),
+                        ),
                   child: Column(
                     children: [
                       ClipRRect(

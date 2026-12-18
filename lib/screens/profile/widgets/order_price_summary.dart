@@ -108,7 +108,10 @@ class OrderPriceSummary extends StatelessWidget {
           Row(
             children: [
               OrderStatusPill(
-                text: view.isPaid ? 'Оплачен' : 'Не оплачен',
+                text:
+                    view.statusText ?? (view.isPaid ? 'Оплачен' : 'Не оплачен'),
+                color: view.statusColor,
+                statusClass: view.statusClass,
                 isPaid: view.isPaid,
               ),
               const SizedBox(width: 10),

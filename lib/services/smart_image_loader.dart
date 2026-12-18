@@ -1,7 +1,7 @@
 // lib/services/smart_image_loader.dart
 import 'dart:async';
 import 'dart:io';
-
+import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -50,7 +50,7 @@ class SmartImageLoader {
 
   // Кэш-менеджер
   /// Кэш-менеджер (flutter_cache_manager).
-  static final DefaultCacheManager cacheManager = DefaultCacheManager();
+  static final CacheManager cacheManager = AppCacheManager.instance;
 
   int _activeLoads = 0;
 

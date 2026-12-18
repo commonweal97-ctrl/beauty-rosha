@@ -142,10 +142,16 @@ class CheckoutProvider extends ChangeNotifier {
     // (cart.checkedIds),
     // сервер строит черновик, если cart_items пуст
     // (после cleanup/повторный checkout).
+    // SSOT (правило 127): черновик хранит выбор доставки;
+    // сервер пересчитывает cost
+    final dm = _deliveryMethod ?? 'pickup-store';
+    final dd = _deliveryDataForInitiate();
     final result = await ApiService.post('/api/orders/initiate', {
       'product_ids': productIds,
       if (items != null) 'items': items,
       'payment_method': _paymentMethod,
+      'delivery_method': dm,
+      if (dd.isNotEmpty) 'delivery_data': dd,
       'delivery_cost': effectiveDeliveryCost,
       'bonus_amount': _bonusAmount,
       if (forceRecalc) 'force_recalc': true,
@@ -167,6 +173,34 @@ class CheckoutProvider extends ChangeNotifier {
     _orderId = id;
     notifyListeners();
     return true;
+  }
+
+  /// SSOT: delivery_data для initiate по текущему выбору (ПВЗ/курьер/магазин).
+  Map<String, dynamic> _deliveryDataForInitiate() {
+    final method = _deliveryMethod ?? 'pickup-store';
+    if (method == 'pickup-point' && _selectedPickupPoint != null) {
+      final p = _selectedPickupPoint!;
+      return <String, dynamic>{
+        'point_id': p.id,
+        'provider': p.provider,
+        'name': p.name,
+        'address': p.address,
+      };
+    }
+    if (method == 'courier') {
+      final d = <String, dynamic>{}..addAll(_courierData);
+      if (_courierAddress.isNotEmpty) d['address'] = _courierAddress;
+      return d;
+    }
+    if (method == 'pickup-store' && _selectedStore != null) {
+      final s = _selectedStore!;
+      return <String, dynamic>{
+        'store_id': s.id,
+        'name': s.name,
+        'address': s.address,
+      };
+    }
+    return <String, dynamic>{};
   }
 
   /// Перезагрузка данных заказа (после PRICE_CHANGED).
@@ -364,6 +398,13 @@ class CheckoutProvider extends ChangeNotifier {
 
     notifyListeners();
 
+    // SSOT: serverTotal пересчитать при выборе магазина
+    if (_orderId != null && _lastProductIds.isNotEmpty) {
+      unawaited(
+        ensureDraft(_lastProductIds, items: _lastItems, forceRecalc: true),
+      );
+    }
+
     // Fire-and-forget
     ApiService.post('/api/delivery/save-store', {
       'store_id': store.id,
@@ -443,6 +484,13 @@ class CheckoutProvider extends ChangeNotifier {
     );
 
     notifyListeners();
+
+    // SSOT: serverTotal пересчитать (курьер — адрес/дата влияют на cost)
+    if (_orderId != null && _lastProductIds.isNotEmpty) {
+      unawaited(
+        ensureDraft(_lastProductIds, items: _lastItems, forceRecalc: true),
+      );
+    }
   }
 
   /// P1 server-totals: читает серверные данные из initiate (data).

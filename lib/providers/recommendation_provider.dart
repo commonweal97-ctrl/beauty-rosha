@@ -1,12 +1,11 @@
 // lib/providers/recommendation_provider.dart
 import 'dart:async';
 import 'dart:convert';
-
+import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Базовый класс для всех провайдеров рекомендаций.
@@ -81,7 +80,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   /// Fire-and-forget: не блокирует UI, ошибки игнорируются.
   void _precacheFirstImages() {
     final items = _products.take(15).toList();
-    final cm = DefaultCacheManager();
+    final cm = AppCacheManager.instance;
     AppLogger.info(_logTag, 'precaching ${items.length} images');
     for (var i = 0; i < items.length; i++) {
       final p = items[i];

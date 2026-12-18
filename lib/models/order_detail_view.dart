@@ -24,12 +24,16 @@ class OrderDetailView {
     required this.paymentMethod,
     required this.isPaid,
     required this.orderStatus,
+    required this.statusText,
+    required this.statusColor,
+    required this.statusClass,
     required this.canPay,
     required this.canCancel,
     required this.deliveryData,
     required this.provider,
     required this.isExportedToDelivery,
     required this.showTracking,
+    required this.showDeliveryProgress,
   });
 
   /// Строит view из сырого заказа (`GET /api/orders/{id}`).
@@ -50,15 +54,36 @@ class OrderDetailView {
     final paymentMethod = asString(order['payment_method']) ?? '';
     final isPaid = asString(order['payment_status']) == 'paid';
     final orderStatus = asString(order['status']) ?? '';
+    // SSOT (правило 120): статус-текст и цвет — с сервера (status_text/status_color).
+    // Fallback null — только для старых данных (без этих полей).
+    final statusText = asString(order['status_text']);
+    final statusColor = asString(order['status_color']);
+    // SSOT (правило 120): класс статуса (paid/awaiting/cancelled/processing) — с сервера.
+    final statusClass = asString(order['status_class']);
 
     const terminalStatuses = {
       'completed',
+      'payment_failed',
       'cancelled',
       'returned',
       'partial_returned',
     };
-    final canPay = !isPaid && !terminalStatuses.contains(orderStatus);
-    final canCancel = !terminalStatuses.contains(orderStatus);
+    // SSOT (правило 120): флаги с сервера;
+    // fallback — старая логика для старых данных
+    final canPay =
+        (order['can_pay'] as bool?) ??
+        (!isPaid && !terminalStatuses.contains(orderStatus));
+    final canCancel =
+        (order['can_cancel'] as bool?) ??
+        !terminalStatuses.contains(orderStatus);
+    final showDeliveryProgress =
+        (order['show_delivery_progress'] as bool?) ??
+        ![
+          'payment_failed',
+          'cancelled',
+          'returned',
+          'partial_returned',
+        ].contains(orderStatus);
 
     final deliveryData = parseDeliveryData(order['delivery_data']);
     final provider = (deliveryData['provider'] ?? '').toString();
@@ -71,15 +96,11 @@ class OrderDetailView {
         order['ozon_export_status'] == 'success';
 
     final showTracking =
-        deliveryMethod == 'pickup-point' &&
-        const {
-          'cdek',
-          'yandex',
-          'fivepost',
-          'russian_post',
-          'ozon',
-        }.contains(provider) &&
-        isExportedToDelivery;
+        (order['show_tracking'] as bool?) ??
+        (!terminalStatuses.contains(orderStatus) &&
+            !['pending', 'awaiting_payment'].contains(orderStatus) &&
+            deliveryMethod != 'courier' &&
+            isExportedToDelivery);
 
     return OrderDetailView(
       saleDiscount: saleDiscount,
@@ -94,8 +115,12 @@ class OrderDetailView {
       paymentMethod: paymentMethod,
       isPaid: isPaid,
       orderStatus: orderStatus,
+      statusText: statusText,
+      statusColor: statusColor,
+      statusClass: statusClass,
       canPay: canPay,
       canCancel: canCancel,
+      showDeliveryProgress: showDeliveryProgress,
       deliveryData: deliveryData,
       provider: provider,
       isExportedToDelivery: isExportedToDelivery,
@@ -157,6 +182,15 @@ class OrderDetailView {
   /// Статус заказа.
   final String orderStatus;
 
+  /// Текст статуса с сервера (SSOT, правило 120; null — старые данные).
+  final String? statusText;
+
+  /// Цвет статуса с сервера (hex, SSOT; null — старые данные).
+  final String? statusColor;
+
+  /// Класс статуса с сервера (paid/awaiting/cancelled/processing; null — старые данные).
+  final String? statusClass;
+
   /// Можно ли оплатить.
   final bool canPay;
 
@@ -174,4 +208,7 @@ class OrderDetailView {
 
   /// Показывать ли трекинг.
   final bool showTracking;
+
+  /// Показывать ли блок «Статус доставки» (SSOT с сервера).
+  final bool showDeliveryProgress;
 }

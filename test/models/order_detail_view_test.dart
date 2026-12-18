@@ -128,4 +128,96 @@ void main() {
       expect(v.showTracking, isFalse);
     });
   });
+
+  group('fromOrder — SSOT-флаги (правило 120)', () {
+    test(
+      'can_pay/can_cancel/show_tracking/show_delivery_progress с сервера',
+      () {
+        final v = OrderDetailView.fromOrder({
+          'status': 'payment_failed',
+          'can_pay': false,
+          'can_cancel': false,
+          'show_tracking': false,
+          'show_delivery_progress': false,
+        });
+        expect(v.canPay, isFalse);
+        expect(v.canCancel, isFalse);
+        expect(v.showTracking, isFalse);
+        expect(v.showDeliveryProgress, isFalse);
+      },
+    );
+
+    test('awaiting_payment — сервер разрешил оплату', () {
+      final v = OrderDetailView.fromOrder({
+        'status': 'awaiting_payment',
+        'payment_status': 'pending',
+        'can_pay': true,
+        'can_cancel': true,
+        'show_tracking': false,
+        'show_delivery_progress': true,
+      });
+      expect(v.canPay, isTrue);
+      expect(v.canCancel, isTrue);
+      expect(v.showTracking, isFalse);
+      expect(v.showDeliveryProgress, isTrue);
+    });
+
+    test('fallback без полей: payment_failed → всё false, доставка скрыта', () {
+      final v = OrderDetailView.fromOrder({'status': 'payment_failed'});
+      expect(v.canPay, isFalse);
+      expect(v.canCancel, isFalse);
+      expect(v.showTracking, isFalse);
+      expect(v.showDeliveryProgress, isFalse);
+    });
+
+    test('fallback без полей: cancelled/returned → доставка скрыта', () {
+      for (final s in ['cancelled', 'returned']) {
+        final v = OrderDetailView.fromOrder({'status': s});
+        expect(v.showDeliveryProgress, isFalse, reason: s);
+        expect(v.canPay, isFalse, reason: s);
+        expect(v.canCancel, isFalse, reason: s);
+      }
+    });
+
+    test('fallback без полей: shipping → доставка видна', () {
+      final v = OrderDetailView.fromOrder({
+        'status': 'shipping',
+        'payment_status': 'paid',
+      });
+      expect(v.showDeliveryProgress, isTrue);
+    });
+  });
+
+  group('fromOrder — SSOT статуса (правило 120)', () {
+    test('status_text/color/class с сервера', () {
+      final v = OrderDetailView.fromOrder({
+        'status': 'payment_failed',
+        'status_text': 'Не удался',
+        'status_color': '#b45309',
+        'status_class': 'cancelled',
+      });
+      expect(v.statusText, 'Не удался');
+      expect(v.statusColor, '#b45309');
+      expect(v.statusClass, 'cancelled');
+    });
+
+    test('без полей статуса → null (старые данные)', () {
+      final v = OrderDetailView.fromOrder({'status': 'processing'});
+      expect(v.statusText, isNull);
+      expect(v.statusColor, isNull);
+      expect(v.statusClass, isNull);
+    });
+
+    test('cancelled → text/color/class с сервера', () {
+      final v = OrderDetailView.fromOrder({
+        'status': 'cancelled',
+        'status_text': 'Отменён',
+        'status_color': '#B0B0B0',
+        'status_class': 'cancelled',
+      });
+      expect(v.statusText, 'Отменён');
+      expect(v.statusColor, '#B0B0B0');
+      expect(v.statusClass, 'cancelled');
+    });
+  });
 }
