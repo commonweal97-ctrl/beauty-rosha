@@ -25,6 +25,12 @@ import 'package:visibility_detector/visibility_detector.dart';
 // Транзитивный экспорт для 25 файлов (импорт ради скеллетонов).
 export 'common/skeleton_box.dart';
 
+/// SSOT: fit видео в карточке (как web: object-fit cover, top center).
+const BoxFit kCardVideoFit = BoxFit.cover;
+
+/// SSOT: выравнивание видео в карточке (как web: object-position center top).
+const Alignment kCardVideoAlignment = Alignment.topCenter;
+
 /// Карточка товара (каталог, поиск, рекомендации).
 class ProductCard extends StatefulWidget {
   /// Создаёт карточку.
@@ -728,7 +734,18 @@ class _ProductCardState extends State<ProductCard> {
             opacity: _videoInitialized ? 1.0 : 0.0,
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOut,
-            child: VideoPlayer(_videoController!),
+            child: ClipRect(
+              child: FittedBox(
+                fit: kCardVideoFit,
+                alignment: kCardVideoAlignment,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: _videoController!.value.size.width,
+                  height: _videoController!.value.size.height,
+                  child: VideoPlayer(_videoController!),
+                ),
+              ),
+            ),
           ),
 
         Positioned(
