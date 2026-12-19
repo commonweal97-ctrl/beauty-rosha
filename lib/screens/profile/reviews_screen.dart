@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
@@ -13,7 +14,6 @@ import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// Мои отзывы (вкладки: товары/вопросы).
@@ -365,7 +365,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                 width: 96,
                 height: 128,
                 child: image != null
-                    ? CachedNetworkImage(
+                    ? AppCachedImage(
                         imageUrl: _imageUrl(image),
                         fit: BoxFit.cover,
                         placeholder: (_, _) =>
@@ -599,7 +599,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
                 width: 96,
                 height: 128,
                 child: image != null
-                    ? CachedNetworkImage(
+                    ? AppCachedImage(
                         imageUrl: _imageUrl(image),
                         fit: BoxFit.cover,
                         placeholder: (_, _) =>
@@ -830,7 +830,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: CachedNetworkImage(
+                      child: AppCachedImage(
                         imageUrl: _imageUrl(image),
                         width: 44,
                         height: 58,
@@ -1163,7 +1163,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                 width: 56,
                 height: 74,
                 child: image != null
-                    ? CachedNetworkImage(
+                    ? AppCachedImage(
                         imageUrl: _imageUrl(image),
                         fit: BoxFit.cover,
                         placeholder: (_, _) =>

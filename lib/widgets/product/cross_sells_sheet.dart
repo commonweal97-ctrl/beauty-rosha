@@ -1,6 +1,8 @@
 // lib/widgets/product/cross_sells_sheet.dart
 import 'dart:async';
+
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
@@ -11,7 +13,6 @@ import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -203,7 +204,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                           ),
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: CachedNetworkImage(
+                            child: AppCachedImage(
                               imageUrl: _imageUrl(
                                 (item.mainImage ?? '')
                                     .replaceAll('main.webp', 'main_card.webp')

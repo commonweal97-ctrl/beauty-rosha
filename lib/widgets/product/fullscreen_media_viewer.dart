@@ -1,9 +1,10 @@
 // lib/widgets/product/fullscreen_media_viewer.dart
 import 'dart:async';
+
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -190,7 +191,7 @@ class _FullscreenMediaViewerState extends State<FullscreenMediaViewer> {
       return _VideoPlayerItem(item: item);
     }
     return Center(
-      child: CachedNetworkImage(
+      child: AppCachedImage(
         imageUrl: _imageUrl(item.mediaUrl),
         fit: BoxFit.contain,
         width: double.infinity,

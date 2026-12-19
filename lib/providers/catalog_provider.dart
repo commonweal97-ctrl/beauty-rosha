@@ -1,6 +1,7 @@
 // lib/providers/catalog_provider.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/models/category.dart';
@@ -8,7 +9,6 @@ import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
 import 'package:beauty_rosha/services/search_service.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -173,7 +173,7 @@ class CatalogProvider extends ChangeNotifier {
         final url = p.imageUrlCard;
         if (url.isNotEmpty) {
           precacheImage(
-            CachedNetworkImageProvider(url),
+            AppCachedImageProvider(url),
             context,
           ).catchError((_) {});
         }

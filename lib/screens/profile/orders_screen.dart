@@ -1,6 +1,7 @@
 // lib/screens/profile/orders_screen.dart
 import 'dart:convert';
 
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
@@ -13,7 +14,6 @@ import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -427,7 +427,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     border: Border.all(color: context.colors.border),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: CachedNetworkImage(
+                  child: AppCachedImage(
                     imageUrl: image,
                     fit: BoxFit.cover,
                     placeholder: (_, _) =>

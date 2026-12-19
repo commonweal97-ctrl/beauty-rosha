@@ -1,9 +1,9 @@
 // lib/widgets/product/podeli_banner.dart
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/product/podeli_sheet.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// Баннер «Подели» (оплата частями).
@@ -85,7 +85,7 @@ class PodeliBanner extends StatelessWidget {
             children: [
               // Иконка Подели
               if (_iconUrl != null)
-                CachedNetworkImage(
+                AppCachedImage(
                   imageUrl: _iconUrl!,
                   width: 28,
                   height: 28,

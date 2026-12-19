@@ -1,10 +1,10 @@
 // lib/screens/checkout/widgets/order_items_block.dart
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -75,7 +75,7 @@ class OrderItemsBlock extends StatelessWidget {
                           height: 106,
                           color: context.colors.surfaceAlt,
                           child: image.isNotEmpty
-                              ? CachedNetworkImage(
+                              ? AppCachedImage(
                                   imageUrl: cdnUrl,
                                   fit: BoxFit.cover,
                                   fadeInDuration: Duration.zero,
@@ -92,7 +92,7 @@ class OrderItemsBlock extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  errorWidget: (_, _, _) => CachedNetworkImage(
+                                  errorWidget: (_, _, _) => AppCachedImage(
                                     imageUrl: fallbackUrl,
                                     fit: BoxFit.cover,
                                     fadeInDuration: Duration.zero,

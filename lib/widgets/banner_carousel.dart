@@ -1,12 +1,12 @@
 // lib/widgets/banner_carousel.dart
 import 'dart:async';
 
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/models/banner.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/profile/profile_screen.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -44,7 +44,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
           final url = banner.fullImageUrl;
           if (url.isEmpty) continue;
           precacheImage(
-            CachedNetworkImageProvider(url),
+            AppCachedImageProvider(url),
             context,
           ).catchError((_) {});
         }
@@ -272,7 +272,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
-                    child: CachedNetworkImage(
+                    child: AppCachedImage(
                       imageUrl: banner.fullImageUrl,
                       fit: BoxFit.cover,
                       width: double.infinity,

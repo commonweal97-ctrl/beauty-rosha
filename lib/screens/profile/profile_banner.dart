@@ -1,6 +1,6 @@
 // lib/screens/profile/profile_banner.dart
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 // ========================================================================
@@ -179,7 +179,7 @@ class ProfileBanner extends StatelessWidget {
           child: ClipRRect(
             key: const ValueKey('banner_image'),
             borderRadius: BorderRadius.circular(16),
-            child: CachedNetworkImage(
+            child: AppCachedImage(
               imageUrl: bannerUrl!,
               fit: BoxFit.cover,
               width: double.infinity,

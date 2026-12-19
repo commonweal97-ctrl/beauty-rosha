@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/api_error.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
@@ -47,7 +48,6 @@ import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:beauty_rosha/widgets/refresh_overlay.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -607,7 +607,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       return;
     }
 
-    final provider = CachedNetworkImageProvider(_profileBannerUrl!);
+    final provider = AppCachedImageProvider(_profileBannerUrl!);
     final stream = provider.resolve(ImageConfiguration.empty);
     _bannerImageStream = stream;
 
@@ -1202,7 +1202,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (avatarUrl != null && avatarUrl.isNotEmpty) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: CachedNetworkImage(
+        child: AppCachedImage(
           imageUrl: avatarUrl,
           width: 48,
           height: 48,

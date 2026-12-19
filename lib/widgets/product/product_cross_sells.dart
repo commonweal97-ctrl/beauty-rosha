@@ -1,9 +1,9 @@
 // lib/widgets/product/product_cross_sells.dart
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/widgets/product/cross_sells_sheet.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// Блок кросс-сейлов на карточке.
@@ -82,7 +82,7 @@ class ProductCrossSells extends StatelessWidget {
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        CachedNetworkImage(
+                                        AppCachedImage(
                                           imageUrl: _imageUrl(
                                             (item.mainImage ?? '')
                                                 .replaceAll(
@@ -159,7 +159,7 @@ class ProductCrossSells extends StatelessWidget {
                                       child: Stack(
                                         fit: StackFit.expand,
                                         children: [
-                                          CachedNetworkImage(
+                                          AppCachedImage(
                                             imageUrl: _imageUrl(
                                               (item.mainImage ?? '')
                                                   .replaceAll(

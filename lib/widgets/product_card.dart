@@ -1,4 +1,5 @@
 // lib/widgets/product_card.dart
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
@@ -18,7 +19,6 @@ import 'package:beauty_rosha/services/haptic_service.dart';
 // Единый источник скеллетонов (SkeletonBox/ProductCardSkeleton/BannerSkeleton/QuickActionsSkeleton)
 import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
@@ -94,7 +94,7 @@ class _ProductCardState extends State<ProductCard> {
 
   Future<void> _precacheWithRetry(String url, int attempts) async {
     try {
-      await precacheImage(CachedNetworkImageProvider(url), context);
+      await precacheImage(AppCachedImageProvider(url), context);
     } on Exception catch (_) {
       if (attempts > 1) {
         Future<void>.delayed(
@@ -264,7 +264,7 @@ class _ProductCardState extends State<ProductCard> {
                               url,
                             );
 
-                            return CachedNetworkImage(
+                            return AppCachedImage(
                               imageUrl: cdnUrl,
                               fit: BoxFit.cover,
                               filterQuality: FilterQuality.high,
@@ -274,7 +274,7 @@ class _ProductCardState extends State<ProductCard> {
                                 borderRadius: 0,
                               ),
                               errorWidget: (_, _, error) {
-                                return CachedNetworkImage(
+                                return AppCachedImage(
                                   imageUrl: fallbackUrl,
                                   fit: BoxFit.cover,
                                   filterQuality: FilterQuality.high,
@@ -709,14 +709,14 @@ class _ProductCardState extends State<ProductCard> {
       fit: StackFit.expand,
       children: [
         if (widget.product.allImages.isNotEmpty)
-          CachedNetworkImage(
+          AppCachedImage(
             imageUrl: widget.product.imageUrlCard,
             fit: BoxFit.cover,
             filterQuality: FilterQuality.high,
             fadeInDuration: Duration.zero,
             placeholder: (_, _) =>
                 const SkeletonBox(height: double.infinity, borderRadius: 0),
-            errorWidget: (_, _, _) => CachedNetworkImage(
+            errorWidget: (_, _, _) => AppCachedImage(
               imageUrl: widget.product.imageUrl,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.high,

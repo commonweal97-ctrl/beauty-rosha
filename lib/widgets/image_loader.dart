@@ -1,10 +1,10 @@
 // lib/widgets/image_loader.dart
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 // Единый источник скеллетонов (SkeletonBox)
 import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 export 'common/skeleton_box.dart'; // транзитивный экспорт для mobile_menu/order_preview и др.
@@ -120,7 +120,7 @@ class _ImageLoaderState extends State<ImageLoader> {
     }
 
     if (_cachedUrl != null) {
-      return CachedNetworkImage(
+      return AppCachedImage(
         imageUrl: _cachedUrl!,
         fit: widget.fit,
         width: widget.width,

@@ -1,9 +1,9 @@
 // lib/widgets/product/podeli_sheet.dart
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/image_cache.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// Шит «Подели» (кредит/рассрочка, деньги).
@@ -245,7 +245,7 @@ class PodeliSheet extends StatelessWidget {
                                             borderRadius: BorderRadius.circular(
                                               10,
                                             ),
-                                            child: CachedNetworkImage(
+                                            child: AppCachedImage(
                                               imageUrl: productImage!,
                                               width: 56,
                                               height: 74,

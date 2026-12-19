@@ -1,8 +1,8 @@
 // lib/widgets/smart_image.dart
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// Безопасный toInt — null для null/Infinity/NaN.
@@ -120,7 +120,7 @@ class _SmartImageState extends State<SmartImage> {
           ? _safeToInt(widget.height! * dpr)
           : null;
 
-      return CachedNetworkImage(
+      return AppCachedImage(
         imageUrl: _cachedUrl!,
         width: widget.width,
         height: widget.height,
@@ -131,8 +131,6 @@ class _SmartImageState extends State<SmartImage> {
         placeholder: (context, url) => widget.placeholder ?? _buildShimmer(),
         errorWidget: (context, url, error) =>
             widget.errorWidget ?? _buildDefaultError(),
-        fadeInDuration: const Duration(milliseconds: 300),
-        fadeOutDuration: const Duration(milliseconds: 200),
       );
     }
 

@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/image_cache.dart';
@@ -10,7 +11,6 @@ import 'package:beauty_rosha/models/support_ticket.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -1061,7 +1061,7 @@ class _MessageBubble extends StatelessWidget {
         errorBuilder: (_, _, _) => _buildImageError(context, isMine),
       );
     } else {
-      imageWidget = CachedNetworkImage(
+      imageWidget = AppCachedImage(
         imageUrl: url,
         fit: BoxFit.cover,
         memCacheWidth: imageCacheSize(context, size: 500),

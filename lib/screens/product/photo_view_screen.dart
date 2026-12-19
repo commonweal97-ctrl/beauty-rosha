@@ -6,9 +6,9 @@
 // - Pinch-to-zoom
 // - Swipe-down to dismiss (как Instagram)
 
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
@@ -197,7 +197,7 @@ class _PhotoViewScreenState extends State<PhotoViewScreen>
                       },
                       builder: (context, index) {
                         return PhotoViewGalleryPageOptions(
-                          imageProvider: CachedNetworkImageProvider(
+                          imageProvider: AppCachedImageProvider(
                             widget.images[index],
                           ),
                           minScale: PhotoViewComputedScale.contained,

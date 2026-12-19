@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:beauty_rosha/config/api_config.dart';
+import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/image_cache.dart';
@@ -11,7 +12,6 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -312,7 +312,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(10),
-                    child: CachedNetworkImage(
+                    child: AppCachedImage(
                       imageUrl: _imageUrl(item['main_image'] as String?),
                       width: 52,
                       height: 70,
@@ -729,7 +729,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(10),
                                       image: DecorationImage(
-                                        image: CachedNetworkImageProvider(
+                                        image: AppCachedImageProvider(
                                           _imageUrl(existingPhotos![index]),
                                         ),
                                         fit: BoxFit.cover,
