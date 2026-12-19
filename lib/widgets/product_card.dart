@@ -2,6 +2,8 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/core/video_focus_controller.dart';
+import 'package:beauty_rosha/core/video_focus_scope.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -58,23 +60,25 @@ class _ProductCardState extends State<ProductCard> {
   int _currentImage = 0;
   late final PageController _pageController;
 
-  VideoPlayerController? _videoController;
-  bool _videoInitialized = false;
-  bool _isVisible = false;
   bool _imagesPrecached = false;
+  final GlobalKey _videoKey = GlobalKey();
+  VideoFocusController? _videoFocus;
+  bool _registered = false;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
-    if (widget.product.hasVideo) {
-      _initVideo();
-    }
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _videoFocus = VideoFocusScope.maybeOf(context);
+    if (!_registered && _videoFocus != null) {
+      _videoFocus!.register(_videoKey, hasVideo: widget.product.hasVideo);
+      _registered = true;
+    }
     if (!_imagesPrecached) {
       _imagesPrecached = true;
       _precacheImages();
@@ -101,49 +105,15 @@ class _ProductCardState extends State<ProductCard> {
     }
   }
 
-  void _initVideo() {
-    final videoUrl = widget.product.videoUrlForPlayback;
-    if (videoUrl == null) return;
-
-    _videoController = VideoPlayerController.networkUrl(
-      Uri.parse(videoUrl),
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
-    _videoController!
-        .initialize()
-        .then((_) {
-          if (mounted) {
-            setState(() => _videoInitialized = true);
-            _videoController!.setLooping(true);
-            _videoController!.setVolume(0);
-            _videoController!.play();
-          }
-        })
-        .catchError((_) {
-          if (mounted) setState(() => _videoInitialized = false);
-        });
-  }
-
   void _onVisibilityChanged(bool visible) {
-    if (_isVisible == visible) return;
-    _isVisible = visible;
-
-    if (!mounted || _disposed) return;
-
-    if (visible && _videoInitialized && _videoController != null) {
-      _videoController!.play();
-    } else if (!visible && _videoController != null && _videoInitialized) {
-      _videoController!.pause();
-    }
+    // no-op: фокус — VideoFocusController (SSOT), не VisibilityDetector.
   }
-
-  bool _disposed = false;
 
   @override
   void dispose() {
-    _disposed = true;
+    _videoFocus?.unregister(_videoKey);
+    _videoFocus?.pool.release(_videoKey);
     _pageController.dispose();
-    _videoController?.dispose();
     super.dispose();
   }
 
@@ -208,12 +178,41 @@ class _ProductCardState extends State<ProductCard> {
     final inCartQty = cart.getQuantity(product.id);
     final canAddMore = product.inStock && inCartQty < product.stock;
 
+    final videoFocus = VideoFocusScope.maybeOf(context);
+    final active = videoFocus?.activeKey == _videoKey;
+    final preload = videoFocus?.preloadKey == _videoKey;
+    final url = widget.product.videoUrlForPlayback;
+
+    if (videoFocus != null && url != null) {
+      if (active) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          await videoFocus.pool.acquire(_videoKey, url);
+          if (!mounted) return;
+          await videoFocus.pool.play(_videoKey);
+          if (mounted) setState(() {});
+        });
+      } else if (preload) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          await videoFocus.pool.acquire(_videoKey, url, preload: true);
+          if (mounted) setState(() {});
+        });
+      } else if (videoFocus.pool.contains(_videoKey)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) async {
+          if (!mounted) return;
+          await videoFocus.pool.pause(_videoKey);
+        });
+      }
+    }
+
     return VisibilityDetector(
       key: ValueKey('product_${product.id}'),
       onVisibilityChanged: (info) {
         _onVisibilityChanged(info.visibleFraction > 0.1);
       },
       child: GestureDetector(
+        key: _videoKey,
         onTap: () {
           _logSearchClick();
           MainShell.push<void>(
@@ -244,7 +243,7 @@ class _ProductCardState extends State<ProductCard> {
                           itemCount: _getTotalSlides(),
                           itemBuilder: (context, index) {
                             if (product.hasVideo && index == 0) {
-                              return _buildVideoSlide();
+                              return _buildVideoSlide(active);
                             }
                             final imageIndex = product.hasVideo
                                 ? index - 1
@@ -705,7 +704,7 @@ class _ProductCardState extends State<ProductCard> {
     return count > 0 ? count : 1;
   }
 
-  Widget _buildVideoSlide() {
+  Widget _buildVideoSlide(bool active) {
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -729,9 +728,12 @@ class _ProductCardState extends State<ProductCard> {
         else
           Container(color: context.colors.surfaceAlt),
 
-        if (_videoInitialized && _videoController != null)
+        if (active &&
+            _videoFocus != null &&
+            _videoFocus!.pool.isInitialized(_videoKey) &&
+            _videoFocus!.pool.controller(_videoKey) != null)
           AnimatedOpacity(
-            opacity: _videoInitialized ? 1.0 : 0.0,
+            opacity: 1,
             duration: const Duration(milliseconds: 400),
             curve: Curves.easeOut,
             child: ClipRect(
@@ -740,9 +742,17 @@ class _ProductCardState extends State<ProductCard> {
                 alignment: kCardVideoAlignment,
                 clipBehavior: Clip.hardEdge,
                 child: SizedBox(
-                  width: _videoController!.value.size.width,
-                  height: _videoController!.value.size.height,
-                  child: VideoPlayer(_videoController!),
+                  width: _videoFocus!.pool
+                      .controller(_videoKey)!
+                      .value
+                      .size
+                      .width,
+                  height: _videoFocus!.pool
+                      .controller(_videoKey)!
+                      .value
+                      .size
+                      .height,
+                  child: VideoPlayer(_videoFocus!.pool.controller(_videoKey)!),
                 ),
               ),
             ),

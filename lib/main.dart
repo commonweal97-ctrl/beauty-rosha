@@ -7,6 +7,8 @@ import 'package:beauty_rosha/core/app_theme.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/navigation.dart';
 import 'package:beauty_rosha/core/route_observer.dart';
+import 'package:beauty_rosha/core/video_focus_controller.dart';
+import 'package:beauty_rosha/core/video_focus_scope.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/banner_provider.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
@@ -277,6 +279,7 @@ void main() async {
       runApp(
         MultiProvider(
           providers: [
+            ChangeNotifierProvider(create: (_) => VideoFocusController()),
             ChangeNotifierProvider(create: (_) => ThemeProvider()),
             ChangeNotifierProvider.value(value: authProvider),
             ChangeNotifierProvider.value(value: cartProvider),
@@ -489,7 +492,16 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
                 ? Brightness.light
                 : Brightness.dark,
           ),
-          child: child!,
+          child: VideoFocusScope(
+            controller: context.read<VideoFocusController>(),
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (_) {
+                context.read<VideoFocusController>().onScroll();
+                return false;
+              },
+              child: child!,
+            ),
+          ),
         );
       },
 
