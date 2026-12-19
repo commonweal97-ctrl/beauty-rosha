@@ -1,6 +1,5 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:beauty_rosha/core/product_price_display.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ProductPriceDisplay.fromJson (SSOT сервера, правило 120)', () {

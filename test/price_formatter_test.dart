@@ -1,9 +1,9 @@
 // test/price_formatter_test.dart
+import 'package:beauty_rosha/core/price_formatter.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
 
 void main() {
   Widget wrap(CurrencyProvider c, Widget child) => MaterialApp(

@@ -1,15 +1,14 @@
 import 'dart:convert';
 
+import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-
-import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
-import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/widgets/product_card.dart';
 
 import '../../helpers/pump_app.dart';
 

@@ -1,9 +1,8 @@
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/screens/cart/widgets/cart_item_price.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-
-import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:beauty_rosha/screens/cart/widgets/cart_item_price.dart';
 
 import '../../../helpers/pump_app.dart';
 

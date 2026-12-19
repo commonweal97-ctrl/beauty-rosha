@@ -1,11 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-
 import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import '../../helpers/pump_app.dart';
 

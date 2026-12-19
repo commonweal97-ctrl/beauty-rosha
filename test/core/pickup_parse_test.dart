@@ -1,7 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:beauty_rosha/core/pickup_parse.dart';
 import 'package:beauty_rosha/core/pickup_urls.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _pt(int id) => {
   'id': '$id',

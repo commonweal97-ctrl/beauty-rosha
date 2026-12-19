@@ -1,12 +1,11 @@
 import 'dart:convert';
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
-
 import 'package:beauty_rosha/core/bank_deep_link.dart';
 import 'package:beauty_rosha/core/payment_url_classifier.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 http.Response _json(Object body, [int status = 200]) => http.Response(
   jsonEncode(body),

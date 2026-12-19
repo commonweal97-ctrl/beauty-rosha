@@ -1,6 +1,6 @@
 // test/api_error_test.dart
-import 'package:flutter_test/flutter_test.dart';
 import 'package:beauty_rosha/core/api_error.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ApiError (sealed, 6 подтипов)', () {

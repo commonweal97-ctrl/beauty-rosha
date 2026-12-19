@@ -1,10 +1,9 @@
+import 'package:beauty_rosha/widgets/common/base_map.dart';
+import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
-
-import 'package:beauty_rosha/widgets/common/base_map.dart';
-import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 
 import '../../helpers/pump_app.dart';
 

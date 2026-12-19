@@ -1,24 +1,23 @@
 import 'dart:convert';
 
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/order_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_payment_sheet.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:beauty_rosha/providers/wishlist_provider.dart';
-import 'package:beauty_rosha/providers/city_provider.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
-import 'package:beauty_rosha/providers/auth_provider.dart';
-import 'package:beauty_rosha/providers/order_refresh_provider.dart';
-import 'package:beauty_rosha/providers/support_badge_provider.dart';
-import 'package:beauty_rosha/screens/profile/order_detail_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_payment_sheet.dart';
-import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
-import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/services/smart_image_loader.dart';
 
 import '../../helpers/pump_app.dart';
 

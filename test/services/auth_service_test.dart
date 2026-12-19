@@ -1,11 +1,11 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:beauty_rosha/services/auth_service.dart';
 import 'dart:convert';
+
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

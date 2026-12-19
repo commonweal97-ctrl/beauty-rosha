@@ -1,21 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:beauty_rosha/models/store.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/screens/checkout/widgets/checkout_button.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
-
-import 'package:beauty_rosha/providers/checkout_provider.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:beauty_rosha/providers/order_refresh_provider.dart';
-import 'package:beauty_rosha/screens/checkout/widgets/checkout_button.dart';
-import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/models/store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/pump_app.dart';
 

@@ -1,15 +1,14 @@
 import 'dart:io';
 
+import 'package:beauty_rosha/models/banner.dart';
+import 'package:beauty_rosha/services/smart_image_loader.dart';
+import 'package:beauty_rosha/widgets/banner_carousel.dart';
+import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/pump_app.dart';
 import '../helpers/fake_http.dart';
-
-import 'package:beauty_rosha/models/banner.dart';
-import 'package:beauty_rosha/widgets/banner_carousel.dart';
-import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:beauty_rosha/services/smart_image_loader.dart';
+import '../helpers/pump_app.dart';
 
 BannerItem _item(int id) => BannerItem(
   id: id,

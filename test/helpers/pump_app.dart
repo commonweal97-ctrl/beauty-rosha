@@ -1,27 +1,28 @@
+import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/providers/auth_provider.dart';
+import 'package:beauty_rosha/providers/banner_provider.dart';
+import 'package:beauty_rosha/providers/bonus_provider.dart';
+import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/catalog_provider.dart';
+import 'package:beauty_rosha/providers/checkout_provider.dart';
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
+import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
+import 'package:beauty_rosha/providers/menu_provider.dart';
+import 'package:beauty_rosha/providers/notification_provider.dart';
+import 'package:beauty_rosha/providers/order_refresh_provider.dart';
+import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
+import 'package:beauty_rosha/providers/rateable_provider.dart';
+import 'package:beauty_rosha/providers/recommendation_provider.dart';
+import 'package:beauty_rosha/providers/search_provider.dart';
+import 'package:beauty_rosha/providers/support_badge_provider.dart';
+import 'package:beauty_rosha/providers/waitlist_provider.dart';
+import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/providers/auth_provider.dart';
-import 'package:beauty_rosha/providers/catalog_provider.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
-import 'package:beauty_rosha/providers/search_provider.dart';
-import 'package:beauty_rosha/providers/wishlist_provider.dart';
-import 'package:beauty_rosha/providers/city_provider.dart';
-import 'package:beauty_rosha/providers/recommendation_provider.dart';
-import 'package:beauty_rosha/providers/cart_provider.dart';
-import 'package:beauty_rosha/providers/bonus_provider.dart';
-import 'package:beauty_rosha/providers/support_badge_provider.dart';
-import 'package:beauty_rosha/providers/notification_provider.dart';
-import 'package:beauty_rosha/providers/rateable_provider.dart';
-import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
-import 'package:beauty_rosha/providers/waitlist_provider.dart';
-import 'package:beauty_rosha/providers/order_refresh_provider.dart';
-import 'package:beauty_rosha/providers/menu_provider.dart';
-import 'package:beauty_rosha/providers/checkout_provider.dart';
-import 'package:beauty_rosha/providers/banner_provider.dart';
 import 'fakes.dart';
+
 export 'fakes.dart';
 
 /// Прод-тема приложения (ThemeExtension AppColors) — как в main.dart.

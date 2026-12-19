@@ -1,7 +1,6 @@
+import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 
 void main() {
   testWidgets('default: size=20, CustomPaint rendered', (tester) async {

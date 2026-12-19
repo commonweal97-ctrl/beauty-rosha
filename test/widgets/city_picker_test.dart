@@ -1,12 +1,11 @@
+import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:provider/provider.dart';
-
-import 'package:beauty_rosha/providers/city_provider.dart';
-import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/widgets/city_picker.dart';
 
 import '../helpers/pump_app.dart';
 

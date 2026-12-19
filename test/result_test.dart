@@ -1,7 +1,7 @@
 // test/result_test.dart
-import 'package:flutter_test/flutter_test.dart';
 import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/result.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Result<T> (sealed Success/Failure)', () {

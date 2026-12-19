@@ -1,6 +1,6 @@
 import 'package:beauty_rosha/providers/auth_provider.dart';
-import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/widgets/cart/card_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,7 +1,6 @@
+import 'package:beauty_rosha/screens/checkout/widgets/delivery_method_selector.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import 'package:beauty_rosha/screens/checkout/widgets/delivery_method_selector.dart';
 
 import '../../helpers/pump_app.dart';
 
