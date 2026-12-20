@@ -21,9 +21,7 @@ void main() {
 
     test('HandshakeException -> true', () {
       expect(
-        isNetworkNoise(
-          _event(throwable: Exception('HandshakeException: ...')),
-        ),
+        isNetworkNoise(_event(throwable: Exception('HandshakeException: ...'))),
         isTrue,
       );
     });
@@ -44,14 +42,18 @@ void main() {
 
     test('Connection closed -> true', () {
       expect(
-        isNetworkNoise(_event(message: 'Connection closed while receiving data')),
+        isNetworkNoise(
+          _event(message: 'Connection closed while receiving data'),
+        ),
         isTrue,
       );
     });
 
     test('Connection terminated -> true', () {
       expect(
-        isNetworkNoise(_event(message: 'Connection terminated during handshake')),
+        isNetworkNoise(
+          _event(message: 'Connection terminated during handshake'),
+        ),
         isTrue,
       );
     });
@@ -67,18 +69,6 @@ void main() {
       expect(
         isNetworkNoise(
           _event(message: 'No address associated with hostname, errno = 7'),
-        ),
-        isTrue,
-      );
-    });
-
-    test('NoSuchMethodError + SharedPreferencesApiRegistrar -> true', () {
-      expect(
-        isNetworkNoise(
-          _event(
-            message: 'NoSuchMethodError: '
-                'SharedPreferencesApiRegistrar.getAll',
-          ),
         ),
         isTrue,
       );
@@ -101,10 +91,7 @@ void main() {
     });
 
     test('обычная ошибка TypeError -> false', () {
-      expect(
-        isNetworkNoise(_event(throwable: TypeError())),
-        isFalse,
-      );
+      expect(isNetworkNoise(_event(throwable: TypeError())), isFalse);
     });
 
     test('пустое событие -> false', () {

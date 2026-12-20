@@ -27,12 +27,5 @@ bool isNetworkNoise(SentryEvent event) {
     if (text.contains(marker)) return true;
   }
 
-  // Убрать после обновления shared_preferences
-  // (баг Android-плагина).
-  if (text.contains('NoSuchMethodError') &&
-      text.contains('SharedPreferencesApiRegistrar')) {
-    return true;
-  }
-
   return false;
 }
