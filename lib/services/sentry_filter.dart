@@ -9,7 +9,7 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 /// MissingPluginException и т.п.) возвращают false и улетают в Sentry.
 bool isNetworkNoise(SentryEvent event) {
   final throwable = event.throwable;
-  final text = '${throwable ?? ''} ${event.message ?? ''}';
+  final text = '${throwable ?? ''} ${event.message?.formatted ?? ''}';
 
   // Сетевые ошибки Dart/Flutter (package:http, dart:io).
   const networkMarkers = <String>[
