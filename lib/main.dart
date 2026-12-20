@@ -40,6 +40,7 @@ import 'package:beauty_rosha/services/image_error_handler.dart';
 import 'package:beauty_rosha/services/image_memory_cache.dart';
 import 'package:beauty_rosha/services/push_service.dart';
 import 'package:beauty_rosha/services/rum_service.dart';
+import 'package:beauty_rosha/services/sentry_filter.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -268,6 +269,10 @@ void main() async {
       options.tracesSampleRate = 0.1;
       options.environment = kDebugMode ? 'debug' : 'production';
       options.release = 'beauty_rosha@$appVersion+$appBuild';
+      options.beforeSend = (event, hint) {
+        if (isNetworkNoise(event)) return null;
+        return event;
+      };
     },
     appRunner: () {
       // G-1 RUM: cold start (до runApp, после первого кадра)
