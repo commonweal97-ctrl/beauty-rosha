@@ -640,8 +640,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 heroTag: 'product_${product.id}',
                                 videoUrl: product.videoUrl,
                                 salePercent:
-                                    (product.priceDisplay?.isSale ??
-                                        product.hasSale)
+                                    (product.badge == null &&
+                                        (product.priceDisplay?.isSale ??
+                                            product.hasSale))
                                     ? product.salePercent
                                     : null,
                               ),
@@ -650,12 +651,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           ),
                           if (product.badge != null)
                             Positioned(
-                              top: 0,
+                              bottom: 0,
                               left: 0,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
+                                  horizontal: 10,
+                                  vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
                                   color: hexToColor(
@@ -671,7 +672,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   product.badge!.text,
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),

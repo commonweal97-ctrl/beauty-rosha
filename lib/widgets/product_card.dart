@@ -339,12 +339,12 @@ class _ProductCardState extends State<ProductCard> {
                     // Шильдик акции
                     if (product.badge != null)
                       Positioned(
-                        top: 0,
+                        bottom: 0,
                         left: 0,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
+                            horizontal: 8,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: hexToColor(
@@ -360,7 +360,7 @@ class _ProductCardState extends State<ProductCard> {
                             product.badge!.text,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 10,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -409,14 +409,14 @@ class _ProductCardState extends State<ProductCard> {
                     ),
 
                     // Скидка (SSOT: discount_percent > 0)
-                    if (product.salePercent > 0)
+                    if (product.badge == null && product.salePercent > 0)
                       Positioned(
-                        bottom: 5,
-                        left: 6,
+                        bottom: 0,
+                        left: 0,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
+                            horizontal: 8,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: context.colors.error,
@@ -426,7 +426,7 @@ class _ProductCardState extends State<ProductCard> {
                             '−${product.salePercent}%',
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
