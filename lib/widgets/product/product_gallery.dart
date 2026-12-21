@@ -15,7 +15,6 @@ class ProductGallery extends StatefulWidget {
     super.key,
     this.heroTag = 'product_gallery',
     this.videoUrl,
-    this.salePercent,
   });
 
   /// Изображения (URL).
@@ -28,7 +27,6 @@ class ProductGallery extends StatefulWidget {
   final String? videoUrl;
 
   /// Процент скидки (бейдж).
-  final int? salePercent;
 
   @override
   State<ProductGallery> createState() => _ProductGalleryState();
@@ -302,36 +300,6 @@ class _ProductGalleryState extends State<ProductGallery> {
                     },
                   ),
                 ),
-                if (widget.salePercent != null && widget.salePercent! > 0)
-                  Positioned(
-                    bottom: 12,
-                    left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.colors.error,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.15),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        '−${widget.salePercent}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),

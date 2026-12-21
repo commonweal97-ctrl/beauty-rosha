@@ -97,18 +97,6 @@ void main() {
     expect(find.textContaining('200'), findsWidgets);
   });
 
-  testWidgets('6. бейдж скидки: discount_percent с сервера -> −25%', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      pumpProductCard(
-        _card(_product(price: 200, salePrice: 150, discountPercent: 25)),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text('−25%'), findsOneWidget);
-  });
-
   testWidgets('7. бейдж скидки: без discount_percent -> скрыт', (tester) async {
     await tester.pumpWidget(
       pumpProductCard(_card(_product(price: 200, salePrice: 150))),

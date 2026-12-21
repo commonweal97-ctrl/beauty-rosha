@@ -639,12 +639,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 images: product.allImagesDetail,
                                 heroTag: 'product_${product.id}',
                                 videoUrl: product.videoUrl,
-                                salePercent:
-                                    (product.badge == null &&
-                                        (product.priceDisplay?.isSale ??
-                                            product.hasSale))
-                                    ? product.salePercent
-                                    : null,
                               ),
                               ProductPriceBlock(product: product),
                             ],

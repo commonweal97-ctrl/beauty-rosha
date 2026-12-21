@@ -5,7 +5,13 @@
 /// badges {text, color, type}.
 class ProductBadge {
   /// Создаёт бейдж.
-  const ProductBadge({required this.text, this.color, this.type});
+  const ProductBadge({
+    required this.text,
+    this.color,
+    this.type,
+    this.icon = '',
+    this.badgeType = '',
+  });
 
   /// Парсит бейдж из объекта `badges` товара или из карты `{pid: badge}`.
   ///
@@ -30,6 +36,8 @@ class ProductBadge {
       text: text,
       color: b['color']?.toString(),
       type: b['type']?.toString(),
+      icon: (b['icon'] ?? '').toString(),
+      badgeType: (b['badge_type'] ?? b['type'] ?? '').toString(),
     );
   }
 
@@ -42,6 +50,18 @@ class ProductBadge {
   /// Тип (`new` / `sale` / …).
   final String? type;
 
+  /// Inline SVG-иконка (из API `badges.icon`).
+  final String icon;
+
+  /// Универсальный тип (`new` / `sale` / `good_price` / `promo`).
+  final String badgeType;
+
   /// JSON для кэша/передачи.
-  Map<String, dynamic> toJson() => {'text': text, 'color': color, 'type': type};
+  Map<String, dynamic> toJson() => {
+        'text': text,
+        'color': color,
+        'type': type,
+        'icon': icon,
+        'badge_type': badgeType,
+      };
 }

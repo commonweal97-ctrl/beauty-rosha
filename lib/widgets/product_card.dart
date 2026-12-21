@@ -20,6 +20,7 @@ import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
@@ -356,13 +357,38 @@ class _ProductCardState extends State<ProductCard> {
                               bottomRight: Radius.circular(8),
                             ),
                           ),
-                          child: Text(
-                            product.badge!.text,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (product.badge!.icon.isNotEmpty) ...[
+                                Builder(
+                                  builder: (context) {
+                                    final iconSize =
+                                        product.badge!.badgeType == 'sale'
+                                        ? 14.0
+                                        : 12.0;
+                                    return SvgPicture.string(
+                                      product.badge!.icon,
+                                      width: iconSize,
+                                      height: iconSize,
+                                      colorFilter: const ColorFilter.mode(
+                                        Colors.white,
+                                        BlendMode.srcIn,
+                                      ),
+                                    );
+                                  },
+                                ),
+                                const SizedBox(width: 4),
+                              ],
+                              Text(
+                                product.badge!.text,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -407,31 +433,6 @@ class _ProductCardState extends State<ProductCard> {
                         },
                       ),
                     ),
-
-                    // Скидка (SSOT: discount_percent > 0)
-                    if (product.badge == null && product.salePercent > 0)
-                      Positioned(
-                        bottom: 0,
-                        left: 0,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.colors.error,
-                            borderRadius: BorderRadius.circular(5),
-                          ),
-                          child: Text(
-                            '−${product.salePercent}%',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
 
                     // Корзина — с расширенной зоной нажатия
                     Positioned(
