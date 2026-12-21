@@ -1,10 +1,13 @@
 // lib/widgets/product/product_gallery.dart
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/core/color_utils.dart';
+import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/screens/product/photo_view_screen.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:video_player/video_player.dart';
 
 /// Галерея изображений товара (свайп, видео, скидка).
@@ -15,6 +18,7 @@ class ProductGallery extends StatefulWidget {
     super.key,
     this.heroTag = 'product_gallery',
     this.videoUrl,
+    this.badge,
   });
 
   /// Изображения (URL).
@@ -26,7 +30,8 @@ class ProductGallery extends StatefulWidget {
   /// URL видео (если есть).
   final String? videoUrl;
 
-  /// Процент скидки (бейдж).
+  /// Бейдж товара (SSOT: цвет/иконка/текст), рисуется на изображении.
+  final ProductBadge? badge;
 
   @override
   State<ProductGallery> createState() => _ProductGalleryState();
@@ -300,6 +305,49 @@ class _ProductGalleryState extends State<ProductGallery> {
                     },
                   ),
                 ),
+                if (widget.badge != null)
+                  Positioned(
+                    bottom: 12,
+                    left: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: hexToColor(
+                          widget.badge?.color,
+                          fallback: context.colors.brand,
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.badge!.icon.isNotEmpty) ...[
+                            SvgPicture.string(
+                              widget.badge!.icon,
+                              width: 14,
+                              height: 14,
+                              colorFilter: const ColorFilter.mode(
+                                Colors.white,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(
+                            widget.badge!.text,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

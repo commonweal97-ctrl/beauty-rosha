@@ -4,7 +4,6 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
@@ -639,39 +638,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                 images: product.allImagesDetail,
                                 heroTag: 'product_${product.id}',
                                 videoUrl: product.videoUrl,
+                                badge: product.badge,
                               ),
                               ProductPriceBlock(product: product),
                             ],
                           ),
-                          if (product.badge != null)
-                            Positioned(
-                              bottom: 0,
-                              left: 0,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: hexToColor(
-                                    product.badge?.color,
-                                    fallback: context.colors.brand,
-                                  ),
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(20),
-                                    bottomRight: Radius.circular(10),
-                                  ),
-                                ),
-                                child: Text(
-                                  product.badge!.text,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                     ),
