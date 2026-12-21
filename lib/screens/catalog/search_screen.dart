@@ -140,7 +140,7 @@ class _SearchScreenState extends State<SearchScreen> {
     final pos = _scrollController.position.pixels;
     final max = _scrollController.position.maxScrollExtent;
 
-    if (pos >= max - 1000) {
+    if (pos >= max - 400) {
       if (_hasMore && !_isLoading) {
         _loadMore();
       } else if (!_hasMore && !_alsoLoading) {
@@ -245,7 +245,9 @@ class _SearchScreenState extends State<SearchScreen> {
           _products.addAll(products);
         }
         _total = asInt(data['total']) ?? 0;
-        _hasMore = _products.length < _total && _total > 0;
+        // Страница полная -> есть следующая; неполная -> последняя.
+        // total может не совпадать — не опираемся на него
+        _hasMore = products.length >= 24;
         _isLoading = false;
         if (_hasMore) _page++;
       });
@@ -276,48 +278,59 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_alsoLoading) return;
     _alsoLoading = true;
 
-    final result = await ApiService.get(
-      '/api/recommendations/popular?limit=24',
-    );
-
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadAlsoProducts failed: ${result.errorOrNull?.message}',
+    try {
+      final result = await ApiService.get(
+        '/api/recommendations/popular?limit=24',
       );
-      setState(() => _alsoLoading = false);
-      return;
-    }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
-      setState(() => _alsoLoading = false);
-      return;
-    }
+      if (!mounted) {
+        _alsoLoading = false;
+        return;
+      }
 
-    final productsRaw = data['products'];
-    final products = productsRaw is List
-        ? productsRaw
-              .whereType<Map<String, dynamic>>()
-              .map(Product.fromJson)
-              .toList()
-        : <Product>[];
+      if (result.isFailure) {
+        AppLogger.warning(
+          _logTag,
+          'loadAlsoProducts failed: ${result.errorOrNull?.message}',
+        );
+        return;
+      }
 
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    products.shuffle();
+      final data = result.valueOrNull?['data'];
+      if (data is! Map) {
+        return;
+      }
 
-    if (!mounted) return;
+      final productsRaw = data['products'];
+      final products = productsRaw is List
+          ? productsRaw
+                .whereType<Map<String, dynamic>>()
+                .map(Product.fromJson)
+                .toList()
+          : <Product>[];
 
-    setState(() {
-      _alsoProducts.addAll(products);
+      // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
+      products.shuffle();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _alsoProducts.addAll(products);
+      });
+
+      final ids = products.map((p) => p.id).toList();
+      if (ids.isNotEmpty) {
+        unawaited(context.read<WishlistProvider>().checkBatch(ids));
+      }
+    } on Exception catch (e, st) {
+      AppLogger.error(_logTag, 'loadAlsoProducts error', e, st);
+    } finally {
       _alsoLoading = false;
-    });
-
-    final ids = products.map((p) => p.id).toList();
-    if (ids.isNotEmpty) {
-      unawaited(context.read<WishlistProvider>().checkBatch(ids));
+      if (mounted) {
+        setState(() {});
+      }
     }
   }
 

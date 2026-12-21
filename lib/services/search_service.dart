@@ -66,20 +66,6 @@ class SearchService {
       };
     }
 
-    // DEBUG: что реально в сыром ответе
-    final prods = data['products'];
-    if (prods is List) {
-      for (final p in prods.take(3)) {
-        if (p is Map) {
-          AppLogger.warning(
-            'SearchService',
-            'RAW ${p['slug']} price=${p['price']} '
-                'card_price=${p['card_price']}',
-          );
-        }
-      }
-    }
-
     return Map<String, dynamic>.from(data);
   }
 
