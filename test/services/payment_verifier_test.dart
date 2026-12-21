@@ -20,6 +20,21 @@ void main() {
         PaymentStatus.paid,
       );
     });
+    test('processing (yandex payment) → pending', () {
+      expect(
+        PaymentVerifier.classify({'status': 'processing'}),
+        PaymentStatus.pending,
+      );
+    });
+    test('payment_status приоритетнее status заказа', () {
+      expect(
+        PaymentVerifier.classify({
+          'status': 'processing',
+          'payment_status': 'pending',
+        }),
+        PaymentStatus.pending,
+      );
+    });
     test('failed', () {
       expect(
         PaymentVerifier.classify({'status': 'failed'}),
@@ -94,6 +109,24 @@ void main() {
         client: client,
       );
       expect(r, PaymentStatus.failed);
+    });
+
+    test('200 processing (yandex) -> PaymentStatus.pending', () async {
+      final client = MockClient(
+        (req) async => http.Response(
+          '{"success":true,"status":"processing"}',
+          200,
+          headers: {'content-type': 'application/json'},
+        ),
+      );
+      final r = await PaymentVerifier.checkStatus(
+        baseUrl: 'https://example.test',
+        paymentUrl: 'https://pay.yandex.ru?yandex-pay',
+        orderId: 42,
+        token: 'tok',
+        client: client,
+      );
+      expect(r, PaymentStatus.pending);
     });
 
     test('200 pending -> PaymentStatus.pending', () async {

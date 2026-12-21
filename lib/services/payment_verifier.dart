@@ -9,7 +9,7 @@ import 'package:http/http.dart' as http;
 /// `status`, `payment_status`, `order_status`. Не делает HTTP — чистая логика.
 /// Статус оплаты (единый источник, деньги).
 enum PaymentStatus {
-  /// Оплата подтверждена (paid/completed/processing).
+  /// Оплата подтверждена (paid/completed).
   paid,
 
   /// Оплата отклонена (failed/cancelled).
@@ -28,14 +28,17 @@ class PaymentVerifier {
 
   /// Классифицирует JSON-ответ в [PaymentStatus].
   static PaymentStatus classify(Map<String, dynamic> data) {
-    final payment = (data['status'] ?? data['payment_status'] ?? '')
+    // payment_status приоритетнее status: /api/orders/status отдаёт status
+    // как статус заказа (processing), а payment_status — как статус оплаты.
+    final payment = (data['payment_status'] ?? data['status'] ?? '')
         .toString()
         .toLowerCase();
     final order = (data['order_status'] ?? '').toString().toLowerCase();
 
+    // status='processing' у Яндекс Пэй — PROCESSING/WAIT_FOR_COMMIT/AUTHORIZED,
+    // деньги ещё не списаны (CAPTURED), это pending, не paid.
     if (payment == 'paid' ||
         payment == 'completed' ||
-        payment == 'processing' ||
         order == 'processing' ||
         order == 'completed') {
       return PaymentStatus.paid;
@@ -56,6 +59,7 @@ class PaymentVerifier {
     String? token,
     http.Client? client,
   }) async {
+    final c = client ?? http.Client();
     try {
       final endpoint = endpointFor(paymentUrl);
       final uri = Uri.parse('$baseUrl$endpoint').replace(
@@ -65,7 +69,6 @@ class PaymentVerifier {
       if (token != null && token.isNotEmpty) {
         headers['Cookie'] = 'remember_token=$token';
       }
-      final c = client ?? http.Client();
       final response = await c
           .get(uri, headers: headers)
           .timeout(const Duration(seconds: 5));
@@ -76,6 +79,8 @@ class PaymentVerifier {
       return classify(data);
     } on Exception {
       return PaymentStatus.pending;
+    } finally {
+      if (client == null) c.close();
     }
   }
 
@@ -99,31 +104,38 @@ class PaymentVerifier {
     Duration timeout = const Duration(seconds: 5),
     http.Client? client,
   }) async {
-    for (final ep in [endpointFor(paymentUrl), '/api/orders/status']) {
-      final uri = Uri.parse('$baseUrl$ep').replace(
-        queryParameters: {'order_id': orderId.toString(), 'token': token ?? ''},
-      );
-      final headers = <String, String>{'Accept': 'application/json'};
-      if (token != null && token.isNotEmpty) {
-        headers['Cookie'] = 'remember_token=$token';
-      }
-      try {
-        final c = client ?? http.Client();
-        final resp = await c.get(uri, headers: headers).timeout(timeout);
-        if (resp.statusCode == 200) {
-          final raw =
-              (json.decode(resp.body) as Map<String, dynamic>?) ??
-              <String, dynamic>{};
-          final nested = raw['data'] is Map<String, dynamic>
-              ? raw['data'] as Map<String, dynamic>
-              : const <String, dynamic>{};
-          final merged = <String, dynamic>{...raw, ...nested};
-          if (classify(merged) == PaymentStatus.paid) return true;
+    final c = client ?? http.Client();
+    try {
+      for (final ep in [endpointFor(paymentUrl), '/api/orders/status']) {
+        final uri = Uri.parse('$baseUrl$ep').replace(
+          queryParameters: {
+            'order_id': orderId.toString(),
+            'token': token ?? '',
+          },
+        );
+        final headers = <String, String>{'Accept': 'application/json'};
+        if (token != null && token.isNotEmpty) {
+          headers['Cookie'] = 'remember_token=$token';
         }
-      } on Exception {
-        // пробуем следующий endpoint
+        try {
+          final resp = await c.get(uri, headers: headers).timeout(timeout);
+          if (resp.statusCode == 200) {
+            final raw =
+                (json.decode(resp.body) as Map<String, dynamic>?) ??
+                <String, dynamic>{};
+            final nested = raw['data'] is Map<String, dynamic>
+                ? raw['data'] as Map<String, dynamic>
+                : const <String, dynamic>{};
+            final merged = <String, dynamic>{...raw, ...nested};
+            if (classify(merged) == PaymentStatus.paid) return true;
+          }
+        } on Exception {
+          // пробуем следующий endpoint
+        }
       }
+      return false;
+    } finally {
+      if (client == null) c.close();
     }
-    return false;
   }
 }

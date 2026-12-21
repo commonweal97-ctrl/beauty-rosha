@@ -90,14 +90,32 @@ void main() {
   });
 
   group('PaymentVerifier.classify', () {
-    test('paid/completed/processing (payment)', () {
+    test('paid/completed (payment)', () {
       expect(PaymentVerifier.classify({'status': 'paid'}), PaymentStatus.paid);
       expect(
         PaymentVerifier.classify({'payment_status': 'completed'}),
         PaymentStatus.paid,
       );
+    });
+    test('status processing без CAPTURED → pending', () {
       expect(
         PaymentVerifier.classify({'status': 'processing'}),
+        PaymentStatus.pending,
+      );
+    });
+    test('payment_status приоритетнее status заказа', () {
+      expect(
+        PaymentVerifier.classify({
+          'status': 'processing',
+          'payment_status': 'pending',
+        }),
+        PaymentStatus.pending,
+      );
+      expect(
+        PaymentVerifier.classify({
+          'status': 'processing',
+          'payment_status': 'paid',
+        }),
         PaymentStatus.paid,
       );
     });
