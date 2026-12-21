@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/order_contract.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/store.dart';
@@ -518,7 +519,56 @@ class CheckoutProvider extends ChangeNotifier {
     final ins = data['installments'];
     _installments = ins is Map ? Map<String, dynamic>.from(ins) : null;
     final sd = data['delivery'];
-    _serverDelivery = sd is Map ? Map<String, dynamic>.from(sd) : null;
+    final sdMap = sd is Map ? Map<String, dynamic>.from(sd) : null;
+    _serverDelivery = sdMap;
+    // SSOT: сервер — источник доставки/адреса (initiate.delivery).
+    // Гидратируем локальный выбор из серверного блока (fallback — локально).
+    _hydrateFromServerDelivery();
     notifyListeners();
+  }
+
+  /// Гидратация выбора доставки из серверного `delivery` (SSOT).
+  /// Не затирает локально выбранное, если сервер не прислал метод/точку.
+  void _hydrateFromServerDelivery() {
+    final sd = _serverDelivery;
+    if (sd == null) return;
+
+    final method = sd['method'];
+    if (method is String && method.isNotEmpty) {
+      _deliveryMethod = method;
+    }
+
+    final pointRaw = sd['point'];
+    if (_deliveryMethod == 'pickup-point' &&
+        pointRaw is Map &&
+        pointRaw.isNotEmpty) {
+      _selectedPickupPoint = PickupPoint.fromJson(
+        Map<String, dynamic>.from(pointRaw),
+      );
+    }
+
+    final ddRaw = sd['delivery_data'];
+    final dd = ddRaw is Map ? Map<String, dynamic>.from(ddRaw) : null;
+
+    if (_deliveryMethod == 'pickup-store' && dd != null) {
+      final storeId = asInt(dd['store_id']) ?? 0;
+      if (storeId > 0 && (_selectedStore == null || _selectedStore!.id == 0)) {
+        _selectedStore = Store.fromJson(<String, dynamic>{
+          'id': storeId,
+          'name': dd['name'] ?? '',
+          'address': dd['address'] ?? sd['address'] ?? '',
+        });
+      }
+    }
+
+    if (_deliveryMethod == 'courier') {
+      final addr = sd['address'];
+      if (addr is String && addr.isNotEmpty) {
+        _courierAddress = addr;
+      }
+      if (dd != null) {
+        _courierData = dd.map((k, v) => MapEntry(k, v as String? ?? ''));
+      }
+    }
   }
 }
