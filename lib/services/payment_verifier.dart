@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 /// Классификация статуса оплаты (деньги, единый источник).
 ///
 /// Парсит ответ `/api/payment/check-status` и `/api/payment/yandex-pay-check-status`:
-/// `status`, `payment_status`, `order_status`. Не делает HTTP — чистая логика.
+/// `status`, `payment_status`. Не делает HTTP — чистая логика.
 /// Статус оплаты (единый источник, деньги).
 enum PaymentStatus {
   /// Оплата подтверждена (paid/completed).
@@ -22,7 +22,7 @@ enum PaymentStatus {
 /// Классификация статуса оплаты (деньги, единый источник).
 ///
 /// Парсит ответ `/api/payment/check-status` и `/api/payment/yandex-pay-check-status`:
-/// `status`, `payment_status`, `order_status`. Не делает HTTP — чистая логика.
+/// `status`, `payment_status`. Не делает HTTP — чистая логика.
 class PaymentVerifier {
   const PaymentVerifier._();
 
@@ -33,17 +33,12 @@ class PaymentVerifier {
     final payment = (data['payment_status'] ?? data['status'] ?? '')
         .toString()
         .toLowerCase();
-    final order = (data['order_status'] ?? '').toString().toLowerCase();
-
     // status='processing' у Яндекс Пэй — PROCESSING/WAIT_FOR_COMMIT/AUTHORIZED,
     // деньги ещё не списаны (CAPTURED), это pending, не paid.
-    if (payment == 'paid' ||
-        payment == 'completed' ||
-        order == 'processing' ||
-        order == 'completed') {
+    if (payment == 'paid' || payment == 'completed') {
       return PaymentStatus.paid;
     }
-    if (payment == 'failed' || payment == 'cancelled' || order == 'cancelled') {
+    if (payment == 'failed' || payment == 'cancelled') {
       return PaymentStatus.failed;
     }
     return PaymentStatus.pending;

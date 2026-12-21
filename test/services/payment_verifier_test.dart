@@ -14,12 +14,6 @@ void main() {
         PaymentStatus.paid,
       );
     });
-    test('processing (order)', () {
-      expect(
-        PaymentVerifier.classify({'order_status': 'processing'}),
-        PaymentStatus.paid,
-      );
-    });
     test('processing (yandex payment) → pending', () {
       expect(
         PaymentVerifier.classify({'status': 'processing'}),
@@ -38,12 +32,6 @@ void main() {
     test('failed', () {
       expect(
         PaymentVerifier.classify({'status': 'failed'}),
-        PaymentStatus.failed,
-      );
-    });
-    test('cancelled (order)', () {
-      expect(
-        PaymentVerifier.classify({'order_status': 'cancelled'}),
         PaymentStatus.failed,
       );
     });

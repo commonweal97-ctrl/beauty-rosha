@@ -12,6 +12,7 @@ import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_skelet
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/app_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -96,8 +97,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       );
       if (checkRes.isSuccess) {
         final checkData = checkRes.valueOrNull;
-        final checkStatus = (checkData?['status'] ?? '').toString();
-        if (checkStatus == 'paid') {
+        // SSOT: PaymentVerifier.classify
+        // (payment_status приоритетнее status, processing → pending).
+        final checkStatus = PaymentVerifier.classify(checkData ?? {});
+        if (checkStatus == PaymentStatus.paid) {
           AppLogger.info(
             _logTag,
             'checkStatus: order ${widget.orderId} → paid (Modulbank)',

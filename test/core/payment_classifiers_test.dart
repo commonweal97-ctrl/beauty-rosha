@@ -119,16 +119,6 @@ void main() {
         PaymentStatus.paid,
       );
     });
-    test('order_status processing/completed', () {
-      expect(
-        PaymentVerifier.classify({'order_status': 'processing'}),
-        PaymentStatus.paid,
-      );
-      expect(
-        PaymentVerifier.classify({'order_status': 'completed'}),
-        PaymentStatus.paid,
-      );
-    });
     test('failed/cancelled', () {
       expect(
         PaymentVerifier.classify({'status': 'failed'}),
@@ -181,7 +171,8 @@ void main() {
     test('fallback /api/orders/status → paid', () async {
       final client = MockClient((req) async {
         if (req.url.path.contains('/api/orders/status')) {
-          return _json({'success': true, 'order_status': 'completed'});
+          // /api/orders/status отдаёт payment_status (не order_status)
+          return _json({'success': true, 'payment_status': 'paid'});
         }
         return _json({'success': true, 'status': 'pending'});
       });
