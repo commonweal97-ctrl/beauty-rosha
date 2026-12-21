@@ -4,10 +4,10 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 // Единый источник скеллетонов (SkeletonBox)
-import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
+import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
 import 'package:flutter/material.dart';
 
-export 'common/skeleton_box.dart'; // транзитивный экспорт для mobile_menu/order_preview и др.
+export 'skeletons/skeleton_box.dart'; // транзитивный экспорт для mobile_menu/order_preview и др.
 
 /// Универсальный загрузчик изображений со скелетоном и фолбэком.
 

@@ -10,10 +10,9 @@ import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
-import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
-import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
+import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
 import 'package:flutter/material.dart';
 
 /// Мои отзывы (вкладки: товары/вопросы).

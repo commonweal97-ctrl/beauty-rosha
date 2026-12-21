@@ -1,5 +1,6 @@
 // lib/screens/profile/profile_widgets.dart
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
 import 'package:flutter/material.dart';
 
 // ========================================================================
@@ -28,6 +29,7 @@ class ProfileTabCard extends StatelessWidget {
     required this.count,
     required this.label,
     required this.onTap,
+    this.isLoading = false,
     super.key,
   });
 
@@ -42,6 +44,10 @@ class ProfileTabCard extends StatelessWidget {
 
   /// Тап.
   final VoidCallback onTap;
+
+  /// Загрузка (скелетон вместо числа).
+  final bool isLoading;
+
   @override
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
@@ -62,14 +68,17 @@ class ProfileTabCard extends StatelessWidget {
         children: [
           customIcon,
           const SizedBox(height: 2),
-          Text(
-            '$count',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: context.colors.textPrimary,
+          if (isLoading)
+            const SkeletonBox(width: 28, height: 22, borderRadius: 6)
+          else
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: context.colors.textPrimary,
+              ),
             ),
-          ),
           Text(
             label,
             style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
@@ -88,6 +97,7 @@ class ProfileMenuItem extends StatelessWidget {
     required this.onTap,
     super.key,
     this.subtitle,
+    this.subtitleLoading = false,
     // Осознанно: см. обоснование выше (контекст)
     // ignore: avoid_field_initializers_in_const_classes
     // ignore: avoid_field_initializers_in_const_classes (const getter)
@@ -98,6 +108,9 @@ class ProfileMenuItem extends StatelessWidget {
 
   /// Подзаголовок (опционально).
   final String? subtitle;
+
+  /// Загрузка подзаголовка (скелетон).
+  final bool subtitleLoading;
 
   /// Виджет справа (стрелка/переключатель).
   final Widget? trailing;
@@ -122,7 +135,12 @@ class ProfileMenuItem extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (subtitle != null)
+                if (subtitleLoading)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: SkeletonBox(width: 120, height: 12, borderRadius: 4),
+                  )
+                else if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(

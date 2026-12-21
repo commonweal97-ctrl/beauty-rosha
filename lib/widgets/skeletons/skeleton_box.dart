@@ -20,6 +20,8 @@ class SkeletonBox extends StatefulWidget {
     this.height,
     this.width,
     this.borderRadius = 8,
+    this.baseColor,
+    this.highlightColor,
   });
 
   /// Высота (null = по контенту).
@@ -30,6 +32,12 @@ class SkeletonBox extends StatefulWidget {
 
   /// Радиус скругления.
   final double borderRadius;
+
+  /// Базовый цвет градиента (null — surfaceAlt).
+  final Color? baseColor;
+
+  /// Цвет блика градиента (null — border).
+  final Color? highlightColor;
   @override
   State<SkeletonBox> createState() => _SkeletonBoxState();
 }
@@ -66,9 +74,9 @@ class _SkeletonBoxState extends State<SkeletonBox>
           begin: Alignment(_animation.value - 1, 0),
           end: Alignment(_animation.value + 1, 0),
           colors: [
-            context.colors.surfaceAlt,
-            context.colors.border,
-            context.colors.surfaceAlt,
+            widget.baseColor ?? context.colors.surfaceAlt,
+            widget.highlightColor ?? context.colors.border,
+            widget.baseColor ?? context.colors.surfaceAlt,
           ],
         ),
       ),

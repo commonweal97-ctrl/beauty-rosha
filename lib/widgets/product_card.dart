@@ -16,9 +16,8 @@ import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
-// Единый источник скеллетонов (SkeletonBox/ProductCardSkeleton/BannerSkeleton/QuickActionsSkeleton)
-import 'package:beauty_rosha/widgets/common/skeleton_box.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
+import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -26,7 +25,7 @@ import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 // Транзитивный экспорт для 25 файлов (импорт ради скеллетонов).
-export 'common/skeleton_box.dart';
+export 'skeletons/skeleton_box.dart';
 
 /// SSOT: fit видео в карточке (как web: object-fit cover, top center).
 const BoxFit kCardVideoFit = BoxFit.cover;

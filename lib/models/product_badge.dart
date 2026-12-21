@@ -58,10 +58,10 @@ class ProductBadge {
 
   /// JSON для кэша/передачи.
   Map<String, dynamic> toJson() => {
-        'text': text,
-        'color': color,
-        'type': type,
-        'icon': icon,
-        'badge_type': badgeType,
-      };
+    'text': text,
+    'color': color,
+    'type': type,
+    'icon': icon,
+    'badge_type': badgeType,
+  };
 }

@@ -1,6 +1,5 @@
 // lib/screens/profile/profile_screen.dart
 import 'dart:async';
-import 'dart:math';
 
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/api_error.dart';
@@ -8,7 +7,6 @@ import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/core/route_observer.dart';
 import 'package:beauty_rosha/models/product.dart';
@@ -27,22 +25,22 @@ import 'package:beauty_rosha/screens/profile/favorite_brands_screen.dart';
 import 'package:beauty_rosha/screens/profile/offline_purchases_screen.dart';
 import 'package:beauty_rosha/screens/profile/orders_screen.dart';
 import 'package:beauty_rosha/screens/profile/profile_banner.dart';
-import 'package:beauty_rosha/screens/profile/profile_widgets.dart';
 import 'package:beauty_rosha/screens/profile/purchases_screen.dart';
 import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
 import 'package:beauty_rosha/screens/profile/settings_screen.dart';
 import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/screens/profile/viewed_products_screen.dart';
 import 'package:beauty_rosha/screens/profile/waitlist_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/blink_cat_avatar.dart';
+import 'package:beauty_rosha/screens/profile/widgets/profile_blocks.dart';
+import 'package:beauty_rosha/screens/profile/widgets/profile_header.dart';
 import 'package:beauty_rosha/screens/profile/wishlist_screen.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
-import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/common/card_activation_animation.dart';
 import 'package:beauty_rosha/widgets/common/cat_bcard_hint.dart';
-import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 import 'package:beauty_rosha/widgets/order_preview.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
@@ -50,7 +48,6 @@ import 'package:beauty_rosha/widgets/refresh_overlay.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -82,13 +79,9 @@ class _ProfileScreenState extends State<ProfileScreen>
   // ---- Данные профиля ----
   int _bonusBalance = 0;
   int _displayBonus = 0;
-  int _wishlistCount = 0;
   int _favoriteBrandsCount = 0;
-  Timer? _blinkTimer;
-  bool _isBlinking = false;
   int _purchasesCount = 0;
   int _toRateCount = 0;
-  int _waitlistCount = 0;
   int _waitlistInStock = 0;
   String _cardStatus = 'Не активирована';
   final GlobalKey _cardTileKey = GlobalKey();
@@ -228,7 +221,6 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _loadData();
-      if (mounted) _scheduleBlink();
     });
   }
 
@@ -443,7 +435,6 @@ class _ProfileScreenState extends State<ProfileScreen>
             _toRateCount = asInt(payload['to_rate_count']) ?? 0;
             _hasCard = asBool(payload['has_card']) ?? false;
             _cardNumber = asString(payload['card_number']) ?? '';
-            _waitlistCount = asInt(payload['waitlist_count']) ?? 0;
             _waitlistInStock = asInt(payload['waitlist_in_stock']) ?? 0;
             if (_hasCard) {
               _cardStatus = asString(payload['card_status']) == 'active'
@@ -547,11 +538,9 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     if (!mounted) return;
     try {
-      final c = context.read<WishlistProvider>().count;
       final fb = context.read<FavoriteBrandsProvider>().count;
       if (mounted) {
         setState(() {
-          _wishlistCount = c;
           _favoriteBrandsCount = fb;
         });
       }
@@ -704,14 +693,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
   }
 
-  String _pluralize(int n, String one, String two, String five) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return one;
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) return two;
-    return five;
-  }
-
   String _pluralizeBrands(int n) {
     final m10 = n % 10;
     final m100 = n % 100;
@@ -735,6 +716,15 @@ class _ProfileScreenState extends State<ProfileScreen>
       return;
     }
     launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  void _openBonusHistory() {
+    final auth = context.read<AuthProvider>();
+    if (!auth.isLoggedIn) {
+      MainShell.push<void>(context, const LoginScreen());
+      return;
+    }
+    BonusHistoryPopup.show(context);
   }
 
   void _openNotifications() {
@@ -777,7 +767,6 @@ class _ProfileScreenState extends State<ProfileScreen>
 
   @override
   void dispose() {
-    _blinkTimer?.cancel();
     _viewedTimer?.cancel();
     _viewedPageController?.dispose();
     _bonusAnimController?.dispose();
@@ -826,20 +815,13 @@ class _ProfileScreenState extends State<ProfileScreen>
       return _buildUnauthorizedScreen();
     }
 
-    if (auth.isLoggedIn && _phase != _LoadPhase.loaded) {
-      return Scaffold(
-        backgroundColor: context.colors.surfaceAlt,
-        body: _buildSkeleton(),
-      );
-    }
-
     final user = auth.user;
     final notifications = context.watch<NotificationProvider>();
     final rec = context.watch<ProfileRecommendationProvider>();
     final wishlist = context.watch<WishlistProvider>();
     final waitlist = context.watch<WaitlistProvider>();
-    final name = user.name ?? '';
-    final initials = name.isNotEmpty ? name.substring(0, 1).toUpperCase() : 'К';
+    final expiringBatches = context.watch<BonusProvider>().expiringBatches;
+    final isLoading = _phase != _LoadPhase.loaded;
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
@@ -868,15 +850,60 @@ class _ProfileScreenState extends State<ProfileScreen>
                   children: [
                     SizedBox(height: statusBarHeight + 72),
                     const SizedBox(height: 12),
-                    _buildBonusAndCard(),
+                    BonusAndCardBlock(
+                      isLoading: isLoading,
+                      bonusText: '$_displayBonus',
+                      expiringText: _expiringText(expiringBatches),
+                      expiringVisible: expiringBatches.isNotEmpty,
+                      cardChild: _cardStatus == 'Активна'
+                          ? _buildActiveCard()
+                          : _buildInactiveCard(),
+                      onTapBonus: _openBonusHistory,
+                      onTapCard: _openCardPopup,
+                    ),
                     const SizedBox(height: 12),
                     OrderPreview(key: _orderPreviewKey),
                     const SizedBox(height: 12),
-                    _buildStatsRow(wishlist.count, waitlist.count),
+                    StatsGrid(
+                      isLoading: isLoading,
+                      wishlistCount: wishlist.count,
+                      toRateCount: _toRateCount,
+                      purchasesCount: _purchasesCount,
+                      waitlistCount: waitlist.count,
+                      onTapWishlist: () =>
+                          _handleRestrictedAction(const WishlistScreen()),
+                      onTapToRate: () =>
+                          _handleRestrictedAction(const ReviewsScreen()),
+                      onTapPurchases: () =>
+                          _handleRestrictedAction(const PurchasesScreen()),
+                      onTapWaitlist: () =>
+                          _handleRestrictedAction(const WaitlistScreen()),
+                    ),
                     const SizedBox(height: 16),
                     _buildBanner(),
                     const SizedBox(height: 16),
-                    _buildMenuSection(),
+                    MenuSection(
+                      isLoading: isLoading,
+                      wishlistCount: wishlist.count,
+                      waitlistCount: waitlist.count,
+                      waitlistInStock: _waitlistInStock,
+                      favoriteBrandsSubtitle: _favoriteBrandsSubtitle,
+                      onTapOrders: () =>
+                          _handleRestrictedAction(const OrdersScreen()),
+                      onTapOfflinePurchases: () => _handleRestrictedAction(
+                        const OfflinePurchasesScreen(),
+                      ),
+                      onTapPurchases: () =>
+                          _handleRestrictedAction(const PurchasesScreen()),
+                      onTapWishlist: () =>
+                          _handleRestrictedAction(const WishlistScreen()),
+                      onTapWaitlist: () =>
+                          _handleRestrictedAction(const WaitlistScreen()),
+                      onTapFavoriteBrands: () =>
+                          _handleRestrictedAction(const FavoriteBrandsScreen()),
+                      onTapReviews: () =>
+                          _handleRestrictedAction(const ReviewsScreen()),
+                    ),
                     const SizedBox(height: 20),
                     _buildViewedProductsRow(),
                     const SizedBox(height: 20),
@@ -919,7 +946,14 @@ class _ProfileScreenState extends State<ProfileScreen>
                 ),
               ),
             ),
-            _buildHeader(statusBarHeight, initials, name, notifications),
+            ProfileHeader(
+              user: user,
+              notifications: notifications,
+              topPadding: statusBarHeight,
+              onTapSettings: _openSettings,
+              onTapSupport: _openSupport,
+              onTapNotifications: _openNotifications,
+            ),
             Positioned(
               bottom: bottomPadding + 20,
               right: 40,
@@ -940,92 +974,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   // ============================================================
   //  UI BUILDERS
   // ============================================================
-
-  Widget _buildSkeletonBox({double height = 100, double margin = 0}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: margin),
-      child: Container(
-        height: height,
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: const SkeletonBox(borderRadius: 16),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSkeleton() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 100),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: MediaQuery.of(context).padding.top + 72),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                Expanded(child: _buildSkeletonBox(height: 160)),
-                const SizedBox(width: 10),
-                Expanded(child: _buildSkeletonBox(height: 160)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _buildSkeletonBox(height: 140, margin: 12),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: List.generate(
-                3,
-                (_) => Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: _buildSkeletonBox(height: 90),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          _buildSkeletonBox(height: 160, margin: 12),
-          const SizedBox(height: 16),
-          _buildSkeletonBox(height: 300, margin: 12),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.only(left: 12),
-            child: Text(
-              'Подобрали для вас',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: context.colors.textPrimary,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              padding: EdgeInsets.zero,
-              gridDelegate: const AdaptiveProductGridDelegate(),
-              itemCount: 6,
-              itemBuilder: (_, _) => const ProductCardSkeleton(),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
 
   Widget _buildUnauthorizedScreen() {
     return Scaffold(
@@ -1052,26 +1000,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ),
                     ],
                   ),
-                  child: ClipOval(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/images/cat_avatar.png',
-                            fit: BoxFit.contain,
-                          ),
-                          Opacity(
-                            opacity: _isBlinking ? 1.0 : 0.0,
-                            child: Image.asset(
-                              'assets/images/cat_avatar_blink.png',
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: BlinkCatAvatar(clipOval: true, size: 126),
                   ),
                 ),
                 const SizedBox(height: 24),
@@ -1194,395 +1125,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Widget _buildAvatar(String initials) {
-    final user = context.watch<AuthProvider>().user;
-    final avatarUrl = user.avatar;
-
-    // Если у пользователя есть аватарка — показываем её
-    if (avatarUrl != null && avatarUrl.isNotEmpty) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(14),
-        child: AppCachedImage(
-          imageUrl: avatarUrl,
-          width: 48,
-          height: 48,
-          fit: BoxFit.cover,
-          placeholder: (_, _) => Container(
-            width: 48,
-            height: 48,
-            color: context.colors.brandLight,
-          ),
-          errorWidget: (_, _, _) => _buildCatAvatar(),
-        ),
-      );
-    }
-
-    return _buildCatAvatar();
-  }
-
-  Widget _buildCatAvatar() {
-    return Container(
-      width: 48,
-      height: 48,
-      decoration: BoxDecoration(
-        color: context.colors.brandLight.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.border),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(13),
-        child: Padding(
-          padding: const EdgeInsets.all(3),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Всегда видимая «открытая» кошка
-              Image.asset('assets/images/cat_avatar.png', fit: BoxFit.contain),
-              // Поверх — «моргающая» кошка (только когда _isBlinking)
-              Opacity(
-                opacity: _isBlinking ? 1.0 : 0.0,
-                child: Image.asset(
-                  'assets/images/cat_avatar_blink.png',
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _scheduleBlink() {
-    _blinkTimer?.cancel();
-    final delay = Duration(seconds: 4 + Random().nextInt(4)); // 4..7 сек
-    _blinkTimer = Timer(delay, () {
-      if (!mounted) return;
-      setState(() => _isBlinking = true);
-      Future<void>.delayed(const Duration(milliseconds: 100), () {
-        if (!mounted) return;
-        setState(() => _isBlinking = false);
-        _scheduleBlink();
-      });
-    });
-  }
-
-  Widget _buildHeader(
-    double topPadding,
-    String initials,
-    String name,
-    NotificationProvider notifications,
-  ) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.only(
-            bottomLeft: Radius.circular(24),
-            bottomRight: Radius.circular(24),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        padding: EdgeInsets.only(top: topPadding),
-        child: GestureDetector(
-          onTap: _openSettings,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
-            child: Row(
-              children: [
-                _buildAvatar(initials),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        name.isNotEmpty ? name : 'Пользователь',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Данные и настройки',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: context.colors.brand,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: _openSupport,
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: context.colors.surfaceAlt,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: SupportIconWithBadge(
-                        size: 20,
-                        padding: 0,
-                        color: context.colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: _openNotifications,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceAlt,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Center(
-                          child: SvgPicture.asset(
-                            'assets/icons/kolokol.svg',
-                            width: 20,
-                            height: 20,
-                            colorFilter: ColorFilter.mode(
-                              context.colors.textPrimary,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (notifications.unreadCount > 0)
-                        Positioned(
-                          top: -2,
-                          right: -2,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 2,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.colors.brand,
-                              shape: BoxShape.circle,
-                            ),
-                            constraints: const BoxConstraints(
-                              minWidth: 18,
-                              minHeight: 18,
-                            ),
-                            child: Center(
-                              child: Text(
-                                notifications.unreadCount > 99
-                                    ? '99+'
-                                    : '${notifications.unreadCount}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBonusAndCard() {
-    final bonusProvider = context.watch<BonusProvider>();
-    final expiringBatches = bonusProvider.expiringBatches;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: SizedBox(
-        height: 160,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  final auth = context.read<AuthProvider>();
-                  if (!auth.isLoggedIn) {
-                    MainShell.push<void>(context, const LoginScreen());
-                    return;
-                  }
-                  BonusHistoryPopup.show(context);
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [context.colors.brand, context.colors.brandDark],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.colors.brand.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Padding(
-                              padding: EdgeInsets.all(6),
-                              child: BonusLogoIcon(size: 32),
-                            ),
-                          ),
-                          const Spacer(),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Text(
-                              'Бонусы',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        '$_displayBonus',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          height: 1,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        _pluralize(_displayBonus, 'бонус', 'бонуса', 'бонусов'),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (expiringBatches.isNotEmpty) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.local_fire_department,
-                                size: 14,
-                                color: Color(0xFFFF6B00),
-                              ),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  _expiringText(expiringBatches),
-                                  style: TextStyle(
-                                    color: context.colors.textPrimary,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: GestureDetector(
-                onTap: _openCardPopup,
-                child: Container(
-                  key: _cardTileKey,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(20),
-                    border: _cardStatus == 'Активна'
-                        ? null
-                        : Border.all(
-                            color: _cardStatus == 'Ожидает активации'
-                                ? const Color(0xFFFF9800).withValues(alpha: 0.3)
-                                : context.colors.border,
-                            width: 1.5,
-                          ),
-                  ),
-                  child: Center(
-                    child: _cardStatus == 'Активна'
-                        ? _buildActiveCard()
-                        : _buildInactiveCard(),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _buildActiveCard() {
     return Center(
       child: Container(
@@ -1650,71 +1192,6 @@ class _ProfileScreenState extends State<ProfileScreen>
     );
   }
 
-  Widget _buildStatsRow(int wishlistCount, int waitlistCount) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: ProfileTabCard(
-                  customIcon: CustomPaint(
-                    size: const Size(28, 25),
-                    painter: HeartPainter(color: context.colors.brand),
-                  ),
-                  count: wishlistCount,
-                  label: 'Избранные',
-                  onTap: () => _handleRestrictedAction(const WishlistScreen()),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ProfileTabCard(
-                  customIcon: CustomPaint(
-                    size: const Size(28, 26),
-                    painter: StarPainter(color: context.colors.brand),
-                  ),
-                  count: _toRateCount,
-                  label: 'Ждут оценки',
-                  onTap: () => _handleRestrictedAction(const ReviewsScreen()),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: ProfileTabCard(
-                  customIcon: CustomPaint(
-                    size: const Size(24, 24),
-                    painter: PurchasesIconPainter(color: context.colors.brand),
-                  ),
-                  count: _purchasesCount,
-                  label: 'Куплено',
-                  onTap: () => _handleRestrictedAction(const PurchasesScreen()),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ProfileTabCard(
-                  customIcon: CustomPaint(
-                    size: const Size(28, 28),
-                    painter: WaitlistIconPainter(color: context.colors.brand),
-                  ),
-                  count: waitlistCount,
-                  label: 'Лист ожидания',
-                  onTap: () => _handleRestrictedAction(const WaitlistScreen()),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildBanner() {
     return ProfileBanner(
       bannerUrl: _profileBannerUrl,
@@ -1722,64 +1199,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       isLoading: _bannerLoading,
       imageReady: _bannerImageReady,
       onTap: _onBannerTap,
-    );
-  }
-
-  Widget _buildMenuSection() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          children: [
-            ProfileMenuItem(
-              title: 'Заказы',
-              onTap: () => _handleRestrictedAction(const OrdersScreen()),
-            ),
-            const ProfileDivider(),
-            ProfileMenuItem(
-              title: 'Офлайн покупки',
-              subtitle: 'Покупки в магазине',
-              onTap: () =>
-                  _handleRestrictedAction(const OfflinePurchasesScreen()),
-            ),
-            const ProfileDivider(),
-            ProfileMenuItem(
-              title: 'Купленные товары',
-              subtitle: 'Все купленные товары в одном месте',
-              onTap: () => _handleRestrictedAction(const PurchasesScreen()),
-            ),
-            const ProfileDivider(),
-            ProfileMenuItem(
-              title: 'Избранное',
-              subtitle: '$_wishlistCount ${itemsWord(_wishlistCount)}',
-              onTap: () => _handleRestrictedAction(const WishlistScreen()),
-            ),
-            const ProfileDivider(),
-            ProfileMenuItem(
-              title: 'Лист ожидания',
-              subtitle: '$_waitlistInStock из $_waitlistCount в наличии',
-              onTap: () => _handleRestrictedAction(const WaitlistScreen()),
-            ),
-            const ProfileDivider(),
-            ProfileMenuItem(
-              title: 'Любимые бренды',
-              subtitle: _favoriteBrandsSubtitle,
-              onTap: () =>
-                  _handleRestrictedAction(const FavoriteBrandsScreen()),
-            ),
-            const ProfileDivider(),
-            ProfileMenuItem(
-              title: 'Отзывы и вопросы',
-              subtitle: 'Делитесь мнением и узнайте о товарах',
-              onTap: () => _handleRestrictedAction(const ReviewsScreen()),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
