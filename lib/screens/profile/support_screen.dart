@@ -170,14 +170,14 @@ class _SupportScreenState extends State<SupportScreen> {
                     padding: const EdgeInsets.all(12),
                     margin: const EdgeInsets.only(bottom: 16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFEF2F2),
+                      color: context.colors.errorBg,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.error_outline,
-                          color: context.colors.error,
+                          color: context.colors.errorText,
                           size: 18,
                         ),
                         const SizedBox(width: 8),
@@ -185,7 +185,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           child: Text(
                             errorText!,
                             style: TextStyle(
-                              color: context.colors.error,
+                              color: context.colors.errorText,
                               fontSize: 13,
                             ),
                           ),
@@ -685,7 +685,7 @@ class _TicketCard extends StatelessWidget {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: _statusBgColor(ticket.status),
+                        color: _statusBgColor(context, ticket.status),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Icon(
@@ -732,7 +732,7 @@ class _TicketCard extends StatelessWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: _statusBgColor(ticket.status),
+                            color: _statusBgColor(context, ticket.status),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -780,26 +780,26 @@ class _TicketCard extends StatelessWidget {
   Color _statusColor(BuildContext context, String status) {
     switch (status) {
       case 'open':
-        return const Color(0xFF1D4ED8);
+        return context.colors.infoText;
       case 'waiting_reply':
-        return const Color(0xFF92400E);
+        return context.colors.warningText;
       case 'closed':
-        return const Color(0xFF6B7280);
+        return context.colors.textSecondary;
       default:
         return context.colors.textSecondary;
     }
   }
 
-  Color _statusBgColor(String status) {
+  Color _statusBgColor(BuildContext context, String status) {
     switch (status) {
       case 'open':
-        return const Color(0xFFDBEAFE);
+        return context.colors.infoBg;
       case 'waiting_reply':
-        return const Color(0xFFFEF3C7);
+        return context.colors.warningBg;
       case 'closed':
-        return const Color(0xFFF3F4F6);
+        return context.colors.surfaceAlt;
       default:
-        return const Color(0xFFF3F4F6);
+        return context.colors.surfaceAlt;
     }
   }
 

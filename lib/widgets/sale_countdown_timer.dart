@@ -118,7 +118,7 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F8F8),
+        color: context.colors.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Column(
@@ -171,7 +171,7 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
                 width: maxWidth,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEEEEE),
+                  color: context.colors.border,
                   borderRadius: BorderRadius.circular(3),
                 ),
               ),
@@ -195,10 +195,10 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
                   width: 16,
                   height: 16,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.colors.surface,
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: const Color(0xFFDDDDDD),
+                      color: context.colors.border,
                       width: 0.5,
                     ),
                     boxShadow: [

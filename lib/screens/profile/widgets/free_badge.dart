@@ -1,4 +1,5 @@
 // lib/screens/profile/widgets/free_badge.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Бейдж «Бесплатно» (доставка).
@@ -12,15 +13,15 @@ class FreeBadge extends StatelessWidget {
       margin: const EdgeInsets.only(left: 6),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFE8F5E9),
+        color: context.colors.successBg,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text(
+      child: Text(
         'Бесплатно',
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF2E7D32),
+          color: context.colors.successText,
         ),
       ),
     );

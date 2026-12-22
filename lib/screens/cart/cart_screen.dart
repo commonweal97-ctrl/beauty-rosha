@@ -1037,8 +1037,8 @@ class _CartScreenState extends State<CartScreen> {
                                             style: TextStyle(
                                               fontSize: 13,
                                               color: isUnavailable
-                                                  ? const Color(0xFFBBBBBB)
-                                                  : const Color(0xFF242424),
+                                                  ? context.colors.textDisabled
+                                                  : context.colors.textPrimary,
                                             ),
                                           ),
                                         ],

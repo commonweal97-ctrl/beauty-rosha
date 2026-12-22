@@ -404,29 +404,34 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     String titleText;
     String subtitleText;
     Color iconBgColor;
+    Color iconColor;
     IconData iconData;
 
     if (isReallyPaid) {
       titleText = 'Успешно оплачен';
       subtitleText = 'Ваш заказ успешно оплачен и уже обрабатывается';
-      iconBgColor = const Color(0xFFDCFCE7);
+      iconBgColor = context.colors.successBg;
+      iconColor = context.colors.successText;
       iconData = Icons.check;
     } else if (isPodeli) {
       titleText = 'Ожидание оплаты';
       subtitleText =
           'Подтверждаем оплату через Подели. '
           'Это займёт несколько секунд.';
-      iconBgColor = const Color(0xFFFFF3E0);
+      iconBgColor = context.colors.warningBg;
+      iconColor = context.colors.warningText;
       iconData = Icons.hourglass_top;
     } else if (paymentMethod == 'card') {
       titleText = 'Ожидание оплаты';
       subtitleText = 'Подтверждаем оплату картой. Это займёт несколько секунд.';
-      iconBgColor = const Color(0xFFFFF3E0);
+      iconBgColor = context.colors.warningBg;
+      iconColor = context.colors.warningText;
       iconData = Icons.hourglass_top;
     } else {
       titleText = 'Заказ принят';
       subtitleText = 'Ожидайте подтверждения, оплата при получении';
-      iconBgColor = const Color(0xFFE3F2FD);
+      iconBgColor = context.colors.infoBg;
+      iconColor = context.colors.infoText;
       iconData = Icons.receipt_long;
     }
 
@@ -453,6 +458,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
                       titleText: titleText,
                       subtitleText: subtitleText,
                       iconBgColor: iconBgColor,
+                      iconColor: iconColor,
                       iconData: iconData,
                       showContent: _showContent,
                       orderImages: _orderImages,

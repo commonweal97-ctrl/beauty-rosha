@@ -43,6 +43,32 @@ void main() {
     },
   );
 
+  testWidgets(
+    'BonusAndCardBlock: dark — плашка «скоро сгорят» читаема (тёмный текст)',
+    (tester) async {
+      await tester.pumpWidget(
+        pumpApp(
+          BonusAndCardBlock(
+            isLoading: false,
+            bonusText: '90',
+            expiringText: 'Сгорит 100 бонусов',
+            cardChild: const SizedBox.shrink(),
+            onTapBonus: () {},
+            onTapCard: () {},
+          ),
+          colors: AppColors.dark,
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+
+      expect(find.text('Сгорит 100 бонусов'), findsOneWidget);
+      final text = tester.widget<Text>(find.text('Сгорит 100 бонусов'));
+      // Белая плашка намеренная → текст всегда тёмный, не белый из dark.
+      expect(text.style?.color, AppColors.dark.onWhite);
+      expect(text.style?.color, isNot(AppColors.dark.textPrimary));
+    },
+  );
+
   testWidgets('StatsGrid: isLoading -> подписи есть, чисел нет', (
     tester,
   ) async {

@@ -643,7 +643,7 @@ class _MobileMenuState extends State<MobileMenu> {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          color: const Color(0xFFF6F6F9),
+          color: context.colors.surfaceAlt,
         ),
         clipBehavior: Clip.antiAlias,
         child: Stack(
@@ -657,8 +657,12 @@ class _MobileMenuState extends State<MobileMenu> {
                 errorIcon: Icons.category,
               )
             else
-              const Center(
-                child: Icon(Icons.category, size: 24, color: Colors.grey),
+              Center(
+                child: Icon(
+                  Icons.category,
+                  size: 24,
+                  color: context.colors.textMuted,
+                ),
               ),
             // Текст поверх (градиент + label)
             Positioned(

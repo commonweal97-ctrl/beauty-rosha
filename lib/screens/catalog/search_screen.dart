@@ -432,7 +432,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           child: Container(
                             height: 50,
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.colors.surface,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
@@ -564,7 +564,7 @@ class _SearchScreenState extends State<SearchScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isActive ? context.colors.brand : Colors.white,
+          color: isActive ? context.colors.brand : context.colors.surface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
             color: isActive ? context.colors.brand : context.colors.border,

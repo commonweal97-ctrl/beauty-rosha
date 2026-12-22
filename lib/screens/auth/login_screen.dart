@@ -320,7 +320,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Используйте телефон или почту',
                           style: TextStyle(
                             fontSize: 15,
-                            color: Colors.grey[500],
+                            color: context.colors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: 32),

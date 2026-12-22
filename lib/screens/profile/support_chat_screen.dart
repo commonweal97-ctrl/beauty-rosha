@@ -1162,9 +1162,7 @@ class _MessageBubble extends StatelessWidget {
 
   Widget _buildRichText(BuildContext context, String text, bool isMine) {
     final textColor = isMine ? Colors.white : context.colors.textPrimary;
-    final linkColor = isMine
-        ? const Color(0xFFFFD54F)
-        : const Color(0xFF1D4ED8);
+    final linkColor = isMine ? const Color(0xFFFFD54F) : context.colors.link;
 
     final urlRegex = RegExp(r'https?://[^\s]+');
     final matches = urlRegex.allMatches(text);

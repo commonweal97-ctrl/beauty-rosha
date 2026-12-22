@@ -329,16 +329,16 @@ class _ReviewsScreenState extends State<ReviewsScreen>
     switch (status) {
       case 'approved':
         statusText = 'Опубликован';
-        statusColor = const Color(0xFF2e7d32);
+        statusColor = context.colors.successText;
       case 'pending':
         statusText = 'На проверке';
-        statusColor = const Color(0xFFf59e0b);
+        statusColor = context.colors.warningText;
       case 'rejected':
         statusText = 'Нарушает правила';
-        statusColor = const Color(0xFFc62828);
+        statusColor = context.colors.errorText;
       default:
         statusText = 'На проверке';
-        statusColor = const Color(0xFFf59e0b);
+        statusColor = context.colors.warningText;
     }
 
     return GestureDetector(
@@ -895,7 +895,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: statusClass == 'answered'
-                              ? const Color(0xFFE8F5E9)
+                              ? context.colors.successBg
                               : context.colors.brandLight,
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -1185,7 +1185,7 @@ class _QuestionsTabState extends State<_QuestionsTab> {
                     ),
                     decoration: BoxDecoration(
                       color: statusClass == 'answered'
-                          ? const Color(0xFFE8F5E9)
+                          ? context.colors.successBg
                           : context.colors.brandLight,
                       borderRadius: BorderRadius.circular(20),
                     ),

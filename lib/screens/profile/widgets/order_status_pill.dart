@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:flutter/material.dart';
 
@@ -30,10 +31,14 @@ class OrderStatusPill extends StatelessWidget {
     // SSOT (правило 120): цвет — с сервера (status_color).
     // Fallback — старые данные.
     final serverColor = color != null ? hexToColor(color) : null;
-    final fg =
-        serverColor ??
-        (isPaid ? const Color(0xFF2E7D32) : const Color(0xFFF57F17));
-    final bg = fg.withValues(alpha: 0.12);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fallbackFg = isDark
+        ? (isPaid ? AppColors.dark.successText : AppColors.dark.warningText)
+        : (isPaid ? const Color(0xFF2E7D32) : const Color(0xFFF57F17));
+    final displayFg = serverColor != null
+        ? readableOnSurface(context, serverColor)
+        : fallbackFg;
+    final displayBg = displayFg.withValues(alpha: 0.12);
     // Иконка — по классу статуса с сервера (SSOT). Fallback — старые данные.
     final icon = switch (statusClass) {
       'paid' => Icons.check_circle_rounded,
@@ -46,20 +51,20 @@ class OrderStatusPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: bg,
+        color: displayBg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: fg),
+          Icon(icon, size: 14, color: displayFg),
           const SizedBox(width: 6),
           Text(
             text,
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: fg,
+              color: displayFg,
               letterSpacing: 0.1,
             ),
           ),

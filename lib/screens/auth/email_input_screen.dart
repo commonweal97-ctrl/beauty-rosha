@@ -80,7 +80,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -129,7 +129,7 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                         'Мы нашли ваш аккаунт\nпо номеру ${widget.phone}',
                         style: TextStyle(
                           fontSize: 15,
-                          color: Colors.grey[500],
+                          color: context.colors.textSecondary,
                           height: 1.5,
                         ),
                         textAlign: TextAlign.center,
@@ -137,17 +137,20 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Укажите email для входа',
-                        style: TextStyle(fontSize: 15, color: Colors.grey[500]),
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: context.colors.textSecondary,
+                        ),
                       ),
                       const SizedBox(height: 36),
                       Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFAFAFA),
+                          color: context.colors.surfaceAlt,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
                             color: _error != null
-                                ? Colors.red.withValues(alpha: 0.5)
-                                : const Color(0xFFEEEEEE),
+                                ? context.colors.error.withValues(alpha: 0.5)
+                                : context.colors.border,
                           ),
                         ),
                         child: TextField(
@@ -180,8 +183,8 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                           padding: const EdgeInsets.only(top: 8),
                           child: Text(
                             _error!,
-                            style: const TextStyle(
-                              color: Colors.red,
+                            style: TextStyle(
+                              color: context.colors.error,
                               fontSize: 13,
                             ),
                           ),
@@ -225,7 +228,10 @@ class _EmailInputScreenState extends State<EmailInputScreen> {
                       const SizedBox(height: 24),
                       Text(
                         'На этот email будет отправлен код подтверждения',
-                        style: TextStyle(fontSize: 13, color: Colors.grey[400]),
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.textMuted,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 40),

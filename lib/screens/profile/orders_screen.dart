@@ -320,9 +320,12 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   Widget _buildOrderCard(Map<String, dynamic> order) {
     final statusText = asString(order['status_text']) ?? '';
-    final statusColor = hexToColor(
-      asString(order['status_color']),
-      fallback: const Color(0xFF004085),
+    final fallbackColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.dark.infoText
+        : const Color(0xFF004085);
+    final statusColor = readableOnSurface(
+      context,
+      hexToColor(asString(order['status_color']), fallback: fallbackColor),
     );
     final deliveryText = asString(order['delivery_text']) ?? '';
     final dateText = _formatDate(asString(order['created_at']) ?? '');

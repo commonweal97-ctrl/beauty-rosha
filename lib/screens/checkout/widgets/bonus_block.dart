@@ -187,9 +187,11 @@ class _BonusBlockState extends State<BonusBlock> {
             bottom: MediaQuery.of(ctx).viewInsets.bottom,
           ),
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            decoration: BoxDecoration(
+              color: context.colors.surface,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
             ),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
             child: SingleChildScrollView(
@@ -203,7 +205,7 @@ class _BonusBlockState extends State<BonusBlock> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.grey[300],
+                        color: context.colors.border,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -345,7 +347,7 @@ class _BonusBlockState extends State<BonusBlock> {
                         hintStyle: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w700,
-                          color: Colors.grey[400],
+                          color: context.colors.textMuted,
                         ),
                         suffix: Builder(
                           builder: (ctx) {

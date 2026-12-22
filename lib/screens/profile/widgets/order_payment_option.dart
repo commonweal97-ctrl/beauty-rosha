@@ -60,9 +60,7 @@ class OrderPaymentOption extends StatelessWidget {
                         width: 28,
                         height: 28,
                         colorFilter: ColorFilter.mode(
-                          Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white
-                              : Colors.black,
+                          context.colors.textPrimary,
                           BlendMode.srcIn,
                         ),
                       ),

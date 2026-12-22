@@ -1,3 +1,4 @@
+import 'package:beauty_rosha/core/app_theme.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,7 @@ void main() {
   testWidgets('showAppleSnackBar: message rendered', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
         home: Builder(
           builder: (ctx) {
             return ElevatedButton(
@@ -25,6 +27,7 @@ void main() {
   testWidgets('type: success -> check icon', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
         home: Builder(
           builder: (ctx) {
             return ElevatedButton(
@@ -46,6 +49,7 @@ void main() {
     var tapped = 0;
     await tester.pumpWidget(
       MaterialApp(
+        theme: AppTheme.light,
         home: Builder(
           builder: (ctx) {
             return ElevatedButton(

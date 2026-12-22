@@ -42,6 +42,28 @@ void main() {
       expect(text.style?.color, const Color(0xFF155724));
     });
 
+    testWidgets('dark: серверный тёмный цвет осветляется, сохраняя тон', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.dark),
+          home: const Scaffold(
+            body: OrderStatusPill(
+              text: 'Оплачен',
+              isPaid: true,
+              color: '#155724',
+              statusClass: 'paid',
+            ),
+          ),
+        ),
+      );
+
+      final text = tester.widget<Text>(find.text('Оплачен'));
+      expect(text.style?.color, isNot(const Color(0xFF155724)));
+      expect(text.style?.color?.computeLuminance(), greaterThan(0.3));
+    });
+
     testWidgets('без color/class — fallback по isPaid', (tester) async {
       await tester.pumpWidget(
         wrap(const OrderStatusPill(text: 'Не оплачен', isPaid: false)),

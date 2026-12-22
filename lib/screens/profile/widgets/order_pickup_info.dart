@@ -174,16 +174,16 @@ class OrderPickupInfo extends StatelessWidget {
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF9E6),
+                          color: context.colors.warningBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.access_time,
                               size: 14,
-                              color: Color(0xFF856404),
+                              color: context.colors.warningText,
                             ),
                             const SizedBox(width: 6),
                             ExpirationDateText(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Тип уведомления (Ozon/Apple-style).
@@ -148,7 +149,7 @@ class _AppleTopBannerState extends State<_AppleTopBanner>
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top + 8;
-    const textColor = Color(0xFF111111);
+    final textColor = context.colors.textPrimary;
 
     return Positioned(
       top: top,
@@ -163,7 +164,7 @@ class _AppleTopBannerState extends State<_AppleTopBanner>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: const [
                   // Усиленная мягкая тень
@@ -280,7 +281,7 @@ Future<bool?> showAppleDialog(
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: ctx.colors.surface,
             borderRadius: BorderRadius.circular(20),
             boxShadow: const [
               BoxShadow(
@@ -297,8 +298,8 @@ Future<bool?> showAppleDialog(
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Color(0xFF111111),
+                style: TextStyle(
+                  color: ctx.colors.textPrimary,
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.2,
@@ -309,15 +310,15 @@ Future<bool?> showAppleDialog(
                 Text(
                   message,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFF5B5B60),
+                  style: TextStyle(
+                    color: ctx.colors.textSecondary,
                     fontSize: 14,
                     height: 1.35,
                   ),
                 ),
               ],
               const SizedBox(height: 16),
-              const Divider(height: 1, color: Color(0xFFE5E5EA)),
+              Divider(height: 1, color: ctx.colors.border),
               Row(
                 children: [
                   if (cancelText != null)
@@ -326,7 +327,7 @@ Future<bool?> showAppleDialog(
                         onPressed: () => Navigator.of(ctx).pop(false),
                         style: TextButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          foregroundColor: const Color(0xFF0A84FF),
+                          foregroundColor: ctx.colors.link,
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.only(
                               bottomLeft: Radius.circular(20),
@@ -343,11 +344,11 @@ Future<bool?> showAppleDialog(
                       ),
                     ),
                   if (cancelText != null)
-                    const SizedBox(
+                    SizedBox(
                       height: 44,
                       child: VerticalDivider(
                         width: 1,
-                        color: Color(0xFFE5E5EA),
+                        color: ctx.colors.border,
                       ),
                     ),
                   Expanded(
@@ -356,8 +357,8 @@ Future<bool?> showAppleDialog(
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         foregroundColor: destructive
-                            ? const Color(0xFFFF3B30)
-                            : const Color(0xFF0A84FF),
+                            ? ctx.colors.error
+                            : ctx.colors.link,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.only(
                             bottomLeft: Radius.circular(

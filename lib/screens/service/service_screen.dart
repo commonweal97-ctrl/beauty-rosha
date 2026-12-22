@@ -515,13 +515,13 @@ class _ServiceScreenState extends State<ServiceScreen>
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFDCFCE7),
+                color: context.colors.successBg,
                 borderRadius: BorderRadius.circular(24),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.check,
                 size: 40,
-                color: Color(0xFF15803D),
+                color: context.colors.successText,
               ),
             ),
             const SizedBox(height: 24),
@@ -997,7 +997,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFFF5F5),
+                                    color: context.colors.brandLight,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(

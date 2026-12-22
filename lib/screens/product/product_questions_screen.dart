@@ -226,7 +226,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                       decoration: InputDecoration(
                         hintText: 'Напишите ваш вопрос о товаре...',
                         hintStyle: TextStyle(
-                          color: Colors.grey[400],
+                          color: context.colors.textMuted,
                           fontSize: 15,
                         ),
                         filled: true,
@@ -418,7 +418,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                             width: 32,
                                             height: 32,
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFF5F5F5),
+                                              color: context.colors.surfaceAlt,
                                               borderRadius:
                                                   BorderRadius.circular(8),
                                             ),
@@ -436,19 +436,23 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                               children: [
                                                 Text(
                                                   userName,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 13,
                                                     fontWeight: FontWeight.w600,
-                                                    color: Color(0xFF1A1A1A),
+                                                    color: context
+                                                        .colors
+                                                        .textPrimary,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 2),
                                                 Text(
                                                   asString(q['created_at']) ??
                                                       '',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 11,
-                                                    color: Color(0xFF999999),
+                                                    color: context
+                                                        .colors
+                                                        .textMuted,
                                                   ),
                                                 ),
                                                 const SizedBox(height: 8),
@@ -456,10 +460,12 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                                   asString(q['question']) ??
                                                       asString(q['text']) ??
                                                       '',
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w500,
-                                                    color: Color(0xFF1A1A1A),
+                                                    color: context
+                                                        .colors
+                                                        .textPrimary,
                                                     height: 1.4,
                                                   ),
                                                 ),
@@ -474,7 +480,7 @@ class _ProductQuestionsScreenState extends State<ProductQuestionsScreen> {
                                           width: double.infinity,
                                           padding: const EdgeInsets.all(12),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFF8F9FA),
+                                            color: context.colors.surfaceAlt,
                                             borderRadius: BorderRadius.circular(
                                               12,
                                             ),

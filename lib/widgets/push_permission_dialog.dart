@@ -101,14 +101,11 @@ class _PushPermissionDialogState extends State<PushPermissionDialog>
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        context.colors.textPrimary,
-                        const Color(0xFF2D2D2D),
-                      ],
+                      colors: [Color(0xFF1A1A1A), Color(0xFF2D2D2D)],
                     ),
                   ),
                 );

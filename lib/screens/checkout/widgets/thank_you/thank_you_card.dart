@@ -11,6 +11,7 @@ class ThankYouCard extends StatelessWidget {
     required this.titleText,
     required this.subtitleText,
     required this.iconBgColor,
+    required this.iconColor,
     required this.iconData,
     required this.showContent,
     required this.orderImages,
@@ -25,6 +26,9 @@ class ThankYouCard extends StatelessWidget {
 
   /// Цвет фона иконки.
   final Color iconBgColor;
+
+  /// Цвет иконки.
+  final Color iconColor;
 
   /// Иконка.
   final IconData iconData;
@@ -65,11 +69,7 @@ class ThankYouCard extends StatelessWidget {
                     color: iconBgColor,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Icon(
-                    iconData,
-                    color: const Color(0xFF15803D),
-                    size: 28,
-                  ),
+                  child: Icon(iconData, color: iconColor, size: 28),
                 ),
                 const SizedBox(width: 16),
                 Expanded(

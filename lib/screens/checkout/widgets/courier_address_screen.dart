@@ -543,7 +543,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: Colors.grey[800],
+                        color: context.colors.textPrimary,
                       ),
                     ),
                   ),
@@ -566,7 +566,7 @@ class _CourierAddressScreenState extends State<CourierAddressScreen> {
                             hintText: 'Улица, дом, корпус, строение',
                             hintStyle: TextStyle(
                               fontSize: 15,
-                              color: Colors.grey[400],
+                              color: context.colors.textMuted,
                               fontWeight: FontWeight.w400,
                             ),
                             filled: true,

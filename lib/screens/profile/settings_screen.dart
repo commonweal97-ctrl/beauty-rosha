@@ -90,7 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
     hintText: hint,
-    hintStyle: TextStyle(color: Colors.grey[400]),
+    hintStyle: TextStyle(color: context.colors.textMuted),
     filled: true,
     fillColor: context.colors.surfaceAlt,
     border: OutlineInputBorder(
@@ -154,7 +154,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 4),
               Text(
                 'Текущий: $currentEmail',
-                style: TextStyle(fontSize: 14, color: Colors.grey[500]),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: context.colors.textSecondary,
+                ),
               ),
               const SizedBox(height: 24),
               if (!codeSent) ...[
@@ -200,23 +203,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3CD),
+                    color: context.colors.warningBg,
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Icon(
                         Icons.info_outline,
                         size: 16,
-                        color: Color(0xFF856404),
+                        color: context.colors.warningText,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           'Код отправлен на указанный email',
                           style: TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF856404),
+                            color: context.colors.warningText,
                           ),
                         ),
                       ),

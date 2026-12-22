@@ -229,9 +229,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                                 width: 24,
                                 height: 24,
                                 colorFilter: ColorFilter.mode(
-                                  isSelected
-                                      ? Colors.black
-                                      : context.colors.textPrimary,
+                                  context.colors.textPrimary,
                                   BlendMode.srcIn,
                                 ),
                               )
@@ -250,9 +248,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                             : Icon(
                                 Icons.payment,
                                 size: 24,
-                                color: isSelected
-                                    ? Colors.black
-                                    : context.colors.textPrimary,
+                                color: context.colors.textPrimary,
                               ),
                       ),
                     ),
@@ -423,9 +419,11 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
               margin: const EdgeInsets.only(top: 8),
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFFFE8A3)),
+                border: Border.all(
+                  color: context.colors.warning.withValues(alpha: 0.45),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.03),
@@ -434,7 +432,7 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                   ),
                 ],
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
@@ -442,28 +440,28 @@ class _PaymentMethodsBlockState extends State<PaymentMethodsBlock> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A1A),
+                      color: context.colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text.rich(
                     TextSpan(
                       style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF595959),
+                        color: context.colors.textSecondary,
                         height: 1.5,
                       ),
                       children: [
-                        TextSpan(text: 'Перевод в валюте покупателя. '),
+                        const TextSpan(text: 'Перевод в валюте покупателя. '),
                         TextSpan(
                           text:
                               'После оформления будет создан чат в приложении',
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF1A1A1A),
+                            color: context.colors.textPrimary,
                           ),
                         ),
-                        TextSpan(
+                        const TextSpan(
                           text:
                               ' для согласования оплаты. '
                               'Может взиматься комиссия.',

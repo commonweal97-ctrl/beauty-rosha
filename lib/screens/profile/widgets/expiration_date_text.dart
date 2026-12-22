@@ -1,4 +1,5 @@
 // lib/screens/profile/widgets/expiration_date_text.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:flutter/material.dart';
 
 /// Текст срока хранения заказа.
@@ -13,10 +14,10 @@ class ExpirationDateText extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       'Срок хранения до: $formattedDate',
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF856404),
+        color: context.colors.warningText,
       ),
     );
   }

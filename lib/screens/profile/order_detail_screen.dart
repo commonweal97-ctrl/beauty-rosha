@@ -578,23 +578,23 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF9E6),
+                            color: context.colors.warningBg,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Row(
+                          child: Row(
                             children: [
                               Icon(
                                 Icons.info_outline,
                                 size: 18,
-                                color: Color(0xFF856404),
+                                color: context.colors.warningText,
                               ),
-                              SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'Ожидайте, с вами свяжутся для оплаты',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Color(0xFF856404),
+                                    color: context.colors.warningText,
                                   ),
                                 ),
                               ),

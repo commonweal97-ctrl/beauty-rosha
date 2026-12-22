@@ -1,9 +1,11 @@
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/payment_methods_block.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -67,6 +69,33 @@ void main() {
     );
   });
   tearDown(ApiService.resetClient);
+
+  testWidgets('dark: иконки способов оплаты контрастны (не чёрные)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider<CheckoutProvider>.value(value: _checkout()),
+          ChangeNotifierProvider<CartProvider>.value(value: FakeCart(1000)),
+          ChangeNotifierProvider<CurrencyProvider>.value(
+            value: FakeCurrency('RUB', 1),
+          ),
+        ],
+        child: pumpApp(const PaymentMethodsBlock(), colors: AppColors.dark),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final svgs = tester.widgetList<SvgPicture>(find.byType(SvgPicture));
+    expect(svgs, isNotEmpty);
+    for (final svg in svgs) {
+      expect(
+        svg.colorFilter,
+        ColorFilter.mode(AppColors.dark.textPrimary, BlendMode.srcIn),
+      );
+    }
+  });
 
   testWidgets('RUB: card всегда, cod при free delivery', (tester) async {
     await tester.pumpWidget(

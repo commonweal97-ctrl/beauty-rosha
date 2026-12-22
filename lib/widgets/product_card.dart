@@ -892,7 +892,7 @@ class _RateOverlayState extends State<_RateOverlay>
                               vertical: 5,
                             ),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.95),
+                              color: context.colors.surface,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: Text(

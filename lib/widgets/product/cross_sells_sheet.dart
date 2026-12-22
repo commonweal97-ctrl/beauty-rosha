@@ -251,10 +251,8 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
           return Container(
             padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottomPadding),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.9),
-              border: Border(
-                top: BorderSide(color: Colors.black.withValues(alpha: 0.04)),
-              ),
+              color: context.colors.surface.withValues(alpha: 0.95),
+              border: Border(top: BorderSide(color: context.colors.border)),
             ),
             child: Row(
               children: [
@@ -303,10 +301,8 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
         return Container(
           padding: EdgeInsets.fromLTRB(16, 10, 16, 10 + bottomPadding),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
-            border: Border(
-              top: BorderSide(color: Colors.black.withValues(alpha: 0.04)),
-            ),
+            color: context.colors.surface.withValues(alpha: 0.95),
+            border: Border(top: BorderSide(color: context.colors.border)),
           ),
           child: inCart
               ? Row(
@@ -428,10 +424,10 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                           vertical: 12,
                         ),
                         decoration: BoxDecoration(
-                          color: context.colors.textPrimary,
+                          color: context.colors.brand,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Center(
+                        child: Center(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
@@ -439,7 +435,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: Colors.white,
+                                color: context.colors.onBrand,
                               ),
                               maxLines: 1,
                             ),

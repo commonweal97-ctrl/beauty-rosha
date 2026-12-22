@@ -88,7 +88,7 @@ class _SearchBarState extends State<AppSearchBar> {
             curve: Curves.easeOutCubic,
             constraints: const BoxConstraints(minHeight: 48, maxHeight: 48),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(12),
               // Ozon-fix: тень (как WB — не вдавленность, а лёгкая тень)
               boxShadow: [

@@ -451,15 +451,15 @@ class _OfflinePurchaseDetailScreenState
                                     vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFD4EDDA),
+                                    color: context.colors.successBg,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: Text(
                                     paymentMethod,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF155724),
+                                      color: context.colors.successText,
                                     ),
                                   ),
                                 ),

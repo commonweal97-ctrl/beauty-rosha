@@ -198,7 +198,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                   decoration: InputDecoration(
                                     hintText: 'Название, артикул, бренд, цвет',
                                     hintStyle: TextStyle(
-                                      color: Colors.grey[400],
+                                      color: context.colors.textMuted,
                                       fontSize: 14,
                                     ),
                                     prefixIcon: Icon(
@@ -217,10 +217,10 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                               _searchController.clear();
                                               _loadItems(refresh: true);
                                             },
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.close,
                                               size: 18,
-                                              color: Color(0xFF999999),
+                                              color: context.colors.textMuted,
                                             ),
                                           )
                                         : null,
@@ -295,7 +295,7 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                       hintText:
                                           'Название, артикул, бренд, цвет',
                                       hintStyle: TextStyle(
-                                        color: Colors.grey[400],
+                                        color: context.colors.textMuted,
                                         fontSize: 14,
                                       ),
                                       prefixIcon: Icon(
@@ -315,10 +315,10 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                                 _searchController.clear();
                                                 _loadItems(refresh: true);
                                               },
-                                              child: const Icon(
+                                              child: Icon(
                                                 Icons.close,
                                                 size: 18,
-                                                color: Color(0xFF999999),
+                                                color: context.colors.textMuted,
                                               ),
                                             )
                                           : null,
@@ -369,21 +369,22 @@ class _WishlistScreenState extends State<WishlistScreen> {
                                             height: 20,
                                             decoration: BoxDecoration(
                                               color: _inStock
-                                                  ? const Color(0xFFDD1847)
+                                                  ? context.colors.brand
                                                   : context.colors.surfaceAlt,
                                               borderRadius:
                                                   BorderRadius.circular(4),
                                               border: Border.all(
                                                 color: _inStock
-                                                    ? const Color(0xFFDD1847)
-                                                    : const Color(0xFFCCCCCC),
+                                                    ? context.colors.brand
+                                                    : context.colors.border,
                                               ),
                                             ),
                                             child: _inStock
-                                                ? const Icon(
+                                                ? Icon(
                                                     Icons.check,
                                                     size: 14,
-                                                    color: Colors.white,
+                                                    color:
+                                                        context.colors.onBrand,
                                                   )
                                                 : null,
                                           ),

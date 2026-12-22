@@ -344,9 +344,12 @@ class OrderPreviewState extends State<OrderPreview> {
 
     final order = _lastOrder!;
     final statusText = asString(order['status_text']) ?? '';
-    final statusColor = hexToColor(
-      asString(order['status_color']),
-      fallback: const Color(0xFF004085),
+    final fallbackColor = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.dark.infoText
+        : const Color(0xFF004085);
+    final statusColor = readableOnSurface(
+      context,
+      hexToColor(asString(order['status_color']), fallback: fallbackColor),
     );
     final deliveryLabel = asString(order['delivery_label']) ?? '';
     final deliverySubtitle = asString(order['delivery_subtitle']) ?? '';

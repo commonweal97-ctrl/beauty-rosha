@@ -185,7 +185,9 @@ class BonusAndCardBlock extends StatelessWidget {
                                 child: Text(
                                   expiringText,
                                   style: TextStyle(
-                                    color: context.colors.textPrimary,
+                                    // Плашка намеренно белая — текст всегда
+                                    // тёмный, независимо от темы.
+                                    color: context.colors.onWhite,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                   ),

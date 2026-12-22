@@ -375,12 +375,12 @@ class DeliveryMethodSelector extends StatelessWidget {
                           ),
                         ),
                         if (actualPoint.isFree)
-                          const Text(
+                          Text(
                             'Бесплатно',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF4CAF50),
+                              color: context.colors.successText,
                             ),
                           )
                         else
@@ -649,7 +649,9 @@ class DeliveryMethodSelector extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: isSelected ? Colors.white : context.colors.surfaceAlt,
+                color: isSelected
+                    ? context.colors.surface
+                    : context.colors.surfaceAlt,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(icon, color: context.colors.brand, size: 22),

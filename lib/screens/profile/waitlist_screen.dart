@@ -381,10 +381,10 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                               _searchController.clear();
                                               _loadItems(refresh: true);
                                             },
-                                            child: const Icon(
+                                            child: Icon(
                                               Icons.close,
                                               size: 18,
-                                              color: Color(0xFF999999),
+                                              color: context.colors.textMuted,
                                             ),
                                           )
                                         : null,
@@ -495,10 +495,11 @@ class _WaitlistScreenState extends State<WaitlistScreen>
                                                   _searchController.clear();
                                                   _loadItems(refresh: true);
                                                 },
-                                                child: const Icon(
+                                                child: Icon(
                                                   Icons.close,
                                                   size: 18,
-                                                  color: Color(0xFF999999),
+                                                  color:
+                                                      context.colors.textMuted,
                                                 ),
                                               )
                                             : null,

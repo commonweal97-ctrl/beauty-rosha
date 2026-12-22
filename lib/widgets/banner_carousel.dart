@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:beauty_rosha/core/app_cached_image.dart';
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/banner.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
@@ -280,9 +281,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
                       fadeInDuration: Duration.zero,
                       fadeOutDuration: Duration.zero,
                       placeholder: (_, _) => const SizedBox.shrink(),
-                      errorWidget: (_, _, _) => Container(
-                        color: Colors.grey[200],
-                        child: const Icon(Icons.image, color: Colors.grey),
+                      errorWidget: (_, _, _) => ColoredBox(
+                        color: context.colors.surfaceAlt,
+                        child: Icon(
+                          Icons.image,
+                          color: context.colors.textMuted,
+                        ),
                       ),
                     ),
                   ),

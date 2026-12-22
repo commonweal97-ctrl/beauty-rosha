@@ -104,7 +104,7 @@ class CartItemPrice extends StatelessWidget {
             padding: const EdgeInsets.only(left: 6),
             child: context.formatPrice(
               price * qty,
-              color: const Color(0xFF868695),
+              color: context.colors.textMuted,
               decoration: TextDecoration.lineThrough,
             ),
           ),

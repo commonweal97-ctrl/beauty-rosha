@@ -254,9 +254,9 @@ class _ColorFilterScreenState extends State<ColorFilterScreen> {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: hexToColor(hex, fallback: Colors.grey),
+                  color: hexToColor(hex, fallback: context.colors.textMuted),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.black12),
+                  border: Border.all(color: context.colors.border),
                 ),
               ),
               const SizedBox(width: 6),

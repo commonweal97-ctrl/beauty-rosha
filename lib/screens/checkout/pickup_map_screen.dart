@@ -981,7 +981,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
                     'Загрузка...',
                     style: TextStyle(
                       fontSize: 11,
-                      color: Colors.grey[700],
+                      color: context.colors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

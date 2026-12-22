@@ -858,9 +858,9 @@ class _ReviewPromptSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
       ),
       child: SafeArea(
         top: false,
@@ -875,7 +875,7 @@ class _ReviewPromptSheet extends StatelessWidget {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 28),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE5E5EA),
+                  color: context.colors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -891,12 +891,12 @@ class _ReviewPromptSheet extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               // Заголовок
-              const Text(
+              Text(
                 'Оцените Б•Рощу',
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1C1C1E),
+                  color: context.colors.textPrimary,
                   letterSpacing: -0.6,
                   height: 1.2,
                 ),
@@ -904,11 +904,11 @@ class _ReviewPromptSheet extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               // Подзаголовок
-              const Text(
+              Text(
                 'Это займёт 10 секунд и поможет нам стать лучше',
                 style: TextStyle(
                   fontSize: 15,
-                  color: Color(0xFF8E8E93),
+                  color: context.colors.textSecondary,
                   height: 1.4,
                   letterSpacing: -0.1,
                 ),
@@ -922,8 +922,8 @@ class _ReviewPromptSheet extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () => Navigator.pop(context, true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFDD1847),
-                    foregroundColor: Colors.white,
+                    backgroundColor: context.colors.brand,
+                    foregroundColor: context.colors.onBrand,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -947,12 +947,12 @@ class _ReviewPromptSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   minimumSize: const Size(double.infinity, 0),
                 ),
-                child: const Text(
+                child: Text(
                   'Не сейчас',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: Color(0xFF8E8E93),
+                    color: context.colors.textSecondary,
                   ),
                 ),
               ),

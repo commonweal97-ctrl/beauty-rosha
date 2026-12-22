@@ -223,7 +223,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
               content: Text(
                 result.errorOrNull?.userMessage ?? 'Ошибка отправки',
               ),
-              backgroundColor: const Color(0xFFC62828),
+              backgroundColor: context.colors.error,
             ),
           );
         }
@@ -443,7 +443,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                       style: TextStyle(
                         fontSize: 12,
                         color: _hasMinText
-                            ? const Color(0xFF2e7d32)
+                            ? context.colors.successText
                             : context.colors.textMuted,
                         fontWeight: _hasMinText
                             ? FontWeight.w600

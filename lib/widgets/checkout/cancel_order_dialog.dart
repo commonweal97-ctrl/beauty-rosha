@@ -45,13 +45,13 @@ class CancelOrderDialog extends StatelessWidget {
       fontWeight: FontWeight.w700,
       color: context.colors.textPrimary,
     );
-    const feeStyle = TextStyle(
+    final feeStyle = TextStyle(
       fontWeight: FontWeight.w700,
-      color: Color(0xFFEF6C00),
+      color: context.colors.warningText,
     );
-    const refundStyle = TextStyle(
+    final refundStyle = TextStyle(
       fontWeight: FontWeight.w700,
-      color: Color(0xFF2E7D32),
+      color: context.colors.successText,
     );
     final providerStyle = TextStyle(
       fontWeight: FontWeight.w600,
@@ -71,8 +71,8 @@ class CancelOrderDialog extends StatelessWidget {
         ],
       );
       icon = Icons.receipt_long_outlined;
-      iconBgColor = const Color(0xFFE3F2FD);
-      iconColor = const Color(0xFF1565C0);
+      iconBgColor = context.colors.infoBg;
+      iconColor = context.colors.infoText;
     } else if (isFree) {
       messageSpan = TextSpan(
         style: normalStyle,
@@ -87,8 +87,8 @@ class CancelOrderDialog extends StatelessWidget {
         ],
       );
       icon = Icons.check_rounded;
-      iconBgColor = const Color(0xFFE8F5E9);
-      iconColor = const Color(0xFF2E7D32);
+      iconBgColor = context.colors.successBg;
+      iconColor = context.colors.successText;
     } else {
       final provider = info.deliveryProvider;
       messageSpan = TextSpan(
@@ -113,8 +113,8 @@ class CancelOrderDialog extends StatelessWidget {
         ],
       );
       icon = Icons.warning_amber_rounded;
-      iconBgColor = const Color(0xFFFFF3E0);
-      iconColor = const Color(0xFFEF6C00);
+      iconBgColor = context.colors.warningBg;
+      iconColor = context.colors.warningText;
     }
 
     return Dialog(

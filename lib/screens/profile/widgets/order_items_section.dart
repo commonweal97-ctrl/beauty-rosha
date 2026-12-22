@@ -125,12 +125,12 @@ class OrderItemsSection extends StatelessWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               if (isFree)
-                                const Text(
+                                Text(
                                   'Бесплатно',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF2E7D32),
+                                    color: context.colors.successText,
                                   ),
                                 )
                               else
@@ -138,7 +138,7 @@ class OrderItemsSection extends StatelessWidget {
                                   price: displayPrice,
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFDD1847),
+                                  color: context.colors.brand,
                                 ),
                               if (!isFree && actualPrice < price) ...[
                                 const SizedBox(width: 8),
@@ -146,16 +146,16 @@ class OrderItemsSection extends StatelessWidget {
                                   price: price * qty,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF999999),
+                                  color: context.colors.textMuted,
                                   decoration: strikeThrough,
                                 ),
-                                const Text(
+                                Text(
                                   '',
                                   style: TextStyle(
                                     fontSize: 0,
-                                    color: Color(0xFF999999),
+                                    color: context.colors.textMuted,
                                     decoration: strikeThrough,
-                                    decorationColor: Color(0xFF999999),
+                                    decorationColor: context.colors.textMuted,
                                   ),
                                 ),
                               ],

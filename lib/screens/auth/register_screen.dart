@@ -214,7 +214,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _showCountryPicker() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.colors.surface,
       useRootNavigator: true,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
@@ -457,9 +457,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             : Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: context.colors.surface,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: context.colors.surface,
           elevation: 0,
           leading: IconButton(
             icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
@@ -485,7 +485,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 8),
                 Text(
                   'Заполните данные для создания аккаунта',
-                  style: TextStyle(fontSize: 15, color: Colors.grey[500]),
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: context.colors.textSecondary,
+                  ),
                 ),
                 const SizedBox(height: 32),
                 _buildTextField(_firstNameController, 'Имя'),
@@ -590,7 +593,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           decoration: BoxDecoration(
                             color: _termsAccepted
                                 ? context.colors.brand
-                                : Colors.white,
+                                : context.colors.surface,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: _termsAccepted
@@ -614,7 +617,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               text: 'Я принимаю ',
                               style: TextStyle(
                                 fontSize: 13,
-                                color: Colors.grey[600],
+                                color: context.colors.textSecondary,
                               ),
                               children: [
                                 TextSpan(
@@ -661,7 +664,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           decoration: BoxDecoration(
                             color: _subscribe
                                 ? context.colors.brand
-                                : Colors.white,
+                                : context.colors.surface,
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: _subscribe
@@ -685,7 +688,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             'и специальные предложения',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.grey[600],
+                              color: context.colors.textSecondary,
                             ),
                           ),
                         ),
@@ -698,7 +701,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       _error!,
-                      style: const TextStyle(color: Colors.red, fontSize: 13),
+                      style: TextStyle(
+                        color: context.colors.error,
+                        fontSize: 13,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                   ),

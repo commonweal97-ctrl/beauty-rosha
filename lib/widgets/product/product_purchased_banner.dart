@@ -114,7 +114,7 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
                   vertical: 20,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.colors.surface,
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
@@ -163,7 +163,7 @@ class _ProductPurchasedBannerState extends State<ProductPurchasedBanner>
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.colors.surface,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(

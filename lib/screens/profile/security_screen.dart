@@ -114,7 +114,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
     hintText: hint,
-    hintStyle: TextStyle(color: Colors.grey[400]),
+    hintStyle: TextStyle(color: context.colors.textMuted),
     filled: true,
     fillColor: context.colors.surfaceAlt,
     border: OutlineInputBorder(

@@ -538,7 +538,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       padding: const EdgeInsets.fromLTRB(16, 20, 12, 20),
       decoration: BoxDecoration(
         color: isDeleting
-            ? const Color(0xFFFFF5F5)
+            ? context.colors.errorBg
             : (isUnread ? context.colors.brandLight : context.colors.surface),
         borderRadius: BorderRadius.circular(14),
         border: isDeleting
@@ -666,7 +666,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: context.colors.textPrimary,
+          color: context.colors.inverseSurface,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -678,9 +678,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.check_circle_outline,
-              color: Colors.white60,
+              color: context.colors.onInverseSurface.withValues(alpha: 0.6),
               size: 20,
             ),
             const SizedBox(width: 12),
@@ -689,8 +689,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                 count == 1
                     ? 'Уведомление удаляется'
                     : 'Удалено $count уведомления',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: context.colors.onInverseSurface,
                   fontSize: 16,
                   fontWeight: FontWeight.w500,
                 ),
@@ -704,13 +704,15 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
+                  color: context.colors.onInverseSurface.withValues(
+                    alpha: 0.15,
+                  ),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   'Отменить',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.colors.onInverseSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                   ),

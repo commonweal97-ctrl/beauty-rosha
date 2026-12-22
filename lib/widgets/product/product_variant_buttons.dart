@@ -1,4 +1,5 @@
 // lib/widgets/product/product_variant_buttons.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:flutter/material.dart';
 
@@ -27,7 +28,8 @@ class ProductVariantButtons extends StatelessWidget {
     if (variants.length < 2) return const SizedBox.shrink();
 
     final theme = Theme.of(context);
-    final activeColor = theme.colorScheme.primary;
+    final colors = context.colors;
+    final activeColor = colors.brand;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,13 +43,13 @@ class ProductVariantButtons extends StatelessWidget {
 
             final borderColor = isActive
                 ? activeColor
-                : (disabled ? Colors.grey.shade300 : Colors.grey.shade400);
+                : (disabled ? colors.textDisabled : colors.border);
             final bgColor = isActive
                 ? activeColor.withValues(alpha: 0.08)
                 : Colors.transparent;
             final textColor = isActive
                 ? activeColor
-                : (disabled ? Colors.grey.shade400 : Colors.black87);
+                : (disabled ? colors.textDisabled : colors.textPrimary);
 
             return InkWell(
               borderRadius: BorderRadius.circular(10),
@@ -79,9 +81,7 @@ class ProductVariantButtons extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           'Объем товара',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: Colors.grey.shade600,
-          ),
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.textMuted),
         ),
       ],
     );

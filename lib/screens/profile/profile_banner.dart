@@ -148,7 +148,7 @@ class ProfileBanner extends StatelessWidget {
             key: const ValueKey('banner_skeleton'),
             height: 160,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(16),
             ),
             child: ClipRRect(
@@ -195,26 +195,38 @@ class ProfileBanner extends StatelessWidget {
   }
 
   Widget _buildDefaultBanner() {
-    return Container(
-      key: const ValueKey('banner_default'),
-      width: double.infinity,
-      height: 160,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFDF2F5), Color(0xFFFFE4E9)],
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: const Center(
-        child: Text(
-          'Специальные предложения и акции',
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: Color(0xFFDD1847),
+    return Builder(
+      builder: (context) {
+        final isDark = Theme.of(context).brightness == Brightness.dark;
+        return Container(
+          key: const ValueKey('banner_default'),
+          width: double.infinity,
+          height: 160,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                context.colors.brandLight,
+                Color.lerp(
+                  context.colors.brandLight,
+                  context.colors.brand,
+                  isDark ? 0.22 : 0.05,
+                )!,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(16),
           ),
-        ),
-      ),
+          child: Center(
+            child: Text(
+              'Специальные предложения и акции',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: isDark ? context.colors.brandDark : context.colors.brand,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

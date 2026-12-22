@@ -147,7 +147,7 @@ class _ScrollToTopButtonState extends State<ScrollToTopButton> {
                   offset: const Offset(0, 1),
                 ),
               ],
-              border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
+              border: Border.all(color: context.colors.border),
             ),
             child: ClipOval(
               child: BackdropFilter(

@@ -1,4 +1,5 @@
 // lib/screens/profile/widgets/order_item_actions.dart
+import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
@@ -53,14 +54,14 @@ class OrderItemActions extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFF0F0F5),
+                color: context.colors.surfaceAlt,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Text(
+              child: Text(
                 'Оценено',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF999999),
+                  color: context.colors.textMuted,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -74,14 +75,14 @@ class OrderItemActions extends StatelessWidget {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFDF2F5),
+                  color: context.colors.brandLight,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
+                child: Text(
                   '★ Оценить',
                   style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFFDD1847),
+                    color: context.colors.brand,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -94,15 +95,20 @@ class OrderItemActions extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               color: isUnavailable
-                  ? const Color(0xFFE0E0E0)
-                  : const Color(0xFFDD1847),
+                  ? context.colors.surfaceAlt
+                  : context.colors.brand,
               borderRadius: BorderRadius.circular(10),
+              border: isUnavailable
+                  ? Border.all(color: context.colors.border)
+                  : null,
             ),
             child: Text(
               'В корзину',
               style: TextStyle(
                 fontSize: 13,
-                color: isUnavailable ? const Color(0xFF999999) : Colors.white,
+                color: isUnavailable
+                    ? context.colors.textMuted
+                    : context.colors.onBrand,
                 fontWeight: FontWeight.w600,
               ),
             ),

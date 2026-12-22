@@ -366,7 +366,10 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                   style: const TextStyle(fontSize: 15),
                   decoration: InputDecoration(
                     hintText: 'Поиск по отзывам...',
-                    hintStyle: TextStyle(color: Colors.grey[400], fontSize: 14),
+                    hintStyle: TextStyle(
+                      color: context.colors.textMuted,
+                      fontSize: 14,
+                    ),
                     prefixIcon: Icon(
                       Icons.search,
                       color: context.colors.textMuted,
