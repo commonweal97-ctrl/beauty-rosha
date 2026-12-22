@@ -692,7 +692,8 @@ class ApiService {
     Duration? timeout,
   }) async {
     final cacheKey = _buildCacheKey(path, queryParams);
-    if (!forceRefresh && _cache.containsKey(cacheKey)) {
+    final isTimeSensitive = path.contains('/api/bonus/expiring');
+    if (!forceRefresh && !isTimeSensitive && _cache.containsKey(cacheKey)) {
       final cached = _cache[cacheKey]!;
       if (!cached.isExpired) {
         return Result.success(cached.data);
@@ -706,7 +707,7 @@ class ApiService {
       timeout: timeout,
     );
 
-    if (result.isSuccess && !forceRefresh) {
+    if (result.isSuccess && !forceRefresh && !isTimeSensitive) {
       _cache[cacheKey] = _CachedResponse(result.valueOrNull!);
     }
 

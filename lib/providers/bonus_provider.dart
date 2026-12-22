@@ -146,7 +146,7 @@ class BonusProvider extends ChangeNotifier {
   }
 
   /// Загрузка информации об истекающих бонусах.
-  Future<void> loadExpiringBatches({bool forceRefresh = false}) async {
+  Future<void> loadExpiringBatches({bool forceRefresh = true}) async {
     if (_isExpiringLoading) return;
 
     _isExpiringLoading = true;
