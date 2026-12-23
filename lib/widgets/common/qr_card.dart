@@ -9,8 +9,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 class QrCard extends StatelessWidget {
   /// Создаёт [QrCard].
   const QrCard({
-    super.key,
     required this.data,
+    super.key,
     this.isActive = true,
     this.size = 120,
     this.padding = 8,
