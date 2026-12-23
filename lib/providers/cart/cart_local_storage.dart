@@ -67,4 +67,23 @@ class CartLocalStorage {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(key);
   }
+
+  /// A-6: применить распарсенные данные к state (items/details/totalCount).
+  static ({
+    Map<int, int> items,
+    Map<int, Map<String, dynamic>> details,
+    int totalCount,
+  })? applyParsed(List<Map<String, dynamic>>? cartData) {
+    if (cartData == null) return null;
+    final items = <int, int>{};
+    final details = <int, Map<String, dynamic>>{};
+    for (final item in cartData) {
+      final pid = item['product_id'] as int;
+      final qty = item['quantity'] as int;
+      items[pid] = qty;
+      details[pid] = Map<String, dynamic>.from(item);
+    }
+    final totalCount = items.values.fold(0, (s, q) => s + q);
+    return (items: items, details: details, totalCount: totalCount);
+  }
 }

@@ -7,6 +7,7 @@ import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart/cart_card_status.dart';
 import 'package:beauty_rosha/providers/cart/cart_checked_ids.dart';
 import 'package:beauty_rosha/providers/cart/cart_local_storage.dart';
+import 'package:beauty_rosha/providers/cart/cart_login_sync.dart';
 import 'package:beauty_rosha/providers/cart/cart_promotions.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/cart_service.dart';
@@ -194,37 +195,12 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> _syncGuestCartOnLogin() async {
     await _loadLocalCart();
-
-    if (_items.isNotEmpty) {
-      try {
-        await CrashlyticsService.log(
-          'Cart sync on login: ${_items.length} items',
-        );
-
-        final syncItems = _items.entries
-            .map((e) => {'product_id': e.key, 'quantity': e.value})
-            .toList();
-
-        final result = await CartService.syncCart(syncItems);
-
-        if (result.isFailure) {
-          AppLogger.warning(
-            _logTag,
-            'sync on login failed: ${result.errorOrNull?.message}',
-          );
-        }
-      } on Exception catch (e, stackTrace) {
-        await CrashlyticsService.recordError(
-          e,
-          stackTrace,
-          reason: 'Cart sync on login failed',
-        );
-      }
-    }
-
-    await loadFullCart();
-
-    await CartLocalStorage.clear(_localCartKey);
+    await CartLoginSync.syncOnLogin(
+      items: _items,
+      syncFn: CartService.syncCart,
+      loadFullFn: loadFullCart,
+      clearLocalFn: () => CartLocalStorage.clear(_localCartKey),
+    );
   }
 
   void _loadLocalCartSync() {
@@ -232,13 +208,11 @@ class CartProvider extends ChangeNotifier {
       if (_disposed) return;
       try {
         final cartData = CartLocalStorage.parse(prefs.getString(_localCartKey));
-        if (cartData != null) {
-          for (final item in cartData) {
-            final pid = item['product_id'] as int;
-            _items[pid] = item['quantity'] as int;
-            _details[pid] = Map<String, dynamic>.from(item);
-          }
-          _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
+        final applied = CartLocalStorage.applyParsed(cartData);
+        if (applied != null) {
+          _items.addAll(applied.items);
+          _details.addAll(applied.details);
+          _totalCount = applied.totalCount;
         }
       } on Exception catch (e) {
         AppLogger.warning(_logTag, 'loadLocalCartSync parse failed', e);
@@ -580,41 +554,23 @@ class CartProvider extends ChangeNotifier {
     if (promoData == null) return;
 
     final pricesRaw = promoData['prices'];
-    final isGuest = (promoData['is_guest'] as bool?) ?? false;
-
-    // SSOT: summary (PricingService::cartSummary); fallback — старые поля
-    final sum = promoData['summary'] is Map
-        ? Map<String, dynamic>.from(promoData['summary'] as Map)
-        : null;
-
-    _totalPrice = ((sum?['subtotal'] ?? promoData['total_price']) as num? ?? 0)
-        .toDouble();
-    _totalOldPrice = ((promoData['total_old_price']) as num? ?? 0).toDouble();
-    _saleDiscount =
-        ((sum?['sale_discount'] ?? promoData['sale_discount']) as num? ?? 0)
-            .toDouble();
-    _potentialCardDiscount =
-        ((promoData['potential_card_discount'] as num?) ?? 0).toDouble();
-    _promoDiscount =
-        ((sum?['promo_discount'] ?? promoData['promo_discount']) as num? ?? 0)
-            .toDouble();
-    _firstOrderDiscount = ((promoData['first_order_discount'] as num?) ?? 0)
-        .toDouble();
-    _firstOrderInfo = promoData['first_order_info'] as Map<String, dynamic>?;
-    _finalTotal = ((sum?['total'] ?? promoData['final_total']) as num? ?? 0)
-        .toDouble();
+    final applied = CartPromotions.apply(promoData);
+    _totalPrice = applied['totalPrice'] as double;
+    _totalOldPrice = applied['totalOldPrice'] as double;
+    _saleDiscount = applied['saleDiscount'] as double;
+    _potentialCardDiscount = applied['potentialCardDiscount'] as double;
+    _promoDiscount = applied['promoDiscount'] as double;
+    _firstOrderDiscount = applied['firstOrderDiscount'] as double;
+    _firstOrderInfo = applied['firstOrderInfo'] as Map<String, dynamic>?;
+    _finalTotal = applied['finalTotal'] as double;
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
-
     _updateCardState(
-      (promoData['has_card'] as bool?) ?? false,
-      isGuest
-          ? 0
-          : ((sum?['card_discount'] ?? promoData['card_discount']) as num? ?? 0)
-                .toDouble(),
+      applied['hasCard'] as bool,
+      applied['cardDiscount'] as double,
     );
 
     _freeItemsMap.clear();
-    final freeItemsRaw = promoData['free_items'];
+    final freeItemsRaw = applied['freeItems'];
     if (freeItemsRaw is List) {
       for (final fi in freeItemsRaw) {
         if (fi is! Map) continue;
@@ -623,7 +579,7 @@ class CartProvider extends ChangeNotifier {
       }
     }
 
-    final pp = promoData['promo_products'];
+    final pp = applied['promoProducts'];
     if (pp is List) {
       _promoProducts = pp
           .whereType<Map<String, dynamic>>()
