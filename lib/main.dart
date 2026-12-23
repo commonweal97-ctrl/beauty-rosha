@@ -485,6 +485,16 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
       // меняют цвет в зависимости от темы
       builder: (context, child) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
+        final mq = MediaQuery.of(context);
+        final clampedChild = MediaQuery(
+          data: mq.copyWith(
+            textScaler: mq.textScaler.clamp(
+              minScaleFactor: 1,
+              maxScaleFactor: 1.2,
+            ),
+          ),
+          child: child!,
+        );
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
             statusBarColor: Colors.transparent,
@@ -504,7 +514,7 @@ class _BeautyRoshaAppState extends State<BeautyRoshaApp> {
                 context.read<VideoFocusController>().onScroll();
                 return false;
               },
-              child: child!,
+              child: clampedChild,
             ),
           ),
         );
