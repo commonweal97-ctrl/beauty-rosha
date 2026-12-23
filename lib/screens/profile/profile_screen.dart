@@ -41,6 +41,7 @@ import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
 import 'package:beauty_rosha/widgets/common/card_activation_animation.dart';
 import 'package:beauty_rosha/widgets/common/cat_bcard_hint.dart';
+import 'package:beauty_rosha/widgets/common/qr_card.dart';
 import 'package:beauty_rosha/widgets/order_preview.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
@@ -49,7 +50,6 @@ import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Общий таймаут на всю операцию загрузки профиля.
@@ -856,8 +856,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                       expiringText: _expiringText(expiringBatches),
                       expiringVisible: expiringBatches.isNotEmpty,
                       cardChild: _cardStatus == 'Активна'
-                          ? _buildActiveCard()
-                          : _buildInactiveCard(),
+                          ? QrCard(
+                              data: _cardNumber.isNotEmpty
+                                  ? _cardNumber
+                                  : '0000',
+                            )
+                          : const QrCard(data: '0000', isActive: false),
                       onTapBonus: _openBonusHistory,
                       onTapCard: _openCardPopup,
                     ),
@@ -1122,73 +1126,6 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildActiveCard() {
-    return Center(
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: QrImageView(
-          data: _cardNumber.isNotEmpty ? _cardNumber : '0000',
-          size: 120,
-          padding: EdgeInsets.zero,
-          backgroundColor: Colors.white,
-          eyeStyle: const QrEyeStyle(
-            eyeShape: QrEyeShape.square,
-            color: Color(0xFF1A1A1A),
-          ),
-          dataModuleStyle: const QrDataModuleStyle(
-            dataModuleShape: QrDataModuleShape.square,
-            color: Color(0xFF1A1A1A),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInactiveCard() {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        // QR «0000» — как на активной карте (несуществующий номер)
-        QrImageView(
-          data: '0000',
-          size: 120,
-          padding: EdgeInsets.zero,
-          backgroundColor: Colors.white,
-          eyeStyle: const QrEyeStyle(
-            eyeShape: QrEyeShape.square,
-            color: Color(0xFF1A1A1A),
-          ),
-          dataModuleStyle: const QrDataModuleStyle(
-            dataModuleShape: QrDataModuleShape.square,
-            color: Color(0xFF1A1A1A),
-          ),
-        ),
-        // Затемнение — «мутный» QR (неактивна)
-        Positioned.fill(
-          child: Container(color: Colors.white.withValues(alpha: 0.7)),
-        ),
-        // Замок по центру — символ «не активирована»
-        Container(
-          width: 34,
-          height: 34,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.lock_outline_rounded,
-            size: 18,
-            color: context.colors.textMuted,
-          ),
-        ),
-      ],
     );
   }
 

@@ -1,8 +1,8 @@
 // lib/screens/qr/qr_offline_screen.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/connectivity_service.dart';
+import 'package:beauty_rosha/widgets/common/qr_card.dart';
 import 'package:flutter/material.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// QR-код Б-карты (офлайн, кэш).
@@ -95,7 +95,6 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                 Container(
                   width: 220,
                   height: 220,
-                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
@@ -107,10 +106,11 @@ class _QrOfflineScreenState extends State<QrOfflineScreen> {
                       ),
                     ],
                   ),
-                  child: QrImageView(
+                  child: QrCard(
                     data: _qrData!,
                     size: 196,
-                    backgroundColor: Colors.white,
+                    padding: 12,
+                    borderRadius: 24,
                   ),
                 ),
                 const Spacer(),
