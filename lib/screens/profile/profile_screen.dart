@@ -990,25 +990,7 @@ class _ProfileScreenState extends State<ProfileScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Моргающая голова кота (как в хедере авторизованного ЛК)
-                Container(
-                  width: 150,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: context.colors.surfaceAlt,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 24,
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: BlinkCatAvatar(clipOval: true, size: 126),
-                  ),
-                ),
+                const BlinkCatAvatar(size: 140, showBackground: false),
                 const SizedBox(height: 24),
                 Text(
                   'Войдите в профиль',

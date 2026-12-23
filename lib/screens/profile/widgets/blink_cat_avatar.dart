@@ -16,6 +16,7 @@ class BlinkCatAvatar extends StatefulWidget {
     this.size = 48,
     this.borderRadius = 14,
     this.clipOval = false,
+    this.showBackground = true,
   });
 
   /// Размер аватара (квадрат).
@@ -26,6 +27,9 @@ class BlinkCatAvatar extends StatefulWidget {
 
   /// Обрезать по кругу (unauthorized-экран) вместо скруглённого квадрата.
   final bool clipOval;
+
+  /// Рисовать подложку (фон + рамка). В unauthorized — false (морда на фоне).
+  final bool showBackground;
 
   @override
   State<BlinkCatAvatar> createState() => _BlinkCatAvatarState();
@@ -81,6 +85,10 @@ class _BlinkCatAvatarState extends State<BlinkCatAvatar> {
       return ClipOval(
         child: SizedBox(width: widget.size, height: widget.size, child: stack),
       );
+    }
+
+    if (!widget.showBackground) {
+      return SizedBox(width: widget.size, height: widget.size, child: stack);
     }
 
     return Container(
