@@ -47,8 +47,8 @@ import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:beauty_rosha/widgets/refresh_overlay.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 

@@ -12,9 +12,9 @@ import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/product/cross_sells_sheet.dart';
-// lib/widgets/waitlist/waitlist_item.dart
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+// lib/widgets/waitlist/waitlist_item.dart
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Элемент листа ожидания (товар + кросс-сейлы).

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:beauty_rosha/core/video_focus_config.dart';
 import 'package:beauty_rosha/core/video_player_pool.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Глобальный контроллер фокуса видео (SSOT, как web lazy-video.js pickBest).
 /// Один на приложение. Карточки регистрируют GlobalKey; контроллер выбирает

@@ -13,7 +13,7 @@ import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Мои отзывы (вкладки: товары/вопросы).
 class ReviewsScreen extends StatefulWidget {

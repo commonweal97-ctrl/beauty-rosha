@@ -3,8 +3,8 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/screens/auth/otp_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Экран регистрации.

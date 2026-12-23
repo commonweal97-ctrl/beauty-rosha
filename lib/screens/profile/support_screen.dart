@@ -8,8 +8,8 @@ import 'package:beauty_rosha/providers/menu_provider.dart';
 import 'package:beauty_rosha/providers/support_badge_provider.dart';
 import 'package:beauty_rosha/screens/profile/support_chat_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Экран поддержки (тикеты).

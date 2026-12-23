@@ -9,8 +9,8 @@ import 'package:beauty_rosha/core/payment_url_classifier.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/common/cancel_payment_dialog.dart';
 import 'package:beauty_rosha/widgets/network_error_banner.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// WebView оплаты (Яндекс Пэй/СБП, §2.4).

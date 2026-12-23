@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Красный пин выбранной точки (SSOT для courier_address_screen/sheet).
 Marker buildRedPinMarker(LatLng point) {

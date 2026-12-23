@@ -3,7 +3,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Кнопки действий в карточке товара заказа: «Оценить» / «В корзину».

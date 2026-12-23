@@ -1,6 +1,6 @@
 // lib/widgets/product/product_attributes.dart
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Характеристики товара (ключ-значение).
 class ProductAttributes extends StatelessWidget {

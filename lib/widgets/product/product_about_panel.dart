@@ -1,7 +1,7 @@
 // lib/widgets/product/product_about_panel.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Панель «О товаре» (описание, характеристики).
 class ProductAboutPanel extends StatelessWidget {

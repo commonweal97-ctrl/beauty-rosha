@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Кастомная иконка «Б» (бонусы) — скруглённый квадрат, повёрнутый на -15°,
 /// с белой жирной «Б» по центру.

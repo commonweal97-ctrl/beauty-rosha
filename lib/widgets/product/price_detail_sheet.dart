@@ -2,7 +2,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Шит разбивки цены (карта/полная, деньги).
 class PriceDetailSheet extends StatelessWidget {

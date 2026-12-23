@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Аватар-кошка с «моргающим» эффектом (SSOT).
 ///

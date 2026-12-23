@@ -4,9 +4,9 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/product/fullscreen_media_viewer.dart';
-// lib/screens/product/product_reviews_screen.dart
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+// lib/screens/product/product_reviews_screen.dart
+import 'package:material_ui/material_ui.dart';
 
 /// Экран отзывов о товаре.
 class ProductReviewsScreen extends StatefulWidget {

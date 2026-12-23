@@ -10,7 +10,7 @@ import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Блок списания бонусов (деньги).

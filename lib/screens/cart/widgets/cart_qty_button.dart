@@ -1,6 +1,6 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Кнопка «−/+» количества товара в корзине.
 class CartQtyButton extends StatelessWidget {

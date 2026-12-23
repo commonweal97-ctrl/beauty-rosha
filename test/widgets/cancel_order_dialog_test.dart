@@ -1,8 +1,8 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/cancellation_info.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 CancellationInfo _info({
   bool isPaid = true,

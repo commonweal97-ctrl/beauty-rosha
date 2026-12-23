@@ -9,7 +9,7 @@ import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/screens/profile/offline_purchase_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Офлайн-покупки (чеки).
 class OfflinePurchasesScreen extends StatefulWidget {

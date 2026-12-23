@@ -1,6 +1,6 @@
 import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'package:cached_network_image/cached_network_image.dart'
     show CachedNetworkImageProvider;

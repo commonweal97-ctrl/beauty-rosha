@@ -17,9 +17,9 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Верхний хедер (город, логотип, уведомления, корзина).

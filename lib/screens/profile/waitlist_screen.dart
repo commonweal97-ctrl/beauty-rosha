@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
@@ -9,9 +10,9 @@ import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/waitlist_service.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:beauty_rosha/widgets/waitlist/waitlist_item.dart';
-// lib/screens/profile/waitlist_screen.dart
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+// lib/screens/profile/waitlist_screen.dart
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 

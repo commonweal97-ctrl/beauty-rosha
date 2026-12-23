@@ -13,7 +13,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/store_service.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Детали офлайн-покупки (чек).

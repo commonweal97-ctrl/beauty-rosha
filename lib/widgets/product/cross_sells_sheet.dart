@@ -13,7 +13,7 @@ import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Шит кросс-сейлов (рекомендации).

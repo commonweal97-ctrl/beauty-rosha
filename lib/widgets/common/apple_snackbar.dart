@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Тип уведомления (Ozon/Apple-style).
 /// Определяет accent / icon / badge автоматически.

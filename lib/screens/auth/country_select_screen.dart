@@ -1,8 +1,8 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Выбор страны (регистрация).

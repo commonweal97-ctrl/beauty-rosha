@@ -1,5 +1,6 @@
 // lib/screens/product/product_detail_screen.dart
 import 'dart:async';
+
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
@@ -35,9 +36,9 @@ import 'package:beauty_rosha/widgets/product/product_rating_section.dart';
 import 'package:beauty_rosha/widgets/product/product_variant_buttons.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 

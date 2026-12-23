@@ -3,7 +3,7 @@ import 'package:beauty_rosha/core/date_format.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/screens/profile/widgets/expiration_date_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/pickup_code_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Блок «Пункт выдачи» (ПВЗ: провайдер, адрес, код, срок хранения).
 class OrderPickupInfo extends StatelessWidget {

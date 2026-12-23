@@ -10,7 +10,7 @@ import 'dart:async';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/services/search_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Провайдер поиска: query/suggestions/history, фильтры, пагинация.
 class SearchProvider extends ChangeNotifier {

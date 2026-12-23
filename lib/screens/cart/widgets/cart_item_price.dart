@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ценовой блок товара в корзине (4 ветки: нет в наличии / всё бесплатно /
 /// часть бесплатно / обычная цена).

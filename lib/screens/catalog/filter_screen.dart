@@ -7,7 +7,7 @@ import 'package:beauty_rosha/screens/catalog/collection_filter_screen.dart';
 import 'package:beauty_rosha/screens/catalog/color_filter_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/filters_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Бренд.
 import 'package:provider/provider.dart';

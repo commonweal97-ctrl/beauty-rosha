@@ -1,7 +1,7 @@
 // lib/widgets/pickup/pickup_provider_filter.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Фильтр ПВЗ по провайдерам (chips, 1:1 из pickup_map_screen._buildMapView).
 class PickupProviderFilter extends StatelessWidget {

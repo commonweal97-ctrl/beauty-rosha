@@ -11,8 +11,8 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/delivery_slots.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Форма курьерской доставки (адрес, слот).

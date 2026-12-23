@@ -1,6 +1,6 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Статус заказа (пилюля): текст/цвет/класс — с сервера (SSOT, правило 120).
 /// Fallback по [isPaid] — только для старых данных без полей статуса.

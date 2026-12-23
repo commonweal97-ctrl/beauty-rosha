@@ -1,5 +1,5 @@
 // lib/models/pickup_provider_meta.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Метаданные провайдера ПВЗ (название, цвет, логотип).
 class ProviderMeta {

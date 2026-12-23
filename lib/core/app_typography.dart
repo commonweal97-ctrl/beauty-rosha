@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Единая типографика приложения.
 /// Использование: AppTypography.h1, AppTypography.buttonLarge

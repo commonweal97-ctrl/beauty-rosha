@@ -2,7 +2,7 @@
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/push_permission_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Полноэкранный попап для запроса разрешения на push-уведомления
 ///

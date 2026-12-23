@@ -1,6 +1,6 @@
 // lib/screens/profile/widgets/expiration_date_text.dart
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Текст срока хранения заказа.
 class ExpirationDateText extends StatelessWidget {

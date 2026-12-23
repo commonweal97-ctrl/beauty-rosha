@@ -21,8 +21,8 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
-import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Экран оформления заказа (единая точка `ensureDraft`, §2.1).

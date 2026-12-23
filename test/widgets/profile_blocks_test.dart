@@ -1,8 +1,8 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/screens/profile/widgets/profile_blocks.dart';
 import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/pump_app.dart';
 

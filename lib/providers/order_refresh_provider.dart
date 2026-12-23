@@ -1,5 +1,5 @@
 // lib/providers/order_refresh_provider.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Сигнализирует о необходимости обновить список заказов
 class OrderRefreshProvider extends ChangeNotifier {

@@ -5,7 +5,7 @@ import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 // Единый источник скеллетонов (SkeletonBox)
 import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 export 'skeletons/skeleton_box.dart'; // транзитивный экспорт для mobile_menu/order_preview и др.
 

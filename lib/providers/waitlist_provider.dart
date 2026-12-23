@@ -1,7 +1,7 @@
 // lib/providers/waitlist_provider.dart
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/waitlist_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Лист ожидания (state: count, проверка батчем).
 class WaitlistProvider extends ChangeNotifier {

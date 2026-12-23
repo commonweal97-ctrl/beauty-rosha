@@ -1,5 +1,5 @@
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Скелетон экрана «Спасибо за заказ» (пока грузятся данные).
 class ThankYouSkeleton extends StatelessWidget {

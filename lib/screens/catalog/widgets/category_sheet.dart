@@ -8,7 +8,7 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/category.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Содержимое нижнего листа выбора категории.
 class CategorySheetContent extends StatefulWidget {

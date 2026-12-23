@@ -6,8 +6,8 @@ import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/screens/product/photo_view_screen.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 /// Галерея изображений товара (свайп, видео, скидка).

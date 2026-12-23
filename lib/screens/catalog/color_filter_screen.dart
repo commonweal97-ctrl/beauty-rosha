@@ -2,7 +2,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/services/filters_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Полноэкранный выбор цвета (как WB): поиск + сетка + футер.
 /// Цвета — с сервера (/api/filters/colors) по текущим фильтрам.

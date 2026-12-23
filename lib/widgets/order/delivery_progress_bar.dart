@@ -1,6 +1,6 @@
 // lib/widgets/order/delivery_progress_bar.dart
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Прогресс доставки заказа (статусы, даты).
 class DeliveryProgressBar extends StatelessWidget {

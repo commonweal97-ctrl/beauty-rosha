@@ -1,7 +1,7 @@
 // lib/screens/catalog/collection_filter_screen.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/services/filters_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Полноэкранный выбор коллекции (как BrandFilterScreen).
 /// Коллекции — с сервера (FiltersService.collections) по текущим фильтрам.

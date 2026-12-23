@@ -1,7 +1,7 @@
 // lib/widgets/pickup/pickup_city_info_bar.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 18d-3b: верхняя инфо-панель карты — город, «Бесплатно / Бесплатно от N»,
 /// тап → выбор города. 1:1 из `_buildMapView` (L1020–1104).

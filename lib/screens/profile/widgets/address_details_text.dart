@@ -1,6 +1,6 @@
 // lib/screens/profile/widgets/address_details_text.dart
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Детали адреса: квартира, этаж, подъезд, домофон.
 class AddressDetailsText extends StatelessWidget {

@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Сетка товаров на экране «Спасибо за заказ» (upsells/recommendations).
 class ThankYouProductGrid extends StatelessWidget {

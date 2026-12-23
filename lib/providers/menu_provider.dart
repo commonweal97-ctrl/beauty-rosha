@@ -5,7 +5,7 @@ import 'package:beauty_rosha/models/mobile_menu_data.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/image_memory_cache.dart';
 import 'package:beauty_rosha/services/mobile_menu_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Провайдер мобильного меню: открытие, данные, preload иконок.
 class MenuProvider extends ChangeNotifier {

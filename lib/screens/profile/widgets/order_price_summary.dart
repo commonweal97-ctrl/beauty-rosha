@@ -6,7 +6,7 @@ import 'package:beauty_rosha/models/order_detail_view.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_method_chip.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_status_pill.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Сводка по заказу: количество, скидки, доставка, итог, статус, метод оплаты.
 class OrderPriceSummary extends StatelessWidget {

@@ -4,7 +4,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/image_cache.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Шит «Подели» (кредит/рассрочка, деньги).
 class PodeliSheet extends StatelessWidget {

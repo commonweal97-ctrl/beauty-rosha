@@ -2,7 +2,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 // lib/providers/favorite_brands_provider.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Избранные бренды (state: map id→bool, loading, count).
 class FavoriteBrandsProvider extends ChangeNotifier {

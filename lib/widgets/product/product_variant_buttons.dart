@@ -1,7 +1,7 @@
 // lib/widgets/product/product_variant_buttons.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Кнопки переключения объёма (как на WB).
 /// Показываются только если [variants].length >= 2.

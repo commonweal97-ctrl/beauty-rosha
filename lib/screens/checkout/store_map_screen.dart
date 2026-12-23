@@ -3,9 +3,9 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/services/store_service.dart';
 import 'package:beauty_rosha/widgets/common/base_map.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Экран выбора магазина на карте.
 class StoreMapScreen extends StatefulWidget {

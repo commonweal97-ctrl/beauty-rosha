@@ -8,7 +8,7 @@ import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/services/wishlist_service.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Экран избранного (товары).

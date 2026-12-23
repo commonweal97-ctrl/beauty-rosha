@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:beauty_rosha/core/bonus_rate.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/bonus_block.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/pump_app.dart';

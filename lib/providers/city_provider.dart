@@ -3,7 +3,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Провайдер города/доставки: city, пороги, DeliveryEstimate.

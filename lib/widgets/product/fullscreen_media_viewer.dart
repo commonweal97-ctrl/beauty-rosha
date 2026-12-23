@@ -5,7 +5,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
 /// Элемент полноэкранной галереи (фото/видео отзыва).

@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_spacing.dart';
 import 'package:beauty_rosha/core/app_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Строка списка для настроек и меню.
 /// Единый вид: иконка + заголовок + подзаголовок + trailing.

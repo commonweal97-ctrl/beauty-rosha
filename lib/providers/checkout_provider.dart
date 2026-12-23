@@ -8,7 +8,7 @@ import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/crashlytics_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Провайдер checkout: черновик заказа (ensureDraft), доставка, оплата,
 /// server-totals (total/bonus/methods/limits).

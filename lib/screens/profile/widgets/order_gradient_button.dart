@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Кнопка с градиентом и тенью (действия в деталях заказа).
 class OrderGradientButton extends StatelessWidget {

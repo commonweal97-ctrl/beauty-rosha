@@ -18,7 +18,7 @@ import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:beauty_rosha/providers/support_badge_provider.dart';
 import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'fakes.dart';
@@ -31,7 +31,7 @@ export 'fakes.dart';
 ThemeData testTheme({AppColors colors = AppColors.light}) {
   return ThemeData(
     useMaterial3: true,
-    extensions: <ThemeExtension<dynamic>>[colors],
+    extensions: <ThemeExtension<AppColors>>[colors],
   );
 }
 

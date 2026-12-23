@@ -10,8 +10,8 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/pickup_map_screen.dart';
 import 'package:beauty_rosha/screens/checkout/store_map_screen.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_delivery_form.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Выбор способа доставки (курьер/ПВЗ/почта).

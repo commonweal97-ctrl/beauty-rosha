@@ -8,7 +8,7 @@ import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/profile/profile_screen.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 

@@ -26,7 +26,7 @@ import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 

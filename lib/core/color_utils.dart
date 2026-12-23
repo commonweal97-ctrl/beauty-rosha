@@ -2,7 +2,7 @@
 //
 // Hex → Color (для цветов статусов/меток, которые отдаёт сервер).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hex-строка (`#RRGGBB` / `RRGGBB` / `#AARRGGBB`) → [Color].
 ///

@@ -1,7 +1,7 @@
 // lib/providers/support_badge_provider.dart
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Провайдер счётчика непрочитанных сообщений поддержки.
 ///

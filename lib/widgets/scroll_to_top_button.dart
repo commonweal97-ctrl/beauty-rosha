@@ -4,7 +4,7 @@ import 'dart:ui';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Кнопка "Наверх", которая появляется только после остановки скролла
 /// на расстоянии [threshold] пикселей от верха.

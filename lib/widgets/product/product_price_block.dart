@@ -5,8 +5,8 @@ import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/widgets/product/price_detail_sheet.dart';
 import 'package:beauty_rosha/widgets/sale_countdown_timer.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Блок цены товара (sale/card/regular).

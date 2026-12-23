@@ -1,8 +1,8 @@
 // test/price_formatter_test.dart
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 void main() {

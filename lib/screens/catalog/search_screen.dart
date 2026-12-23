@@ -23,7 +23,7 @@ import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/services/search_service.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Экран поиска (результаты, подсказки).

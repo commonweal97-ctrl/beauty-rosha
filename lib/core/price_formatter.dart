@@ -1,6 +1,6 @@
 // lib/core/price_formatter.dart
 import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Форматирование цен (RUB, `1 234 ₽`).

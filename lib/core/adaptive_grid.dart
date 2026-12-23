@@ -6,8 +6,8 @@
 // imageAspect = 1350/1000 = 1.35 (соответствует product_card.dart)
 // contentHeight = высота блока под картинкой (~90px)
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// SliverGrid-делегат с фиксированной высотой контента (карточки товаров).
 class AdaptiveProductGridDelegate extends SliverGridDelegate {

@@ -1,6 +1,6 @@
 // lib/widgets/pickup/pickup_single_marker.dart
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Маркер одиночной точки ПВЗ (1:1 из pickup_map_screen._buildSingleMarker).
 class PickupSingleMarker extends StatelessWidget {

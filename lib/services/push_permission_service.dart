@@ -5,7 +5,7 @@ import 'dart:io';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 

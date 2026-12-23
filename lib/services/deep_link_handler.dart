@@ -13,7 +13,7 @@ import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
 import 'package:beauty_rosha/screens/profile/support_chat_screen.dart';
 import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Обработчик deeplink-ов (навигация по URL).

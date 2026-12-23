@@ -5,7 +5,7 @@ import 'package:beauty_rosha/models/app_popup_banner.dart';
 import 'package:beauty_rosha/services/app_popup_service.dart'
     show AppPopupService;
 import 'package:beauty_rosha/services/deep_link_handler.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bottom-sheet pop-up баннера приложения.
 /// Показывается из [AppPopupService.showIfNeeded] после первого кадра.

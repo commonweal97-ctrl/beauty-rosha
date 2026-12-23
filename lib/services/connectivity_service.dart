@@ -6,7 +6,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/screens/qr/qr_offline_screen.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Сеть: доступность, retry, health.
 class ConnectivityService {

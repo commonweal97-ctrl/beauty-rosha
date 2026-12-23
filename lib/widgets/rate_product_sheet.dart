@@ -12,8 +12,8 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bottom-sheet оценки товара (звёзды + отзыв).
 class RateProductSheet extends StatefulWidget {

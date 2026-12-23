@@ -10,7 +10,7 @@
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Строка поиска с cancel-кнопкой (каталог, home).

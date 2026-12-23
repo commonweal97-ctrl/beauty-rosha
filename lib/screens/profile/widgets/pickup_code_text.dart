@@ -1,5 +1,5 @@
 // lib/screens/profile/widgets/pickup_code_text.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Текст кода выдачи (CDEK/Яндекс/FivePost).
 class PickupCodeText extends StatelessWidget {

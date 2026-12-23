@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/profile/orders_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Карточка «Спасибо за заказ» (иконка + заголовок + подзаголовок +
 /// фото + ссылка).

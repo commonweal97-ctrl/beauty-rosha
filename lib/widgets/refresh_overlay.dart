@@ -1,6 +1,6 @@
 // lib/widgets/refresh_overlay.dart
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Переиспользуемый оверлей-прелоадер для pull-to-refresh
 /// Показывается поверх контента при обновлении данных

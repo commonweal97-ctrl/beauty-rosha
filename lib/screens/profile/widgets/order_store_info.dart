@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_info_row.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Блок «Самовывоз из магазина» (адрес, график, телефон) — данные с сервера.
 class OrderStoreInfo extends StatelessWidget {

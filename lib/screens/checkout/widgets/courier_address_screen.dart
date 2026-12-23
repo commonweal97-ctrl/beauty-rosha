@@ -1,17 +1,18 @@
 // lib/screens/checkout/widgets/courier_address_screen.dart
 import 'dart:async';
+
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/screens/checkout/models/courier_address.dart';
 import 'package:beauty_rosha/screens/checkout/services/address_suggest_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/base_map.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ввод адреса для курьерской доставки.
 class CourierAddressScreen extends StatefulWidget {

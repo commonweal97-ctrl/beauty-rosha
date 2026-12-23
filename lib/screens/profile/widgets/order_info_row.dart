@@ -1,5 +1,5 @@
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Строка «label — value» в карточке заказа (график, телефон, ...).
 class OrderInfoRow extends StatelessWidget {

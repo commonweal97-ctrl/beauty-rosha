@@ -1,6 +1,6 @@
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Карточка выбора способа оплаты (иконка, название, подзаголовок, тап).
 class OrderPaymentOption extends StatelessWidget {

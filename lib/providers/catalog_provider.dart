@@ -9,7 +9,7 @@ import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
 import 'package:beauty_rosha/services/search_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Провайдер каталога: категории/бренды/товары, фильтры, пагинация.

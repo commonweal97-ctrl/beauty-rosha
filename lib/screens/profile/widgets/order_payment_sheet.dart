@@ -1,7 +1,7 @@
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/payment_method_meta.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_option.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bottom-sheet выбора способа оплаты заказа.
 class OrderPaymentSheet extends StatelessWidget {

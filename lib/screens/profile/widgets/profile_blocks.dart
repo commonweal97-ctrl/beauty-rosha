@@ -3,7 +3,7 @@ import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/screens/profile/profile_widgets.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/skeletons/skeleton_box.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Блок «Бонусы + карта/QR» (SSOT, с состоянием загрузки).
 ///

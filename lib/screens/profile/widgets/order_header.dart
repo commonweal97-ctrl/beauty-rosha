@@ -2,7 +2,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Шапка экрана «Заказ»: назад, заголовок, поддержка.
 class OrderHeader extends StatelessWidget {

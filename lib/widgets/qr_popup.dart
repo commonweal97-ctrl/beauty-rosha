@@ -10,7 +10,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/loyalty_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 // lib/widgets/qr_popup.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';

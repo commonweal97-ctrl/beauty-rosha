@@ -2,7 +2,7 @@
 import 'dart:ui';
 
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Нижняя навигация (5 вкладок + бейдж корзины).
 class BottomNav extends StatefulWidget {

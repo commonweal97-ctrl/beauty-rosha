@@ -2,7 +2,7 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/screens/profile/widgets/address_details_text.dart';
 import 'package:beauty_rosha/screens/profile/widgets/delivery_date_text.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Блок «Курьерская доставка» (адрес, дата/время).
 class OrderCourierInfo extends StatelessWidget {

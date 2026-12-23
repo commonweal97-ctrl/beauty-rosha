@@ -1,6 +1,6 @@
 // lib/screens/profile/widgets/free_badge.dart
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Бейдж «Бесплатно» (доставка).
 class FreeBadge extends StatelessWidget {

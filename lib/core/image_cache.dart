@@ -7,7 +7,7 @@
 //   memCacheWidth: imageCacheSize(context, size: 96),
 //   memCacheHeight: imageCacheSize(context, size: 128),
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Максимальный множитель DPR (защита от 4x+ дисплеев).
 const double _maxDpr = 3;

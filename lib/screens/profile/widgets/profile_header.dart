@@ -4,8 +4,8 @@ import 'package:beauty_rosha/models/user.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/screens/profile/widgets/blink_cat_avatar.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Хедер профиля: аватар, имя, «Данные и настройки», поддержка, уведомления.
 ///

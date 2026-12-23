@@ -31,8 +31,8 @@ import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:beauty_rosha/widgets/search_results.dart';
 import 'package:beauty_rosha/widgets/search_suggestions.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Каталог (категории/бренд/поиск).

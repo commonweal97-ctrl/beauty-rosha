@@ -10,7 +10,7 @@ import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/profile/orders_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Превью заказа (статус, оплата, позиции).

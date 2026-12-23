@@ -1,5 +1,6 @@
 // lib/screens/profile/purchases_screen.dart
 import 'dart:async';
+
 import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/plural.dart';
@@ -10,8 +11,8 @@ import 'package:beauty_rosha/services/purchase_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// История покупок (онлайн + офлайн).
 class PurchasesScreen extends StatefulWidget {

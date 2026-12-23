@@ -2,7 +2,7 @@
 //
 // Общие утилиты прокрутки (catalog/search).
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Прокручивает [controller] к началу (0) после текущего кадра.
 ///

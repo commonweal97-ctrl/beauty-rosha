@@ -17,7 +17,7 @@
 // - Disabled: серый фон, без градиента
 
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Кнопка с градиентом (CTA, деньги).
 class GradientButton extends StatelessWidget {

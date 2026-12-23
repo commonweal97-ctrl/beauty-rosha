@@ -8,7 +8,7 @@ import 'dart:math';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/brand.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Нижний лист выбора бренда.
 class BrandSheet {

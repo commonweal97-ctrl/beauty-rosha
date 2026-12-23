@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
@@ -8,9 +9,9 @@ import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-// lib/screens/product/product_questions_screen.dart
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+// lib/screens/product/product_questions_screen.dart
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 /// Экран вопросов о товаре.
