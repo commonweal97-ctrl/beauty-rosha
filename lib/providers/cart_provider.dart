@@ -1,11 +1,11 @@
 // lib/providers/cart_provider.dart
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart/cart_card_status.dart';
+import 'package:beauty_rosha/providers/cart/cart_checked_ids.dart';
 import 'package:beauty_rosha/providers/cart/cart_local_storage.dart';
 import 'package:beauty_rosha/providers/cart/cart_promotions.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -205,9 +205,7 @@ class CartProvider extends ChangeNotifier {
             .map((e) => {'product_id': e.key, 'quantity': e.value})
             .toList();
 
-        final result = await ApiService.post('/api/cart/sync', {
-          'items': syncItems,
-        });
+        final result = await CartService.syncCart(syncItems);
 
         if (result.isFailure) {
           AppLogger.warning(
@@ -226,60 +224,38 @@ class CartProvider extends ChangeNotifier {
 
     await loadFullCart();
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_localCartKey);
+    await CartLocalStorage.clear(_localCartKey);
   }
 
   void _loadLocalCartSync() {
     SharedPreferences.getInstance().then((prefs) {
       if (_disposed) return;
-      final saved = prefs.getString(_localCartKey);
-      if (saved != null && saved.isNotEmpty) {
-        try {
-          final cartData = jsonDecode(saved) as List<dynamic>;
+      try {
+        final cartData = CartLocalStorage.parse(prefs.getString(_localCartKey));
+        if (cartData != null) {
           for (final item in cartData) {
-            final itemMap = item as Map<dynamic, dynamic>;
-            final pid = itemMap['product_id'] as int;
-            _items[pid] = itemMap['quantity'] as int;
-            _details[pid] = Map<String, dynamic>.from(itemMap);
+            final pid = item['product_id'] as int;
+            _items[pid] = item['quantity'] as int;
+            _details[pid] = Map<String, dynamic>.from(item);
           }
           _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
-          _loaded = true;
-          _initCheckedIds();
-          if (!_disposed) notifyListeners();
-        } on Exception catch (e) {
-          AppLogger.warning(_logTag, 'loadLocalCartSync parse failed', e);
-          _loaded = true;
-          _initCheckedIds();
-          if (!_disposed) notifyListeners();
         }
-      } else {
-        _loaded = true;
-        _initCheckedIds();
-        if (!_disposed) notifyListeners();
+      } on Exception catch (e) {
+        AppLogger.warning(_logTag, 'loadLocalCartSync parse failed', e);
       }
+      _loaded = true;
+      _initCheckedIds();
+      if (!_disposed) notifyListeners();
     });
   }
 
   void _initCheckedIds() {
-    _checkedIds = _details.keys
-        .where(
-          (id) =>
-              !(_details[id]?['unavailable'] == true ||
-                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
-        )
-        .toSet();
+    _checkedIds = CartCheckedIds.available(_details);
   }
 
   /// Отметить/снять все доступные товары.
   void toggleAll({required bool selectAll}) {
-    final available = _details.keys
-        .where(
-          (id) =>
-              !(_details[id]?['unavailable'] == true ||
-                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
-        )
-        .toSet();
+    final available = CartCheckedIds.available(_details);
     _checkedIds = selectAll ? available : {};
     recalculateLocal(_checkedIds);
     notifyListeners();
@@ -525,13 +501,7 @@ class CartProvider extends ChangeNotifier {
       _details[pid] = Map<String, dynamic>.from(item);
     }
 
-    _checkedIds = _details.keys
-        .where(
-          (id) =>
-              !(_details[id]?['unavailable'] == true ||
-                  ((_details[id]?['stock'] as num?) ?? 0) <= 0),
-        )
-        .toSet();
+    _checkedIds = CartCheckedIds.available(_details);
 
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
     await _saveToCache();

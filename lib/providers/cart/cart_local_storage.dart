@@ -39,10 +39,8 @@ class CartLocalStorage {
     await prefs.setString(key, jsonEncode(cartData));
   }
 
-  /// Загрузить корзину из prefs (null — нет/битые данные).
-  static Future<List<Map<String, dynamic>>?> load(String key) async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(key);
+  /// Распарсить сохранённую корзину (sync). null — нет/битые данные.
+  static List<Map<String, dynamic>>? parse(String? saved) {
     if (saved == null || saved.isEmpty) return null;
     final raw = jsonDecode(saved);
     if (raw is! List) return null;
@@ -52,9 +50,21 @@ class CartLocalStorage {
         .toList();
   }
 
+  /// Загрузить корзину из prefs (null — нет/битые данные).
+  static Future<List<Map<String, dynamic>>?> load(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    return parse(prefs.getString(key));
+  }
+
   /// Сохранить счётчик корзины (badge).
   static Future<void> saveCount(String key, int count) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(key, count);
+  }
+
+  /// Удалить корзину из prefs (logout / после sync).
+  static Future<void> clear(String key) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(key);
   }
 }
