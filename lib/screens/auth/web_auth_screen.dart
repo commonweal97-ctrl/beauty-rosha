@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/app_auth_service.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,7 +24,6 @@ class WebAuthScreen extends StatefulWidget {
 
 class _WebAuthScreenState extends State<WebAuthScreen> {
   static const _logTag = 'WebAuthScreen';
-  static const _baseUrl = ApiConfig.baseUrl;
   static const _pollInterval = Duration(seconds: 3);
   static const _maxPollTime = Duration(minutes: 10);
 
@@ -53,27 +50,22 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
   Future<void> _start() async {
     try {
       final deviceId = await _buildDeviceId();
-      final resp = await http
-          .post(
-            Uri.parse('$_baseUrl/api/auth/app-init'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({
-              'device_id': deviceId,
-              'device_name': _deviceName(),
-            }),
-          )
-          .timeout(const Duration(seconds: 15));
-
-      if (resp.statusCode != 200) {
-        throw Exception('HTTP ${resp.statusCode}');
+      // SSOT: AppAuthService.appInit (Result<Map>)
+      final initResp = await AppAuthService.appInit(
+        deviceId: deviceId,
+        deviceName: _deviceName(),
+      );
+      if (initResp.isFailure) {
+        throw Exception(initResp.errorOrNull?.message ?? 'Ошибка init');
       }
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
-      if (data['success'] != true) {
-        throw Exception(data['message'] ?? 'Ошибка init');
+      final d = initResp.valueOrNull?['data'];
+      final state = d is Map ? d['state'] as String? : null;
+      final confirmUrl = d is Map ? d['confirm_url'] as String? : null;
+      if (state == null || confirmUrl == null) {
+        throw Exception('Сервер не вернул ссылку');
       }
-      final d = data['data'] as Map<String, dynamic>;
-      _state = d['state'] as String;
-      _confirmUrl = d['confirm_url'] as String;
+      _state = state;
+      _confirmUrl = confirmUrl;
       _startedAt = DateTime.now();
 
       if (!mounted) return;
@@ -103,14 +95,11 @@ class _WebAuthScreenState extends State<WebAuthScreen> {
     }
 
     try {
-      final resp = await http
-          .get(Uri.parse('$_baseUrl/api/auth/app-poll?state=$_state'))
-          .timeout(const Duration(seconds: 10));
-
-      if (resp.statusCode != 200) return;
-      final data = jsonDecode(resp.body) as Map<String, dynamic>;
-      if (data['success'] != true) return;
-      final d = data['data'] as Map<String, dynamic>;
+      // SSOT: AppAuthService.appPoll (Result<Map>)
+      final pollResp = await AppAuthService.appPoll(_state!);
+      if (pollResp.isFailure) return;
+      final d = pollResp.valueOrNull?['data'];
+      if (d is! Map) return;
       final status = d['status'] as String?;
 
       if (status == 'confirmed') {

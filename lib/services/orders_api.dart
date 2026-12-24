@@ -85,7 +85,14 @@ class OrdersApi {
       return const Result.failure(ParseError('Пустой ответ сервера'));
     }
 
-    final data = asList<Map<String, dynamic>>(response['data']);
+    final rawData = response['data'];
+    // §2.9: data — List (первый = заказ). Старый формат: Map {items: [...]}.
+    List<Map<String, dynamic>>? data;
+    if (rawData is List) {
+      data = asList<Map<String, dynamic>>(rawData);
+    } else if (rawData is Map) {
+      data = asList<Map<String, dynamic>>(rawData['items']);
+    }
     if (data == null || data.isEmpty) {
       return const Result.failure(ParseError('Заказ не найден'));
     }

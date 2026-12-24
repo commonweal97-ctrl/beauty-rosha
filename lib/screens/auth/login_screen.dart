@@ -11,6 +11,7 @@ import 'package:beauty_rosha/screens/auth/otp_screen.dart';
 import 'package:beauty_rosha/screens/auth/pin_login_screen.dart';
 import 'package:beauty_rosha/screens/auth/register_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/app_auth_service.dart';
 import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:beauty_rosha/services/push_service.dart';
 import 'package:beauty_rosha/widgets/common/phone_input.dart';
@@ -615,11 +616,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _openWebAuth() async {
     setState(() => _error = null);
 
-    // 1. Получаем state + confirm_url
-    final initResp = await ApiService.post('/api/auth/app-init', {
-      'device_id': await _webAuthDeviceId(),
-      'device_name': await _webAuthDeviceName(),
-    });
+    // 1. Получаем state + confirm_url (SSOT: AppAuthService.appInit)
+    final initResp = await AppAuthService.appInit(
+      deviceId: await _webAuthDeviceId(),
+      deviceName: await _webAuthDeviceName(),
+    );
     if (initResp.isFailure) {
       if (!mounted) return;
       setState(
@@ -652,10 +653,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       try {
-        final pollResp = await ApiService.get(
-          '/api/auth/app-poll',
-          queryParams: {'state': state},
-        );
+        // SSOT: AppAuthService.appPoll
+        final pollResp = await AppAuthService.appPoll(state);
         if (pollResp.isFailure) continue;
         final pd = asMap(pollResp.valueOrNull?['data']);
         final status = asString(pd?['status']);

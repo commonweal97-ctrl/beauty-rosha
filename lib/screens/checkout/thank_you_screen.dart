@@ -12,6 +12,7 @@ import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_skelet
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/app_header.dart';
 import 'package:flutter/services.dart';
@@ -122,10 +123,8 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       AppLogger.warning(_logTag, 'checkStatus failed: $e');
     }
 
-    // Шаг 2: читаем актуальный статус из БД
-    final result = await ApiService.get(
-      '/api/orders/detail?order_id=${widget.orderId}',
-    );
+    // Шаг 2: читаем актуальный статус из БД (SSOT: OrdersApi.detail)
+    final result = await OrdersApi.detail(widget.orderId);
 
     if (!mounted) return;
 
@@ -138,13 +137,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-    if (data is! List || data.isEmpty) return;
+    final data = result.valueOrNull;
+    if (data == null || data.isEmpty) return;
 
-    final first = data.first;
-    if (first is! Map) return;
-
-    final newStatus = Map<String, dynamic>.from(first);
+    final newStatus = Map<String, dynamic>.from(data.first);
 
     if (newStatus['payment_status'] != _order?['payment_status']) {
       // Шаг 5c-4: лог оплаты (если новый статус = paid), fire-and-forget
@@ -203,9 +199,8 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
   }
 
   Future<void> _loadOrderData() async {
-    final result = await ApiService.get(
-      '/api/orders/detail?order_id=${widget.orderId}',
-    );
+    // SSOT: OrdersApi.detail (Result<List<Map>>)
+    final result = await OrdersApi.detail(widget.orderId);
 
     if (!mounted) return;
 
@@ -216,10 +211,10 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
         '${result.errorOrNull?.message}',
       );
     } else {
-      final data = result.valueOrNull?['data'];
-      if (data is List && data.isNotEmpty) {
+      final data = result.valueOrNull;
+      if (data != null && data.isNotEmpty) {
         final first = data.first;
-        if (first is Map) {
+        {
           _order = Map<String, dynamic>.from(first);
           _extractImages(data);
 

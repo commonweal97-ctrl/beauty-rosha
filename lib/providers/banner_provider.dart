@@ -1,7 +1,7 @@
 // lib/providers/banner_provider.dart
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/banner.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/banner_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Баннеры (главная/профиль).
@@ -54,27 +54,17 @@ class BannerProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    final result = await ApiService.get(
-      '/api/banners/home',
+    // SSOT: BannerService.getHomeBanners (null — ошибка, [] — пусто)
+    final banners = await BannerService.getHomeBanners(
       forceRefresh: forceRefresh,
     );
 
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadBanners failed: ${result.errorOrNull?.message}',
-      );
+    if (banners == null) {
+      AppLogger.warning(_logTag, 'loadBanners failed');
     } else {
-      final data = result.valueOrNull?['data'];
-      if (data is Map) {
-        final bannersList = (data['banners'] as List<dynamic>?) ?? const [];
-        _banners = bannersList
-            .whereType<Map<String, dynamic>>()
-            .map(BannerItem.fromJson)
-            .toList();
-        _lastLoadTime = DateTime.now();
-        _isLoaded = true;
-      }
+      _banners = banners;
+      _lastLoadTime = DateTime.now();
+      _isLoaded = true;
     }
 
     _isLoading = false;

@@ -3,10 +3,9 @@
 // Нижний лист выбора категории (вынесен из catalog_screen).
 
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/category.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/mobile_menu_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,8 +34,6 @@ class CategorySheetContent extends StatefulWidget {
 
 /// Состояние [CategorySheetContent].
 class CategorySheetContentState extends State<CategorySheetContent> {
-  static const _logTag = 'CategorySheet';
-
   final TextEditingController _searchController = TextEditingController();
   final Map<int, List<Category>> _subcategoriesCache = {};
   final Map<int, bool> _loadingSubcategories = {};
@@ -80,23 +77,12 @@ class CategorySheetContentState extends State<CategorySheetContent> {
 
     setState(() => _loadingSubcategories[parentId] = true);
 
-    final result = await ApiService.get(
-      '/api/mobile-menu/subcategories?parent_id=$parentId',
-    );
+    // SSOT: MobileMenuService.getSubcategories
+    final data = await MobileMenuService.getSubcategories(parentId);
 
     if (!mounted) return;
 
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'toggleExpand($parentId) failed: ${result.errorOrNull?.message}',
-      );
-      setState(() => _loadingSubcategories[parentId] = false);
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
+    if (data == null) {
       setState(() => _loadingSubcategories[parentId] = false);
       return;
     }

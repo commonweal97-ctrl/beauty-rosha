@@ -314,9 +314,8 @@ class CartProvider extends ChangeNotifier {
           .map((e) => {'product_id': e.key, 'quantity': e.value})
           .toList();
 
-      final syncResult = await ApiService.post('/api/cart/sync', {
-        'items': syncItems,
-      });
+      // SSOT: CartService.syncCart
+      final syncResult = await CartService.syncCart(syncItems);
 
       if (syncResult.isFailure) {
         AppLogger.warning(
@@ -407,9 +406,8 @@ class CartProvider extends ChangeNotifier {
           .map((e) => {'product_id': e.key, 'quantity': e.value})
           .toList();
 
-      final syncResult = await ApiService.post('/api/cart/sync', {
-        'items': syncItems,
-      });
+      // SSOT: CartService.syncCart
+      final syncResult = await CartService.syncCart(syncItems);
 
       if (syncResult.isFailure) {
         AppLogger.warning(

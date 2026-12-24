@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/notification_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Состояние уведомлений.
@@ -134,21 +135,13 @@ class NotificationProvider extends ChangeNotifier {
     _setLoading(true);
 
     try {
-      final result = await ApiService.get('/api/notifications/unread-count');
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'loadUnreadCount failed: ${result.errorOrNull?.message}',
-        );
-        return;
-      }
-
-      final newCount =
-          ((result.valueOrNull?['data'] as Map<String, dynamic>?)?['count']
-              as int?) ??
-          0;
+      // SSOT: NotificationService.getUnreadCount (кэш 10с + дедуп)
+      final newCount = forceRefresh
+          ? await NotificationService().refreshUnreadCount()
+          : await NotificationService().getUnreadCount();
       _updateCount(newCount, updateTimestamp: true);
+    } on Exception catch (e) {
+      AppLogger.warning(_logTag, 'loadUnreadCount failed: $e');
     } finally {
       _setLoading(false);
     }

@@ -9,6 +9,8 @@ import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/profile/orders_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/orders_api.dart';
+import 'package:beauty_rosha/services/orders_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -53,36 +55,23 @@ class OrderPreviewState extends State<OrderPreview> {
   /// Перезагружает заказ.
   Future<void> refresh() async {
     ApiService.invalidateCache(prefix: '/api/orders/');
-    await _loadLastOrder();
+    await _loadLastOrder(forceRefresh: true);
   }
 
-  Future<void> _loadLastOrder() async {
-    final result = await ApiService.get('/api/orders/history');
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadLastOrder failed: ${result.errorOrNull?.message}',
-      );
-      setState(() => _isLoading = false);
+  Future<void> _loadLastOrder({bool forceRefresh = false}) async {
+    // SSOT: OrdersService.loadOrders (кэш 5 мин + фон refresh)
+    final OrdersResult ordersResult;
+    try {
+      ordersResult = await OrdersService.loadOrders(forceRefresh: forceRefresh);
+    } on Exception catch (e) {
+      AppLogger.warning(_logTag, 'loadLastOrder failed: $e');
+      if (mounted) setState(() => _isLoading = false);
       return;
     }
 
-    final data = result.valueOrNull?['data'];
-
-    var orders = <dynamic>[];
-    if (data is List) {
-      orders = data;
-    } else if (data is Map) {
-      orders =
-          (data['orders'] as List?) ??
-          (data['items'] as List?) ??
-          (data['data'] as List?) ??
-          const [];
-    }
-
     if (!mounted) return;
+
+    final orders = ordersResult.data;
 
     if (orders.isEmpty) {
       setState(() {
@@ -93,46 +82,30 @@ class OrderPreviewState extends State<OrderPreview> {
       return;
     }
 
-    final firstItem = orders.first;
-    if (firstItem is! Map) {
-      setState(() {
-        _lastOrder = null;
-        _images = [];
-        _isLoading = false;
-      });
-      return;
-    }
-
-    final order = Map<String, dynamic>.from(firstItem);
+    final order = Map<String, dynamic>.from(orders.first);
     final orderId = order['id'];
     final images = <String>[];
 
     if (orderId != null) {
-      final detailResult = await ApiService.get(
-        '/api/orders/detail?order_id=$orderId',
+      // SSOT: OrdersApi.detail (Result<List<Map>>)
+      final detailResult = await OrdersApi.detail(
+        orderId is int ? orderId : int.parse(orderId.toString()),
       );
 
       if (!mounted) return;
 
       if (detailResult.isSuccess) {
-        var detailItems = <dynamic>[];
-        final detailData = detailResult.valueOrNull?['data'];
-        if (detailData is List) {
-          detailItems = detailData;
-        } else if (detailData is Map) {
-          detailItems = (detailData['items'] as List?) ?? const [];
-        }
+        final detailItems =
+            detailResult.valueOrNull ?? const <Map<String, dynamic>>[];
 
         for (final item in detailItems.take(2)) {
-          if (item is Map) {
-            final img =
-                item['main_image_thumb'] ??
-                item['main_image_card'] ??
-                item['main_image'] ??
-                item['image'];
-            if (img != null && img.toString().isNotEmpty) {
-              images.add(img.toString());
-            }
+          final img =
+              item['main_image_thumb'] ??
+              item['main_image_card'] ??
+              item['main_image'] ??
+              item['image'];
+          if (img != null && img.toString().isNotEmpty) {
+            images.add(img.toString());
           }
         }
       } else {

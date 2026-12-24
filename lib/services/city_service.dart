@@ -1,5 +1,6 @@
 // lib/services/city_service.dart
 import 'package:beauty_rosha/core/app_logger.dart';
+import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 
 /// Город: детект/поиск/сохранение (`/api/city/*`).
@@ -63,20 +64,28 @@ class CityService {
   }
 
   /// Сохранение выбранного города.
-  static Future<void> saveCity(String city, {String country = 'Россия'}) async {
-    final result = await ApiService.post('/api/city/save', {
-      'city': city,
-      'country': country,
-    });
+  /// [region] — опционально (если null — не отправляется).
+  /// Возвращает [Result] (как ApiService.post) — для логов/обработки ошибок.
+  static Future<Result<Map<String, dynamic>>> saveCity(
+    String city, {
+    String country = 'Россия',
+    String? region,
+  }) async {
+    final body = <String, dynamic>{'city': city, 'country': country};
+    if (region != null) body['region'] = region;
+
+    final result = await ApiService.post('/api/city/save', body);
 
     if (result.isFailure) {
       AppLogger.warning(
         _logTag,
-        'saveCity("$city", $country) failed: ${result.errorOrNull?.message}',
+        'saveCity("$city", $country, $region) failed: '
+        '${result.errorOrNull?.message}',
       );
-      return;
+    } else {
+      AppLogger.info(_logTag, 'saveCity: $city, $country, $region');
     }
 
-    AppLogger.info(_logTag, 'saveCity: $city, $country');
+    return result;
   }
 }

@@ -3,6 +3,7 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/city_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -241,11 +242,12 @@ class CityProvider extends ChangeNotifier {
       'setCity -> POST /api/city/save city="$city" country="$country" '
       'region="$effectiveRegion"',
     );
-    final saveResult = await ApiService.post('/api/city/save', {
-      'city': city,
-      'country': country,
-      'region': effectiveRegion,
-    });
+    // SSOT: CityService.saveCity (region + Result)
+    final saveResult = await CityService.saveCity(
+      city,
+      country: country,
+      region: effectiveRegion,
+    );
 
     if (saveResult.isFailure) {
       AppLogger.warning(

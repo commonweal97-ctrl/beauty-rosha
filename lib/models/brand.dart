@@ -9,6 +9,7 @@ class Brand {
     required this.initials,
     this.id,
     this.logoUrl,
+    this.slug,
     this.isFavorite = false,
   });
 
@@ -18,6 +19,7 @@ class Brand {
       id: asInt(json['id']) ?? int.tryParse(json['id']?.toString() ?? ''),
       name: asString(json['name']) ?? '',
       logoUrl: asString(json['logo_url']),
+      slug: asString(json['slug']),
       initials: asString(json['initials']) ?? '',
       isFavorite: asBool(json['is_favorite']) ?? false,
     );
@@ -31,6 +33,9 @@ class Brand {
 
   /// Логотип (URL).
   final String? logoUrl;
+
+  /// Slug (URL-идентификатор).
+  final String? slug;
 
   /// Инициалы (fallback).
   final String initials;

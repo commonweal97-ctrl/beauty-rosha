@@ -8,6 +8,7 @@ import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/store.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Провайдер checkout: черновик заказа (ensureDraft), доставка, оплата,
@@ -230,9 +231,8 @@ class CheckoutProvider extends ChangeNotifier {
   Future<void> _loadOrderData() async {
     if (_orderId == null) return;
 
-    final result = await ApiService.get(
-      '/api/orders/detail?order_id=$_orderId',
-    );
+    // SSOT: OrdersApi.detail (Result<List<Map>>)
+    final result = await OrdersApi.detail(_orderId!);
 
     if (result.isFailure) {
       AppLogger.warning(
@@ -247,13 +247,11 @@ class CheckoutProvider extends ChangeNotifier {
       return;
     }
 
-    final data = result.valueOrNull?['data'];
+    final data = result.valueOrNull;
 
-    // API возвращает List — берём первый элемент, либо Map напрямую.
-    if (data is List && data.isNotEmpty) {
-      _orderData = Map<String, dynamic>.from(data.first as Map);
-    } else if (data is Map) {
-      _orderData = Map<String, dynamic>.from(data);
+    // OrdersApi.detail возвращает List (непустой) — берём первый элемент.
+    if (data != null && data.isNotEmpty) {
+      _orderData = Map<String, dynamic>.from(data.first);
     } else {
       _orderData = null;
     }

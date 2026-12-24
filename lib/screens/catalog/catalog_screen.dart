@@ -26,6 +26,7 @@ import 'package:beauty_rosha/screens/catalog/widgets/stock_sheet.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/catalog_service.dart';
 import 'package:beauty_rosha/services/filters_service.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
@@ -87,25 +88,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
   String? _brandLogo;
 
   Future<void> _loadBrandId(String brandName) async {
-    final result = await ApiService.get('/api/brands');
+    // SSOT: CatalogService.getBrandsList (Brand.id / Brand.name)
+    final brands = await CatalogService.getBrandsList();
 
     if (!mounted) return;
 
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadBrandId failed: ${result.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! List) return;
-
-    for (final b in data.whereType<Map<String, dynamic>>()) {
-      if (b['name'].toString().toLowerCase() == brandName.toLowerCase()) {
-        final id = b['id'];
-        final brandId = id is int ? id : int.tryParse(id?.toString() ?? '');
+    for (final b in brands) {
+      if (b.name.toLowerCase() == brandName.toLowerCase()) {
+        final brandId = b.id;
         if (!mounted) return;
         setState(() => _brandId = brandId);
         if (brandId != null) {
@@ -119,26 +109,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Future<void> _loadBrandLogo(String brandName) async {
-    final result = await ApiService.get('/api/brands');
+    // SSOT: CatalogService.getBrandsList (Brand.logoUrl / Brand.name)
+    final brands = await CatalogService.getBrandsList();
 
     if (!mounted) return;
 
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'loadBrandLogo failed: ${result.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! List) return;
-
-    for (final b in data.whereType<Map<String, dynamic>>()) {
-      if (b['name'].toString().toLowerCase() == brandName.toLowerCase()) {
-        final logo = (b['logo_url'] ?? b['image_url'] ?? '').toString();
-        final id = b['id'];
-        final brandId = id is int ? id : int.tryParse(id?.toString() ?? '');
+    for (final b in brands) {
+      if (b.name.toLowerCase() == brandName.toLowerCase()) {
+        final logo = b.logoUrl ?? '';
+        final brandId = b.id;
         if (!mounted || logo.isEmpty) return;
         setState(() {
           _brandLogo = logo;

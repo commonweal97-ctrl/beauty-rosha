@@ -7,6 +7,7 @@ import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:beauty_rosha/services/loyalty_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 // lib/widgets/qr_popup.dart
@@ -505,29 +506,14 @@ class _QrPopupState extends State<QrPopup> {
           '';
     }
 
-    // Всегда обновляем через refresh-token
-    final refreshResult = await ApiService.post('/api/auth/refresh-token', {});
+    // SSOT: AuthService.refreshToken (сохраняет remember_token в prefs)
+    final newToken = await AuthService.refreshToken();
 
-    if (refreshResult.isSuccess) {
-      final refreshData = asMap(refreshResult.valueOrNull);
-      final dataMap = asMap(refreshData?['data']);
-      final newToken =
-          asString(refreshData?['remember_token']) ??
-          asString(refreshData?['token']) ??
-          asString(dataMap?['remember_token']) ??
-          asString(dataMap?['token']) ??
-          '';
-
-      if (newToken.isNotEmpty) {
-        token = newToken;
-        await prefs.setString('remember_token', token);
-        AppLogger.info(_logTag, 'QR token refreshed');
-      }
+    if (newToken != null && newToken.isNotEmpty) {
+      token = newToken;
+      AppLogger.info(_logTag, 'QR token refreshed');
     } else {
-      AppLogger.warning(
-        _logTag,
-        'QR refresh failed: ${refreshResult.errorOrNull?.message}',
-      );
+      AppLogger.warning(_logTag, 'QR refresh failed');
     }
 
     if (token.isEmpty) {

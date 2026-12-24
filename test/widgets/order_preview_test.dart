@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/orders_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/order_preview.dart';
@@ -10,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -77,10 +79,12 @@ Future<void> _pumpOrderPreview(
 }
 
 void main() {
-  setUp(() {
+  setUp(() async {
     // Изоляция static state (как checkout_button_test: F-1/F-2).
+    SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
     ApiService.resetClient();
+    await OrdersService.clearCache();
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
   });
 
@@ -164,6 +168,7 @@ void main() {
     for (final entry in cases.entries) {
       // static _cache между итерациями: clear, иначе cache hit -> старый статус.
       ApiService.clearCache();
+      await OrdersService.clearCache();
       ApiService.setClient(
         _mock(
           orders: [

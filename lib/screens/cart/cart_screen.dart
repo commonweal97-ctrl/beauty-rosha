@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
@@ -20,6 +22,7 @@ import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/wishlist_service.dart';
 import 'package:beauty_rosha/widgets/cart/card_banner.dart';
 import 'package:beauty_rosha/widgets/cart/first_order_discount_banner.dart';
 import 'package:beauty_rosha/widgets/cart/free_delivery_progress_bar.dart';
@@ -574,21 +577,21 @@ class _CartScreenState extends State<CartScreen> {
                           }
                           final ids = cart.checkedIds.toList();
                           final wishlist = context.read<WishlistProvider>();
-                          ApiService.post('/api/wishlist/add-batch', {
-                            'product_ids': ids,
-                          }).then((result) {
-                            if (result.isFailure) {
+                          // SSOT: WishlistService.addBatch
+                          // (int? — count, null — ошибка)
+                          unawaited(() async {
+                            final count = await WishlistService.addBatch(ids);
+                            if (count == null) {
                               AppLogger.warning(
                                 _logTag,
-                                'wishlist add-batch failed: '
-                                '${result.errorOrNull?.message}',
+                                'wishlist add-batch failed',
                               );
                               return;
                             }
                             for (final id in ids) {
                               wishlist.setInWishlist(id, value: true);
                             }
-                          });
+                          }());
                         },
                       ),
                       const SizedBox(width: 4),
@@ -760,33 +763,24 @@ class _CartScreenState extends State<CartScreen> {
       }
       final wishlist = context.read<WishlistProvider>();
       final inWishlist = wishlist.isInWishlist(pid);
-      if (inWishlist) {
-        ApiService.post('/api/wishlist/remove-batch', {
-          'product_ids': [pid],
-        }).then((result) {
-          if (result.isFailure) {
-            AppLogger.warning(
-              _logTag,
-              'wishlist remove failed: ${result.errorOrNull?.message}',
-            );
+      // SSOT: WishlistService.addBatch/removeBatch (int? — count, null — ошибка)
+      unawaited(() async {
+        if (inWishlist) {
+          final count = await WishlistService.removeBatch([pid]);
+          if (count == null) {
+            AppLogger.warning(_logTag, 'wishlist remove failed');
             return;
           }
           wishlist.setInWishlist(pid, value: false);
-        });
-      } else {
-        ApiService.post('/api/wishlist/add-batch', {
-          'product_ids': [pid],
-        }).then((result) {
-          if (result.isFailure) {
-            AppLogger.warning(
-              _logTag,
-              'wishlist add failed: ${result.errorOrNull?.message}',
-            );
+        } else {
+          final count = await WishlistService.addBatch([pid]);
+          if (count == null) {
+            AppLogger.warning(_logTag, 'wishlist add failed');
             return;
           }
           wishlist.setInWishlist(pid, value: true);
-        });
-      }
+        }
+      }());
     }
 
     void removeItem() {

@@ -14,6 +14,7 @@ import 'package:beauty_rosha/screens/checkout/thank_you_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/app_review_service.dart';
+import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -400,29 +401,15 @@ class _CheckoutButtonState extends State<CheckoutButton> {
       }
     }
 
-    final refreshResult = await ApiService.post('/api/auth/refresh-token', {});
+    // SSOT: AuthService.refreshToken (сохраняет remember_token в prefs)
+    final newToken = await AuthService.refreshToken();
 
     if (!mounted) return;
 
-    if (refreshResult.isSuccess) {
-      final refreshData = refreshResult.valueOrNull;
-      final nested = refreshData?['data'];
-      final nestedMap = nested is Map<String, dynamic> ? nested : null;
-      final newToken =
-          refreshData?['remember_token'] as String? ??
-          refreshData?['token'] as String? ??
-          nestedMap?['remember_token'] as String? ??
-          nestedMap?['token'] as String? ??
-          '';
-      if (newToken.isNotEmpty) {
-        token = newToken;
-        await prefs.setString('remember_token', token);
-      }
+    if (newToken != null && newToken.isNotEmpty) {
+      token = newToken;
     } else {
-      AppLogger.warning(
-        _logTag,
-        'refresh-token failed: ${refreshResult.errorOrNull?.message}',
-      );
+      AppLogger.warning(_logTag, 'refresh-token failed');
     }
 
     if (token.isEmpty) {

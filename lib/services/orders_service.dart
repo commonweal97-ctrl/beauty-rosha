@@ -46,6 +46,13 @@ class OrdersService {
   }
 
   /// Загружает из SharedPreferences.
+  /// Очистить кэш заказов (для тестов / logout / ручного сброса).
+  static Future<void> clearCache() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_cacheKey);
+    await prefs.remove(_cacheTimestampKey);
+  }
+
   static Future<CachedOrders?> _loadFromCache() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -107,11 +114,19 @@ class OrdersService {
     }
 
     final historyData = historyResult.valueOrNull?['data'];
-    if (historyData is! Map) {
+    // data — List (по контракту §2.9) или Map {orders: [...]} (старый формат).
+    final List<dynamic> ordersRaw;
+    if (historyData is List) {
+      ordersRaw = historyData;
+    } else if (historyData is Map) {
+      ordersRaw =
+          (historyData['orders'] as List?) ??
+          (historyData['items'] as List?) ??
+          (historyData['data'] as List?) ??
+          const [];
+    } else {
       throw Exception('Invalid orders history response');
     }
-
-    final ordersRaw = (historyData['orders'] as List?) ?? const [];
     final orders = ordersRaw.whereType<Map<String, dynamic>>().toList();
 
     if (orders.isEmpty) return [];

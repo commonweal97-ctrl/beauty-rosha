@@ -4,6 +4,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/catalog_service.dart';
 
 /// Купленный товар: товар + данные покупки (история).
 /// Купленный товар: товар + данные покупки (история).
@@ -334,28 +335,17 @@ class PurchaseService {
 
     if (purchasedBrandNames.isEmpty) return [];
 
-    final allBrandsResult = await ApiService.get('/api/brands');
-    if (allBrandsResult.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'getBrandsWithLogos/all-brands failed: '
-        '${allBrandsResult.errorOrNull?.message}',
-      );
-      return [];
-    }
-
-    final allBrands = allBrandsResult.valueOrNull?['data'];
-    if (allBrands is! List) return [];
+    // SSOT: CatalogService.getBrandsList (Brand.name / Brand.logoUrl / Brand.slug)
+    final allBrands = await CatalogService.getBrandsList();
 
     final result = <Map<String, dynamic>>[];
     for (final brand in allBrands) {
-      if (brand is! Map) continue;
-      final name = brand['name']?.toString() ?? '';
+      final name = brand.name;
       if (purchasedBrandNames.contains(name)) {
         result.add({
           'name': name,
-          'logo': brand['logo_url']?.toString() ?? '',
-          'slug': brand['slug']?.toString() ?? '',
+          'logo': brand.logoUrl ?? '',
+          'slug': brand.slug ?? '',
         });
       }
     }

@@ -7,23 +7,30 @@ import 'package:beauty_rosha/services/api_service.dart';
 class BannerService {
   static const _logTag = 'BannerService';
 
-  /// Баннеры для главного экрана. При ошибке — пустой список.
-  static Future<List<BannerItem>> getHomeBanners() async {
-    final result = await ApiService.get('/api/banners/home');
+  /// Баннеры для главного экрана.
+  /// При ошибке — `null` (вызывающий сохраняет старые баннеры).
+  /// Пустой список — баннеров нет. `forceRefresh` — обойти кэш ApiService.
+  static Future<List<BannerItem>?> getHomeBanners({
+    bool forceRefresh = false,
+  }) async {
+    final result = await ApiService.get(
+      '/api/banners/home',
+      forceRefresh: forceRefresh,
+    );
 
     if (result.isFailure) {
       AppLogger.warning(
         _logTag,
         'getHomeBanners failed: ${result.errorOrNull?.message}',
       );
-      return [];
+      return null;
     }
 
     final data = result.valueOrNull?['data'];
-    if (data is! Map) return [];
+    if (data is! Map) return null;
 
     final banners = data['banners'];
-    if (banners is! List) return [];
+    if (banners is! List) return null;
 
     return banners
         .whereType<Map<String, dynamic>>()
