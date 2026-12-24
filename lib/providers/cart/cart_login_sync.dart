@@ -14,7 +14,8 @@ class CartLoginSync {
     required Map<int, int> items,
     required Future<Result<Map<String, dynamic>>> Function(
       List<Map<String, dynamic>>,
-    ) syncFn,
+    )
+    syncFn,
     required Future<void> Function() loadFullFn,
     required Future<void> Function() clearLocalFn,
   }) async {

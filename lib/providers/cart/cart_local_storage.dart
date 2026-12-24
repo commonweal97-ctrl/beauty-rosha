@@ -73,7 +73,8 @@ class CartLocalStorage {
     Map<int, int> items,
     Map<int, Map<String, dynamic>> details,
     int totalCount,
-  })? applyParsed(List<Map<String, dynamic>>? cartData) {
+  })?
+  applyParsed(List<Map<String, dynamic>>? cartData) {
     if (cartData == null) return null;
     final items = <int, int>{};
     final details = <int, Map<String, dynamic>>{};
