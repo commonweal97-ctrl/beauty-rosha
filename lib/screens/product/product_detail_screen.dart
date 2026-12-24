@@ -219,6 +219,25 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       }
     });
 
+    // §2.13 (P1-9): cross_sells пуст → единая точка anchor.
+    if (product != null &&
+        product.crossSells.isEmpty &&
+        _anchorCrossSells.isEmpty) {
+      final anchor = _anchorProduct;
+      if (anchor != null) {
+        final items = await ProductService.getCrossSellsAnchor(
+          anchor.id,
+          product.id,
+        );
+        if (!_disposed && mounted && items.isNotEmpty) {
+          _safeSetState(() {
+            _anchorCrossSells = items;
+          });
+        }
+      }
+    }
+    if (!mounted) return;
+
     if (product != null) {
       if (product.allImages.isNotEmpty) {
         unawaited(SmartImageLoader().load(product.imageUrlDetail, priority: 0));
