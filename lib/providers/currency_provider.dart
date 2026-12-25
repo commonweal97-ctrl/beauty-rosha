@@ -1,6 +1,7 @@
 // lib/providers/currency_provider.dart
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/currency_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -88,9 +89,7 @@ class CurrencyProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('currency', newCurrency);
 
-    final result = await ApiService.post('/api/currency/set', {
-      'currency': currency,
-    });
+    final result = await CurrencyService.setCurrency(currency);
 
     if (result.isFailure) {
       AppLogger.warning(

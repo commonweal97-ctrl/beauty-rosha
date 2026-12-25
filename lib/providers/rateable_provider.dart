@@ -1,6 +1,6 @@
 // lib/providers/rateable_provider.dart
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/review_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Товары, доступные для оценки.
@@ -22,7 +22,7 @@ class RateableProvider extends ChangeNotifier {
 
   /// Загружает список товаров для оценки с сервера.
   Future<void> loadRateable() async {
-    final result = await ApiService.get('/api/reviews/my', forceRefresh: true);
+    final result = await ReviewService.getMyReviews();
 
     if (result.isFailure) {
       AppLogger.warning(

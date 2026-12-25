@@ -19,6 +19,7 @@ import 'package:beauty_rosha/screens/checkout/widgets/payment_methods_block.dart
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/pickup_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
 import 'package:latlong2/latlong.dart';
@@ -101,9 +102,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
   Future<void> _onCitySelected(String city, String country) async {
     final checkout = context.read<CheckoutProvider>();
 
-    final deselectResult = await ApiService.post('/api/pickup/deselect', {
-      'keep_method': true,
-    });
+    final deselectResult = await PickupService.deselect();
 
     if (deselectResult.isFailure) {
       AppLogger.warning(

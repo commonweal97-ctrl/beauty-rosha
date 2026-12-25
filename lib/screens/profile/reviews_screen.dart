@@ -9,6 +9,7 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/review_service.dart';
 import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/rate_product_sheet.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
@@ -69,7 +70,7 @@ class _ReviewsScreenState extends State<ReviewsScreen>
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
 
-    final result = await ApiService.get('/api/reviews/my', forceRefresh: true);
+    final result = await ReviewService.getMyReviews();
 
     if (!mounted) return;
 

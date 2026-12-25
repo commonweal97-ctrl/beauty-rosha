@@ -4,6 +4,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/city_service.dart';
+import 'package:beauty_rosha/services/pickup_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -259,9 +260,7 @@ class CityProvider extends ChangeNotifier {
     }
 
     // Сбрасываем ПВЗ при смене города
-    final deselectResult = await ApiService.post('/api/pickup/deselect', {
-      'keep_method': true,
-    });
+    final deselectResult = await PickupService.deselect();
 
     if (deselectResult.isFailure) {
       AppLogger.warning(
