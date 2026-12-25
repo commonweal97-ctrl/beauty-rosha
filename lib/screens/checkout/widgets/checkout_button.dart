@@ -16,6 +16,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/app_review_service.dart';
 import 'package:beauty_rosha/services/auth_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/log_service.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
@@ -239,20 +240,18 @@ class _CheckoutButtonState extends State<CheckoutButton> {
     if (result.isSuccess) {
       final orderId = result.valueOrNull?['order_id'];
       final total = result.valueOrNull?['total'];
-      unawaited(() async {
-        try {
-          await ApiService.post('/api/log/action', {
-            'action': 'order_created',
-            'entity_type': 'order',
-            'entity_id': ?(orderId is int ? orderId : null),
-            'payload': {
-              'total': ?(total is num ? total : null),
-              'payment': checkout.paymentMethod,
-              'delivery': checkout.deliveryMethod,
-            },
-          });
-        } on Exception catch (_) {}
-      }());
+      unawaited(
+        LogService.logAction(
+          'order_created',
+          entityType: 'order',
+          entityId: orderId is int ? orderId : null,
+          payload: {
+            'total': ?(total is num ? total : null),
+            'payment': checkout.paymentMethod,
+            'delivery': checkout.deliveryMethod,
+          },
+        ),
+      );
     }
 
     if (!mounted) return;

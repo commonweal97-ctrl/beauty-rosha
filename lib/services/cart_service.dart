@@ -3,6 +3,7 @@ import 'dart:async';
 
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/log_service.dart';
 
 /// Корзина: add/remove/update/sync (`/api/cart/*`, §2.5).
 class CartService {
@@ -68,21 +69,10 @@ class CartService {
     return ApiService.post('/api/cart/sync', {'items': items});
   }
 
-  /// Fire-and-forget: лог действия пользователя → /api/log/action (шаг 5c).
+  /// Fire-and-forget: лог действия пользователя → LogService (шаг 5c).
   static Future<void> _logAction(
     String action,
     int? entityId,
     Map<String, dynamic>? payload,
-  ) async {
-    try {
-      await ApiService.post('/api/log/action', {
-        'action': action,
-        'entity_type': 'product',
-        'entity_id': ?entityId,
-        'payload': ?payload,
-      });
-    } on Exception catch (_) {
-      // silent: лог не должен ломать UX
-    }
-  }
+  ) => LogService.logAction(action, entityId: entityId, payload: payload);
 }

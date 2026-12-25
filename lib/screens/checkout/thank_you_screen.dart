@@ -12,6 +12,7 @@ import 'package:beauty_rosha/screens/checkout/widgets/thank_you/thank_you_skelet
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/crashlytics_service.dart';
+import 'package:beauty_rosha/services/log_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
 import 'package:beauty_rosha/widgets/app_header.dart';
@@ -107,16 +108,14 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
             'checkStatus: order ${widget.orderId} → paid (Modulbank)',
           );
           // Шаг 5c-4: лог оплаты (fire-and-forget)
-          unawaited(() async {
-            try {
-              await ApiService.post('/api/log/action', {
-                'action': 'order_paid',
-                'entity_type': 'order',
-                'entity_id': widget.orderId,
-                'payload': {'source': 'polling'},
-              });
-            } on Exception catch (_) {}
-          }());
+          unawaited(
+            LogService.logAction(
+              'order_paid',
+              entityType: 'order',
+              entityId: widget.orderId,
+              payload: {'source': 'polling'},
+            ),
+          );
         }
       }
     } on Exception catch (e) {
@@ -145,16 +144,14 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     if (newStatus['payment_status'] != _order?['payment_status']) {
       // Шаг 5c-4: лог оплаты (если новый статус = paid), fire-and-forget
       if (newStatus['payment_status'] == 'paid') {
-        unawaited(() async {
-          try {
-            await ApiService.post('/api/log/action', {
-              'action': 'order_paid',
-              'entity_type': 'order',
-              'entity_id': widget.orderId,
-              'payload': {'source': 'detail-fallback'},
-            });
-          } on Exception catch (_) {}
-        }());
+        unawaited(
+          LogService.logAction(
+            'order_paid',
+            entityType: 'order',
+            entityId: widget.orderId,
+            payload: {'source': 'detail-fallback'},
+          ),
+        );
       }
       await CrashlyticsService.log(
         'Order ${widget.orderId} payment status changed: '
