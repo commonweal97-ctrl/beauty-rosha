@@ -6,7 +6,7 @@
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/product.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:flutter/foundation.dart';
 
 /// Пагинатор «Показать ещё»: рекомендации/похожие товары.
@@ -66,9 +66,8 @@ class AlsoProductsPager extends ChangeNotifier {
       } else {
         final apiPage = _page - 1;
 
-        final result = await ApiService.get(
-          '/api/recommendations/user',
-          queryParams: {'page': apiPage.toString(), 'limit': '24'},
+        final result = await RecommendationService.getUserRecommendations(
+          page: apiPage,
         );
 
         if (result.isFailure) {

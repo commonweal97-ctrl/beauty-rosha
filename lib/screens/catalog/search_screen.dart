@@ -17,9 +17,9 @@ import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/stock_sheet.dart';
 import 'package:beauty_rosha/screens/catalog/widgets/suggestion_item.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
-import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
+import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:beauty_rosha/services/search_service.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
@@ -279,9 +279,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _alsoLoading = true;
 
     try {
-      final result = await ApiService.get(
-        '/api/recommendations/popular?limit=24',
-      );
+      final result = await RecommendationService.getPopularRecommendations();
 
       if (!mounted) {
         _alsoLoading = false;

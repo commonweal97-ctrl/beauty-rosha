@@ -23,6 +23,7 @@ import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/services/product_service.dart';
+import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
 import 'package:beauty_rosha/widgets/product/podeli_banner.dart';
 import 'package:beauty_rosha/widgets/product/product_about_panel.dart';
@@ -343,9 +344,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     var hasMoreFromApi = true;
 
     if (_alsoPage == 1) {
-      final result = await ApiService.get(
-        '/api/recommendations/product',
-        queryParams: {'product_id': _product!.id.toString(), 'limit': '24'},
+      final result = await RecommendationService.getProductRecommendations(
+        _product!.id,
+        limit: 24,
       );
 
       if (_disposed || !mounted) return;
@@ -372,9 +373,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     } else {
       final apiPage = _alsoPage - 1;
 
-      final result = await ApiService.get(
-        '/api/recommendations/user',
-        queryParams: {'page': apiPage.toString(), 'limit': '24'},
+      final result = await RecommendationService.getUserRecommendations(
+        page: apiPage,
       );
 
       if (_disposed || !mounted) return;

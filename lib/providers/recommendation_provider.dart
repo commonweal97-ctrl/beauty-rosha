@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product.dart';
-import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,16 +35,13 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   /// Загружено (данные есть).
   bool get isLoaded => _isLoaded;
 
-  /// Каждый провайдер определяет свой endpoint.
-  String get endpoint;
-
   /// Каждый провайдер определяет параметры запроса.
   Map<String, dynamic> get queryParams => {};
 
   /// Уникальный ключ кэша для этого провайдера.
   String get _cacheKey {
     final type = queryParams['type'] ?? 'default';
-    return 'rec_cache_${endpoint}_$type';
+    return 'rec_cache_user_$type';
   }
 
   @override
@@ -169,13 +166,16 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
 
       AppLogger.info(
         _logTag,
-        'loading page $_page from $endpoint with params: $params',
+        'loading page $_page from /api/recommendations/user with params: $params',
       );
 
-      final result = await ApiService.get(
-        endpoint,
-        forceRefresh: _page == 1,
-        queryParams: params,
+      final type = queryParams['type']?.toString();
+      final page = int.tryParse(params['page']?.toString() ?? '1') ?? 1;
+      final limit = int.tryParse(params['limit']?.toString() ?? '24') ?? 24;
+      final result = await RecommendationService.getUserRecommendations(
+        page: page,
+        limit: limit,
+        type: type,
       );
 
       if (result.isFailure) {
@@ -249,10 +249,8 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
     try {
       AppLogger.info(_logTag, 'loading similar for product $productId');
 
-      final result = await ApiService.get(
-        '/api/recommendations/product',
-        forceRefresh: true,
-        queryParams: {'product_id': productId.toString(), 'limit': '12'},
+      final result = await RecommendationService.getProductRecommendations(
+        productId,
       );
 
       if (result.isFailure) {
@@ -312,26 +310,17 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
 /// Провайдер для главной страницы.
 class HomeRecommendationProvider extends BaseRecommendationProvider {
   @override
-  String get endpoint => '/api/recommendations/user';
-
-  @override
   Map<String, dynamic> get queryParams => {'type': 'home'};
 }
 
 /// Провайдер для профиля.
 class ProfileRecommendationProvider extends BaseRecommendationProvider {
   @override
-  String get endpoint => '/api/recommendations/user';
-
-  @override
   Map<String, dynamic> get queryParams => {'type': 'profile'};
 }
 
 /// Провайдер для корзины.
 class CartRecommendationProvider extends BaseRecommendationProvider {
-  @override
-  String get endpoint => '/api/recommendations/user';
-
   @override
   Map<String, dynamic> get queryParams => {'type': 'cart'};
 }

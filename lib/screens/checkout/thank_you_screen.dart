@@ -15,6 +15,7 @@ import 'package:beauty_rosha/services/crashlytics_service.dart';
 import 'package:beauty_rosha/services/log_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/services/payment_verifier.dart';
+import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:beauty_rosha/widgets/app_header.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -288,9 +289,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
       'Loading recommendations for order ${widget.orderId}',
     );
 
-    final products = await _loadProducts(
-      '/api/recommendations/user?page=1&limit=12',
-    );
+    final products = await _loadRecommendationsPage(1);
 
     if (!mounted) return;
     setState(() {
@@ -324,9 +323,7 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
         }
       } else if (_hasMoreRecommendations) {
         _recsPage++;
-        final products = await _loadProducts(
-          '/api/recommendations/user?page=$_recsPage&limit=12',
-        );
+        final products = await _loadRecommendationsPage(_recsPage);
 
         if (products.isEmpty) {
           _hasMoreRecommendations = false;
@@ -339,6 +336,32 @@ class _ThankYouScreenState extends State<ThankYouScreen> {
     }
 
     if (mounted) setState(() => _loadingMore = false);
+  }
+
+  /// Загрузить страницу рекомендаций (RecommendationService).
+  Future<List<Product>> _loadRecommendationsPage(int page) async {
+    final result = await RecommendationService.getUserRecommendations(
+      page: page,
+      limit: 12,
+    );
+    if (result.isFailure) {
+      AppLogger.warning(
+        _logTag,
+        'loadRecommendationsPage($page) failed: ${result.errorOrNull?.message}',
+      );
+      return [];
+    }
+    final data = result.valueOrNull?['data'];
+    var productsRaw = const <dynamic>[];
+    if (data is Map && data['products'] is List) {
+      productsRaw = data['products'] as List;
+    } else if (data is List) {
+      productsRaw = data;
+    }
+    return productsRaw
+        .whereType<Map<String, dynamic>>()
+        .map(Product.fromJson)
+        .toList();
   }
 
   Future<List<Product>> _loadProducts(String url) async {
