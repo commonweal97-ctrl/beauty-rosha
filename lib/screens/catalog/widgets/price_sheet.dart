@@ -24,59 +24,77 @@ class PriceSheet {
     double? hintMinRub,
     double? hintMaxRub,
   }) {
-    final fromController = TextEditingController(
-      text: priceFrom != null ? priceFrom.toStringAsFixed(0) : '',
-    );
-    final toController = TextEditingController(
-      text: priceTo != null ? priceTo.toStringAsFixed(0) : '',
-    );
-
     return showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useRootNavigator: true,
       builder: (ctx) => _PriceSheetBody(
-        fromController: fromController,
-        toController: toController,
+        priceFrom: priceFrom,
+        priceTo: priceTo,
         hasActive: hasActive,
         onApply: onApply,
         hintMinRub: hintMinRub,
         hintMaxRub: hintMaxRub,
       ),
-    ).whenComplete(() {
-      fromController.dispose();
-      toController.dispose();
-    });
+    );
   }
 }
 
-class _PriceSheetBody extends StatelessWidget {
+class _PriceSheetBody extends StatefulWidget {
   const _PriceSheetBody({
-    required this.fromController,
-    required this.toController,
+    required this.priceFrom,
+    required this.priceTo,
     required this.hasActive,
     required this.onApply,
     required this.hintMinRub,
     required this.hintMaxRub,
   });
 
-  final TextEditingController fromController;
-  final TextEditingController toController;
+  final double? priceFrom;
+  final double? priceTo;
   final bool hasActive;
   final void Function(double? from, double? to) onApply;
   final double? hintMinRub;
   final double? hintMaxRub;
 
   @override
+  State<_PriceSheetBody> createState() => _PriceSheetBodyState();
+}
+
+class _PriceSheetBodyState extends State<_PriceSheetBody> {
+  late final TextEditingController fromController;
+  late final TextEditingController toController;
+
+  @override
+  void initState() {
+    super.initState();
+    fromController = TextEditingController(
+      text: widget.priceFrom != null
+          ? widget.priceFrom!.toStringAsFixed(0)
+          : '',
+    );
+    toController = TextEditingController(
+      text: widget.priceTo != null ? widget.priceTo!.toStringAsFixed(0) : '',
+    );
+  }
+
+  @override
+  void dispose() {
+    fromController.dispose();
+    toController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final currency = context.watch<CurrencyProvider>();
     final rate = currency.rate > 0 ? currency.rate : 1.0;
-    final hintMin = hintMinRub != null && hintMinRub! > 0
-        ? (hintMinRub! / rate).toStringAsFixed(0)
+    final hintMin = widget.hintMinRub != null && widget.hintMinRub! > 0
+        ? (widget.hintMinRub! / rate).toStringAsFixed(0)
         : 'От';
-    final hintMax = hintMaxRub != null && hintMaxRub! > 0
-        ? (hintMaxRub! / rate).toStringAsFixed(0)
+    final hintMax = widget.hintMaxRub != null && widget.hintMaxRub! > 0
+        ? (widget.hintMaxRub! / rate).toStringAsFixed(0)
         : 'До';
 
     return Container(
@@ -132,12 +150,12 @@ class _PriceSheetBody extends StatelessWidget {
           const SizedBox(height: 20),
           Row(
             children: [
-              if (hasActive)
+              if (widget.hasActive)
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () {
                       Navigator.pop(context);
-                      onApply(null, null);
+                      widget.onApply(null, null);
                     },
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -156,14 +174,14 @@ class _PriceSheetBody extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (hasActive) const SizedBox(width: 12),
+              if (widget.hasActive) const SizedBox(width: 12),
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {
                     final from = double.tryParse(fromController.text);
                     final to = double.tryParse(toController.text);
                     Navigator.pop(context);
-                    onApply(from, to);
+                    widget.onApply(from, to);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: context.colors.brand,
