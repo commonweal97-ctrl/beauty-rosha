@@ -46,7 +46,7 @@ void main() {
       }),
     );
 
-    await RecommendationService.getUserRecommendations(page: 1, limit: 24);
+    await RecommendationService.getUserRecommendations();
 
     expect(uri?.queryParameters['page'], '1');
     expect(uri?.queryParameters['limit'], '24');
@@ -57,8 +57,9 @@ void main() {
     Uri? uri;
     ApiService.setClient(
       MockClient((req) async {
-        if (req.url.path.endsWith('/api/recommendations/product'))
+        if (req.url.path.endsWith('/api/recommendations/product')) {
           uri = req.url;
+        }
         return _json({'success': true, 'data': <String, dynamic>{}});
       }),
     );
@@ -73,8 +74,9 @@ void main() {
     Uri? uri;
     ApiService.setClient(
       MockClient((req) async {
-        if (req.url.path.endsWith('/api/recommendations/popular'))
+        if (req.url.path.endsWith('/api/recommendations/popular')) {
           uri = req.url;
+        }
         return _json({'success': true, 'data': <String, dynamic>{}});
       }),
     );
