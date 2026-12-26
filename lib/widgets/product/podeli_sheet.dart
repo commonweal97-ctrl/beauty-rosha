@@ -34,6 +34,21 @@ class PodeliSheet extends StatelessWidget {
     return 0;
   }
 
+  /// Футер виджета (SSOT: widget.footer), fallback — «раз в 2 недели».
+  String get _footerText {
+    final w = podeli?['widget'];
+    final f = w is Map ? w['footer'] : null;
+    if (f is String && f.isNotEmpty) return f;
+    return 'Каждые 2 недели';
+  }
+
+  /// Лимит Подели (SSOT: limit), fallback — 30000.
+  int get _limit {
+    final l = podeli?['limit'];
+    if (l is num) return l.toInt();
+    return 30000;
+  }
+
   /// FAQ с сервера (SSOT: widget.faq), fallback — константы.
   List<(String, String)> get _faqItems {
     final w = podeli?['widget'];
@@ -335,7 +350,7 @@ class PodeliSheet extends StatelessWidget {
                                     top: 2,
                                   ),
                                   child: Text(
-                                    'Каждые 2 недели',
+                                    _footerText,
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: context.colors.textMuted,
@@ -404,7 +419,7 @@ class PodeliSheet extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
-                                      'Можно оплатить частями до 30 000 ₽',
+                                      'Можно оплатить частями до $_limit ₽',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
                                         fontSize: 14,
