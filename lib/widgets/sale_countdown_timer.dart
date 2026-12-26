@@ -12,6 +12,7 @@ class SaleCountdownTimer extends StatefulWidget {
     super.key,
     this.saleStartDate,
     this.compact = false,
+    this.now,
   });
 
   /// Дата окончания акции.
@@ -22,6 +23,9 @@ class SaleCountdownTimer extends StatefulWidget {
 
   /// Компактный вид (маленький шрифт).
   final bool compact;
+
+  /// Инъекция времени (тесты); по умолчанию DateTime.now.
+  final DateTime Function()? now;
 
   @override
   State<SaleCountdownTimer> createState() => _SaleCountdownTimerState();
@@ -48,7 +52,7 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
   }
 
   void _updateRemaining() {
-    final now = DateTime.now();
+    final now = widget.now?.call() ?? DateTime.now();
     final remaining = widget.saleEndDate.difference(now);
 
     if (remaining.isNegative || remaining == Duration.zero) {
@@ -126,15 +130,19 @@ class _SaleCountdownTimerState extends State<SaleCountdownTimer> {
         children: [
           Row(
             children: [
-              Text(
-                'До конца акции',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: context.colors.textMuted,
+              Expanded(
+                child: Text(
+                  'До конца акции',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: context.colors.textMuted,
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 _formatTime(_remaining),
                 style: TextStyle(
