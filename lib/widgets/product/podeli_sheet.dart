@@ -309,39 +309,55 @@ class PodeliSheet extends StatelessWidget {
                                 const SizedBox(height: 20),
                                 _buildConditionRow(
                                   context,
-                                  Row(
-                                    children: [
-                                      context.formatPrice(
-                                        _monthlyPayment,
-                                        color: context.colors.textPrimary,
-                                      ),
-                                      Text(
-                                        ' первый платёж',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: context.colors.textPrimary,
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: context.formatPricePlain(
+                                            _monthlyPayment,
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: context.colors.textPrimary,
+                                          ),
                                         ),
-                                      ),
-                                    ],
+                                        TextSpan(
+                                          text: ' первый платёж',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: context.colors.textPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 _buildConditionRow(
                                   context,
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'Дальше 3 платежа по ',
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          color: context.colors.textPrimary,
+                                  Text.rich(
+                                    TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: 'Дальше 3 платежа по ',
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            color: context.colors.textPrimary,
+                                          ),
                                         ),
-                                      ),
-                                      context.formatPrice(
-                                        _monthlyPayment,
-                                        color: context.colors.textPrimary,
-                                      ),
-                                    ],
+                                        TextSpan(
+                                          text: context.formatPricePlain(
+                                            _monthlyPayment,
+                                          ),
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                            color: context.colors.textPrimary,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                                 Padding(

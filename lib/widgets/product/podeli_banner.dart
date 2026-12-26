@@ -116,21 +116,26 @@ class PodeliBanner extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Text(
-                          _subtitle,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.colors.textMuted,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: '${_subtitle.trim()} ',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: context.colors.textMuted,
+                            ),
                           ),
-                        ),
-                        context.formatPrice(
-                          monthly,
-                          fontSize: 13,
-                          color: context.colors.textMuted,
-                        ),
-                      ],
+                          TextSpan(
+                            text: context.formatPricePlain(monthly),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: context.colors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
