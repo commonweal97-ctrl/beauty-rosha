@@ -290,7 +290,9 @@ class FakeCity extends CityProvider {
 }
 
 /// Фейк SearchProvider для CatalogScreen (без сети/prefs).
-class FakeSearch extends SearchProvider {}
+class FakeSearch extends SearchProvider {
+  FakeSearch() : super(autoLoad: false);
+}
 
 /// Фейк RateableProvider (ProductCard читает через Consumer2): без сети.
 class FakeRateable extends RateableProvider {

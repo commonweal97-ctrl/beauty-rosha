@@ -15,9 +15,13 @@ import 'package:material_ui/material_ui.dart';
 /// Провайдер поиска: query/suggestions/history, фильтры, пагинация.
 class SearchProvider extends ChangeNotifier {
   /// Создать провайдер (загрузка popular/history).
-  SearchProvider() {
+  ///
+  /// [autoLoad] — false для тестов (без сети).
+  SearchProvider({bool autoLoad = true}) {
     // Ozon-fix: загрузить «Часто ищут» (popular/history) сразу.
-    _loadInitialData();
+    if (autoLoad) {
+      _loadInitialData();
+    }
   }
 
   static const _logTag = 'SearchProvider';
