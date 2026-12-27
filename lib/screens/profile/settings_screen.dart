@@ -18,6 +18,7 @@ import 'package:beauty_rosha/screens/profile/security_screen.dart';
 import 'package:beauty_rosha/screens/profile/settings/widgets/clear_cache_dialog.dart';
 import 'package:beauty_rosha/screens/profile/settings/widgets/currency_picker_sheet.dart';
 import 'package:beauty_rosha/screens/profile/settings/widgets/delete_confirmation_dialog.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/name_change_sheet.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/common/index.dart';
 import 'package:beauty_rosha/widgets/common/phone_input.dart';
@@ -364,194 +365,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Future<void> _showNameDialog() async {
-    final auth = context.read<AuthProvider>();
-    final parts = (auth.user.name ?? '').trim().split(RegExp(r'\s+'));
-    final firstNameController = TextEditingController(
-      text: parts.isNotEmpty ? parts.first : '',
-    );
-    final lastNameController = TextEditingController(
-      text: parts.length > 1 ? parts.sublist(1).join(' ') : '',
-    );
-    String? error;
-    var saving = false;
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheetState) {
-          Future<void> save() async {
-            final firstName = firstNameController.text.trim();
-            final lastName = lastNameController.text.trim();
-            final name = [
-              firstName,
-              lastName,
-            ].where((p) => p.isNotEmpty).join(' ');
-            if (name.length < 2) {
-              setSheetState(() => error = 'Имя слишком короткое');
-              return;
-            }
-            setSheetState(() {
-              saving = true;
-              error = null;
-            });
-            final r = await ApiService.post('/api/user/update-name', {
-              'name': name,
-            });
-            if (!ctx.mounted) return;
-            if (r.isSuccess && (r.valueOrNull?['success'] == true)) {
-              auth.updateName(name);
-              Navigator.pop(ctx);
-            } else {
-              setSheetState(() {
-                saving = false;
-                error =
-                    asString(r.valueOrNull?['message']) ?? 'Ошибка сохранения';
-              });
-            }
-          }
-
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 150),
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.of(
-                ctx,
-              ).viewInsets.bottom.clamp(0.0, double.infinity),
-            ),
-            child: Container(
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(24),
-                ),
-              ),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Center(
-                      child: Container(
-                        margin: const EdgeInsets.only(top: 12),
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: context.colors.border,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 4),
-                      child: Row(
-                        children: [
-                          Text(
-                            'Имя и фамилия',
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              color: context.colors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
-                      child: TextField(
-                        controller: firstNameController,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: InputDecoration(
-                          labelText: 'Имя',
-                          hintText: 'Александр',
-                          errorText: error,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 16),
-                      child: TextField(
-                        controller: lastNameController,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: InputDecoration(
-                          labelText: 'Фамилия',
-                          hintText: 'Рощин',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: saving
-                                  ? null
-                                  : () => Navigator.pop(ctx),
-                              style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: const Text('Отмена'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: saving ? null : save,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: context.colors.brand,
-                                foregroundColor: Colors.white,
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: saving
-                                  ? const SizedBox(
-                                      width: 18,
-                                      height: 18,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : const Text(
-                                      'Сохранить',
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
       ),
     );
   }
@@ -1086,7 +899,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 ),
                                 const SizedBox(height: 16),
                                 GestureDetector(
-                                  onTap: _showNameDialog,
+                                  onTap: () => showNameChangeSheet(
+                                    context,
+                                    initialName:
+                                        context
+                                            .read<AuthProvider>()
+                                            .user
+                                            .name ??
+                                        '',
+                                  ),
                                   behavior: HitTestBehavior.opaque,
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
