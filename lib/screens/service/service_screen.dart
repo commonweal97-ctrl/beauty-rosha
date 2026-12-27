@@ -3,6 +3,8 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
+import 'package:beauty_rosha/screens/service/widgets/agreement_checkbox.dart';
+import 'package:beauty_rosha/screens/service/widgets/courier_address_box.dart';
 import 'package:beauty_rosha/screens/service/widgets/courier_delivery_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/date_chips.dart';
 import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
@@ -567,60 +569,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                           children: [
                             if (_courierAddress.isNotEmpty) ...[
                               const SizedBox(height: 12),
-                              Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: context.colors.surfaceAlt,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: context.colors.border,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.location_on_outlined,
-                                      size: 18,
-                                      color: context.colors.brand,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Выбранный адрес',
-                                            style: TextStyle(
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                              color: context.colors.textMuted,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            _courierAddress,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w600,
-                                              color: context.colors.textPrimary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    TextButton(
-                                      onPressed: _openAddressMap,
-                                      child: Text(
-                                        'Изменить',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: context.colors.brand,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              CourierAddressBox(
+                                address: _courierAddress,
+                                onChange: _openAddressMap,
                               ),
                             ],
                             if (courierAvailable) ...[
@@ -683,65 +634,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                             ],
                             if (courierAvailable) ...[
                               const SizedBox(height: 16),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: Checkbox(
-                                      value: _agreed,
-                                      onChanged: (v) =>
-                                          setState(() => _agreed = v ?? false),
-                                      activeColor: context.colors.brand,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(6),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: GestureDetector(
-                                      onTap: () async {
-                                        final uri = Uri.parse(
-                                          'https://бьютироща.рф/privacy',
-                                        );
-                                        if (await canLaunchUrl(uri)) {
-                                          await launchUrl(
-                                            uri,
-                                            mode:
-                                                LaunchMode.externalApplication,
-                                          );
-                                        }
-                                      },
-                                      child: Text.rich(
-                                        TextSpan(
-                                          text:
-                                              'Согласен с правилами '
-                                              'и условиями '
-                                              'забора '
-                                              'и доставки инструмента, '
-                                              'а также ',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: context.colors.textMuted,
-                                          ),
-                                          children: [
-                                            TextSpan(
-                                              text:
-                                                  'политикой '
-                                                  'конфиденциальности.',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                color: context.colors.brand,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              AgreementCheckbox(
+                                agreed: _agreed,
+                                onChanged: (v) => setState(() => _agreed = v),
                               ),
                             ],
                             if (!courierAvailable)
