@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/product.dart';
+import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -77,15 +78,19 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   /// Fire-and-forget: не блокирует UI, ошибки игнорируются.
   void _precacheFirstImages() {
     final items = _products.take(15).toList();
-    final cm = AppCacheManager.instance;
     AppLogger.info(_logTag, 'precaching ${items.length} images');
-    for (var i = 0; i < items.length; i++) {
-      final p = items[i];
-      final url = p.imageUrlCard;
-      if (url.isEmpty) continue;
+    final urls = [
+      for (final p in items)
+        if (p.imageUrlCard.isNotEmpty) p.imageUrlCard,
+    ];
+    if (urls.isEmpty) return;
+    final cm = AppCacheManager.instance;
+    for (var i = 0; i < urls.length; i++) {
       // Задержка между запросами (чтобы не было 429)
       Future<void>.delayed(Duration(milliseconds: i * 50), () {
-        unawaited(cm.downloadFile(url).then<void>((_) {}).catchError((_) {}));
+        unawaited(
+          cm.downloadFile(urls[i]).then<void>((_) {}).catchError((_) {}),
+        );
       });
     }
   }
@@ -133,7 +138,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
         'cache loaded: ${_products.length} products, age=${ageSec}s',
       );
       return true;
-    } on Exception catch (e) {
+    } on Object catch (e) {
       AppLogger.warning(_logTag, 'loadFromCache failed: $e');
       return false;
     }
@@ -235,7 +240,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           AppLogger.info(_logTag, 'next page: $_page, hasMore: $_hasMore');
         }
       }
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error(_logTag, 'loadRecommendations unexpected error', e, st);
       _hasMore = false;
     }
@@ -275,7 +280,7 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
           .toList();
 
       return products;
-    } on Exception catch (e, st) {
+    } on Object catch (e, st) {
       AppLogger.error(
         _logTag,
         'loadSimilarProducts($productId) unexpected error',
@@ -302,6 +307,8 @@ abstract class BaseRecommendationProvider extends ChangeNotifier {
   /// Обновить (pull-to-refresh).
   Future<void> refresh() async {
     AppLogger.info(_logTag, 'refreshing recommendations');
+    // Сбросить GET-кэш ApiService, иначе pull-to-refresh вернёт старый ответ.
+    ApiService.invalidateCache(prefix: '/api/recommendations/');
     reset();
     await loadRecommendations();
   }
