@@ -4,9 +4,8 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
 import 'package:beauty_rosha/screens/service/widgets/courier_delivery_section.dart';
-import 'package:beauty_rosha/screens/service/widgets/info_card.dart';
 import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
-import 'package:beauty_rosha/screens/service/widgets/repair_list.dart';
+import 'package:beauty_rosha/screens/service/widgets/repair_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
 import 'package:beauty_rosha/screens/service/widgets/sharpening_carousel.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
@@ -520,34 +519,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                 SharpeningCarousel(items: _sharpening),
                 const SizedBox(height: 24),
 
-                const Text(
-                  'Ремонт и диагностика',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                const Row(
-                  children: [
-                    Expanded(
-                      child: InfoCard(
-                        title: 'Диагностика',
-                        subtitle: 'Бесплатная диагностика оборудования.',
-                        price: 'Бесплатно',
-                      ),
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: InfoCard(
-                        title: 'Ремонтные работы',
-                        subtitle: 'Замена подшипников, щёток, чистка.',
-                        price: 'от 700 руб',
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                RepairList(repairs: _repairs),
-                const SizedBox(height: 24),
-
+                RepairSection(repairs: _repairs),
                 CourierDeliverySection(
                   pickupPrice:
                       _courierPrices['pickup']?.toString() ?? 'от 400 руб',
