@@ -9,16 +9,11 @@ import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
-import 'package:beauty_rosha/providers/theme_provider.dart';
 import 'package:beauty_rosha/providers/user_provider.dart';
-import 'package:beauty_rosha/screens/auth/login_screen.dart';
-import 'package:beauty_rosha/screens/profile/notification_settings_screen.dart';
-import 'package:beauty_rosha/screens/profile/security_screen.dart';
-import 'package:beauty_rosha/screens/profile/settings/widgets/clear_cache_dialog.dart';
-import 'package:beauty_rosha/screens/profile/settings/widgets/currency_picker_sheet.dart';
-import 'package:beauty_rosha/screens/profile/settings/widgets/delete_confirmation_dialog.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/danger_zone.dart';
 import 'package:beauty_rosha/screens/profile/settings/widgets/profile_header.dart';
-import 'package:beauty_rosha/widgets/common/index.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/settings_back_button.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/settings_list.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,21 +66,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!mounted) return;
     setState(() => _vibrationEnabled = value);
   }
-
-  String _currencySymbol(String code) {
-    switch (code) {
-      case 'RUB':
-        return '₽';
-      case 'BYN':
-        return '\u{E901}';
-      case 'KZT':
-        return '₸';
-      default:
-        return code;
-    }
-  }
-
-  bool _isCustomFont(String code) => code == 'BYN';
 
   Future<void> _clearCache() async {
     if (!mounted) return;
@@ -166,7 +146,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final userProvider = context.watch<UserProvider>();
     final authProvider = context.watch<AuthProvider>();
     final authUser = authProvider.user;
-    final currencyProvider = context.watch<CurrencyProvider>();
     final initials = (authUser.name ?? 'К').substring(0, 1).toUpperCase();
 
     // Fallback: если UserProvider пусто — берём из AuthProvider
@@ -201,240 +180,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           phone: displayPhone,
                           email: displayEmail,
                         ),
-                        const SizedBox(height: 16),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                final confirmed =
-                                    await showClearCacheDialog(context) ??
-                                    false;
-                                if (confirmed && mounted) {
-                                  await _clearCache();
-                                }
-                              },
-                              icon: const Icon(
-                                Icons.cleaning_services_outlined,
-                                size: 20,
-                              ),
-                              label: const Text(
-                                'Очистить кэш',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: context.colors.brand,
-                                side: BorderSide(
-                                  color: context.colors.brand,
-                                  width: 1.5,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                backgroundColor: context.colors.surface,
-                              ),
-                            ),
-                          ),
+                        SettingsList(
+                          vibrationEnabled: _vibrationEnabled,
+                          onToggleVibration: _toggleVibration,
+                          onClearCache: _clearCache,
+                          onCurrencyChanged: _setCurrency,
                         ),
-                        const SizedBox(height: 16),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: AppCard.flat(
-                            child: AppListTile(
-                              title: 'Уведомления',
-                              subtitle: 'Выберите, какие хотите получать',
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        const NotificationSettingsScreen(),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: AppCard.flat(
-                            child: Column(
-                              children: [
-                                AppListTile(
-                                  title: 'Валюта',
-                                  subtitle: 'Выберите валюту',
-                                  trailing: Text(
-                                    _currencySymbol(currencyProvider.currency),
-                                    style: TextStyle(
-                                      fontSize:
-                                          _isCustomFont(
-                                            currencyProvider.currency,
-                                          )
-                                          ? 22
-                                          : 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.colors.brand,
-                                      fontFamily:
-                                          _isCustomFont(
-                                            currencyProvider.currency,
-                                          )
-                                          ? 'NBRB'
-                                          : null,
-                                    ),
-                                  ),
-                                  onTap: () async {
-                                    final currency = await showCurrencyPicker(
-                                      context,
-                                    );
-                                    if (currency != null && mounted) {
-                                      await _setCurrency(currency);
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: AppCard.flat(
-                            child: AppListTile(
-                              title: 'Тема оформления',
-                              subtitle: 'Системная, светлая или тёмная',
-                              trailing: SegmentedButton<ThemeMode>(
-                                segments: const [
-                                  ButtonSegment(
-                                    value: ThemeMode.system,
-                                    icon: Icon(Icons.brightness_auto, size: 16),
-                                  ),
-                                  ButtonSegment(
-                                    value: ThemeMode.light,
-                                    icon: Icon(Icons.light_mode, size: 16),
-                                  ),
-                                  ButtonSegment(
-                                    value: ThemeMode.dark,
-                                    icon: Icon(Icons.dark_mode, size: 16),
-                                  ),
-                                ],
-                                selected: {context.watch<ThemeProvider>().mode},
-                                onSelectionChanged: (modes) {
-                                  context.read<ThemeProvider>().setMode(
-                                    modes.first,
-                                  );
-                                },
-                                showSelectedIcon: false,
-                                style: const ButtonStyle(
-                                  visualDensity: VisualDensity.compact,
-                                  tapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: AppCard.flat(
-                            child: AppListTile(
-                              title: 'Безопасность',
-                              subtitle: 'Управление входом, пин-код, пароль',
-                              onTap: () => Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const SecurityScreen(),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: AppCard.flat(
-                            child: Column(
-                              children: [
-                                AppListTile(
-                                  title: 'Вибрация',
-                                  subtitle:
-                                      'Телефон будет реагировать вибрацией '
-                                      'на важные события',
-                                  trailing: Switch(
-                                    value: _vibrationEnabled,
-                                    onChanged: _toggleVibration,
-                                    activeThumbColor: context.colors.brand,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: ElevatedButton(
-                              onPressed: () async {
-                                await context.read<AuthProvider>().logout();
-                                if (context.mounted) {
-                                  Navigator.of(context).pushAndRemoveUntil(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const LoginScreen(),
-                                    ),
-                                    (route) => false,
-                                  );
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: context.colors.brand,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: const Text(
-                                'Выйти из профиля',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 52,
-                            child: TextButton(
-                              onPressed: () =>
-                                  showDeleteConfirmationDialog(context),
-                              style: TextButton.styleFrom(
-                                foregroundColor: context.colors.textMuted,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              child: const Text(
-                                'Удалить профиль',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                        const DangerZone(),
                       ],
                     ),
                   ),
@@ -442,50 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ],
             ),
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
-              child: Container(
-                padding: EdgeInsets.only(top: topPadding, bottom: 4),
-                color: context.colors.surface,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: context.colors.brand,
-                        size: 22,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Настройки',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
-              ),
-            ),
-          ),
+          SettingsBackButton(topPadding: topPadding),
         ],
       ),
     );
