@@ -1,12 +1,13 @@
 // lib/services/api_service.dart
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api/api_error_mapper.dart';
+import 'package:beauty_rosha/services/api/cached_response.dart';
 import 'package:beauty_rosha/services/api/logging_http_client.dart';
 import 'package:beauty_rosha/services/app_init_cache.dart';
 import 'package:flutter/foundation.dart';
@@ -54,7 +55,7 @@ class ApiService {
   static DateTime? _lastCookiePersist;
   static Future<void>? _cookiesLoadingFuture;
 
-  static final Map<String, _CachedResponse> _cache = {};
+  static final Map<String, CachedResponse> _cache = {};
 
   static bool _isAvailable = true;
 
@@ -370,58 +371,9 @@ class ApiService {
   // ============================================================
 
   /// Является ли ошибка блокирующей (offline/timeout).
-  static bool isBlockingError(Object error) {
-    if (error is SocketException) {
-      final message = error.message.toLowerCase();
-      return message.contains('connection refused') ||
-          message.contains('connection reset') ||
-          message.contains('network is unreachable') ||
-          message.contains('network unreachable') ||
-          message.contains('host is down') ||
-          message.contains('no route to host') ||
-          message.contains('dns') ||
-          message.contains('name or service not known') ||
-          message.contains('address') ||
-          message.contains('socket');
-    }
-    if (error is TimeoutException) return true;
-    if (error is http.ClientException) {
-      final message = error.message.toLowerCase();
-      return message.contains('connection') ||
-          message.contains('network') ||
-          message.contains('dns') ||
-          message.contains('timeout') ||
-          message.contains('address') ||
-          message.contains('socket');
-    }
-    return false;
-  }
-
-  static ApiError _mapException(Object e, StackTrace st, String path) {
-    if (e is TimeoutException) {
-      return TimeoutError('Timeout on $path', cause: e, stackTrace: st);
-    }
-    if (e is SocketException) {
-      return NetworkError(
-        'Socket error on $path: ${e.message}',
-        isBlocking: isBlockingError(e),
-        cause: e,
-        stackTrace: st,
-      );
-    }
-    if (e is http.ClientException) {
-      return NetworkError(
-        'Client error on $path: ${e.message}',
-        isBlocking: isBlockingError(e),
-        cause: e,
-        stackTrace: st,
-      );
-    }
-    if (e is ParseError || e is BusinessError || e is ServerError) {
-      return e as ApiError;
-    }
-    return UnknownError('Unexpected on $path: $e', cause: e, stackTrace: st);
-  }
+  /// Делегат в [ApiErrorMapper.isBlockingError] (публичный API).
+  static bool isBlockingError(Object error) =>
+      ApiErrorMapper.isBlockingError(error);
 
   // ============================================================
   //  CORE REQUEST
@@ -562,7 +514,7 @@ class ApiService {
 
         return Result.success(decoded);
       } on Exception catch (e, st) {
-        final mapped = _mapException(e, st, path);
+        final mapped = ApiErrorMapper.mapException(e, st, path);
         lastError = mapped;
 
         AppLogger.warning(_logTag, '$method $path attempt ${attempt + 1}', e);
@@ -630,7 +582,10 @@ class ApiService {
     );
 
     if (result.isSuccess && !forceRefresh && !isTimeSensitive) {
-      _cache[cacheKey] = _CachedResponse(result.valueOrNull!);
+      _cache[cacheKey] = CachedResponse(
+        result.valueOrNull!,
+        ttl: _cacheDuration,
+      );
     }
 
     return result;
@@ -747,7 +702,7 @@ class ApiService {
           );
         }
       } on Exception catch (e, st) {
-        lastError = _mapException(e, st, path);
+        lastError = ApiErrorMapper.mapException(e, st, path);
         AppLogger.warning(
           _logTag,
           'uploadFile $path attempt ${attempt + 1}',
@@ -858,7 +813,7 @@ class ApiService {
           );
         }
       } on Exception catch (e, st) {
-        lastError = _mapException(e, st, path);
+        lastError = ApiErrorMapper.mapException(e, st, path);
         AppLogger.warning(
           _logTag,
           'uploadMultipleFiles $path attempt ${attempt + 1}',
@@ -1085,15 +1040,6 @@ class ApiService {
     queryParams: {'phone': phone},
     forceRefresh: true,
   );
-}
-
-class _CachedResponse {
-  _CachedResponse(this.data) : timestamp = DateTime.now();
-  final Map<String, dynamic> data;
-  final DateTime timestamp;
-
-  bool get isExpired =>
-      DateTime.now().difference(timestamp) > ApiService._cacheDuration;
 }
 
 /// 🧾 Тело лога: HTML/CSS полностью глушим, JSON — короткий превью.
