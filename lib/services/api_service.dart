@@ -7,83 +7,11 @@ import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
+import 'package:beauty_rosha/services/api/logging_http_client.dart';
 import 'package:beauty_rosha/services/app_init_cache.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-class _LoggingHttpClient extends http.BaseClient {
-  final http.Client _inner = http.Client();
-
-  @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async {
-    const logEnabled = kDebugMode;
-    final method = request.method;
-    final url = request.url.toString();
-    final isOrders = url.contains('/api/orders/');
-
-    if (logEnabled) {
-      debugPrint('━━━ [HTTP ->] $method $url');
-      if (isOrders) {
-        debugPrint('    headers: ${jsonEncode(request.headers)}');
-        if (request is http.Request && request.body.isNotEmpty) {
-          _safeBodyLog('REQ', request.body);
-        }
-      }
-    }
-
-    http.StreamedResponse streamed;
-    try {
-      streamed = await _inner.send(request);
-    } catch (e, st) {
-      // Сеть/таймаут/DNS — Sentry (HTTP-ошибка до ответа)
-      unawaited(
-        Sentry.captureException(
-          e,
-          stackTrace: st,
-          withScope: (scope) {
-            scope
-              ..setTag('http.method', method)
-              ..setTag('http.url', url)
-              ..setTag('http.error', 'network');
-          },
-        ),
-      );
-      rethrow;
-    }
-
-    // 5xx (сервер) → Sentry. 4xx (клиент) — не шлём (401/403 — норма).
-    if (streamed.statusCode >= 500) {
-      unawaited(
-        Sentry.captureMessage(
-          'HTTP ${streamed.statusCode} $method $url',
-          level: SentryLevel.error,
-        ),
-      );
-    }
-
-    if (logEnabled) {
-      final bytes = await streamed.stream.toBytes();
-      final bodyStr = utf8.decode(bytes, allowMalformed: true);
-      debugPrint('━━━ [HTTP <-] ${streamed.statusCode} $url');
-      if (isOrders || streamed.statusCode >= 400) {
-        _safeBodyLog('RESP', bodyStr);
-      }
-      return http.StreamedResponse(
-        Stream.value(bytes),
-        streamed.statusCode,
-        contentLength: streamed.contentLength,
-        request: streamed.request,
-        headers: streamed.headers,
-        isRedirect: streamed.isRedirect,
-        persistentConnection: streamed.persistentConnection,
-        reasonPhrase: streamed.reasonPhrase,
-      );
-    }
-    return streamed;
-  }
-}
 
 /// HTTP-клиент приложения: `get`/`post`/`upload` с retry, таймаутом,
 /// кэшем GET и cookies. Все методы возвращают [Result].
@@ -110,7 +38,7 @@ class ApiService {
   static const Duration _healthOkInterval = Duration(seconds: 60);
   static const Duration _healthFailInterval = Duration(seconds: 5);
 
-  static http.Client _client = _LoggingHttpClient();
+  static http.Client _client = LoggingHttpClient();
 
   /// Подмена HTTP-клиента для unit-тестов (MockClient).
   /// В проде не вызывается — только в тестах.
@@ -119,7 +47,7 @@ class ApiService {
   static set client(http.Client client) => _client = client;
 
   /// Сброс клиента к дефолтному (тесты: tearDown после setClient(MockClient)).
-  static void resetClient() => _client = _LoggingHttpClient();
+  static void resetClient() => _client = LoggingHttpClient();
 
   /// 🔥 Глобальный rate-limiter: не больше N параллельных запросов.
   static String? _cookies;
@@ -958,7 +886,7 @@ class ApiService {
     _cookies = null;
     _cookiesLoadingFuture = null;
     _client.close();
-    _client = _LoggingHttpClient();
+    _client = LoggingHttpClient();
     clearCache();
 
     /// 🔥 Сбрасываем флаг доступности — иначе следующий health-check
@@ -1169,25 +1097,3 @@ class _CachedResponse {
 }
 
 /// 🧾 Тело лога: HTML/CSS полностью глушим, JSON — короткий превью.
-void _safeBodyLog(String kind, String body) {
-  if (body.isEmpty) {
-    debugPrint('🧾 $kind body: <empty>');
-    return;
-  }
-  final lower = body.toLowerCase();
-  // HTML/CSS/скрипты — НЕ печатаем вообще
-  if (body.trimLeft().startsWith('<') ||
-      lower.contains('<!doctype') ||
-      lower.contains('<html') ||
-      lower.contains('<style') ||
-      lower.contains('{') &&
-          lower.contains('}') &&
-          lower.contains(':') &&
-          lower.contains(';') &&
-          !lower.contains('{"')) {
-    debugPrint('🧾 $kind body: <suppressed html/css ${body.length}b>');
-    return;
-  }
-  final preview = body.length > 300 ? '${body.substring(0, 300)}…' : body;
-  debugPrint('🧾 $kind body: $preview');
-}
