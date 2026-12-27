@@ -5,9 +5,9 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/support_message.dart';
 import 'package:beauty_rosha/models/support_ticket.dart';
-import 'package:beauty_rosha/screens/profile/support_chat/date_divider.dart';
+import 'package:beauty_rosha/screens/profile/support_chat/chat_body.dart';
 import 'package:beauty_rosha/screens/profile/support_chat/input_area.dart';
-import 'package:beauty_rosha/screens/profile/support_chat/message_bubble.dart';
+import 'package:beauty_rosha/screens/profile/support_chat/upload_banner.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -601,8 +601,17 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
         onTap: _focusNode.unfocus,
         child: Column(
           children: [
-            if (_isUploading) _buildUploadBanner(),
-            Expanded(child: _buildBody()),
+            if (_isUploading) const UploadBanner(),
+            Expanded(
+              child: ChatBody(
+                messages: _messages,
+                isLoading: _isLoading,
+                formatTime: _formatTime,
+                shouldShowDate: _shouldShowDate,
+                onRetry: (m) => _retrySend(m.message ?? ''),
+                scrollController: _scrollController,
+              ),
+            ),
             InputArea(
               controller: _messageController,
               focusNode: _focusNode,
@@ -667,108 +676,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
       backgroundColor: context.colors.brand,
       systemOverlayStyle: SystemUiOverlayStyle.light,
       elevation: 0,
-    );
-  }
-
-  Widget _buildUploadBanner() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      color: context.colors.surfaceAlt,
-      child: Row(
-        children: [
-          SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: context.colors.brand,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            'Загрузка фото...',
-            style: TextStyle(fontSize: 13, color: context.colors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    if (_isLoading) {
-      return Center(
-        child: CircularProgressIndicator(color: context.colors.brand),
-      );
-    }
-
-    if (_messages.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Icon(
-                Icons.chat_bubble_outline,
-                size: 40,
-                color: context.colors.brand,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Нет сообщений',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: context.colors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Напишите первое сообщение',
-              style: TextStyle(fontSize: 14, color: context.colors.textMuted),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.builder(
-      key: const ValueKey('chat_list'),
-      controller: _scrollController,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-      itemCount: _messages.length,
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      itemBuilder: (context, index) {
-        final msg = _messages[index];
-        final showDate = _shouldShowDate(index);
-        return Column(
-          key: ValueKey('msg_${msg.id}_${msg.tempId ?? index}'),
-          children: [
-            if (showDate) DateDivider(date: msg.createdAt),
-            MessageBubble(
-              message: msg,
-              formatTime: _formatTime,
-              onRetry: msg.isFailed
-                  ? () => _retrySend(msg.message ?? '')
-                  : null,
-            ),
-          ],
-        );
-      },
     );
   }
 }
