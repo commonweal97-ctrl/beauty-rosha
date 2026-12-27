@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/navigation.dart';
 import 'package:beauty_rosha/providers/support_badge_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -152,7 +151,7 @@ class PushService {
   }
 
   void _onNotificationResponse(NotificationResponse response) {
-    _handlePayload(response.payload);
+    handlePayload(response.payload);
   }
 
   void _setupMessageHandlers() {
@@ -163,7 +162,7 @@ class PushService {
 
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       _maybeUpdateSupportBadge(message);
-      final link = _extractLink(message.data);
+      final link = extractLink(message.data);
       AppLogger.info(
         _logTag,
         'onMessageOpenedApp: link=$link data=${message.data}',
@@ -177,7 +176,7 @@ class PushService {
     _messaging!.getInitialMessage().then((message) {
       if (message != null) {
         _maybeUpdateSupportBadge(message);
-        final link = _extractLink(message.data);
+        final link = extractLink(message.data);
         AppLogger.info(
           _logTag,
           'getInitialMessage: link=$link data=${message.data}',
@@ -220,7 +219,10 @@ class PushService {
   /// через `processPendingLink`.
   /// Извлекает link из data пуша с fallback:
   /// link -> data.link -> product_id -> category_id.
-  String? _extractLink(Map<String, dynamic> data) {
+  ///
+  /// Публичный (не только для обработчиков): единая точка разбора payload
+  /// пуша, используется в тестах.
+  String? extractLink(Map<String, dynamic> data) {
     final direct = data['link'] as String?;
     if (direct != null && direct.isNotEmpty) return direct;
 
@@ -359,7 +361,12 @@ class PushService {
     }
   }
 
-  void _handlePayload(String? payload) {
+  /// Обрабатывает payload локального уведомления / пуша: репортит клик
+  /// и доставляет ссылку через [onNotificationTap] или `_pendingLink`.
+  ///
+  /// Публичный, чтобы тесты и внешние точки входа могли передавать payload
+  /// без платформенных плагинов уведомлений.
+  void handlePayload(String? payload) {
     if (payload == null || payload.isEmpty) return;
 
     String? link;
@@ -373,7 +380,14 @@ class PushService {
         link = data['link'] as String?;
 
         if (link == null || link.isEmpty) {
-          link = asString(asMap(data['data'])?['link']);
+          // Только строка: число/объект в nested link — не ссылка.
+          final nested = data['data'];
+          if (nested is Map) {
+            final nestedLink = nested['link'];
+            if (nestedLink is String && nestedLink.isNotEmpty) {
+              link = nestedLink;
+            }
+          }
         }
       }
     } on Exception catch (_) {
