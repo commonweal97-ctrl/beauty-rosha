@@ -5,6 +5,7 @@ import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
 import 'package:beauty_rosha/screens/service/widgets/info_card.dart';
 import 'package:beauty_rosha/screens/service/widgets/repair_list.dart';
+import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
 import 'package:beauty_rosha/screens/service/widgets/service_card.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
@@ -565,38 +566,7 @@ class _ServiceScreenState extends State<ServiceScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [context.colors.brand, context.colors.brandDark],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'Сервисный центр',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Заточка инструмента и ремонт оборудования\n'
-                        'для бьюти-мастеров в Брянске',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.white.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                const ServiceHeader(),
                 const SizedBox(height: 24),
 
                 const Text(
