@@ -82,6 +82,9 @@ class CartProvider extends ChangeNotifier {
   // true после явного выбора пользователя (toggleItem/toggleAll):
   // reload/sync сохраняют выбор, а не сбрасывают на «все доступные».
   bool _selectionTouched = false;
+  // Защита от гонки ответов /api/promotions/cart-by-ids:
+  // применяем только ответ последнего запроса выбора.
+  int _promoRequestSeq = 0;
 
   /// Товары: productId -> quantity.
   Map<int, int> get items => _items;
@@ -237,6 +240,23 @@ class CartProvider extends ChangeNotifier {
     );
   }
 
+  int _itemsCount() => _items.values.fold(0, (sum, qty) => sum + qty);
+
+  /// Сбросить только суммы выбранного (чекбоксы), не трогая корзину/бейдж.
+  void _resetSelectionTotals() {
+    _totalPrice = 0;
+    _totalOldPrice = 0;
+    _cardDiscount = 0;
+    _saleDiscount = 0;
+    _potentialCardDiscount = 0;
+    _promoDiscount = 0;
+    _firstOrderDiscount = 0;
+    _firstOrderInfo = null;
+    _finalTotal = 0;
+    _freeItemsMap.clear();
+    _promoProducts = [];
+  }
+
   /// Отметить/снять все доступные товары.
   void toggleAll({required bool selectAll}) {
     _selectionTouched = true;
@@ -364,7 +384,12 @@ class CartProvider extends ChangeNotifier {
       // Fallback: оставляем локальные данные
       _resolveCheckedIds();
       if (_items.isNotEmpty) {
-        await _loadPromotions();
+        if (_checkedIds.isNotEmpty) {
+          await _loadPromotions(_checkedIds.toList());
+        } else {
+          _promoRequestSeq++;
+          _resetSelectionTotals();
+        }
         await _loadCardStatus();
       }
       _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
@@ -440,7 +465,12 @@ class CartProvider extends ChangeNotifier {
 
     if (_items.isNotEmpty) {
       await PromotionService.fetchActivePromotions();
-      await _loadPromotions();
+      if (_checkedIds.isNotEmpty) {
+        await _loadPromotions(_checkedIds.toList());
+      } else {
+        _promoRequestSeq++;
+        _resetSelectionTotals();
+      }
     }
 
     await _loadCardStatus();
@@ -490,8 +520,11 @@ class CartProvider extends ChangeNotifier {
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
     await _saveToCache();
 
-    if (_items.isNotEmpty) {
+    if (_items.isNotEmpty && _checkedIds.isNotEmpty) {
       await _loadPromotions(_checkedIds.toList());
+    } else if (_checkedIds.isEmpty) {
+      _promoRequestSeq++;
+      _resetSelectionTotals();
     }
 
     await _loadCardStatus();
@@ -523,6 +556,7 @@ class CartProvider extends ChangeNotifier {
 
   /// Сбросить корзину (logout).
   void reset() {
+    _promoRequestSeq++;
     _items.clear();
     _details.clear();
     _checkedIds.clear();
@@ -556,12 +590,14 @@ class CartProvider extends ChangeNotifier {
     final ids = productIds ?? _items.keys.toList();
     if (ids.isEmpty) return;
 
+    final seq = ++_promoRequestSeq;
     final quantities = <String, int>{};
     for (final id in ids) {
       quantities[id.toString()] = _items[id] ?? 1;
     }
 
     final promoData = await CartPromotions.load(ids, quantities);
+    if (_disposed || seq != _promoRequestSeq) return;
     if (promoData == null) return;
 
     final pricesRaw = promoData['prices'];
@@ -678,6 +714,7 @@ class CartProvider extends ChangeNotifier {
           _checkedIds.remove(pid);
         }
         _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
+        recalculateLocal(Set<int>.from(_checkedIds));
         _saveToCache();
         notifyListeners();
       }
@@ -689,16 +726,12 @@ class CartProvider extends ChangeNotifier {
     _checkedIds = checkedIds;
 
     if (checkedIds.isEmpty) {
-      _totalPrice = 0;
-      _totalOldPrice = 0;
-      _cardDiscount = 0;
-      _promoDiscount = 0;
-      _firstOrderDiscount = 0;
-      _firstOrderInfo = null;
-      _finalTotal = 0;
-      _totalCount = 0;
-      _hasCard = false;
-      _freeItemsMap.clear();
+      // Инвалидируем in-flight расчёт акций: ответ для старого выбора
+      // не должен вернуть суммы после снятия всех галочек.
+      _promoRequestSeq++;
+      _resetSelectionTotals();
+      // totalCount — бейдж корзины (все товары), не выбранные.
+      _totalCount = _itemsCount();
       notifyListeners();
       return;
     }
@@ -748,8 +781,9 @@ class CartProvider extends ChangeNotifier {
     if (_items.isNotEmpty && _checkedIds.isNotEmpty) {
       unawaited(_loadPromotions(_checkedIds.toList()));
     } else if (_checkedIds.isEmpty) {
-      _finalTotal = 0;
-      _totalCount = 0;
+      _promoRequestSeq++;
+      _resetSelectionTotals();
+      _totalCount = _itemsCount();
       notifyListeners();
     }
   }
@@ -777,20 +811,18 @@ class CartProvider extends ChangeNotifier {
     );
 
     if (_items.isNotEmpty) {
-      _checkedIds.isNotEmpty
-          ? unawaited(_loadPromotions(_checkedIds.toList()))
-          : unawaited(_loadPromotions());
+      if (_checkedIds.isNotEmpty) {
+        unawaited(_loadPromotions(_checkedIds.toList()));
+      } else {
+        _promoRequestSeq++;
+        _resetSelectionTotals();
+        _totalCount = _itemsCount();
+      }
     } else {
-      _totalPrice = 0;
-      _totalOldPrice = 0;
-      _cardDiscount = 0;
-      _promoDiscount = 0;
-      _firstOrderDiscount = 0;
-      _firstOrderInfo = null;
-      _finalTotal = 0;
+      _promoRequestSeq++;
+      _resetSelectionTotals();
       _totalCount = 0;
       _hasCard = false;
-      _freeItemsMap.clear();
       _checkedIds.clear();
       _selectionTouched = false;
     }
@@ -827,6 +859,20 @@ class CartProvider extends ChangeNotifier {
       _details.remove(pid);
       _checkedIds.remove(pid);
     }
+    if (_items.isEmpty) {
+      _promoRequestSeq++;
+      _resetSelectionTotals();
+      _totalCount = 0;
+      _hasCard = false;
+      _checkedIds.clear();
+      _selectionTouched = false;
+    } else if (_checkedIds.isNotEmpty) {
+      unawaited(_loadPromotions(_checkedIds.toList()));
+    } else {
+      _promoRequestSeq++;
+      _resetSelectionTotals();
+      _totalCount = _itemsCount();
+    }
     await _saveToCache();
     notifyListeners();
 
@@ -837,21 +883,6 @@ class CartProvider extends ChangeNotifier {
         _logTag,
         'removeMultiple failed: ${result.errorOrNull?.message}',
       );
-    }
-
-    if (_items.isEmpty) {
-      _totalPrice = 0;
-      _totalOldPrice = 0;
-      _cardDiscount = 0;
-      _promoDiscount = 0;
-      _firstOrderDiscount = 0;
-      _firstOrderInfo = null;
-      _finalTotal = 0;
-      _totalCount = 0;
-      _hasCard = false;
-      _freeItemsMap.clear();
-      _checkedIds.clear();
-      _selectionTouched = false;
     }
   }
 
@@ -878,22 +909,18 @@ class CartProvider extends ChangeNotifier {
     );
 
     if (_items.isEmpty) {
-      _totalPrice = 0;
-      _totalOldPrice = 0;
-      _cardDiscount = 0;
-      _promoDiscount = 0;
-      _firstOrderDiscount = 0;
-      _firstOrderInfo = null;
-      _finalTotal = 0;
+      _promoRequestSeq++;
+      _resetSelectionTotals();
       _totalCount = 0;
       _hasCard = false;
-      _freeItemsMap.clear();
       _checkedIds.clear();
       _selectionTouched = false;
+    } else if (_checkedIds.isNotEmpty) {
+      unawaited(_loadPromotions(_checkedIds.toList()));
     } else {
-      _checkedIds.isNotEmpty
-          ? unawaited(_loadPromotions(_checkedIds.toList()))
-          : unawaited(_loadPromotions());
+      _promoRequestSeq++;
+      _resetSelectionTotals();
+      _totalCount = _itemsCount();
     }
 
     await _saveToCache();
@@ -915,21 +942,15 @@ class CartProvider extends ChangeNotifier {
 
   /// Очистить корзину.
   void clearCart() {
+    _promoRequestSeq++;
     _items.clear();
     _details.clear();
     _checkedIds.clear();
     _selectionTouched = false;
-    _totalPrice = 0;
-    _totalOldPrice = 0;
-    _cardDiscount = 0;
-    _promoDiscount = 0;
-    _firstOrderDiscount = 0;
-    _firstOrderInfo = null;
-    _finalTotal = 0;
+    _resetSelectionTotals();
     _totalCount = 0;
     _hasCard = false;
     _cardStatus = null;
-    _freeItemsMap.clear();
     _saveToCache();
     notifyListeners();
 

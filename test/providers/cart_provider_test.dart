@@ -1,4 +1,7 @@
 // test/providers/cart_provider_test.dart
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -679,6 +682,167 @@ void main() {
       p.reset();
       await p.loadFullCart();
       expect(p.checkedIds, {1, 2});
+    },
+  );
+
+  test(
+    '31. снятие всех галочек сохраняет totalCount/бейдж и hasCard',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(
+              '{"data":{"prices":{},"is_guest":false,"total_price":1000,'
+              '"total_old_price":1200,"sale_discount":100,'
+              '"potential_card_discount":50,"promo_discount":100,'
+              '"first_order_discount":0,"final_total":900,"has_card":true,'
+              '"card_discount":100,"free_items":[],"promo_products":[]}}',
+            );
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      p.addItemFull(product(1), 2);
+      p.recalculateLocal({1});
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(p.hasCard, isTrue);
+      expect(p.finalTotal, 900.0);
+
+      p.recalculateLocal({});
+      expect(p.checkedIds, isEmpty);
+      expect(p.totalCount, 2, reason: 'бейдж считает товары, не галочки');
+      expect(p.totalPrice, 0.0);
+      expect(p.saleDiscount, 0.0);
+      expect(p.potentialCardDiscount, 0.0);
+      expect(p.finalTotal, 0.0);
+      expect(p.hasCard, isTrue, reason: 'статус Б-карты не зависит от выбора');
+    },
+  );
+
+  test(
+    '32. loadFullCart считает акции только по сохранённому выбору',
+    () async {
+      final promoBodies = <Map<String, dynamic>>[];
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/cart/items') {
+            return jsonResp(
+              '{"data":{"is_authenticated":true,"items":['
+              '{"product_id":1,"quantity":1,"stock":10,"price":100},'
+              '{"product_id":2,"quantity":2,"stock":10,"price":200},'
+              '{"product_id":3,"quantity":1,"stock":10,"price":300}]}}',
+            );
+          }
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            promoBodies.add(
+              Map<String, dynamic>.from(
+                req.body.isEmpty
+                    ? const <String, dynamic>{}
+                    : (jsonDecode(req.body) as Map),
+              ),
+            );
+            return jsonResp(promoEmpty);
+          }
+          if (req.url.path == '/api/loyalty/status') {
+            return jsonResp('{"data":{"status":"none"}}');
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      await p.loadFullCart();
+      p.toggleItem(2);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(p.checkedIds, {1, 3});
+      promoBodies.clear();
+
+      await p.loadFullCart();
+      expect(p.checkedIds, {1, 3});
+      expect(promoBodies, isNotEmpty);
+      expect(promoBodies.last['product_ids'], [1, 3]);
+    },
+  );
+
+  test('33. устаревший ответ акций не перезаписывает новый выбор', () async {
+    final p = makeProvider();
+    p.addItemFull(product(1), 1);
+    p.addItemFull(product(2), 1);
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+
+    final completers = <Completer<http.Response>>[];
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          final c = Completer<http.Response>();
+          completers.add(c);
+          return c.future;
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
+
+    p.recalculateLocal({1});
+    await Future<void>.delayed(Duration.zero);
+    p.recalculateLocal({2});
+    await Future<void>.delayed(Duration.zero);
+    expect(completers, hasLength(2));
+
+    // Новый запрос ({2}) пришёл первым.
+    completers[1].complete(
+      jsonResp(
+        '{"data":{"prices":{},"is_guest":false,"total_price":200,'
+        '"total_old_price":200,"promo_discount":0,"first_order_discount":0,'
+        '"final_total":200,"has_card":false,"card_discount":0,'
+        '"free_items":[],"promo_products":[]}}',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(p.finalTotal, 200.0);
+
+    // Старый запрос ({1}) вернулся позже — игнорируем.
+    completers[0].complete(
+      jsonResp(
+        '{"data":{"prices":{},"is_guest":false,"total_price":100,'
+        '"total_old_price":100,"promo_discount":0,"first_order_discount":0,'
+        '"final_total":100,"has_card":false,"card_discount":0,'
+        '"free_items":[],"promo_products":[]}}',
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(p.finalTotal, 200.0);
+  });
+
+  test(
+    '34. removeMultiple оставляет бейдж и сбрасывает суммы без выбранных',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(
+              '{"data":{"prices":{},"is_guest":false,"total_price":500,'
+              '"total_old_price":500,"promo_discount":0,'
+              '"first_order_discount":0,"final_total":500,"has_card":false,'
+              '"card_discount":0,"free_items":[],"promo_products":[]}}',
+            );
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      p.addItemFull(product(1), 1);
+      p.addItemFull(product(2), 2);
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      p.toggleItem(2); // выбран только 1
+      await Future<void>.delayed(const Duration(milliseconds: 30));
+      expect(p.finalTotal, 500.0);
+
+      await p.removeMultiple([1]);
+      expect(p.items.keys, [2]);
+      expect(p.checkedIds, isEmpty);
+      expect(p.totalCount, 2);
+      expect(p.totalPrice, 0.0);
+      expect(p.finalTotal, 0.0);
     },
   );
 }
