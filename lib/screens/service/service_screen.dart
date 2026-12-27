@@ -4,10 +4,12 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
 import 'package:beauty_rosha/screens/service/widgets/courier_delivery_section.dart';
+import 'package:beauty_rosha/screens/service/widgets/date_chips.dart';
 import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/repair_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
 import 'package:beauty_rosha/screens/service/widgets/sharpening_carousel.dart';
+import 'package:beauty_rosha/screens/service/widgets/time_chips.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -661,142 +663,23 @@ class _ServiceScreenState extends State<ServiceScreen>
                                 _courierAddress.isNotEmpty &&
                                 _dates.isNotEmpty) ...[
                               const SizedBox(height: 12),
-                              Text(
-                                'ДАТА',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.colors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              SizedBox(
-                                height: 36,
-                                child: ListView(
-                                  scrollDirection: Axis.horizontal,
-                                  children: _dates.map((d) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(right: 6),
-                                      child: GestureDetector(
-                                        onTap: () => setState(() {
-                                          _selectedDate = asString(d['value']);
-                                          _selectedTime =
-                                              _availableTimes.isNotEmpty
-                                              ? _availableTimes[0]
-                                              : null;
-                                        }),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 12,
-                                            vertical: 8,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: _selectedDate == d['value']
-                                                ? context.colors.brandLight
-                                                : context.colors.surface,
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                            border: Border.all(
-                                              color: _selectedDate == d['value']
-                                                  ? context.colors.brand
-                                                  : context.colors.border,
-                                              width: 2,
-                                            ),
-                                          ),
-                                          child: Text(
-                                            asString(d['chip_label']) ?? '',
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w600,
-                                              color: _selectedDate == d['value']
-                                                  ? context.colors.brand
-                                                  : context
-                                                        .colors
-                                                        .textSecondary,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  }).toList(),
-                                ),
+                              DateChips(
+                                dates: _dates,
+                                selected: _selectedDate,
+                                onSelect: (v) => setState(() {
+                                  _selectedDate = v;
+                                  _selectedTime = _availableTimes.isNotEmpty
+                                      ? _availableTimes[0]
+                                      : null;
+                                }),
                               ),
                               const SizedBox(height: 12),
-                              Text(
-                                'ВРЕМЯ',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: context.colors.textMuted,
-                                ),
+                              TimeChips(
+                                times: _availableTimes,
+                                selected: _selectedTime,
+                                onSelect: (t) =>
+                                    setState(() => _selectedTime = t),
                               ),
-                              const SizedBox(height: 6),
-                              if (_availableTimes.isEmpty)
-                                Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.brandLight,
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                  child: Text(
-                                    'На выбранную дату нет доступных слотов',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: context.colors.brand,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                )
-                              else
-                                SizedBox(
-                                  height: 36,
-                                  child: ListView(
-                                    scrollDirection: Axis.horizontal,
-                                    children: _availableTimes.map((t) {
-                                      return Padding(
-                                        padding: const EdgeInsets.only(
-                                          right: 6,
-                                        ),
-                                        child: GestureDetector(
-                                          onTap: () =>
-                                              setState(() => _selectedTime = t),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 8,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: _selectedTime == t
-                                                  ? context.colors.brandLight
-                                                  : context.colors.surface,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
-                                                color: _selectedTime == t
-                                                    ? context.colors.brand
-                                                    : context.colors.border,
-                                                width: 2,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              t.replaceAll('-', ' до '),
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                                color: _selectedTime == t
-                                                    ? context.colors.brand
-                                                    : context
-                                                          .colors
-                                                          .textSecondary,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
                             ],
                             if (courierAvailable) ...[
                               const SizedBox(height: 16),
