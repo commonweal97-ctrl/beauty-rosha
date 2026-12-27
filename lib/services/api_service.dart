@@ -8,6 +8,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api/api_error_mapper.dart';
 import 'package:beauty_rosha/services/api/api_health.dart';
+import 'package:beauty_rosha/services/api/api_session.dart';
 import 'package:beauty_rosha/services/api/cached_response.dart';
 import 'package:beauty_rosha/services/api/logging_http_client.dart';
 import 'package:beauty_rosha/services/app_init_cache.dart';
@@ -31,7 +32,6 @@ class ApiService {
   static const Duration _uploadMultipleTimeout = Duration(seconds: 60);
   static const int _maxRetries = 1;
 
-  static const Duration _cookiePersistDebounce = Duration(seconds: 5);
   static const Duration _cacheDuration = Duration(seconds: 60);
   static const String _logTag = 'ApiService';
 
@@ -49,9 +49,6 @@ class ApiService {
   static void resetClient() => _client = LoggingHttpClient();
 
   /// 🔥 Глобальный rate-limiter: не больше N параллельных запросов.
-  static String? _cookies;
-  static DateTime? _lastCookiePersist;
-  static Future<void>? _cookiesLoadingFuture;
 
   static final Map<String, CachedResponse> _cache = {};
 
@@ -93,7 +90,7 @@ class ApiService {
   }
 
   /// Текущие cookies (сессия).
-  static String? get cookies => _cookies;
+  static String? get cookies => ApiSession.cookies;
 
   // ============================================================
   //  INIT
@@ -105,170 +102,17 @@ class ApiService {
     startHealthCheck();
   }
 
-  /// Загружает cookies из SharedPreferences (idempotent, дебаунс).
-  static Future<void> loadCookies() {
-    // Не блокировать запросы вечно: prefs может зависнуть (platform channel).
-    return _cookiesLoadingFuture ??= _doLoadCookies().timeout(
-      const Duration(seconds: 2),
-      onTimeout: () {
-        _cookiesLoadingFuture = null;
-        AppLogger.warning(
-          _logTag,
-          'loadCookies timeout (2s), cookies not loaded',
-        );
-      },
-    );
-  }
+  /// Загружает cookies (делегат в [ApiSession.load]).
+  static Future<void> loadCookies() => ApiSession.load();
 
-  /// Сброс кэша загрузки cookies (тесты; @visibleForTesting).
-  static void resetCookiesLoading() {
-    _cookiesLoadingFuture = null;
-    _cookies = null;
-  }
+  /// Сброс кэша загрузки cookies (делегат в [ApiSession.reset]).
+  static void resetCookiesLoading() => ApiSession.reset();
 
-  static Future<void> _doLoadCookies() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final savedToken = prefs.getString('remember_token');
-      final savedCookies = prefs.getString('saved_cookies');
+  /// Заголовки запроса (делегат в [ApiSession.headers]).
+  static Map<String, String> get _headers => ApiSession.headers;
 
-      final cookieMap = <String, String>{};
-
-      if (savedCookies != null && savedCookies.isNotEmpty) {
-        for (final cookie in savedCookies.split('; ')) {
-          final parts = cookie.split('=');
-          if (parts.length >= 2) {
-            cookieMap[parts[0]] = parts.sublist(1).join('=');
-          }
-        }
-      }
-
-      if (savedToken != null && savedToken.isNotEmpty) {
-        cookieMap['remember_token'] = savedToken;
-      }
-
-      _cookies = cookieMap.entries.map((e) => '${e.key}=${e.value}').join('; ');
-      AppLogger.info(_logTag, 'Cookies loaded (${cookieMap.length} entries)');
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'loadCookies failed', e, st);
-      _cookiesLoadingFuture = null;
-    }
-  }
-
-  static Future<void> _persistCookies({bool force = false}) async {
-    if (_cookies == null || _cookies!.isEmpty) return;
-
-    final now = DateTime.now();
-    if (!force &&
-        _lastCookiePersist != null &&
-        now.difference(_lastCookiePersist!) < _cookiePersistDebounce) {
-      return;
-    }
-    _lastCookiePersist = now;
-
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final cookieMap = <String, String>{};
-      for (final cookie in _cookies!.split('; ')) {
-        final parts = cookie.split('=');
-        if (parts.length >= 2) {
-          cookieMap[parts[0]] = parts.sublist(1).join('=');
-        }
-      }
-
-      final clean = cookieMap.entries
-          .map((e) => '${e.key}=${e.value}')
-          .join('; ');
-      await prefs.setString('saved_cookies', clean);
-
-      final token = cookieMap['remember_token'];
-      if (token != null && token.isNotEmpty) {
-        await prefs.setString('remember_token', token);
-      }
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'persistCookies failed', e, st);
-    }
-  }
-
-  static void _saveCookies(http.BaseResponse response) {
-    final setCookie = response.headers['set-cookie'];
-    if (setCookie == null) return;
-
-    final newCookies = setCookie
-        .split(',')
-        .map((c) => c.trim().split(';').first.trim())
-        .where((c) => c.contains('='))
-        .join('; ');
-
-    if (newCookies.isEmpty) return;
-
-    final cookieMap = <String, String>{};
-
-    if (_cookies != null && _cookies!.isNotEmpty) {
-      for (final cookie in _cookies!.split('; ')) {
-        final parts = cookie.split('=');
-        if (parts.length >= 2) {
-          cookieMap[parts[0]] = parts.sublist(1).join('=');
-        }
-      }
-    }
-
-    for (final cookie in newCookies.split('; ')) {
-      final parts = cookie.split('=');
-      if (parts.length >= 2) {
-        cookieMap[parts[0]] = parts.sublist(1).join('=');
-      }
-    }
-
-    _cookies = cookieMap.entries.map((e) => '${e.key}=${e.value}').join('; ');
-    _persistCookies();
-  }
-
-  static Map<String, String> get _headers {
-    final headers = <String, String>{
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'User-Agent': 'BeautyRosha/1.0 (Flutter; Dart)',
-    };
-
-    if (_cookies != null && _cookies!.isNotEmpty) {
-      headers['Cookie'] = _cookies!;
-
-      for (final cookie in _cookies!.split('; ')) {
-        if (cookie.startsWith('csrf_token=')) {
-          headers['X-CSRF-Token'] = cookie.replaceFirst('csrf_token=', '');
-          break;
-        }
-      }
-    }
-
-    return headers;
-  }
-
-  /// Устанавливает cookie (после логина/сессии).
-  static Future<void> setCookie(String cookie) async {
-    final parts = cookie.split('=');
-    if (parts.length < 2) return;
-
-    final key = parts[0];
-    final value = parts.sublist(1).join('=');
-
-    final cookieMap = <String, String>{};
-    if (_cookies != null && _cookies!.isNotEmpty) {
-      for (final c in _cookies!.split('; ')) {
-        final p = c.split('=');
-        if (p.length >= 2) {
-          cookieMap[p[0]] = p.sublist(1).join('=');
-        }
-      }
-    }
-    cookieMap[key] = value;
-    _cookies = cookieMap.entries.map((e) => '${e.key}=${e.value}').join('; ');
-
-    // force = true — сразу сохраняем в prefs (без дебаунса),
-    // иначе новый remember_token (web-auth) теряется при следующем loadCookies.
-    await _persistCookies(force: true);
-  }
+  /// Устанавливает cookie (делегат в [ApiSession.setCookie]).
+  static Future<void> setCookie(String cookie) => ApiSession.setCookie(cookie);
 
   // ============================================================
   //  HEALTH CHECK — адаптивный
@@ -360,7 +204,7 @@ class ApiService {
           throw ArgumentError('Unsupported method: $method');
         }
 
-        _saveCookies(response);
+        ApiSession.save(response);
 
         if (method == 'POST' &&
             (path.contains('/cart/') ||
@@ -567,7 +411,7 @@ class ApiService {
     String fieldName = 'file',
     Map<String, String>? additionalFields,
   }) async {
-    if (_cookies == null) await loadCookies();
+    if (ApiSession.cookies == null) await loadCookies();
 
     final uri = Uri.parse('$baseUrl$path');
     ApiError? lastError;
@@ -577,9 +421,10 @@ class ApiService {
         final request = http.MultipartRequest('POST', uri);
         request.headers['User-Agent'] = 'BeautyRosha/1.0 (Flutter; Dart)';
 
-        if (_cookies != null && _cookies!.isNotEmpty) {
-          request.headers['Cookie'] = _cookies!;
-          for (final cookie in _cookies!.split('; ')) {
+        final cookies = ApiSession.cookies;
+        if (cookies != null && cookies.isNotEmpty) {
+          request.headers['Cookie'] = cookies;
+          for (final cookie in cookies.split('; ')) {
             if (cookie.startsWith('csrf_token=')) {
               request.headers['X-CSRF-Token'] = cookie.replaceFirst(
                 'csrf_token=',
@@ -604,7 +449,7 @@ class ApiService {
 
         final streamed = await request.send().timeout(_uploadTimeout);
         final response = await http.Response.fromStream(streamed);
-        _saveCookies(response);
+        ApiSession.save(response);
 
         if (response.body.isEmpty) {
           lastError = ParseError('Empty upload response from $path');
@@ -663,7 +508,7 @@ class ApiService {
     Map<String, String>? additionalFields,
     String? videoPath,
   }) async {
-    if (_cookies == null) await loadCookies();
+    if (ApiSession.cookies == null) await loadCookies();
 
     final uri = Uri.parse('$baseUrl$path');
     ApiError? lastError;
@@ -674,9 +519,10 @@ class ApiService {
         request.headers['User-Agent'] = 'BeautyRosha/1.0 (Flutter; Dart)';
         request.headers['Accept'] = 'application/json';
 
-        if (_cookies != null && _cookies!.isNotEmpty) {
-          request.headers['Cookie'] = _cookies!;
-          for (final cookie in _cookies!.split('; ')) {
+        final cookies = ApiSession.cookies;
+        if (cookies != null && cookies.isNotEmpty) {
+          request.headers['Cookie'] = cookies;
+          for (final cookie in cookies.split('; ')) {
             if (cookie.startsWith('csrf_token=')) {
               request.headers['X-CSRF-Token'] = cookie.replaceFirst(
                 'csrf_token=',
@@ -715,7 +561,7 @@ class ApiService {
 
         final streamed = await request.send().timeout(_uploadMultipleTimeout);
         final response = await http.Response.fromStream(streamed);
-        _saveCookies(response);
+        ApiSession.save(response);
 
         if (response.body.isEmpty) {
           lastError = ParseError('Empty multi-upload response from $path');
@@ -772,8 +618,7 @@ class ApiService {
 
   /// Очищает сессию (cookies + кэш + SharedPreferences).
   static Future<void> clearSession() async {
-    _cookies = null;
-    _cookiesLoadingFuture = null;
+    ApiSession.reset();
     _client.close();
     _client = LoggingHttpClient();
     clearCache();
