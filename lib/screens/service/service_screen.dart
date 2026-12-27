@@ -6,8 +6,8 @@ import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dar
 import 'package:beauty_rosha/screens/service/widgets/info_card.dart';
 import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/repair_list.dart';
-import 'package:beauty_rosha/screens/service/widgets/service_card.dart';
 import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
+import 'package:beauty_rosha/screens/service/widgets/sharpening_carousel.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -40,10 +40,6 @@ class _ServiceScreenState extends State<ServiceScreen>
   bool _loadingDates = false;
   String _courierAddress = '';
   Map<String, String>? _addressDetails;
-
-  AnimationController? _carouselAnimController;
-  late PageController _pageController;
-  int _currentPage = 0;
 
   List<String> get _availableTimes {
     if (_selectedDate == null) return [];
@@ -87,8 +83,6 @@ class _ServiceScreenState extends State<ServiceScreen>
   final GlobalKey _formKey = GlobalKey();
 
   /// 🔥 Загружаем цены из API
-  String _shName(int i) => _sharpening[i]['name'] as String;
-  int _shPrice(int i) => _sharpening[i]['price'] as int;
 
   Future<void> _loadPrices() async {
     final result = await ServiceService.getPrices();
@@ -128,48 +122,6 @@ class _ServiceScreenState extends State<ServiceScreen>
     super.initState();
     _loadPrices();
     _loadSchedule();
-
-    _carouselAnimController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-    _pageController = PageController();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _startCarouselAnimation();
-    });
-  }
-
-  void _startCarouselAnimation() {
-    Future.doWhile(() async {
-      await Future<void>.delayed(const Duration(seconds: 3));
-      if (!mounted || _carouselAnimController == null) return false;
-
-      if (!_pageController.hasClients) return true;
-
-      final totalPages = (_sharpening.length / 2).ceil();
-      if (totalPages <= 1) return false;
-
-      final nextPage = (_currentPage + 1) % totalPages;
-
-      _carouselAnimController!.forward(from: 0);
-
-      await Future<void>.delayed(const Duration(milliseconds: 500));
-
-      if (mounted && _pageController.hasClients) {
-        try {
-          _pageController.animateToPage(
-            nextPage,
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-          );
-        } on Exception catch (_) {
-          // Игнорируем ошибки при переключении
-        }
-      }
-
-      return mounted;
-    });
   }
 
   Future<void> _loadSchedule() async {
@@ -303,8 +255,6 @@ class _ServiceScreenState extends State<ServiceScreen>
     _itemsController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
-    _pageController.dispose();
-    _carouselAnimController?.dispose();
     super.dispose();
   }
 
@@ -551,7 +501,6 @@ class _ServiceScreenState extends State<ServiceScreen>
     required String courierUnavailableMessage,
   }) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final totalPages = (_sharpening.length / 2).ceil();
 
     return SingleChildScrollView(
       controller: _scrollController,
@@ -567,104 +516,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                 const ServiceHeader(),
                 const SizedBox(height: 24),
 
-                const Text(
-                  'Заточка инструмента',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                if (_carouselAnimController != null) ...[
-                  SizedBox(
-                    height: 100,
-                    child: PageView.builder(
-                      controller: _pageController,
-                      onPageChanged: (page) {
-                        setState(() => _currentPage = page);
-                        _carouselAnimController!.forward(from: 0);
-                      },
-                      itemCount: totalPages,
-                      itemBuilder: (context, pageIndex) {
-                        final firstIndex = pageIndex * 2;
-                        final secondIndex = firstIndex + 1;
-
-                        return AnimatedBuilder(
-                          animation: _carouselAnimController!,
-                          builder: (context, child) {
-                            return Row(
-                              children: [
-                                Expanded(
-                                  child: Transform.scale(
-                                    scale:
-                                        1.0 +
-                                        (_carouselAnimController!.value * 0.03),
-                                    child: Opacity(
-                                      opacity:
-                                          0.85 +
-                                          (_carouselAnimController!.value *
-                                              0.15),
-                                      child: ServiceCard(
-                                        name:
-                                            _sharpening[firstIndex]['name']
-                                                as String,
-                                        price:
-                                            _sharpening[firstIndex]['price']
-                                                as int,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: secondIndex < _sharpening.length
-                                      ? Transform.scale(
-                                          scale:
-                                              1.0 +
-                                              (_carouselAnimController!.value *
-                                                  0.03),
-                                          child: Opacity(
-                                            opacity:
-                                                0.85 +
-                                                (_carouselAnimController!
-                                                        .value *
-                                                    0.15),
-                                            child: ServiceCard(
-                                              name: _shName(secondIndex),
-                                              price: _shPrice(secondIndex),
-                                            ),
-                                          ),
-                                        )
-                                      : const SizedBox(),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                  if (totalPages > 1)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Center(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(totalPages, (index) {
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              width: index == _currentPage ? 16 : 6,
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: index == _currentPage
-                                    ? context.colors.brand
-                                    : context.colors.border,
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            );
-                          }),
-                        ),
-                      ),
-                    ),
-                ],
+                SharpeningCarousel(items: _sharpening),
                 const SizedBox(height: 24),
 
                 const Text(
