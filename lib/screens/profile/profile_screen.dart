@@ -1,7 +1,6 @@
 // lib/screens/profile/profile_screen.dart
 import 'dart:async';
 
-import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/api_error.dart';
 import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
@@ -31,8 +30,10 @@ import 'package:beauty_rosha/screens/profile/settings_screen.dart';
 import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/screens/profile/viewed_products_screen.dart';
 import 'package:beauty_rosha/screens/profile/waitlist_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/logout_button.dart';
 import 'package:beauty_rosha/screens/profile/widgets/profile_blocks.dart';
 import 'package:beauty_rosha/screens/profile/widgets/profile_header.dart';
+import 'package:beauty_rosha/screens/profile/widgets/recently_viewed.dart';
 import 'package:beauty_rosha/screens/profile/widgets/unauthorized_screen.dart';
 import 'package:beauty_rosha/screens/profile/widgets/viewed_products_row.dart';
 import 'package:beauty_rosha/screens/profile/wishlist_screen.dart';
@@ -44,7 +45,6 @@ import 'package:beauty_rosha/widgets/common/card_activation_animation.dart';
 import 'package:beauty_rosha/widgets/common/cat_bcard_hint.dart';
 import 'package:beauty_rosha/widgets/common/qr_card.dart';
 import 'package:beauty_rosha/widgets/order_preview.dart';
-import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:beauty_rosha/widgets/refresh_overlay.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
@@ -923,7 +923,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       },
                     ),
                     const SizedBox(height: 20),
-                    _buildLogoutButton(),
+                    const LogoutButton(),
                     const SizedBox(height: 20),
                     Container(
                       margin: const EdgeInsets.symmetric(vertical: 12),
@@ -953,7 +953,11 @@ class _ProfileScreenState extends State<ProfileScreen>
                               ),
                             ),
                           ),
-                          _buildRecentlyViewed(rec),
+                          RecentlyViewed(
+                            products: rec.products,
+                            isLoading: rec.isLoading,
+                            hasMore: rec.hasMore,
+                          ),
                         ],
                       ),
                     ),
@@ -998,71 +1002,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       isLoading: _bannerLoading,
       imageReady: _bannerImageReady,
       onTap: _onBannerTap,
-    );
-  }
-
-  Widget _buildLogoutButton() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: SizedBox(
-        width: double.infinity,
-        child: TextButton(
-          key: const ValueKey('profile_logout'),
-          onPressed: () async {
-            await context.read<AuthProvider>().logout();
-            if (!mounted) return;
-            unawaited(
-              MainShell.pushAndRemoveUntil<void>(
-                context,
-                const LoginScreen(),
-                keepRoot: true,
-              ),
-            );
-          },
-          child: Text(
-            'Выйти',
-            style: TextStyle(color: context.colors.textMuted, fontSize: 17),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildRecentlyViewed(ProfileRecommendationProvider rec) {
-    if (rec.isLoading && rec.products.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 1),
-        child: GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          gridDelegate: const AdaptiveProductGridDelegate(),
-          itemCount: 6,
-          itemBuilder: (_, _) => const ProductCardSkeleton(),
-        ),
-      );
-    }
-    if (rec.products.isEmpty && !rec.isLoading) {
-      return Padding(
-        padding: const EdgeInsets.all(20),
-        child: Center(
-          child: Text(
-            'Нет рекомендаций',
-            style: TextStyle(color: context.colors.textMuted),
-          ),
-        ),
-      );
-    }
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      gridDelegate: const AdaptiveProductGridDelegate(),
-      itemCount: rec.products.length + (rec.hasMore ? 4 : 0),
-      itemBuilder: (context, index) {
-        if (index >= rec.products.length) return const ProductCardSkeleton();
-        return ProductCard(product: rec.products[index]);
-      },
     );
   }
 }
