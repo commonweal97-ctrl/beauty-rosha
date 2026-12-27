@@ -3,6 +3,7 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
+import 'package:beauty_rosha/screens/service/widgets/courier_delivery_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/info_card.dart';
 import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/repair_list.dart';
@@ -547,59 +548,20 @@ class _ServiceScreenState extends State<ServiceScreen>
                 RepairList(repairs: _repairs),
                 const SizedBox(height: 24),
 
-                const Text(
-                  'Курьерская доставка по Брянску',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: InfoCard(
-                        title: 'Забор инструмента',
-                        subtitle: 'Курьер заберёт по вашему адресу.',
-                        price:
-                            _courierPrices['pickup']?.toString() ??
-                            'от 400 руб',
-                        note:
-                            _courierPrices['pickupNote']?.toString() ??
-                            '0 руб при заказе от 2 000 руб',
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: InfoCard(
-                        title: 'Доставка готового',
-                        subtitle: 'Курьер привезёт обратно.',
-                        price:
-                            _courierPrices['delivery']?.toString() ??
-                            'от 400 руб',
-                        note:
-                            _courierPrices['deliveryNote']?.toString() ??
-                            '0 руб при заказе от 2 000 руб',
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: context.colors.border),
-                  ),
-                  child: Text(
-                    'Забор + доставка: '
-                    '${_courierPrices['combined'] ?? '800 руб'}\n'
-                    '${_courierNote()}',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.colors.textSecondary,
-                    ),
-                  ),
+                CourierDeliverySection(
+                  pickupPrice:
+                      _courierPrices['pickup']?.toString() ?? 'от 400 руб',
+                  pickupNote:
+                      _courierPrices['pickupNote']?.toString() ??
+                      '0 руб при заказе от 2 000 руб',
+                  deliveryPrice:
+                      _courierPrices['delivery']?.toString() ?? 'от 400 руб',
+                  deliveryNote:
+                      _courierPrices['deliveryNote']?.toString() ??
+                      '0 руб при заказе от 2 000 руб',
+                  combinedPrice:
+                      _courierPrices['combined']?.toString() ?? '800 руб',
+                  combinedNote: _courierNote(),
                 ),
                 const SizedBox(height: 24),
 
