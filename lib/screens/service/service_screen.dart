@@ -6,16 +6,18 @@ import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dar
 import 'package:beauty_rosha/screens/service/widgets/agreement_checkbox.dart';
 import 'package:beauty_rosha/screens/service/widgets/courier_address_box.dart';
 import 'package:beauty_rosha/screens/service/widgets/courier_delivery_section.dart';
+import 'package:beauty_rosha/screens/service/widgets/courier_submit_button.dart';
 import 'package:beauty_rosha/screens/service/widgets/date_chips.dart';
 import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
+import 'package:beauty_rosha/screens/service/widgets/phone_link.dart';
 import 'package:beauty_rosha/screens/service/widgets/repair_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
 import 'package:beauty_rosha/screens/service/widgets/sharpening_carousel.dart';
+import 'package:beauty_rosha/screens/service/widgets/success_view.dart';
 import 'package:beauty_rosha/screens/service/widgets/time_chips.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 import 'package:flutter/services.dart';
 // lib/screens/service/service_screen.dart
@@ -296,7 +298,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                   SizedBox(height: topPadding + 48),
                   Expanded(
                     child: _success
-                        ? _buildSuccess()
+                        ? const SuccessView()
                         : _buildForm(
                             courierAvailable: courierAvailable,
                             cityName: cityName,
@@ -457,42 +459,6 @@ class _ServiceScreenState extends State<ServiceScreen>
                   ),
                 ),
               ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSuccess() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: context.colors.successBg,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Icon(
-                Icons.check,
-                size: 40,
-                color: context.colors.successText,
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Заявка принята!',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Мы свяжемся с вами в ближайшее время',
-              style: TextStyle(fontSize: 14, color: context.colors.textMuted),
-            ),
           ],
         ),
       ),
@@ -667,48 +633,13 @@ class _ServiceScreenState extends State<ServiceScreen>
                               )
                             else ...[
                               const SizedBox(height: 16),
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 250),
-                                switchInCurve: Curves.easeOut,
-                                switchOutCurve: Curves.easeIn,
-                                transitionBuilder: (child, animation) {
-                                  return FadeTransition(
-                                    opacity: animation,
-                                    child: SizeTransition(
-                                      sizeFactor: animation,
-                                      alignment: Alignment.topCenter,
-                                      child: child,
-                                    ),
-                                  );
-                                },
-                                child: _courierAddress.isEmpty
-                                    ? SizedBox(
-                                        key: const ValueKey('call-courier'),
-                                        width: double.infinity,
-                                        child: GradientButton(
-                                          text: 'Вызвать курьера',
-                                          onPressed: (_agreed && !_loading)
-                                              ? _openAddressMap
-                                              : null,
-                                          isLoading: _loading,
-                                          fontSize: 15,
-                                        ),
-                                      )
-                                    : SizedBox(
-                                        key: const ValueKey('send-request'),
-                                        width: double.infinity,
-                                        child: GradientButton(
-                                          text: 'Отправить заявку',
-                                          onPressed:
-                                              (_agreed &&
-                                                  !_loading &&
-                                                  _selectedTime != null)
-                                              ? _submit
-                                              : null,
-                                          isLoading: _loading,
-                                          fontSize: 15,
-                                        ),
-                                      ),
+                              CourierSubmitButton(
+                                addressEmpty: _courierAddress.isEmpty,
+                                agreed: _agreed,
+                                loading: _loading,
+                                onAddress: _openAddressMap,
+                                onSubmit: _submit,
+                                disabled: _selectedTime == null,
                               ),
                             ],
                           ],
@@ -719,35 +650,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                 ),
                 const SizedBox(height: 16),
 
-                Center(
-                  child: GestureDetector(
-                    onTap: () async {
-                      final url = Uri.parse(
-                        'tel:${_contact['phoneLink'] ?? '+79208447732'}',
-                      );
-                      if (await canLaunchUrl(url)) await launchUrl(url);
-                    },
-                    child: Text.rich(
-                      TextSpan(
-                        text: 'Или позвоните: ',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: context.colors.textMuted,
-                        ),
-                        children: [
-                          TextSpan(
-                            text:
-                                _contact['phone']?.toString() ??
-                                '+7 (920) 844-77-32',
-                            style: TextStyle(
-                              color: context.colors.brand,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                PhoneLink(
+                  phone: asString(_contact['phone']) ?? '+7 (920) 844-77-32',
+                  phoneLink: asString(_contact['phoneLink']) ?? '+79208447732',
                 ),
               ],
             ),
