@@ -4,18 +4,16 @@ import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
 import 'package:beauty_rosha/screens/service/widgets/info_card.dart';
+import 'package:beauty_rosha/screens/service/widgets/map_section.dart';
 import 'package:beauty_rosha/screens/service/widgets/repair_list.dart';
-import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
 import 'package:beauty_rosha/screens/service/widgets/service_card.dart';
+import 'package:beauty_rosha/screens/service/widgets/service_header.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/common/base_map.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 // lib/screens/service/service_screen.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -753,33 +751,7 @@ class _ServiceScreenState extends State<ServiceScreen>
                 ),
                 const SizedBox(height: 24),
 
-                const Text(
-                  'Мы на карте',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: SizedBox(
-                    height: 200,
-                    child: BaseMap(
-                      initialCenter: const LatLng(53.229247, 34.322058),
-                      initialZoom: 15,
-                      markers: [
-                        Marker(
-                          point: const LatLng(53.229247, 34.322058),
-                          width: 40,
-                          height: 40,
-                          child: Image.asset(
-                            'assets/images/logo.png',
-                            width: 40,
-                            height: 40,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                const MapSection(),
                 const SizedBox(height: 24),
 
                 Container(
