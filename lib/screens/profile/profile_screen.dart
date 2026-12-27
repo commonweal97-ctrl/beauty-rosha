@@ -31,9 +31,10 @@ import 'package:beauty_rosha/screens/profile/settings_screen.dart';
 import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/screens/profile/viewed_products_screen.dart';
 import 'package:beauty_rosha/screens/profile/waitlist_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/blink_cat_avatar.dart';
 import 'package:beauty_rosha/screens/profile/widgets/profile_blocks.dart';
 import 'package:beauty_rosha/screens/profile/widgets/profile_header.dart';
+import 'package:beauty_rosha/screens/profile/widgets/unauthorized_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/viewed_products_row.dart';
 import 'package:beauty_rosha/screens/profile/wishlist_screen.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
@@ -812,7 +813,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     _lastAuthState = auth.isLoggedIn;
 
     if (!auth.isLoggedIn && !auth.isLoading) {
-      return _buildUnauthorizedScreen();
+      return const UnauthorizedScreen();
     }
 
     final user = auth.user;
@@ -909,7 +910,18 @@ class _ProfileScreenState extends State<ProfileScreen>
                           _handleRestrictedAction(const ReviewsScreen()),
                     ),
                     const SizedBox(height: 20),
-                    _buildViewedProductsRow(),
+                    ViewedProductsRow(
+                      products: _viewedProducts,
+                      pageController: _viewedPageController,
+                      onAllTap: () {
+                        _pauseViewedAutoScroll();
+                        _handleRestrictedAction(const ViewedProductsScreen());
+                      },
+                      onPanDown: () {
+                        _viewedUserInteracting = true;
+                        _pauseViewedAutoScroll();
+                      },
+                    ),
                     const SizedBox(height: 20),
                     _buildLogoutButton(),
                     const SizedBox(height: 20),
@@ -979,138 +991,6 @@ class _ProfileScreenState extends State<ProfileScreen>
   //  UI BUILDERS
   // ============================================================
 
-  Widget _buildUnauthorizedScreen() {
-    return Scaffold(
-      backgroundColor: context.colors.surfaceAlt,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Моргающая голова кота (как в хедере авторизованного ЛК)
-                const BlinkCatAvatar(size: 140, showBackground: false),
-                const SizedBox(height: 24),
-                Text(
-                  'Войдите в профиль',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: context.colors.textPrimary,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Отслеживайте заказы, копите бонусы\n'
-                  'и сохраняйте любимые товары',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: context.colors.textMuted,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 32),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [context.colors.brand, context.colors.brandDark],
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.colors.brand.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      onTap: () =>
-                          MainShell.push<void>(context, const LoginScreen()),
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 16,
-                        ),
-                        child: const Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Войти или зарегистрироваться',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(14),
-                    child: InkWell(
-                      onTap: () async {
-                        try {
-                          await launchUrl(
-                            Uri.parse('https://vk.ru/im?sel=-211300534'),
-                            mode: LaunchMode.externalApplication,
-                          );
-                        } on Exception catch (_) {}
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 16,
-                        ),
-                        child: Center(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              'Поддержка',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.textSecondary,
-                              ),
-                              maxLines: 1,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _buildBanner() {
     return ProfileBanner(
       bannerUrl: _profileBannerUrl,
@@ -1118,92 +998,6 @@ class _ProfileScreenState extends State<ProfileScreen>
       isLoading: _bannerLoading,
       imageReady: _bannerImageReady,
       onTap: _onBannerTap,
-    );
-  }
-
-  Widget _buildViewedProductsRow() {
-    if (_viewedProducts.isEmpty) return const SizedBox.shrink();
-
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth = (screenWidth - 1) / 2;
-
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: GestureDetector(
-              onTap: () {
-                _pauseViewedAutoScroll();
-                _handleRestrictedAction(const ViewedProductsScreen());
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Недавно смотрели',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                  Text(
-                    'Все ›',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: context.colors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(
-            height: cardWidth * 1.35 + 100,
-            child: GestureDetector(
-              onPanDown: (_) {
-                _viewedUserInteracting = true;
-                _pauseViewedAutoScroll();
-              },
-              child: PageView.builder(
-                controller: _viewedPageController,
-                physics: const ClampingScrollPhysics(),
-                padEnds: false,
-                itemCount: _viewedProducts.length,
-                itemBuilder: (context, index) {
-                  final isFirst = index == 0;
-                  final isLast = index == _viewedProducts.length - 1;
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      left: isFirst ? 0 : 0.5,
-                      right: isLast ? 0 : 0.5,
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: ProductCard(product: _viewedProducts[index]),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 
