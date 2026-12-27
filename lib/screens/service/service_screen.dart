@@ -3,6 +3,9 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/screens/checkout/widgets/courier_address_screen.dart';
+import 'package:beauty_rosha/screens/service/widgets/info_card.dart';
+import 'package:beauty_rosha/screens/service/widgets/repair_list.dart';
+import 'package:beauty_rosha/screens/service/widgets/service_card.dart';
 import 'package:beauty_rosha/services/delivery_service.dart';
 import 'package:beauty_rosha/services/service_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
@@ -85,6 +88,9 @@ class _ServiceScreenState extends State<ServiceScreen>
   final GlobalKey _formKey = GlobalKey();
 
   /// 🔥 Загружаем цены из API
+  String _shName(int i) => _sharpening[i]['name'] as String;
+  int _shPrice(int i) => _sharpening[i]['price'] as int;
+
   Future<void> _loadPrices() async {
     final result = await ServiceService.getPrices();
     if (!mounted) return;
@@ -627,10 +633,13 @@ class _ServiceScreenState extends State<ServiceScreen>
                                           0.85 +
                                           (_carouselAnimController!.value *
                                               0.15),
-                                      child: _buildServiceCard(
-                                        _sharpening[firstIndex]['name']
-                                            as String,
-                                        _sharpening[firstIndex]['price'] as int,
+                                      child: ServiceCard(
+                                        name:
+                                            _sharpening[firstIndex]['name']
+                                                as String,
+                                        price:
+                                            _sharpening[firstIndex]['price']
+                                                as int,
                                       ),
                                     ),
                                   ),
@@ -649,11 +658,9 @@ class _ServiceScreenState extends State<ServiceScreen>
                                                 (_carouselAnimController!
                                                         .value *
                                                     0.15),
-                                            child: _buildServiceCard(
-                                              _sharpening[secondIndex]['name']
-                                                  as String,
-                                              _sharpening[secondIndex]['price']
-                                                  as int,
+                                            child: ServiceCard(
+                                              name: _shName(secondIndex),
+                                              price: _shPrice(secondIndex),
                                             ),
                                           ),
                                         )
@@ -697,27 +704,27 @@ class _ServiceScreenState extends State<ServiceScreen>
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 12),
-                Row(
+                const Row(
                   children: [
                     Expanded(
-                      child: _buildInfoCard(
-                        'Диагностика',
-                        'Бесплатная диагностика оборудования.',
-                        'Бесплатно',
+                      child: InfoCard(
+                        title: 'Диагностика',
+                        subtitle: 'Бесплатная диагностика оборудования.',
+                        price: 'Бесплатно',
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    SizedBox(width: 8),
                     Expanded(
-                      child: _buildInfoCard(
-                        'Ремонтные работы',
-                        'Замена подшипников, щёток, чистка.',
-                        'от 700 руб',
+                      child: InfoCard(
+                        title: 'Ремонтные работы',
+                        subtitle: 'Замена подшипников, щёток, чистка.',
+                        price: 'от 700 руб',
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                _buildRepairList(),
+                RepairList(repairs: _repairs),
                 const SizedBox(height: 24),
 
                 const Text(
@@ -728,10 +735,12 @@ class _ServiceScreenState extends State<ServiceScreen>
                 Row(
                   children: [
                     Expanded(
-                      child: _buildInfoCard(
-                        'Забор инструмента',
-                        'Курьер заберёт по вашему адресу.',
-                        _courierPrices['pickup']?.toString() ?? 'от 400 руб',
+                      child: InfoCard(
+                        title: 'Забор инструмента',
+                        subtitle: 'Курьер заберёт по вашему адресу.',
+                        price:
+                            _courierPrices['pickup']?.toString() ??
+                            'от 400 руб',
                         note:
                             _courierPrices['pickupNote']?.toString() ??
                             '0 руб при заказе от 2 000 руб',
@@ -739,10 +748,12 @@ class _ServiceScreenState extends State<ServiceScreen>
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _buildInfoCard(
-                        'Доставка готового',
-                        'Курьер привезёт обратно.',
-                        _courierPrices['delivery']?.toString() ?? 'от 400 руб',
+                      child: InfoCard(
+                        title: 'Доставка готового',
+                        subtitle: 'Курьер привезёт обратно.',
+                        price:
+                            _courierPrices['delivery']?.toString() ??
+                            'от 400 руб',
                         note:
                             _courierPrices['deliveryNote']?.toString() ??
                             '0 руб при заказе от 2 000 руб',
@@ -1233,129 +1244,6 @@ class _ServiceScreenState extends State<ServiceScreen>
                   ),
                 ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildServiceCard(String name, int price) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            name,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          Text(
-            'от $price руб',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-              color: context.colors.brand,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(
-    String title,
-    String subtitle,
-    String price, {
-    String? note,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            subtitle,
-            style: TextStyle(fontSize: 12, color: context.colors.textMuted),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            price,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: context.colors.brand,
-            ),
-          ),
-          if (note != null)
-            Text(
-              note,
-              style: TextStyle(
-                fontSize: 11,
-                color: context.colors.textDisabled,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRepairList() {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.colors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Популярные ремонтные работы',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          ..._repairs.map(
-            (r) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      r['name'] as String,
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                  Text(
-                    r['price'] as String,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.brand,
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ],
