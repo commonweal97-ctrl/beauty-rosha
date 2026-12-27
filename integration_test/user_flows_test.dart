@@ -61,11 +61,11 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('login flow: email -> OtpScreen (навигация)', (tester) async {
-    ApiService.setClient(
+    ApiService.client = 
       MockClient((req) async {
         final p = req.url.path;
         if (p == '/api/auth/check-user') {
@@ -93,7 +93,7 @@ void main() {
         }
         return _json({'success': true, 'data': <String, dynamic>{}});
       }),
-    );
+    ;
 
     await tester.pumpWidget(_loginFlow());
     await tester.pump(const Duration(milliseconds: 100));
@@ -119,11 +119,11 @@ void main() {
   });
 
   testWidgets('pumpAndSettle: login screen стабилен', (tester) async {
-    ApiService.setClient(
+    ApiService.client = 
       MockClient(
         (req) async => _json({'success': true, 'data': <String, dynamic>{}}),
       ),
-    );
+    ;
     await tester.pumpWidget(_loginFlow());
     await tester.pumpAndSettle();
     expect(find.text('Телефон'), findsWidgets);
