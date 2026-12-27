@@ -44,17 +44,12 @@ class _RealGeolocationClient implements GeolocationClient {
 
 /// Геолокация (определение города, разрешения).
 class GeolocationService {
-  static GeolocationClient _client = const _RealGeolocationClient();
-
   /// DI-seam: подменить клиент (тесты).
-  // ignore: use_setters_to_change_properties — static setter нельзя в Dart
-  static void setClient(GeolocationClient client) {
-    _client = client;
-  }
+  static GeolocationClient client = const _RealGeolocationClient();
 
   /// Сбросить к реальному Geolocator.
   static void resetClient() {
-    _client = const _RealGeolocationClient();
+    client = const _RealGeolocationClient();
   }
 
   static const _logTag = 'GeolocationService';
@@ -75,15 +70,15 @@ class GeolocationService {
     LocationAccuracy accuracy = LocationAccuracy.best,
   }) async {
     // 1. Проверка службы геолокации
-    if (!await _client.isServiceEnabled()) {
+    if (!await client.isServiceEnabled()) {
       AppLogger.warning(_logTag, 'Location service disabled');
       return null;
     }
 
     // 2. Проверка/запрос разрешения
-    var permission = await _client.checkPermission();
+    var permission = await client.checkPermission();
     if (permission == LocationPermission.denied) {
-      permission = await _client.requestPermission();
+      permission = await client.requestPermission();
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
@@ -95,7 +90,7 @@ class GeolocationService {
     final completer = Completer<Position?>();
     Position? best;
 
-    final stream = _client.getPositionStream(accuracy: accuracy);
+    final stream = client.getPositionStream(accuracy: accuracy);
 
     final sub = stream.listen(
       (pos) {
@@ -137,11 +132,11 @@ class GeolocationService {
   }
 
   /// Проверить, включена ли служба геолокации.
-  static Future<bool> isServiceEnabled() => _client.isServiceEnabled();
+  static Future<bool> isServiceEnabled() => client.isServiceEnabled();
 
   /// Проверить, выдано ли разрешение.
   static Future<bool> hasPermission() async {
-    final p = await _client.checkPermission();
+    final p = await client.checkPermission();
     return p == LocationPermission.whileInUse || p == LocationPermission.always;
   }
 }

@@ -8,18 +8,16 @@ import 'package:material_ui/material_ui.dart';
 import '../../../helpers/pump_app.dart';
 
 void _mockSlots(List<Map<String, dynamic>> dates) {
-  ApiService.setClient(
-    MockClient((req) async {
-      if (req.url.path == '/api/delivery/courier-slots') {
-        return http.Response(
-          '{"success":true,"data":{"dates":${_encode(dates)}}}',
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }
-      return http.Response('{"success":true,"data":{}}', 200);
-    }),
-  );
+  ApiService.client = MockClient((req) async {
+    if (req.url.path == '/api/delivery/courier-slots') {
+      return http.Response(
+        '{"success":true,"data":{"dates":${_encode(dates)}}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.Response('{"success":true,"data":{}}', 200);
+  });
 }
 
 String _encode(List<Map<String, dynamic>> dates) {

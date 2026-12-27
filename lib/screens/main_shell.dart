@@ -172,7 +172,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   final Key _cartKey = const ValueKey('cart_tab');
   final Key _profileKey = const ValueKey('profile_tab');
 
-  void _onAvailabilityChanged(bool isAvailable, bool isBlocking) {
+  void _onAvailabilityChanged({
+    required bool isAvailable,
+    required bool isBlocking,
+  }) {
     if (!mounted) return;
     if (isAvailable) {
       // Не делаем full reload при первом старте (иначе дубль с _loadAllData)
@@ -370,19 +373,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   Future<void> _initApp() async {
-    final menu = context.read<MenuProvider>();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    menu
+    context.read<MenuProvider>()
       ..onOpenCart = (() => _onTabChanged(2))
       ..onOpenProfile = (() => _onTabChanged(3))
-      ..onGoHome = (() => _onTabChanged(0));
-    menu.onOpenNotifications = () {
-      if (mounted) _openNotificationsWithCallback();
-    };
+      ..onGoHome = (() => _onTabChanged(0))
+      ..onOpenNotifications = () {
+        if (mounted) _openNotificationsWithCallback();
+      };
 
-    final authProvider = context.read<AuthProvider>();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    authProvider.addListener(_onAuthChanged);
+    context.read<AuthProvider>().addListener(_onAuthChanged);
     // A-3 (Flutter): listenToAuth — в main.dart (единая точка, до runApp).
 
     try {
@@ -803,15 +802,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         await Future.wait(bannerFutures);
 
         // 🔥 Обновляем баннеры в MenuProvider (чтобы loadBanners не вызывался)
-        menu.setBanners(banners);
-
-        // 🔥 3. Меню готово
-        // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-        menu.setMenuReady(value: true);
-      } on Exception catch (_) {
-        // ignore: см. правило в RULES.md (осознанно)
-        // ignore: empty_catches
-      }
+        menu
+          ..setBanners(banners)
+          // 🔥 3. Меню готово
+          ..setMenuReady(value: true);
+      } on Exception catch (_) {}
     });
   }
 

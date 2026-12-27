@@ -72,9 +72,8 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
       return;
     }
 
-    final cart = context.read<CartProvider>();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    cart.addItemFull(item.toCartItem(), 1);
+    final cart = context.read<CartProvider>()
+      ..addItemFull(item.toCartItem(), 1);
 
     _close();
 
@@ -93,9 +92,7 @@ class _CrossSellsSheetState extends State<CrossSellsSheet> {
   }
 
   void _addToCart(ProductCrossSell item) {
-    final cart = context.read<CartProvider>();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    cart.addItemFull(item.toCartItem(), 1);
+    context.read<CartProvider>().addItemFull(item.toCartItem(), 1);
 
     setState(() {});
 

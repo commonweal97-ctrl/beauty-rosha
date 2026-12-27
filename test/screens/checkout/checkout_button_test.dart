@@ -145,7 +145,7 @@ void main() {
         ),
       );
 
-      ApiService.setClient(_mock(orderId: 42));
+      ApiService.client = _mock(orderId: 42);
       await checkout.ensureDraft(const [1]);
 
       await tester.pumpWidget(
@@ -183,7 +183,7 @@ void main() {
         ),
       );
 
-      ApiService.setClient(_mock(orderId: 42));
+      ApiService.client = _mock(orderId: 42);
       await checkout.ensureDraft(const [1]);
 
       await tester.pumpWidget(
@@ -221,12 +221,10 @@ void main() {
 
       Map<String, dynamic>? createBody;
       var initCount = 0;
-      ApiService.setClient(
-        _mock(
-          orderId: 42,
-          onCreate: (b) => createBody = b,
-          onInitiate: () => initCount++,
-        ),
+      ApiService.client = _mock(
+        orderId: 42,
+        onCreate: (b) => createBody = b,
+        onInitiate: () => initCount++,
       );
       await checkout.ensureDraft(const [1]);
       initCount = 0;
@@ -280,7 +278,7 @@ void main() {
       ),
     );
 
-    ApiService.setClient(_mock(orderId: 42, createStatus: 500));
+    ApiService.client = _mock(orderId: 42, createStatus: 500);
     await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
@@ -332,7 +330,7 @@ void main() {
     );
 
     var createCount = 0;
-    ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    ApiService.client = _mock(orderId: 42, onCreate: (_) => createCount++);
     await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
@@ -377,28 +375,26 @@ void main() {
 
     // create -> Completer (никогда): проверяем только serverTotal после initiate.
     final createNever = Completer<http.Response>();
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/orders/initiate')) {
-          return http.Response(
-            jsonEncode({
-              'success': true,
-              'data': {
-                'order_id': 42,
-                'total': 777,
-                'methods_available': ['card', 'podeli'],
-              },
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        if (req.url.path.endsWith('/api/orders/create')) {
-          return createNever.future;
-        }
-        return http.Response('{}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/orders/initiate')) {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'order_id': 42,
+              'total': 777,
+              'methods_available': ['card', 'podeli'],
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (req.url.path.endsWith('/api/orders/create')) {
+        return createNever.future;
+      }
+      return http.Response('{}', 200);
+    });
     await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
@@ -445,25 +441,23 @@ void main() {
 
     Map<String, dynamic>? initiateBody;
     final createNever = Completer<http.Response>();
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/orders/initiate')) {
-          initiateBody = jsonDecode(req.body) as Map<String, dynamic>;
-          return http.Response(
-            jsonEncode({
-              'success': true,
-              'data': {'order_id': 42, 'total': 1000},
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        if (req.url.path.endsWith('/api/orders/create')) {
-          return createNever.future;
-        }
-        return http.Response('{}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/orders/initiate')) {
+        initiateBody = jsonDecode(req.body) as Map<String, dynamic>;
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': {'order_id': 42, 'total': 1000},
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (req.url.path.endsWith('/api/orders/create')) {
+        return createNever.future;
+      }
+      return http.Response('{}', 200);
+    });
     await checkout.ensureDraft(const [1]);
 
     await tester.pumpWidget(
@@ -504,8 +498,10 @@ void main() {
         pickupDate: '',
       ),
     );
-    ApiService.setClient(
-      _mock(orderId: 42, createStatus: 400, createErrorCode: 'PRICE_CHANGED'),
+    ApiService.client = _mock(
+      orderId: 42,
+      createStatus: 400,
+      createErrorCode: 'PRICE_CHANGED',
     );
     await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
@@ -535,7 +531,7 @@ void main() {
     checkout.setDeliveryMethod('courier');
     checkout.setPaymentMethod('cod');
     var createCount = 0;
-    ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    ApiService.client = _mock(orderId: 42, onCreate: (_) => createCount++);
     await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
@@ -571,7 +567,7 @@ void main() {
       ),
     );
     var createCount = 0;
-    ApiService.setClient(_mock(orderId: 42, onCreate: (_) => createCount++));
+    ApiService.client = _mock(orderId: 42, onCreate: (_) => createCount++);
     await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
@@ -606,7 +602,7 @@ void main() {
         pickupDate: '',
       ),
     );
-    ApiService.setClient(_mock(orderId: 42, createOmitOrderId: true));
+    ApiService.client = _mock(orderId: 42, createOmitOrderId: true);
     await checkout.ensureDraft(const [1]);
     await tester.pumpWidget(
       _wrap(
@@ -649,8 +645,9 @@ void main() {
       checkout.setFromInitiate({'total': 1000});
 
       Map<String, dynamic>? initiateBody;
-      ApiService.setClient(
-        _mock(orderId: 42, onInitiateBody: (b) => initiateBody = b),
+      ApiService.client = _mock(
+        orderId: 42,
+        onInitiateBody: (b) => initiateBody = b,
       );
       final cart = FakeCart(
         1000,
@@ -701,13 +698,11 @@ void main() {
       ),
     );
     final initiateBodies = <Map<String, dynamic>>[];
-    ApiService.setClient(
-      _mock(
-        orderId: 42,
-        createStatus: 400,
-        createErrorCode: 'PRICE_CHANGED',
-        onInitiateBody: initiateBodies.add,
-      ),
+    ApiService.client = _mock(
+      orderId: 42,
+      createStatus: 400,
+      createErrorCode: 'PRICE_CHANGED',
+      onInitiateBody: initiateBodies.add,
     );
     final cart = FakeCart(1000, checked: [1, 2, 3], items: {1: 2, 2: 1, 3: 3});
 

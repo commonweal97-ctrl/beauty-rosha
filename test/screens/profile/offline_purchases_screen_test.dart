@@ -63,30 +63,30 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. пусто -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('2. покупка -> shop_name виден', (tester) async {
-    ApiService.setClient(_mock(purchases: [_purchase(1, 'Магазин А')]));
+    ApiService.client = _mock(purchases: [_purchase(1, 'Магазин А')]);
     await _pump(tester);
     expect(find.textContaining('Магазин А'), findsWidgets);
   });
 
   testWidgets('3. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. две покупки', (tester) async {
-    ApiService.setClient(
-      _mock(purchases: [_purchase(1, 'Магазин А'), _purchase(2, 'Магазин Б')]),
+    ApiService.client = _mock(
+      purchases: [_purchase(1, 'Магазин А'), _purchase(2, 'Магазин Б')],
     );
     await _pump(tester);
     expect(find.textContaining('Магазин А'), findsWidgets);
@@ -95,15 +95,13 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/offline-purchases/my-list')) calls++;
-        return _json({
-          'success': true,
-          'data': {'purchases': <dynamic>[], 'pages': 1},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/offline-purchases/my-list')) calls++;
+      return _json({
+        'success': true,
+        'data': {'purchases': <dynamic>[], 'pages': 1},
+      });
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

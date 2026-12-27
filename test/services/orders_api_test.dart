@@ -16,20 +16,18 @@ void main() {
   test('cancelPreview: GET + ?order_id + total из data (§2.4)', () async {
     var method = '';
     var uri = '';
-    ApiService.setClient(
-      MockClient((req) async {
-        method = req.method;
-        uri = req.url.toString();
-        // §2.4: total ВНУТРИ data (код читает data['total'] через CancellationInfo)
-        return http.Response(
-          jsonEncode({
-            'success': true,
-            'data': {'total': 1234.5, 'items': <dynamic>[]},
-          }),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      method = req.method;
+      uri = req.url.toString();
+      // §2.4: total ВНУТРИ data (код читает data['total'] через CancellationInfo)
+      return http.Response(
+        jsonEncode({
+          'success': true,
+          'data': {'total': 1234.5, 'items': <dynamic>[]},
+        }),
+        200,
+      );
+    });
 
     final r = await OrdersApi.cancelPreview(42);
 
@@ -41,12 +39,10 @@ void main() {
   });
 
   test('cancelPreview: success=false → failure, без throw', () async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'success': false, 'message': 'Нет'})),
-          200,
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(jsonEncode({'success': false, 'message': 'Нет'})),
+        200,
       ),
     );
     final r = await OrdersApi.cancelPreview(42);
@@ -55,12 +51,10 @@ void main() {
   });
 
   test('cancelPreview: data не Map → ParseError', () async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'success': true, 'data': 'oops'})),
-          200,
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(jsonEncode({'success': true, 'data': 'oops'})),
+        200,
       ),
     );
     final r = await OrdersApi.cancelPreview(42);
@@ -70,13 +64,11 @@ void main() {
   test('cancel: POST + body order_id → success', () async {
     var method = '';
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        method = req.method;
-        body = jsonDecode(req.body) as Map<String, dynamic>;
-        return http.Response(jsonEncode({'success': true}), 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      method = req.method;
+      body = jsonDecode(req.body) as Map<String, dynamic>;
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
 
     final r = await OrdersApi.cancel(42);
 
@@ -86,12 +78,10 @@ void main() {
   });
 
   test('cancel: HTTP 500 → failure ServerError, без throw', () async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'success': false, 'message': 'boom'})),
-          500,
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(jsonEncode({'success': false, 'message': 'boom'})),
+        500,
       ),
     );
     final r = await OrdersApi.cancel(42);
@@ -100,23 +90,21 @@ void main() {
 
   test('detail: GET ?order_id + data — список (первый = заказ)', () async {
     var uri = '';
-    ApiService.setClient(
-      MockClient((req) async {
-        uri = req.url.toString();
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'success': true,
-              'data': [
-                {'id': 42, 'status': 'processing'},
-                {'id': 1, 'name': 'Товар'},
-              ],
-            }),
-          ),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      uri = req.url.toString();
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'success': true,
+            'data': [
+              {'id': 42, 'status': 'processing'},
+              {'id': 1, 'name': 'Товар'},
+            ],
+          }),
+        ),
+        200,
+      );
+    });
 
     final r = await OrdersApi.detail(42);
     expect(uri, contains('order_id=42'));
@@ -126,14 +114,12 @@ void main() {
   });
 
   test('detail: пустой data -> ParseError', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return http.Response(
-          jsonEncode({'success': true, 'data': <dynamic>[]}),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return http.Response(
+        jsonEncode({'success': true, 'data': <dynamic>[]}),
+        200,
+      );
+    });
 
     final r = await OrdersApi.detail(42);
     expect(r.isFailure, isTrue);
@@ -141,18 +127,16 @@ void main() {
 
   test('track: GET ?order_id -> Map', () async {
     var uri = '';
-    ApiService.setClient(
-      MockClient((req) async {
-        uri = req.url.toString();
-        return http.Response(
-          jsonEncode({
-            'history': <dynamic>[],
-            'estimated_delivery_date': '2026-12-05',
-          }),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      uri = req.url.toString();
+      return http.Response(
+        jsonEncode({
+          'history': <dynamic>[],
+          'estimated_delivery_date': '2026-12-05',
+        }),
+        200,
+      );
+    });
 
     final r = await OrdersApi.track(42);
     expect(uri, contains('order_id=42'));
@@ -162,12 +146,10 @@ void main() {
 
   test('setPaymentMethod: POST order_id + payment_method', () async {
     var body = '';
-    ApiService.setClient(
-      MockClient((req) async {
-        body = req.body;
-        return http.Response(jsonEncode({'success': true}), 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      body = req.body;
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
 
     final r = await OrdersApi.setPaymentMethod(42, 'cod');
     expect(body, contains('"order_id":42'));
@@ -176,16 +158,14 @@ void main() {
   });
 
   test('setPaymentMethod: success:false -> ServerError', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({'success': false, 'message': 'Заказ уже оплачен'}),
-          ),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({'success': false, 'message': 'Заказ уже оплачен'}),
+        ),
+        200,
+      );
+    });
 
     final r = await OrdersApi.setPaymentMethod(42, 'cod');
     expect(r.isFailure, isTrue);

@@ -127,17 +127,17 @@ void main() async {
       final result = await ApiService.appInit();
       Map<String, dynamic>? data;
       result
-          .onSuccess((response) {
-            data = response;
-            AppLogger.info(
-              _logTag,
-              'appInit завершён '
-              '(${DateTime.now().difference(appStartTime).inMilliseconds} мс)',
-            );
-          })
-          .onFailure((error) {
-            AppLogger.warning(_logTag, 'appInit failed: ${error.message}');
-          });
+        ..onSuccess((response) {
+          data = response;
+          AppLogger.info(
+            _logTag,
+            'appInit завершён '
+            '(${DateTime.now().difference(appStartTime).inMilliseconds} мс)',
+          );
+        })
+        ..onFailure((error) {
+          AppLogger.warning(_logTag, 'appInit failed: ${error.message}');
+        });
       if (!initCompleter.isCompleted) initCompleter.complete(data);
     } on Exception catch (e, st) {
       AppLogger.error(_logTag, 'appInit crashed', e, st);
@@ -235,9 +235,7 @@ void main() async {
   // A-3 (Flutter): единая точка — CartProvider слушает AuthProvider
   // (login → notifyListeners → sync guest cart). Не ручной sync.
   final authProvider = AuthProvider();
-  final cartProvider = CartProvider();
-  // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-  cartProvider.listenToAuth(authProvider);
+  final cartProvider = CartProvider()..listenToAuth(authProvider);
   // 🔥 Гидратация UserProvider из кэша ДО runApp —
   // телефон в ЛК/Настройках не мигает (запрос /api/user/info идёт в фоне).
   final userProvider = UserProvider();
@@ -258,21 +256,21 @@ void main() async {
   await SentryFlutter.init(
     (options) {
       // Только release: в debug/тестах DSN пустой → Sentry не шлёт (шум с Mac/эмулятора).
-      options.dsn = kReleaseMode
-          ? const String.fromEnvironment(
-              'SENTRY_DSN',
-              defaultValue:
-                  'https://53ce141ce907cb995cc23d7918d3568a@o4511863262019584.ingest.de.sentry.io/4511863279583312',
-            )
-          : '';
-      // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-      options.tracesSampleRate = 0.1;
-      options.environment = kDebugMode ? 'debug' : 'production';
-      options.release = 'beauty_rosha@$appVersion+$appBuild';
-      options.beforeSend = (event, hint) {
-        if (isNetworkNoise(event)) return null;
-        return event;
-      };
+      options
+        ..dsn = kReleaseMode
+            ? const String.fromEnvironment(
+                'SENTRY_DSN',
+                defaultValue:
+                    'https://53ce141ce907cb995cc23d7918d3568a@o4511863262019584.ingest.de.sentry.io/4511863279583312',
+              )
+            : ''
+        ..tracesSampleRate = 0.1
+        ..environment = kDebugMode ? 'debug' : 'production'
+        ..release = 'beauty_rosha@$appVersion+$appBuild'
+        ..beforeSend = (event, hint) {
+          if (isNetworkNoise(event)) return null;
+          return event;
+        };
     },
     appRunner: () {
       // G-1 RUM: cold start (до runApp, после первого кадра)

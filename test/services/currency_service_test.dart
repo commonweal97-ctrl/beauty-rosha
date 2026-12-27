@@ -16,14 +16,12 @@ void main() {
 
   test('setCurrency: POST /api/currency/set + body currency', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/currency/set')) {
-          body = jsonDecode(req.body) as Map<String, dynamic>;
-        }
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/currency/set')) {
+        body = jsonDecode(req.body) as Map<String, dynamic>;
+      }
+      return _json({'success': true});
+    });
 
     final r = await CurrencyService.setCurrency('BYN');
 

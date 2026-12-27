@@ -62,30 +62,30 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. пусто -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('2. тикет -> subject виден', (tester) async {
-    ApiService.setClient(_mock(tickets: [_ticket(1, 'Проблема с заказом')]));
+    ApiService.client = _mock(tickets: [_ticket(1, 'Проблема с заказом')]);
     await _pump(tester);
     expect(find.textContaining('Проблема с заказом'), findsWidgets);
   });
 
   testWidgets('3. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. два тикета', (tester) async {
-    ApiService.setClient(
-      _mock(tickets: [_ticket(1, 'Первый'), _ticket(2, 'Второй')]),
+    ApiService.client = _mock(
+      tickets: [_ticket(1, 'Первый'), _ticket(2, 'Второй')],
     );
     await _pump(tester);
     expect(find.textContaining('Первый'), findsWidgets);
@@ -94,15 +94,13 @@ void main() {
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/support/my-tickets')) calls++;
-        return _json({
-          'success': true,
-          'data': {'tickets': <dynamic>[]},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/support/my-tickets')) calls++;
+      return _json({
+        'success': true,
+        'data': {'tickets': <dynamic>[]},
+      });
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

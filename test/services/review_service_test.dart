@@ -16,18 +16,16 @@ void main() {
 
   test('getMyReviews: GET /api/reviews/my + forceRefresh', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/reviews/my')) {
-          calls++;
-          return _json({
-            'success': true,
-            'data': {'to_rate': <dynamic>[]},
-          });
-        }
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/reviews/my')) {
+        calls++;
+        return _json({
+          'success': true,
+          'data': {'to_rate': <dynamic>[]},
+        });
+      }
+      return _json({'success': true});
+    });
 
     final r1 = await ReviewService.getMyReviews();
     final r2 = await ReviewService.getMyReviews();

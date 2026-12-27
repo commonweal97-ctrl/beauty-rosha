@@ -95,7 +95,7 @@ void main() {
   });
 
   testWidgets('пусто: orders=[] -> скрыт (нет "Заказы")', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await tester.pumpWidget(_wrap(FakeOrderRefresh()));
     await _pumpOrderPreview(tester);
 
@@ -104,24 +104,22 @@ void main() {
   });
 
   testWidgets('заказ: статус, номер, «Все заказы», images', (tester) async {
-    ApiService.setClient(
-      _mock(
-        orders: [
-          {
-            'id': 42,
-            'status': 'processing',
-            'status_text': 'Готовим к самовывозу',
-            'status_color': '#004085',
-            'delivery_method': 'pickup-store',
-            'created_at': '2026-12-12T10:30:00',
-          },
-        ],
-        detailData: {
-          'items': [
-            {'main_image_thumb': 'https://cdn.example.com/1.webp'},
-          ],
+    ApiService.client = _mock(
+      orders: [
+        {
+          'id': 42,
+          'status': 'processing',
+          'status_text': 'Готовим к самовывозу',
+          'status_color': '#004085',
+          'delivery_method': 'pickup-store',
+          'created_at': '2026-12-12T10:30:00',
         },
-      ),
+      ],
+      detailData: {
+        'items': [
+          {'main_image_thumb': 'https://cdn.example.com/1.webp'},
+        ],
+      },
     );
 
     await tester.pumpWidget(_wrap(FakeOrderRefresh()));
@@ -135,7 +133,7 @@ void main() {
   });
 
   testWidgets('ошибка history (500) -> скрыт, без краша', (tester) async {
-    ApiService.setClient(_mock(historyStatus: 500));
+    ApiService.client = _mock(historyStatus: 500);
     await tester.pumpWidget(_wrap(FakeOrderRefresh()));
     await _pumpOrderPreview(tester);
     // 500 -> retry с backoff (~1+2s), затем failure -> _lastOrder=null (SizedBox.shrink)
@@ -169,12 +167,10 @@ void main() {
       // static _cache между итерациями: clear, иначе cache hit -> старый статус.
       ApiService.clearCache();
       await OrdersService.clearCache();
-      ApiService.setClient(
-        _mock(
-          orders: [
-            {...entry.key, 'id': 1, 'created_at': '2026-12-12T10:00:00'},
-          ],
-        ),
+      ApiService.client = _mock(
+        orders: [
+          {...entry.key, 'id': 1, 'created_at': '2026-12-12T10:00:00'},
+        ],
       );
       // key: новый State на каждую итерацию (иначе _lastOrder от предыдущей).
       await tester.pumpWidget(
@@ -191,7 +187,7 @@ void main() {
 
   testWidgets('OrderRefresh.notify -> reload (history 2 раза)', (tester) async {
     var historyCalls = 0;
-    ApiService.setClient(_mock(onHistory: () => historyCalls++));
+    ApiService.client = _mock(onHistory: () => historyCalls++);
 
     final refresh = FakeOrderRefresh();
     await tester.pumpWidget(_wrap(refresh));

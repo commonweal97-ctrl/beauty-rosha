@@ -56,22 +56,20 @@ class _ApiMock {
   final List<String> calls = [];
 
   void install() {
-    ApiService.setClient(
-      MockClient((req) async {
-        calls.add('${req.method} ${req.url.path}');
-        switch (req.url.path) {
-          case '/api/loyalty/status':
-            return _json(status, statusCode);
-          case '/api/loyalty/activate':
-            return _json(activate, activateCode);
-          case '/api/loyalty/create-payment':
-            return _json(payment, paymentCode);
-          case '/api/auth/refresh-token':
-            return _json(refresh, refreshCode);
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls.add('${req.method} ${req.url.path}');
+      switch (req.url.path) {
+        case '/api/loyalty/status':
+          return _json(status, statusCode);
+        case '/api/loyalty/activate':
+          return _json(activate, activateCode);
+        case '/api/loyalty/create-payment':
+          return _json(payment, paymentCode);
+        case '/api/auth/refresh-token':
+          return _json(refresh, refreshCode);
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
   }
 }
 
@@ -155,14 +153,12 @@ void main() {
     tester,
   ) async {
     final completer = Completer<http.Response>();
-    ApiService.setClient(
-      MockClient((req) {
-        if (req.url.path == '/api/loyalty/status') return completer.future;
-        return Future.value(
-          _json({'success': true, 'data': <String, dynamic>{}}),
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) {
+      if (req.url.path == '/api/loyalty/status') return completer.future;
+      return Future.value(
+        _json({'success': true, 'data': <String, dynamic>{}}),
+      );
+    });
     final bonus = _QrBonus(balanceValue: 250);
 
     await tester.pumpWidget(_app(bonus: bonus));
@@ -226,7 +222,7 @@ void main() {
         'data': {'has_card': false},
       };
     api.install();
-    await _openQr(tester, bonus: _QrBonus(), currency: 'BYN', rate: 2.0);
+    await _openQr(tester, bonus: _QrBonus(), currency: 'BYN', rate: 2);
 
     expect(
       find.textContaining('Соберите заказ от 2500', findRichText: true),
@@ -263,7 +259,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({'cached_qr_card': '9999 0000'});
     _ApiMock().install();
-    await _openQr(tester, bonus: _QrBonus(balanceValue: 0, throwOnLoad: true));
+    await _openQr(tester, bonus: _QrBonus(throwOnLoad: true));
 
     expect(find.byType(QrImageView), findsOneWidget);
     expect(find.text('9999 0000'), findsOneWidget);

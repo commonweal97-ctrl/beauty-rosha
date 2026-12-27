@@ -69,15 +69,13 @@ void main() {
 
   test('setFromInit загружает estimate и все серверные поля', () async {
     Uri? estimateUri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/pickup/estimate') {
-          estimateUri = req.url;
-          return _json({'success': true, 'data': _estimateData()});
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/pickup/estimate') {
+        estimateUri = req.url;
+        return _json({'success': true, 'data': _estimateData()});
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     final p = CityProvider();
     p.setFromInit('Отрадное', 'Россия', region: 'Брянская область');
@@ -106,10 +104,8 @@ void main() {
   });
 
   test('loadDeliveryInfo: failure не ломает состояние', () async {
-    ApiService.setClient(
-      MockClient(
-        (req) async => _json({'success': false, 'message': 'boom'}, 500),
-      ),
+    ApiService.client = MockClient(
+      (req) async => _json({'success': false, 'message': 'boom'}, 500),
     );
 
     final p = CityProvider();
@@ -120,23 +116,21 @@ void main() {
   });
 
   test('loadCity: без prefs берёт город с сервера и пишет prefs', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/city/get') {
-          return _json({
-            'success': true,
-            'data': {'city': 'Казань', 'country': 'Россия'},
-          });
-        }
-        if (req.url.path == '/api/pickup/estimate') {
-          return _json({
-            'success': true,
-            'data': _estimateData(threshold: 7000, title: 'Казань'),
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/city/get') {
+        return _json({
+          'success': true,
+          'data': {'city': 'Казань', 'country': 'Россия'},
+        });
+      }
+      if (req.url.path == '/api/pickup/estimate') {
+        return _json({
+          'success': true,
+          'data': _estimateData(threshold: 7000, title: 'Казань'),
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     final p = CityProvider();
     await p.loadCity();
@@ -159,21 +153,19 @@ void main() {
       'guest_region': 'Брянская область',
     });
     Uri? estimateUri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/city/get') {
-          return _json({
-            'success': true,
-            'data': {'city': 'Смоленск', 'country': 'Россия'},
-          });
-        }
-        if (req.url.path == '/api/pickup/estimate') {
-          estimateUri = req.url;
-          return _json({'success': true, 'data': _estimateData()});
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/city/get') {
+        return _json({
+          'success': true,
+          'data': {'city': 'Смоленск', 'country': 'Россия'},
+        });
+      }
+      if (req.url.path == '/api/pickup/estimate') {
+        estimateUri = req.url;
+        return _json({'success': true, 'data': _estimateData()});
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     final p = CityProvider();
     await p.loadCity();
@@ -192,20 +184,18 @@ void main() {
         'guest_city': 'Брянск',
         'guest_country': 'Россия',
       });
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path == '/api/city/get') {
-            return _json({
-              'success': true,
-              'data': {'city': 'Брянск', 'country': 'Россия'},
-            });
-          }
-          if (req.url.path == '/api/pickup/estimate') {
-            return _json({'success': true, 'data': _estimateData()});
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path == '/api/city/get') {
+          return _json({
+            'success': true,
+            'data': {'city': 'Брянск', 'country': 'Россия'},
+          });
+        }
+        if (req.url.path == '/api/pickup/estimate') {
+          return _json({'success': true, 'data': _estimateData()});
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final p = CityProvider();
       await p.loadCity();
@@ -220,11 +210,9 @@ void main() {
       'guest_country': 'Россия',
       'guest_region': 'Тульская область',
     });
-    ApiService.setClient(
-      MockClient((req) async {
-        return _json({'success': false, 'message': 'network'}, 500);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return _json({'success': false, 'message': 'network'}, 500);
+    });
 
     final p = CityProvider();
     await p.loadCity();
@@ -240,26 +228,24 @@ void main() {
       Map<String, dynamic>? saveBody;
       Uri? estimateUri;
       var deselectCalled = false;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path == '/api/city/save') {
-            saveBody = jsonDecode(req.body) as Map<String, dynamic>;
-            return _json({'success': true, 'data': <String, dynamic>{}});
-          }
-          if (req.url.path == '/api/pickup/deselect') {
-            deselectCalled = true;
-            return _json({'success': true, 'data': <String, dynamic>{}});
-          }
-          if (req.url.path == '/api/pickup/estimate') {
-            estimateUri = req.url;
-            return _json({
-              'success': true,
-              'data': _estimateData(threshold: 4000, title: 'Отрадное'),
-            });
-          }
+      ApiService.client = MockClient((req) async {
+        if (req.url.path == '/api/city/save') {
+          saveBody = jsonDecode(req.body) as Map<String, dynamic>;
           return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+        }
+        if (req.url.path == '/api/pickup/deselect') {
+          deselectCalled = true;
+          return _json({'success': true, 'data': <String, dynamic>{}});
+        }
+        if (req.url.path == '/api/pickup/estimate') {
+          estimateUri = req.url;
+          return _json({
+            'success': true,
+            'data': _estimateData(threshold: 4000, title: 'Отрадное'),
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final p = CityProvider();
       p.setFromInit('Отрадное', 'Россия', region: 'Брянский район');
@@ -282,14 +268,12 @@ void main() {
 
   test('setCity: новый region перекрывает старый', () async {
     Map<String, dynamic>? saveBody;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/city/save') {
-          saveBody = jsonDecode(req.body) as Map<String, dynamic>;
-        }
-        return _json({'success': true, 'data': _estimateData()});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/city/save') {
+        saveBody = jsonDecode(req.body) as Map<String, dynamic>;
+      }
+      return _json({'success': true, 'data': _estimateData()});
+    });
 
     final p = CityProvider();
     p.setFromInit('Отрадное', 'Россия', region: 'Старый');
@@ -300,21 +284,19 @@ void main() {
   });
 
   test('setCity: failure save и deselect не мешают обновить город', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/city/save' ||
-            req.url.path == '/api/pickup/deselect') {
-          return _json({'success': false, 'message': 'fail'}, 500);
-        }
-        if (req.url.path == '/api/pickup/estimate') {
-          return _json({
-            'success': true,
-            'data': _estimateData(threshold: 1000, title: 'Тверь'),
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/city/save' ||
+          req.url.path == '/api/pickup/deselect') {
+        return _json({'success': false, 'message': 'fail'}, 500);
+      }
+      if (req.url.path == '/api/pickup/estimate') {
+        return _json({
+          'success': true,
+          'data': _estimateData(threshold: 1000, title: 'Тверь'),
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     final p = CityProvider();
     await p.setCity('Тверь', 'Россия');
@@ -324,24 +306,22 @@ void main() {
 
   test('syncWithServer: меняет город и обновляет prefs/estimate', () async {
     Uri? estimateUri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/city/get') {
-          return _json({
-            'success': true,
-            'data': {'city': 'Сочи', 'country': 'Россия'},
-          });
-        }
-        if (req.url.path == '/api/pickup/estimate') {
-          estimateUri = req.url;
-          return _json({
-            'success': true,
-            'data': _estimateData(threshold: 6000, title: 'Сочи'),
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/city/get') {
+        return _json({
+          'success': true,
+          'data': {'city': 'Сочи', 'country': 'Россия'},
+        });
+      }
+      if (req.url.path == '/api/pickup/estimate') {
+        estimateUri = req.url;
+        return _json({
+          'success': true,
+          'data': _estimateData(threshold: 6000, title: 'Сочи'),
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     final p = CityProvider();
     await p.syncWithServer();
@@ -356,18 +336,16 @@ void main() {
 
   test('syncWithServer: тот же город/пустой ответ/failure — no-op', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        if (req.url.path == '/api/city/get') {
-          return _json({
-            'success': true,
-            'data': {'city': 'Брянск', 'country': 'Россия'},
-          });
-        }
-        return _json({'success': true, 'data': _estimateData()});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      if (req.url.path == '/api/city/get') {
+        return _json({
+          'success': true,
+          'data': {'city': 'Брянск', 'country': 'Россия'},
+        });
+      }
+      return _json({'success': true, 'data': _estimateData()});
+    });
 
     final p = CityProvider();
     await p.syncWithServer();
@@ -375,22 +353,18 @@ void main() {
     expect(p.city, 'Брянск');
 
     ApiService.clearCache();
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return _json({'success': false, 'message': 'fail'}, 500);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return _json({'success': false, 'message': 'fail'}, 500);
+    });
     await p.syncWithServer();
     expect(calls, 3);
     expect(p.city, 'Брянск');
   });
 
   test('dispose отменяет уведомления после async-загрузки', () async {
-    ApiService.setClient(
-      MockClient(
-        (req) async => _json({'success': true, 'data': _estimateData()}),
-      ),
+    ApiService.client = MockClient(
+      (req) async => _json({'success': true, 'data': _estimateData()}),
     );
     final p = CityProvider();
     p.dispose();

@@ -21,22 +21,20 @@ void main() {
   });
 
   void mockJson(String body, {bool fail = false}) {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (fail) {
-          return http.Response(
-            '{"success":false}',
-            500,
-            headers: {'content-type': 'application/json'},
-          );
-        }
+    ApiService.client = MockClient((req) async {
+      if (fail) {
         return http.Response(
-          body,
-          200,
+          '{"success":false}',
+          500,
           headers: {'content-type': 'application/json'},
         );
-      }),
-    );
+      }
+      return http.Response(
+        body,
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
   }
 
   test('getters: по умолчанию balance=0, not loaded', () {

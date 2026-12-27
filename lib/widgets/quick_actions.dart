@@ -163,15 +163,15 @@ class _CalendarIconPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     final scale = size.width / 24;
-    canvas.scale(scale);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawRRect(
-      RRect.fromLTRBR(3, 4, 21, 22, const Radius.circular(2)),
-      paint,
-    );
-    canvas.drawLine(const Offset(16, 2), const Offset(16, 6), paint);
-    canvas.drawLine(const Offset(8, 2), const Offset(8, 6), paint);
-    canvas.drawLine(const Offset(3, 10), const Offset(21, 10), paint);
+    canvas
+      ..scale(scale)
+      ..drawRRect(
+        RRect.fromLTRBR(3, 4, 21, 22, const Radius.circular(2)),
+        paint,
+      )
+      ..drawLine(const Offset(16, 2), const Offset(16, 6), paint)
+      ..drawLine(const Offset(8, 2), const Offset(8, 6), paint)
+      ..drawLine(const Offset(3, 10), const Offset(21, 10), paint);
   }
 
   @override
@@ -201,9 +201,9 @@ class _PurchasesIconPainter extends CustomPainter {
       ..lineTo(21, 6)
       ..lineTo(18, 2)
       ..close();
-    canvas.drawPath(path, paint);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawLine(const Offset(3, 6), const Offset(21, 6), paint);
+    canvas
+      ..drawPath(path, paint)
+      ..drawLine(const Offset(3, 6), const Offset(21, 6), paint);
     final path2 = Path()
       ..moveTo(16, 10)
       ..cubicTo(16, 12.2, 14.2, 14, 12, 14)
@@ -243,11 +243,11 @@ class _TrackIconPainter extends CustomPainter {
       ..lineTo(20, 17.73)
       ..cubicTo(20.6, 17.5, 21, 16.7, 21, 16)
       ..close();
-    canvas.drawPath(path, paint);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawLine(const Offset(3.27, 6.96), const Offset(12, 12.01), paint);
-    canvas.drawLine(const Offset(12, 12.01), const Offset(20.73, 6.96), paint);
-    canvas.drawLine(const Offset(12, 22.08), const Offset(12, 12), paint);
+    canvas
+      ..drawPath(path, paint)
+      ..drawLine(const Offset(3.27, 6.96), const Offset(12, 12.01), paint)
+      ..drawLine(const Offset(12, 12.01), const Offset(20.73, 6.96), paint)
+      ..drawLine(const Offset(12, 22.08), const Offset(12, 12), paint);
   }
 
   @override

@@ -59,36 +59,36 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('2. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     await tester.pump(const Duration(seconds: 10));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('3. рендер без exception', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. телефон в UI', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('5. долгий pump -> нет exception', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.pump(const Duration(seconds: 30));
     expect(tester.takeException(), isNull);

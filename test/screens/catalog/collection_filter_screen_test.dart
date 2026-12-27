@@ -14,17 +14,15 @@ http.Response _json(Object body, [int code = 200]) =>
     http.Response.bytes(utf8.encode(jsonEncode(body)), code);
 
 void _mockCollections(List<String> names) {
-  ApiService.setClient(
-    MockClient((req) async {
-      if (req.url.path == '/api/filters/collections') {
-        return _json({
-          'success': true,
-          'data': names.map((n) => {'name': n}).toList(),
-        });
-      }
-      return _json({'success': true, 'data': <dynamic>[]});
-    }),
-  );
+  ApiService.client = MockClient((req) async {
+    if (req.url.path == '/api/filters/collections') {
+      return _json({
+        'success': true,
+        'data': names.map((n) => {'name': n}).toList(),
+      });
+    }
+    return _json({'success': true, 'data': <dynamic>[]});
+  });
 }
 
 Widget _wrap({String? selected}) => pumpApp(

@@ -62,29 +62,29 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. пусто -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('2. список -> товар', (tester) async {
-    ApiService.setClient(_mock(items: [_item(1, 'Товар А')]));
+    ApiService.client = _mock(items: [_item(1, 'Товар А')]);
     await _pump(tester);
     expect(find.text('Товар А'), findsWidgets);
   });
 
   testWidgets('3. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. два товара', (tester) async {
-    ApiService.setClient(_mock(items: [_item(1, 'А'), _item(2, 'Б')]));
+    ApiService.client = _mock(items: [_item(1, 'А'), _item(2, 'Б')]);
     await _pump(tester);
     expect(find.text('А'), findsWidgets);
     expect(find.text('Б'), findsWidgets);
@@ -92,18 +92,16 @@ void main() {
 
   testWidgets('5. вызов сервиса (calls>=1)', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/waitlist')) {
-          calls++;
-          return _json({
-            'success': true,
-            'data': {'items': <dynamic>[], 'has_more': false},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/waitlist')) {
+        calls++;
+        return _json({
+          'success': true,
+          'data': {'items': <dynamic>[], 'has_more': false},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });

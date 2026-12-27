@@ -20,20 +20,18 @@ void main() {
     'getItems: query всегда содержит page/sort/hasReview/inStock/source',
     () async {
       var uri = '';
-      ApiService.setClient(
-        MockClient((req) async {
-          uri = req.url.toString();
-          return http.Response.bytes(
-            utf8.encode(
-              jsonEncode({
-                'success': true,
-                'data': {'items': <dynamic>[], 'stats': <String, dynamic>{}},
-              }),
-            ),
-            200,
-          );
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        uri = req.url.toString();
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'data': {'items': <dynamic>[], 'stats': <String, dynamic>{}},
+            }),
+          ),
+          200,
+        );
+      });
 
       await PurchaseService.getItems();
 
@@ -58,20 +56,18 @@ void main() {
 
   test('getItems: brand/search непустые → попадают в query', () async {
     var uri = '';
-    ApiService.setClient(
-      MockClient((req) async {
-        uri = req.url.toString();
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'success': true,
-              'data': {'items': <dynamic>[], 'stats': <String, dynamic>{}},
-            }),
-          ),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      uri = req.url.toString();
+      return http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'success': true,
+            'data': {'items': <dynamic>[], 'stats': <String, dynamic>{}},
+          }),
+        ),
+        200,
+      );
+    });
 
     await PurchaseService.getItems(brand: 'Murena', search: 'гель');
 
@@ -85,12 +81,10 @@ void main() {
 
   // ── getItems: data не Map ─────────────────────────────────
   test('getItems: data не Map → ParseError, без throw наружу', () async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(jsonEncode({'success': true, 'data': 'oops'})),
-          200,
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(jsonEncode({'success': true, 'data': 'oops'})),
+        200,
       ),
     );
 
@@ -109,22 +103,20 @@ void main() {
         'purchase_info': {'order_id': 2},
       },
     ];
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'success': true,
-              'data': {
-                'items': items,
-                'stats': <String, dynamic>{},
-                'total': 2,
-                'has_more': false,
-              },
-            }),
-          ),
-          200,
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'success': true,
+            'data': {
+              'items': items,
+              'stats': <String, dynamic>{},
+              'total': 2,
+              'has_more': false,
+            },
+          }),
         ),
+        200,
       ),
     );
 
@@ -135,14 +127,10 @@ void main() {
 
   // ── getStats: fallback ?? 0 ───────────────────────────────
   test('getStats: пустой ответ → все счётчики 0 (fallback)', () async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(
-            jsonEncode({'success': true, 'data': <String, dynamic>{}}),
-          ),
-          200,
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(jsonEncode({'success': true, 'data': <String, dynamic>{}})),
+        200,
       ),
     );
 
@@ -153,17 +141,15 @@ void main() {
   });
 
   test('getStats: числа из ответа', () async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(
-          utf8.encode(
-            jsonEncode({
-              'success': true,
-              'data': {'total_items': 10, 'rated_count': 3, 'unrated_count': 7},
-            }),
-          ),
-          200,
+    ApiService.client = MockClient(
+      (_) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'success': true,
+            'data': {'total_items': 10, 'rated_count': 3, 'unrated_count': 7},
+          }),
         ),
+        200,
       ),
     );
 
@@ -180,37 +166,35 @@ void main() {
     'getBrandsWithLogos: happy → 2 вызова (purchases + brands) для логотипов',
     () async {
       final called = <String>[];
-      ApiService.setClient(
-        MockClient((req) async {
-          called.add(req.url.path);
-          if (req.url.path.endsWith('/api/purchases/brands')) {
-            return http.Response.bytes(
-              utf8.encode(
-                jsonEncode({
-                  'success': true,
-                  'data': {
-                    'brands': [
-                      {'name': 'Murena', 'logo': '/l.png'},
-                    ],
-                  },
-                }),
-              ),
-              200,
-            );
-          }
+      ApiService.client = MockClient((req) async {
+        called.add(req.url.path);
+        if (req.url.path.endsWith('/api/purchases/brands')) {
           return http.Response.bytes(
             utf8.encode(
               jsonEncode({
                 'success': true,
-                'data': [
-                  {'name': 'Murena', 'logo': '/l2.png'},
-                ],
+                'data': {
+                  'brands': [
+                    {'name': 'Murena', 'logo': '/l.png'},
+                  ],
+                },
               }),
             ),
             200,
           );
-        }),
-      );
+        }
+        return http.Response.bytes(
+          utf8.encode(
+            jsonEncode({
+              'success': true,
+              'data': [
+                {'name': 'Murena', 'logo': '/l2.png'},
+              ],
+            }),
+          ),
+          200,
+        );
+      });
 
       final r = await PurchaseService.getBrandsWithLogos();
       expect(r, isA<List<dynamic>>());
@@ -230,21 +214,19 @@ void main() {
     'getBrandsWithLogos: /purchases/brands fail → ранний [], /api/brands НЕ зовётся',
     () async {
       final called = <String>[];
-      ApiService.setClient(
-        MockClient((req) async {
-          called.add(req.url.path);
-          if (req.url.path.endsWith('/api/purchases/brands')) {
-            return http.Response.bytes(
-              utf8.encode(jsonEncode({'success': false, 'message': 'x'})),
-              500,
-            );
-          }
+      ApiService.client = MockClient((req) async {
+        called.add(req.url.path);
+        if (req.url.path.endsWith('/api/purchases/brands')) {
           return http.Response.bytes(
-            utf8.encode(jsonEncode({'success': true, 'data': <dynamic>[]})),
-            200,
+            utf8.encode(jsonEncode({'success': false, 'message': 'x'})),
+            500,
           );
-        }),
-      );
+        }
+        return http.Response.bytes(
+          utf8.encode(jsonEncode({'success': true, 'data': <dynamic>[]})),
+          200,
+        );
+      });
 
       final r = await PurchaseService.getBrandsWithLogos();
       expect(r, isEmpty, reason: 'нет купленных брендов → пустой список');

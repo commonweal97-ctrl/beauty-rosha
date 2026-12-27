@@ -11,10 +11,7 @@ class ProductDeliveryEstimate extends StatelessWidget {
   /// Оценка доставки.
   final DeliveryEstimate? delivery;
 
-  // ignore: см. обоснование ниже (осознанно)
-  // ignore: avoid_field_initializers_in_const_classes
-  // ignore: avoid_field_initializers_in_const_classes (const getter)
-  final Map<String, String> _providerLogos = const {
+  static const Map<String, String> _providerLogos = {
     'yandex': 'assets/images/YandexLogo.png',
     'ozon': 'assets/images/OzonLogo.png',
     'cdek': 'assets/images/CDEKLogo.png',

@@ -103,7 +103,7 @@ void main() {
     ApiService.resetCookiesLoading();
     ApiService.clearCache();
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
   });
   tearDown(() {
     ApiService.resetClient();
@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('total > 30000: нет podeli, > 50000: нет split', (tester) async {
     // total=60000 -> podeli/split не показываются (лимиты)
-    ApiService.setClient(_mock(order: _order(total: 60000)));
+    ApiService.client = _mock(order: _order(total: 60000));
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -143,8 +143,61 @@ void main() {
   });
 
   testWidgets('отмена: cancel-preview + cancel (без краша)', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/orders/cancel')) {
+        return http.Response(
+          jsonEncode({'success': true, 'data': <String, dynamic>{}}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      if (req.url.path.contains('/api/orders/detail')) {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': [_order()],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response(
+        '{"success":true}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+
+    await tester.pumpWidget(_wrap());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // просто проверяем, что экран рендерится (отмена — через диалог/кнопку, сложно)
+    expect(find.byType(OrderDetailScreen), findsOneWidget);
+  });
+
+  testWidgets(
+    'отмена: тап «Отменить заказ» -> диалог -> подтвердить -> «Заказ отменён»',
+    (tester) async {
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.contains('/api/orders/cancel-preview')) {
+          return http.Response(
+            jsonEncode({
+              'success': true,
+              'data': {
+                'can_cancel': true,
+                'fee': 0,
+                'refund': 0,
+                'total': 1000,
+                'currency': 'RUB',
+                'is_free': true,
+                'is_paid': false,
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
         if (req.url.path.contains('/api/orders/cancel')) {
           return http.Response(
             jsonEncode({'success': true, 'data': <String, dynamic>{}}),
@@ -167,64 +220,7 @@ void main() {
           200,
           headers: {'content-type': 'application/json'},
         );
-      }),
-    );
-
-    await tester.pumpWidget(_wrap());
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    // просто проверяем, что экран рендерится (отмена — через диалог/кнопку, сложно)
-    expect(find.byType(OrderDetailScreen), findsOneWidget);
-  });
-
-  testWidgets(
-    'отмена: тап «Отменить заказ» -> диалог -> подтвердить -> «Заказ отменён»',
-    (tester) async {
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.contains('/api/orders/cancel-preview')) {
-            return http.Response(
-              jsonEncode({
-                'success': true,
-                'data': {
-                  'can_cancel': true,
-                  'fee': 0,
-                  'refund': 0,
-                  'total': 1000,
-                  'currency': 'RUB',
-                  'is_free': true,
-                  'is_paid': false,
-                },
-              }),
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          if (req.url.path.contains('/api/orders/cancel')) {
-            return http.Response(
-              jsonEncode({'success': true, 'data': <String, dynamic>{}}),
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          if (req.url.path.contains('/api/orders/detail')) {
-            return http.Response(
-              jsonEncode({
-                'success': true,
-                'data': [_order()],
-              }),
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          return http.Response(
-            '{"success":true}',
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }),
-      );
+      });
 
       await tester.pumpWidget(_wrap());
       await tester.pump();
@@ -257,28 +253,26 @@ void main() {
   testWidgets('отмена: cancel-preview failure -> snackbar ошибки', (
     tester,
   ) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/orders/cancel-preview')) {
-          return http.Response('{}', 500);
-        }
-        if (req.url.path.contains('/api/orders/detail')) {
-          return http.Response(
-            jsonEncode({
-              'success': true,
-              'data': [_order()],
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/orders/cancel-preview')) {
+        return http.Response('{}', 500);
+      }
+      if (req.url.path.contains('/api/orders/detail')) {
         return http.Response(
-          '{"success":true}',
+          jsonEncode({
+            'success': true,
+            'data': [_order()],
+          }),
           200,
           headers: {'content-type': 'application/json'},
         );
-      }),
-    );
+      }
+      return http.Response(
+        '{"success":true}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
 
     await tester.pumpWidget(_wrap());
     await tester.pump();
@@ -299,44 +293,42 @@ void main() {
   });
 
   testWidgets('отмена: can_cancel=false -> snackbar reason', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/orders/cancel-preview')) {
-          return http.Response(
-            jsonEncode({
-              'success': true,
-              'data': {
-                'can_cancel': false,
-                'reason': 'Заказ уже отправлен',
-                'fee': 0,
-                'refund': 0,
-                'total': 1000,
-                'currency': 'RUB',
-                'is_free': true,
-                'is_paid': false,
-              },
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        if (req.url.path.contains('/api/orders/detail')) {
-          return http.Response(
-            jsonEncode({
-              'success': true,
-              'data': [_order()],
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/orders/cancel-preview')) {
         return http.Response(
-          '{"success":true}',
+          jsonEncode({
+            'success': true,
+            'data': {
+              'can_cancel': false,
+              'reason': 'Заказ уже отправлен',
+              'fee': 0,
+              'refund': 0,
+              'total': 1000,
+              'currency': 'RUB',
+              'is_free': true,
+              'is_paid': false,
+            },
+          }),
           200,
           headers: {'content-type': 'application/json'},
         );
-      }),
-    );
+      }
+      if (req.url.path.contains('/api/orders/detail')) {
+        return http.Response(
+          jsonEncode({
+            'success': true,
+            'data': [_order()],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response(
+        '{"success":true}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
 
     await tester.pumpWidget(_wrap());
     await tester.pump();
@@ -413,36 +405,34 @@ void main() {
   );
 
   testWidgets('товар: тап -> ProductDetailScreen', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/orders/detail')) {
-          return http.Response(
-            jsonEncode({
-              'success': true,
-              'data': [
-                _order(),
-                {
-                  'product_id': 1,
-                  'slug': 'test-product',
-                  'name': 'Товар Тест',
-                  'price': 500,
-                  'quantity': 1,
-                  'stock': 10,
-                  'is_active': true,
-                },
-              ],
-            }),
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/orders/detail')) {
         return http.Response(
-          '{"success":true}',
+          jsonEncode({
+            'success': true,
+            'data': [
+              _order(),
+              {
+                'product_id': 1,
+                'slug': 'test-product',
+                'name': 'Товар Тест',
+                'price': 500,
+                'quantity': 1,
+                'stock': 10,
+                'is_active': true,
+              },
+            ],
+          }),
           200,
           headers: {'content-type': 'application/json'},
         );
-      }),
-    );
+      }
+      return http.Response(
+        '{"success":true}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
 
     await tester.pumpWidget(_wrapWithProductProviders());
     await tester.pump();
@@ -462,7 +452,7 @@ void main() {
   });
 
   testWidgets('ошибка 500: без краша', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -470,7 +460,7 @@ void main() {
     expect(find.byType(OrderDetailScreen), findsOneWidget);
   });
   testWidgets('paid -> статус «Оплачен»', (tester) async {
-    ApiService.setClient(_mock(order: _order(paymentStatus: 'paid')));
+    ApiService.client = _mock(order: _order(paymentStatus: 'paid'));
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -492,12 +482,10 @@ void main() {
   });
 
   testWidgets('courier -> «Курьерская доставка» + адрес', (tester) async {
-    ApiService.setClient(
-      _mock(
-        order: _order(
-          deliveryMethod: 'courier',
-          deliveryData: {'address': 'ул. Ленина, 1'},
-        ),
+    ApiService.client = _mock(
+      order: _order(
+        deliveryMethod: 'courier',
+        deliveryData: {'address': 'ул. Ленина, 1'},
       ),
     );
     await tester.pumpWidget(_wrap());
@@ -508,16 +496,14 @@ void main() {
   });
 
   testWidgets('pickup-point -> «Пункт выдачи» + point_name', (tester) async {
-    ApiService.setClient(
-      _mock(
-        order: _order(
-          deliveryMethod: 'pickup-point',
-          deliveryData: {
-            'point_name': 'ПВЗ №1',
-            'point_address': 'ул. Мира, 2',
-            'provider': 'cdek',
-          },
-        ),
+    ApiService.client = _mock(
+      order: _order(
+        deliveryMethod: 'pickup-point',
+        deliveryData: {
+          'point_name': 'ПВЗ №1',
+          'point_address': 'ул. Мира, 2',
+          'provider': 'cdek',
+        },
       ),
     );
     await tester.pumpWidget(_wrap());
@@ -528,7 +514,7 @@ void main() {
   });
 
   testWidgets('total 60000 -> нет Подели/Сплит', (tester) async {
-    ApiService.setClient(_mock(order: _order(total: 60000)));
+    ApiService.client = _mock(order: _order(total: 60000));
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

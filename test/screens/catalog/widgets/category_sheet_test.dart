@@ -36,21 +36,19 @@ Widget _wrap({
 );
 
 void _mockSubcategories() {
-  ApiService.setClient(
-    MockClient((req) async {
-      if (req.url.path == '/api/mobile-menu/subcategories') {
-        return _json({
-          'success': true,
-          'data': {
-            'subcategories': [
-              {'id': 11, 'name': 'Подкатегория 11', 'slug': 'sub-11'},
-            ],
-          },
-        });
-      }
-      return _json({'success': true, 'data': <dynamic>[]});
-    }),
-  );
+  ApiService.client = MockClient((req) async {
+    if (req.url.path == '/api/mobile-menu/subcategories') {
+      return _json({
+        'success': true,
+        'data': {
+          'subcategories': [
+            {'id': 11, 'name': 'Подкатегория 11', 'slug': 'sub-11'},
+          ],
+        },
+      });
+    }
+    return _json({'success': true, 'data': <dynamic>[]});
+  });
 }
 
 void main() {

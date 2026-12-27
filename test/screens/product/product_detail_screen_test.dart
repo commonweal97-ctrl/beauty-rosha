@@ -90,7 +90,7 @@ void main() {
     ApiService.resetCookiesLoading();
     ApiService.clearCache();
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
   });
   tearDown(() {
     ApiService.resetClient();
@@ -115,7 +115,7 @@ void main() {
   });
 
   testWidgets('sale: цена со скидкой', (tester) async {
-    ApiService.setClient(_mock(product: _productJson(sale: 800)));
+    ApiService.client = _mock(product: _productJson(sale: 800));
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
@@ -124,7 +124,7 @@ void main() {
   });
 
   testWidgets('ошибка 500: без краша', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));

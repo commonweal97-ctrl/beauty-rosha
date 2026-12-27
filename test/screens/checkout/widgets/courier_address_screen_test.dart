@@ -21,11 +21,11 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     // Платформа недоступна -> Geolocation null (без падения initState).
-    GeolocationService.setClient(FakeGeolocationClient());
+    GeolocationService.client = FakeGeolocationClient();
     ApiService.clearCache();
     // save-method / save-payment-method — fire-and-forget, не шумим 400.
-    ApiService.setClient(
-      MockClient((req) async => http.Response('{"success":true}', 200)),
+    ApiService.client = MockClient(
+      (req) async => http.Response('{"success":true}', 200),
     );
     // Тайлы FlutterMap (OSM) -> 1x1 PNG, без сети/400.
     HttpOverrides.global = FakeHttpOverrides();

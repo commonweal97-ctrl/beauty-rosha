@@ -62,11 +62,11 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -74,7 +74,7 @@ void main() {
   });
 
   testWidgets('2. 500 prices -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -83,15 +83,13 @@ void main() {
 
   testWidgets('3. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/service/prices') ||
-            req.url.path.contains('/api/delivery/courier-slots')) {
-          calls++;
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/service/prices') ||
+          req.url.path.contains('/api/delivery/courier-slots')) {
+        calls++;
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
     await tester.pumpWidget(const SizedBox());
@@ -99,7 +97,7 @@ void main() {
   });
 
   testWidgets('4. пустые списки -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.byType(Text).evaluate().isNotEmpty, isTrue);
     await tester.pumpWidget(const SizedBox());
@@ -107,7 +105,7 @@ void main() {
   });
 
   testWidgets('5. длинный pump -> нет exception', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);

@@ -954,11 +954,10 @@ class _CartIconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final scale = size.width / 24;
-    canvas.scale(scale);
-
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawCircle(const Offset(8, 20.5), 2, paint);
-    canvas.drawCircle(const Offset(19, 20.5), 2, paint);
+    canvas
+      ..scale(scale)
+      ..drawCircle(const Offset(8, 20.5), 2, paint)
+      ..drawCircle(const Offset(19, 20.5), 2, paint);
 
     final path = Path()
       ..moveTo(2, 2)

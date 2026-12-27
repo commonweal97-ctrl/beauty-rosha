@@ -105,12 +105,10 @@ void main() {
       final taps = <String>[];
       final posts = <String>[];
       PushService.onNotificationTap = taps.add;
-      ApiService.setClient(
-        MockClient((req) async {
-          posts.add(req.url.path);
-          return _json({'success': true});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        posts.add(req.url.path);
+        return _json({'success': true});
+      });
 
       PushService().handlePayload(null);
       PushService().handlePayload('');
@@ -124,13 +122,11 @@ void main() {
       final taps = <String>[];
       final posts = <Map<String, dynamic>>[];
       PushService.onNotificationTap = taps.add;
-      ApiService.setClient(
-        MockClient((req) async {
-          final body = jsonDecode(req.body) as Map<String, dynamic>;
-          posts.add({'path': req.url.path, ...body});
-          return _json({'success': true});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        posts.add({'path': req.url.path, ...body});
+        return _json({'success': true});
+      });
 
       PushService().handlePayload(
         jsonEncode({
@@ -156,12 +152,10 @@ void main() {
     test('target_id строкой парсится в int, нечисловой -> 0', () async {
       final posts = <Map<String, dynamic>>[];
       PushService.onNotificationTap = (_) {};
-      ApiService.setClient(
-        MockClient((req) async {
-          posts.add(jsonDecode(req.body) as Map<String, dynamic>);
-          return _json({'success': true});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        posts.add(jsonDecode(req.body) as Map<String, dynamic>);
+        return _json({'success': true});
+      });
 
       PushService().handlePayload(
         jsonEncode({
@@ -189,12 +183,10 @@ void main() {
     test('без click-полей -> push-click не отправляется', () async {
       final posts = <String>[];
       PushService.onNotificationTap = (_) {};
-      ApiService.setClient(
-        MockClient((req) async {
-          posts.add(req.url.path);
-          return _json({'success': true});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        posts.add(req.url.path);
+        return _json({'success': true});
+      });
 
       PushService().handlePayload(jsonEncode({'link': '/product/x'}));
       PushService().handlePayload(
@@ -228,10 +220,8 @@ void main() {
     test('ошибка push-click (400) не бросает и не отменяет переход', () async {
       final taps = <String>[];
       PushService.onNotificationTap = taps.add;
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({'success': false, 'message': 'bad'}, 400),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({'success': false, 'message': 'bad'}, 400),
       );
 
       PushService().handlePayload(
@@ -374,12 +364,10 @@ void main() {
   group('syncToken / deleteToken', () {
     test('syncToken без токена не шлёт запрос', () async {
       var calls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          calls++;
-          return _json({'success': true});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        calls++;
+        return _json({'success': true});
+      });
 
       expect(PushService().fcmToken, isNull);
       await PushService().syncToken();

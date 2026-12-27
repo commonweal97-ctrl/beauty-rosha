@@ -10,24 +10,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Кэш SharedPreferences (ff:`<name>`), TTL 60с, fallback false.
 /// DI seam (setClient/setBaseUrl/reset) — как RumService.
 class FeatureFlagService {
-  static http.Client? _client;
-  static String _baseUrl = ApiConfig.baseUrl;
+  /// Подменяет HTTP-клиент (тесты).
+  static http.Client? client;
+
+  /// Базовый URL (тесты).
+  static String baseUrl = ApiConfig.baseUrl;
   static Map<String, bool> _flags = {};
   static DateTime? _loadedAt;
   static const Duration _ttl = Duration(seconds: 60);
 
-  /// Подменяет HTTP-клиент (тесты).
-  // ignore: use_setters_to_change_properties (семантика API)
-  static void setClient(http.Client? c) => _client = c;
-
-  /// Меняет базовый URL.
-  // ignore: use_setters_to_change_properties (семантика API)
-  static void setBaseUrl(String url) => _baseUrl = url;
-
   /// Сбрасывает кэш флагов (тесты).
   static void reset() {
-    _client = null;
-    _baseUrl = ApiConfig.baseUrl;
+    client = null;
+    baseUrl = ApiConfig.baseUrl;
     _flags = {};
     _loadedAt = null;
   }
@@ -38,14 +33,14 @@ class FeatureFlagService {
       return;
     }
     try {
-      final client = _client ?? http.Client();
-      final resp = await client
+      final httpClient = client ?? http.Client();
+      final resp = await httpClient
           .get(
-            Uri.parse('$_baseUrl/api/features'),
+            Uri.parse('$baseUrl/api/features'),
             headers: ApiConfig.defaultHeaders,
           )
           .timeout(ApiConfig.receiveTimeout);
-      if (_client == null) client.close();
+      if (client == null) httpClient.close();
       if (resp.statusCode >= 400) return;
       final body = jsonDecode(resp.body);
       if (body is! Map) return;

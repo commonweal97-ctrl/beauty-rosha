@@ -36,13 +36,11 @@ void main() {
     ApiService.resetCookiesLoading();
     // AppHeader.initState -> _loadUnreadCount/_loadBonusBalance (только auth).
     // MockClient: любые запросы 200 {} (без сети).
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response(
-          '{"success":true,"data":{}}',
-          200,
-          headers: {'content-type': 'application/json'},
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response(
+        '{"success":true,"data":{}}',
+        200,
+        headers: {'content-type': 'application/json'},
       ),
     );
   });

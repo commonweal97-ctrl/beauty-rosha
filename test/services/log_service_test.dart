@@ -16,14 +16,12 @@ void main() {
 
   test('logAction: POST /api/log/action с action/entity/payload', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/log/action')) {
-          body = jsonDecode(req.body) as Map<String, dynamic>;
-        }
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/log/action')) {
+        body = jsonDecode(req.body) as Map<String, dynamic>;
+      }
+      return _json({'success': true});
+    });
 
     await LogService.logAction(
       'order_created',
@@ -42,14 +40,12 @@ void main() {
     'logAction: default entityType=product, пустые entity_id/payload',
     () async {
       Map<String, dynamic>? body;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/log/action')) {
-            body = jsonDecode(req.body) as Map<String, dynamic>;
-          }
-          return _json({'success': true});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/log/action')) {
+          body = jsonDecode(req.body) as Map<String, dynamic>;
+        }
+        return _json({'success': true});
+      });
 
       await LogService.logAction('add_to_cart', entityId: 7);
 
@@ -61,9 +57,7 @@ void main() {
   );
 
   test('logAction: ошибка API — silent (не бросает)', () async {
-    ApiService.setClient(
-      MockClient((_) async => _json({'success': false}, 500)),
-    );
+    ApiService.client = MockClient((_) async => _json({'success': false}, 500));
 
     await expectLater(LogService.logAction('x'), completes);
   });

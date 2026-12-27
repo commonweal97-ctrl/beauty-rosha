@@ -38,11 +38,11 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: «Добро пожаловать» + страны', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await tester.pumpWidget(pumpCountrySelect(const CountrySelectScreen()));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Добро пожаловать!'), findsOneWidget);
@@ -53,18 +53,16 @@ void main() {
 
   testWidgets('2. /api/currency/set доступен (контракт)', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/currency/set')) calls++;
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/currency/set')) calls++;
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await ApiService.post('/api/currency/set', {'currency': 'BYN'});
     expect(calls, 1);
   });
 
   testWidgets('5. все 3 страны видны', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await tester.pumpWidget(pumpCountrySelect(const CountrySelectScreen()));
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.textContaining('Россия'), findsWidgets);

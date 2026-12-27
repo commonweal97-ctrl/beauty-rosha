@@ -40,16 +40,14 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.clearCache();
     ApiService.resetCookiesLoading();
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response(
-          jsonEncode({
-            'success': true,
-            'data': {'subcategories': <dynamic>[]},
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'success': true,
+          'data': {'subcategories': <dynamic>[]},
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
       ),
     );
   });
@@ -83,20 +81,18 @@ void main() {
   testWidgets('тап категория (с subcategories) -> subcategories', (
     tester,
   ) async {
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response(
-          jsonEncode({
-            'success': true,
-            'data': {
-              'subcategories': [
-                {'id': 2, 'name': 'Подкатегория', 'icon': ''},
-              ],
-            },
-          }),
-          200,
-          headers: {'content-type': 'application/json'},
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'success': true,
+          'data': {
+            'subcategories': [
+              {'id': 2, 'name': 'Подкатегория', 'icon': ''},
+            ],
+          },
+        }),
+        200,
+        headers: {'content-type': 'application/json'},
       ),
     );
 

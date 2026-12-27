@@ -20,16 +20,14 @@ void main() {
   test('checkUser: POST /api/auth/check + body', () async {
     String? path;
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        path = req.url.path;
-        body = jsonDecode(req.body) as Map<String, dynamic>;
-        return _json({
-          'success': true,
-          'data': {'exists': true},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      path = req.url.path;
+      body = jsonDecode(req.body) as Map<String, dynamic>;
+      return _json({
+        'success': true,
+        'data': {'exists': true},
+      });
+    });
 
     final r = await ApiService.checkUser('+79990001122', 'phone');
     expect(r.isSuccess, isTrue);
@@ -41,16 +39,14 @@ void main() {
   test('checkUserExists: POST /api/auth/check-user + body', () async {
     String? path;
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        path = req.url.path;
-        body = jsonDecode(req.body) as Map<String, dynamic>;
-        return _json({
-          'success': true,
-          'data': {'exists': false},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      path = req.url.path;
+      body = jsonDecode(req.body) as Map<String, dynamic>;
+      return _json({
+        'success': true,
+        'data': {'exists': false},
+      });
+    });
 
     final r = await ApiService.checkUserExists('a@b.c', 'email');
     expect(r.isSuccess, isTrue);
@@ -61,12 +57,10 @@ void main() {
 
   test('sendOtp: POST /api/auth/send-otp (no email)', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        body = jsonDecode(req.body) as Map<String, dynamic>;
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      body = jsonDecode(req.body) as Map<String, dynamic>;
+      return _json({'success': true});
+    });
 
     final r = await ApiService.sendOtp(42);
     expect(r.isSuccess, isTrue);
@@ -76,12 +70,10 @@ void main() {
 
   test('sendOtp: with email', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        body = jsonDecode(req.body) as Map<String, dynamic>;
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      body = jsonDecode(req.body) as Map<String, dynamic>;
+      return _json({'success': true});
+    });
 
     final r = await ApiService.sendOtp(42, email: 'a@b.c');
     expect(r.isSuccess, isTrue);
@@ -91,12 +83,10 @@ void main() {
 
   test('sendOtp: empty email -> NOT in body', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        body = jsonDecode(req.body) as Map<String, dynamic>;
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      body = jsonDecode(req.body) as Map<String, dynamic>;
+      return _json({'success': true});
+    });
 
     final r = await ApiService.sendOtp(42, email: '');
     expect(r.isSuccess, isTrue);

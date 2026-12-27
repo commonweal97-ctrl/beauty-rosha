@@ -41,12 +41,7 @@ class PaymentWebViewScreen extends StatefulWidget {
 }
 
 class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
-  // reason: nullable до onWebViewCreated / если WebView не создался
-  // ignore: use_late_for_private_fields_and_variables
   InAppWebViewController? _controller;
-  // reason: nullable, создаётся в _openSafari (null до открытия)
-  // ignore: use_late_for_private_fields_and_variables
-  ChromeSafariBrowser? _safariBrowser;
   bool _isLoading = true;
   bool _paymentCompleted = false;
   bool _isOpeningBankApp = false;
@@ -116,9 +111,9 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
     _safariOpened = true;
 
     try {
-      _safariBrowser = ChromeSafariBrowser();
+      final safariBrowser = ChromeSafariBrowser();
 
-      await _safariBrowser!.open(
+      await safariBrowser.open(
         url: WebUri(widget.paymentUrl),
         settings: ChromeSafariBrowserSettings(
           toolbarBackgroundColor: Colors.white,

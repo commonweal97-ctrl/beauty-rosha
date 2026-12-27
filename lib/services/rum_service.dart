@@ -9,21 +9,16 @@ import 'package:http/http.dart' as http;
 /// G-1 RUM: startup-метрики Flutter → POST /api/metrics/rum (fire-and-forget).
 /// Backend: e94e3879 (cron/rum_aggregate → /admin/health).
 class RumService {
-  static http.Client? _client;
-  static String _baseUrl = ApiConfig.baseUrl;
-
-  /// Для тестов (DI seam, как в ApiService.setClient).
-  // ignore: use_setters_to_change_properties (семантика API)
-  static void setClient(http.Client? c) => _client = c;
+  /// Подменяет HTTP-клиент (тесты).
+  static http.Client? client;
 
   /// Базовый URL (тесты).
-  // ignore: use_setters_to_change_properties (семантика API)
-  static void setBaseUrl(String url) => _baseUrl = url;
+  static String baseUrl = ApiConfig.baseUrl;
 
   /// Сброс (тесты).
   static void reset() {
-    _client = null;
-    _baseUrl = ApiConfig.baseUrl;
+    client = null;
+    baseUrl = ApiConfig.baseUrl;
   }
 
   /// Замер cold start → отправка (не ждём, не падаем).
@@ -46,15 +41,15 @@ class RumService {
 
   static Future<void> _post(Map<String, dynamic> payload) async {
     try {
-      final client = _client ?? http.Client();
-      final resp = await client
+      final httpClient = client ?? http.Client();
+      final resp = await httpClient
           .post(
-            Uri.parse('$_baseUrl/api/metrics/rum'),
+            Uri.parse('$baseUrl/api/metrics/rum'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode(payload),
           )
           .timeout(const Duration(seconds: 3));
-      if (_client == null) client.close();
+      if (client == null) httpClient.close();
       if (resp.statusCode >= 400) {
         // fire-and-forget: не падаем, не логируем шум
       }

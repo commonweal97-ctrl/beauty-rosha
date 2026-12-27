@@ -16,14 +16,12 @@ void main() {
 
   test('deselect: POST /api/pickup/deselect + keep_method=true', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/pickup/deselect')) {
-          body = jsonDecode(req.body) as Map<String, dynamic>;
-        }
-        return _json({'success': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/pickup/deselect')) {
+        body = jsonDecode(req.body) as Map<String, dynamic>;
+      }
+      return _json({'success': true});
+    });
 
     final r = await PickupService.deselect();
 

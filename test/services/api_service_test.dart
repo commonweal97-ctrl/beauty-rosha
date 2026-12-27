@@ -18,36 +18,32 @@ void main() {
 
   test('1. GET 200 + JSON -> success', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        expect(req.method, 'GET');
-        expect(req.url.path, '/api/test/ok');
-        return http.Response(
-          '{"success":true,"data":{"x":1}}',
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      expect(req.method, 'GET');
+      expect(req.url.path, '/api/test/ok');
+      return http.Response(
+        '{"success":true,"data":{"x":1}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
 
     final result = await ApiService.get('/api/test/ok', forceRefresh: true);
     expect(result.isSuccess, isTrue, reason: 'error=${result.errorOrNull}');
-    // ignore: avoid_dynamic_calls — JSON response (dynamic by nature)
-    expect(result.valueOrNull?['data']?['x'], 1);
+    final data = result.valueOrNull?['data'] as Map<String, dynamic>?;
+    expect(data?['x'], 1);
     expect(calls, 1);
   });
 
   test('2. GET 401 -> failure', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return http.Response(
-          '{"success":false,"message":"unauth"}',
-          401,
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return http.Response(
+        '{"success":false,"message":"unauth"}',
+        401,
+        headers: {'content-type': 'application/json'},
+      );
+    });
 
     final result = await ApiService.get('/api/test/unauth', forceRefresh: true);
     expect(result.isFailure, isTrue);
@@ -56,12 +52,10 @@ void main() {
 
   test('3. POST 500 (retry: false) -> failure, 1 call', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return http.Response('{"error":"boom"}', 500);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return http.Response('{"error":"boom"}', 500);
+    });
 
     final result = await ApiService.post(
       '/api/test/fail',
@@ -74,11 +68,9 @@ void main() {
   });
 
   test('4. TimeoutException -> failure TimeoutError', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        throw TimeoutException('t');
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      throw TimeoutException('t');
+    });
 
     final result = await ApiService.get('/api/test/slow', forceRefresh: true);
     expect(result.isFailure, isTrue);
@@ -90,11 +82,9 @@ void main() {
   });
 
   test('5. SocketException -> failure NetworkError', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        throw const SocketException('no network');
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      throw const SocketException('no network');
+    });
 
     final result = await ApiService.get('/api/test/net', forceRefresh: true);
     expect(result.isFailure, isTrue);
@@ -107,12 +97,10 @@ void main() {
 
   test('6. POST body/headers reach client', () async {
     http.Request? captured;
-    ApiService.setClient(
-      MockClient((req) async {
-        captured = req;
-        return http.Response('{"ok":1}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      captured = req;
+      return http.Response('{"ok":1}', 200);
+    });
 
     final result = await ApiService.post('/api/test/echo', <String, dynamic>{
       'a': 1,

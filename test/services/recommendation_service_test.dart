@@ -16,15 +16,13 @@ void main() {
 
   test('getUserRecommendations: GET /user + page/limit/type', () async {
     Uri? uri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/recommendations/user')) uri = req.url;
-        return _json({
-          'success': true,
-          'data': {'products': <dynamic>[], 'has_more': false},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/recommendations/user')) uri = req.url;
+      return _json({
+        'success': true,
+        'data': {'products': <dynamic>[], 'has_more': false},
+      });
+    });
 
     await RecommendationService.getUserRecommendations(
       page: 2,
@@ -39,12 +37,10 @@ void main() {
 
   test('getUserRecommendations: без type — type не передаётся', () async {
     Uri? uri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/recommendations/user')) uri = req.url;
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/recommendations/user')) uri = req.url;
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await RecommendationService.getUserRecommendations();
 
@@ -55,14 +51,12 @@ void main() {
 
   test('getProductRecommendations: GET /product + product_id/limit', () async {
     Uri? uri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/recommendations/product')) {
-          uri = req.url;
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/recommendations/product')) {
+        uri = req.url;
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await RecommendationService.getProductRecommendations(42);
 
@@ -72,14 +66,12 @@ void main() {
 
   test('getPopularRecommendations: GET /popular + limit', () async {
     Uri? uri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.endsWith('/api/recommendations/popular')) {
-          uri = req.url;
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.endsWith('/api/recommendations/popular')) {
+        uri = req.url;
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await RecommendationService.getPopularRecommendations();
 

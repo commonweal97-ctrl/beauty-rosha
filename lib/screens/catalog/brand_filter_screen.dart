@@ -253,9 +253,6 @@ class _BrandFilterScreenState extends State<BrandFilterScreen> {
                 Expanded(
                   child: ElevatedButton(
                     onPressed: () {
-                      // ignore: см. правило в RULES.md (осознанно)
-                      // ignore: avoid_print
-                      print('DEBUG BrandFilterScreen pop _selected=$_selected');
                       Navigator.pop(context, _selected ?? '');
                     },
                     style: ElevatedButton.styleFrom(

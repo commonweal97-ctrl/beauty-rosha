@@ -213,18 +213,17 @@ class _BubbleWithTailPainter extends CustomPainter {
 
     final combined = Path.combine(PathOperation.union, path, tailPath);
 
-    canvas.save();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.translate(0, 4);
-    canvas.drawPath(
-      combined,
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.12)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
-    );
-    canvas.restore();
-
-    canvas.drawPath(combined, paint);
+    canvas
+      ..save()
+      ..translate(0, 4)
+      ..drawPath(
+        combined,
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.12)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+      )
+      ..restore()
+      ..drawPath(combined, paint);
   }
 
   @override

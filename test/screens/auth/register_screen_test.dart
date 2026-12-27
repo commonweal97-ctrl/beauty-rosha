@@ -75,11 +75,11 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: поля + «Зарегистрироваться»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.text('Имя'), findsWidgets);
     expect(find.text('Фамилия'), findsWidgets);
@@ -87,7 +87,7 @@ void main() {
   });
 
   testWidgets('2. пустые поля -> «Введите имя»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.ensureVisible(find.text('Зарегистрироваться').first);
     await tester.pump(const Duration(milliseconds: 100));
@@ -97,7 +97,7 @@ void main() {
   });
 
   testWidgets('3. невалидный email -> «корректный email»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     // заполнить имя/фамилию валидно, email — без @
     final fields = find.byType(TextField);
@@ -113,7 +113,7 @@ void main() {
   });
 
   testWidgets('4. register успех -> push OtpScreen', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     // заполнить всё валидно (имя/фамилия/email/телефон — телефон уже из identifier?)
     final fields = find.byType(TextField);
@@ -142,7 +142,7 @@ void main() {
   });
 
   testWidgets('5. register 500 -> «Ошибка регистрации»', (tester) async {
-    ApiService.setClient(_mock(registerStatus: 500));
+    ApiService.client = _mock(registerStatus: 500);
     await _pump(tester);
     final fields = find.byType(TextField);
     await tester.enterText(fields.at(0), 'Иван');

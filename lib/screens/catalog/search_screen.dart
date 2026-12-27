@@ -300,15 +300,14 @@ class _SearchScreenState extends State<SearchScreen> {
       }
 
       final productsRaw = data['products'];
-      final products = productsRaw is List
-          ? productsRaw
-                .whereType<Map<String, dynamic>>()
-                .map(Product.fromJson)
-                .toList()
-          : <Product>[];
-
-      // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-      products.shuffle();
+      final products =
+          (productsRaw is List
+                ? productsRaw
+                      .whereType<Map<String, dynamic>>()
+                      .map(Product.fromJson)
+                      .toList()
+                : <Product>[])
+            ..shuffle();
 
       if (!mounted) {
         return;

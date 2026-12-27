@@ -61,12 +61,10 @@ void main() {
     'loadRecommendations: page 1 -> products, isLoaded, hasMore=false',
     () async {
       Uri? uri;
-      ApiService.setClient(
-        MockClient((req) async {
-          uri = req.url;
-          return _json(_page([_product(1), _product(2)], total: 2));
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        uri = req.url;
+        return _json(_page([_product(1), _product(2)], total: 2));
+      });
       final p = HomeRecommendationProvider();
       var notified = 0;
       p.addListener(() => notified++);
@@ -87,19 +85,17 @@ void main() {
 
   test('пагинация: has_more=true -> page 2 и append', () async {
     final pages = <String>[];
-    ApiService.setClient(
-      MockClient((req) async {
-        final page = req.url.queryParameters['page'] ?? '';
-        pages.add(page);
-        if (page == '1') {
-          return _json(_page([_product(1)], hasMore: true, total: 2));
-        }
-        return _json({
-          'success': true,
-          'data': [_product(2)],
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      final page = req.url.queryParameters['page'] ?? '';
+      pages.add(page);
+      if (page == '1') {
+        return _json(_page([_product(1)], hasMore: true, total: 2));
+      }
+      return _json({
+        'success': true,
+        'data': [_product(2)],
+      });
+    });
     final p = ProfileRecommendationProvider();
 
     await p.loadRecommendations();
@@ -114,7 +110,7 @@ void main() {
 
   test('24 товара без has_more -> hasMore=true, кэш сохранён', () async {
     final products = [for (var i = 1; i <= 24; i++) _product(i)];
-    ApiService.setClient(MockClient((req) async => _json(_page(products))));
+    ApiService.client = MockClient((req) async => _json(_page(products)));
     final p = CartRecommendationProvider();
 
     await p.loadRecommendations();
@@ -141,12 +137,10 @@ void main() {
         }),
       });
       var calls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          calls++;
-          return _json({'success': false, 'message': 'fail'}, 400);
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        calls++;
+        return _json({'success': false, 'message': 'fail'}, 400);
+      });
       final p = HomeRecommendationProvider();
 
       await p.loadRecommendations();
@@ -166,9 +160,7 @@ void main() {
         'products': [_product(7)],
       }),
     });
-    ApiService.setClient(
-      MockClient((req) async => _json(_page([_product(1)]))),
-    );
+    ApiService.client = MockClient((req) async => _json(_page([_product(1)])));
     final p = HomeRecommendationProvider();
 
     await p.loadRecommendations();
@@ -177,18 +169,14 @@ void main() {
 
     ApiService.clearCache();
     SharedPreferences.setMockInitialValues({'rec_cache_user_home': 'not-json'});
-    ApiService.setClient(
-      MockClient((req) async => _json(_page([_product(2)]))),
-    );
+    ApiService.client = MockClient((req) async => _json(_page([_product(2)])));
     final p2 = HomeRecommendationProvider();
     await p2.loadRecommendations();
     expect(p2.products.map((e) => e.id), [2]);
 
     ApiService.clearCache();
     SharedPreferences.setMockInitialValues({'rec_cache_user_home': '[]'});
-    ApiService.setClient(
-      MockClient((req) async => _json(_page([_product(3)]))),
-    );
+    ApiService.client = MockClient((req) async => _json(_page([_product(3)])));
     final p3 = HomeRecommendationProvider();
     await p3.loadRecommendations();
     expect(p3.products.map((e) => e.id), [3]);
@@ -199,9 +187,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       'rec_cache_user_home': jsonEncode({'ts': now, 'products': <dynamic>[]}),
     });
-    ApiService.setClient(
-      MockClient((req) async => _json(_page([_product(3)]))),
-    );
+    ApiService.client = MockClient((req) async => _json(_page([_product(3)])));
     final p = HomeRecommendationProvider();
 
     await p.loadRecommendations();
@@ -211,12 +197,10 @@ void main() {
 
   test('failure -> hasMore=false, isLoading=false, дальше не грузит', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return _json({'success': false, 'message': 'fail'}, 400);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return _json({'success': false, 'message': 'fail'}, 400);
+    });
     final p = HomeRecommendationProvider();
 
     await p.loadRecommendations();
@@ -229,7 +213,7 @@ void main() {
   });
 
   test('нет data -> hasMore=false', () async {
-    ApiService.setClient(MockClient((req) async => _json({'success': true})));
+    ApiService.client = MockClient((req) async => _json({'success': true}));
     final p = HomeRecommendationProvider();
 
     await p.loadRecommendations();
@@ -240,7 +224,7 @@ void main() {
   });
 
   test('пустой список products -> hasMore=false, isLoaded=false', () async {
-    ApiService.setClient(MockClient((req) async => _json(_page([]))));
+    ApiService.client = MockClient((req) async => _json(_page([])));
     final p = HomeRecommendationProvider();
 
     await p.loadRecommendations();
@@ -252,13 +236,11 @@ void main() {
   });
 
   test('data как List (без обёртки) -> продукты распарсены', () async {
-    ApiService.setClient(
-      MockClient(
-        (req) async => _json({
-          'success': true,
-          'data': [_product(5)],
-        }),
-      ),
+    ApiService.client = MockClient(
+      (req) async => _json({
+        'success': true,
+        'data': [_product(5)],
+      }),
     );
     final p = HomeRecommendationProvider();
 
@@ -270,9 +252,7 @@ void main() {
   });
 
   test('битый продукт -> exception перехвачен, hasMore=false', () async {
-    ApiService.setClient(
-      MockClient((req) async => _json(_page(['not-a-map']))),
-    );
+    ApiService.client = MockClient((req) async => _json(_page(['not-a-map'])));
     final p = HomeRecommendationProvider();
 
     await p.loadRecommendations();
@@ -285,12 +265,10 @@ void main() {
   test('повторный вызов во время загрузки -> skip (isLoading)', () async {
     final completer = Completer<http.Response>();
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) {
-        calls++;
-        return completer.future;
-      }),
-    );
+    ApiService.client = MockClient((req) {
+      calls++;
+      return completer.future;
+    });
     final p = HomeRecommendationProvider();
 
     final first = p.loadRecommendations();
@@ -306,7 +284,7 @@ void main() {
 
   test('dispose во время загрузки не бросает', () async {
     final completer = Completer<http.Response>();
-    ApiService.setClient(MockClient((req) => completer.future));
+    ApiService.client = MockClient((req) => completer.future);
     final p = HomeRecommendationProvider();
 
     final future = p.loadRecommendations();
@@ -318,17 +296,15 @@ void main() {
 
   test('loadSimilarProducts: success', () async {
     Uri? uri;
-    ApiService.setClient(
-      MockClient((req) async {
-        uri = req.url;
-        return _json({
-          'success': true,
-          'data': {
-            'products': [_product(8), _product(9)],
-          },
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      uri = req.url;
+      return _json({
+        'success': true,
+        'data': {
+          'products': [_product(8), _product(9)],
+        },
+      });
+    });
     final p = HomeRecommendationProvider();
 
     final res = await p.loadSimilarProducts(42);
@@ -344,59 +320,49 @@ void main() {
     () async {
       final p = HomeRecommendationProvider();
 
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({'success': false, 'message': 'fail'}, 400),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({'success': false, 'message': 'fail'}, 400),
       );
       expect(await p.loadSimilarProducts(1), isEmpty);
 
       ApiService.clearCache();
-      ApiService.setClient(MockClient((req) async => _json({'success': true})));
+      ApiService.client = MockClient((req) async => _json({'success': true}));
       expect(await p.loadSimilarProducts(1), isEmpty);
 
       ApiService.clearCache();
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({
-            'success': true,
-            'data': {'products': <dynamic>[]},
-          }),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({
+          'success': true,
+          'data': {'products': <dynamic>[]},
+        }),
       );
       expect(await p.loadSimilarProducts(1), isEmpty);
 
       ApiService.clearCache();
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({
-            'success': true,
-            'data': [_product(3)],
-          }),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({
+          'success': true,
+          'data': [_product(3)],
+        }),
       );
       expect((await p.loadSimilarProducts(1)).map((e) => e.id), [3]);
 
       ApiService.clearCache();
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({
-            'success': true,
-            'data': {
-              'products': ['bad'],
-            },
-          }),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({
+          'success': true,
+          'data': {
+            'products': ['bad'],
+          },
+        }),
       );
       expect(await p.loadSimilarProducts(1), isEmpty);
     },
   );
 
   test('reset сбрасывает состояние и удаляет кэш', () async {
-    ApiService.setClient(
-      MockClient(
-        (req) async => _json(_page([_product(1)], hasMore: true, total: 1)),
-      ),
+    ApiService.client = MockClient(
+      (req) async => _json(_page([_product(1)], hasMore: true, total: 1)),
     );
     final p = HomeRecommendationProvider();
     await p.loadRecommendations();
@@ -417,8 +383,8 @@ void main() {
 
   test('refresh: reset + повторная загрузка', () async {
     var current = 1;
-    ApiService.setClient(
-      MockClient((req) async => _json(_page([_product(current)]))),
+    ApiService.client = MockClient(
+      (req) async => _json(_page([_product(current)])),
     );
     final p = HomeRecommendationProvider();
     await p.loadRecommendations();

@@ -71,14 +71,12 @@ void main() {
   });
 
   tearDown(() {
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. загрузка: спиннер -> товары', (tester) async {
-    ApiService.setClient(
-      _mock(
-        products: [_product(1, 'Товар А', 100), _product(2, 'Товар Б', 200)],
-      ),
+    ApiService.client = _mock(
+      products: [_product(1, 'Товар А', 100), _product(2, 'Товар Б', 200)],
     );
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
@@ -90,10 +88,8 @@ void main() {
   });
 
   testWidgets('2. товары рендерятся (имена)', (tester) async {
-    ApiService.setClient(
-      _mock(
-        products: [_product(1, 'Товар А', 100), _product(2, 'Товар Б', 200)],
-      ),
+    ApiService.client = _mock(
+      products: [_product(1, 'Товар А', 100), _product(2, 'Товар Б', 200)],
     );
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
@@ -106,7 +102,7 @@ void main() {
   });
 
   testWidgets('3. пустая выдача: 0 карточек, нет спиннера', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
     await tester.pump(const Duration(milliseconds: 100));
@@ -117,7 +113,7 @@ void main() {
   });
 
   testWidgets('4. ошибка 500: нет карточек, error установлен', (tester) async {
-    ApiService.setClient(_mock(productsStatus: 500));
+    ApiService.client = _mock(productsStatus: 500);
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));
     // дать retry/backoff (500ms × N) отработать и закрыть таймеры
@@ -130,16 +126,14 @@ void main() {
     tester,
   ) async {
     final sorts = <String>[];
-    ApiService.setClient(
-      _mock(
-        products: [_product(1, 'Товар А', 100)],
-        onRequest: (url) {
-          if (url.path.contains('/api/products')) {
-            final s = url.queryParameters['sort'];
-            if (s != null) sorts.add(s);
-          }
-        },
-      ),
+    ApiService.client = _mock(
+      products: [_product(1, 'Товар А', 100)],
+      onRequest: (url) {
+        if (url.path.contains('/api/products')) {
+          final s = url.queryParameters['sort'];
+          if (s != null) sorts.add(s);
+        }
+      },
     );
 
     await tester.pumpWidget(pumpCatalog(const CatalogScreen()));

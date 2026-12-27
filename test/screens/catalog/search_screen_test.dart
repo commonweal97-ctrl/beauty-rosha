@@ -87,7 +87,7 @@ void main() {
     ApiService.resetCookiesLoading();
     ApiService.clearCache();
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
   });
   tearDown(() {
     ApiService.resetClient();
@@ -104,19 +104,17 @@ void main() {
   });
 
   testWidgets('результаты: products=[1] -> ProductCard', (tester) async {
-    ApiService.setClient(
-      _mock(
-        products: [
-          {
-            'id': 1,
-            'name': 'Товар',
-            'slug': 'tovar',
-            'price': 1000,
-            'stock': 10,
-            'main_image': 'https://cdn.example.com/1.webp',
-          },
-        ],
-      ),
+    ApiService.client = _mock(
+      products: [
+        {
+          'id': 1,
+          'name': 'Товар',
+          'slug': 'tovar',
+          'price': 1000,
+          'stock': 10,
+          'main_image': 'https://cdn.example.com/1.webp',
+        },
+      ],
     );
     await tester.pumpWidget(_wrap());
     await tester.pump();
@@ -133,7 +131,7 @@ void main() {
   });
 
   testWidgets('история: history=["молоко"] -> отображается', (tester) async {
-    ApiService.setClient(_mock(history: ['молоко']));
+    ApiService.client = _mock(history: ['молоко']);
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -142,7 +140,7 @@ void main() {
   });
 
   testWidgets('ошибка 500: без краша', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(seconds: 2)); // backoff 500ms/1s
@@ -152,14 +150,12 @@ void main() {
 
   testWidgets('ввод: debounce -> ≥1 запрос (MockClient)', (tester) async {
     var searchCalls = 0;
-    ApiService.setClient(
-      _mock(
-        onRequest: (p) {
-          if (p.contains('/api/search') && !p.contains('history')) {
-            searchCalls++;
-          }
-        },
-      ),
+    ApiService.client = _mock(
+      onRequest: (p) {
+        if (p.contains('/api/search') && !p.contains('history')) {
+          searchCalls++;
+        }
+      },
     );
     await tester.pumpWidget(_wrap());
     await tester.pump();

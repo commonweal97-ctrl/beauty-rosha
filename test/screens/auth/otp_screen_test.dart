@@ -79,7 +79,7 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   Future<void> disposeTree(WidgetTester tester) async {
@@ -88,7 +88,7 @@ void main() {
   }
 
   testWidgets('1. рендер: 6 полей + «Подтвердить код»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.byType(TextField), findsNWidgets(6));
     expect(find.text('Подтвердить код'), findsWidgets);
@@ -96,7 +96,7 @@ void main() {
   });
 
   testWidgets('2. пустой код -> кнопка disabled', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     final btn = tester.widget<ElevatedButton>(
       find.byType(ElevatedButton).first,
@@ -106,7 +106,7 @@ void main() {
   });
 
   testWidgets('3. verify успех -> setLoggedIn', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     final auth = FakeAuth();
     await _pump(tester, auth: auth);
     await _enterCode(tester, '123456');
@@ -119,7 +119,7 @@ void main() {
   });
 
   testWidgets('4. verify ошибка -> «Неверный код»', (tester) async {
-    ApiService.setClient(_mock(verifyStatus: 400));
+    ApiService.client = _mock(verifyStatus: 400);
     await _pump(tester);
     await _enterCode(tester, '000000');
     final btn = tester.widget<ElevatedButton>(
@@ -134,7 +134,7 @@ void main() {
   });
 
   testWidgets('5. таймер: текст повторной отправки', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     // таймер стартует; текст «Отправить повторно» или секунды
     expect(find.textContaining('Отправить'), findsWidgets);

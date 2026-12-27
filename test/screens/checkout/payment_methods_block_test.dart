@@ -64,8 +64,8 @@ CheckoutProvider _checkout({
 void main() {
   setUp(() {
     ApiService.clearCache();
-    ApiService.setClient(
-      MockClient((req) async => http.Response('{"success":true}', 200)),
+    ApiService.client = MockClient(
+      (req) async => http.Response('{"success":true}', 200),
     );
   });
   tearDown(ApiService.resetClient);

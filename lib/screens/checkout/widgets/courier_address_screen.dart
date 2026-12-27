@@ -41,10 +41,8 @@ class CourierAddressScreen extends StatefulWidget {
   static Geocoding? _geocodingOverride;
 
   /// DI-seam: подменить Geocoding (тесты).
-  // ignore: use_setters_to_change_properties — static setter нельзя в Dart
-  static void setGeocoding(Geocoding geocoding) {
-    _geocodingOverride = geocoding;
-  }
+  static Geocoding? get geocoding => _geocodingOverride;
+  static set geocoding(Geocoding geocoding) => _geocodingOverride = geocoding;
 
   /// Сбросить к реальному Geocoding.
   static void resetGeocoding() {

@@ -70,44 +70,42 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('2. точки -> не крашится', (tester) async {
-    ApiService.setClient(_mock(points: [_point(1, 'ПВЗ А')]));
+    ApiService.client = _mock(points: [_point(1, 'ПВЗ А')]);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('3. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. /api/pickup/points вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) calls++;
-        return _json({
-          'success': true,
-          'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) calls++;
+      return _json({
+        'success': true,
+        'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
+      });
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });
 
   testWidgets('5. длинный pump -> нет exception', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);

@@ -105,18 +105,16 @@ void main() {
   });
 
   test('ensureDraft: initiate -> orderId + serverTotal', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/orders/initiate') {
-          return http.Response(
-            '{"success":true,"order_id":42,"data":{"total":1000,"bonus_available":50,"methods_available":["card"],"limits":{"podeli_max":30000}}}',
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        return http.Response('{"success":true,"data":{}}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/orders/initiate') {
+        return http.Response(
+          '{"success":true,"order_id":42,"data":{"total":1000,"bonus_available":50,"methods_available":["card"],"limits":{"podeli_max":30000}}}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('{"success":true,"data":{}}', 200);
+    });
     final p = CheckoutProvider();
     final ok = await p.ensureDraft([1, 2]);
     expect(ok, isTrue);
@@ -130,19 +128,17 @@ void main() {
     'ensureDraft: _orderId есть + тот же выбор + forceRecalc=false -> no-op (без POST)',
     () async {
       var postCount = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path == '/api/orders/initiate') {
-            postCount++;
-            return http.Response(
-              '{"success":true,"order_id":99,"data":{"total":1}}',
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          return http.Response('{"success":true,"data":{}}', 200);
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path == '/api/orders/initiate') {
+          postCount++;
+          return http.Response(
+            '{"success":true,"order_id":99,"data":{"total":1}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{"success":true,"data":{}}', 200);
+      });
       final p = CheckoutProvider();
       await p.ensureDraft([1]); // первый POST
       expect(postCount, 1);
@@ -155,19 +151,17 @@ void main() {
 
   test('ensureDraft: смена productIds -> POST (не no-op)', () async {
     var postCount = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/orders/initiate') {
-          postCount++;
-          return http.Response(
-            '{"success":true,"order_id":77,"data":{"total":1}}',
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        return http.Response('{"success":true,"data":{}}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/orders/initiate') {
+        postCount++;
+        return http.Response(
+          '{"success":true,"order_id":77,"data":{"total":1}}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('{"success":true,"data":{}}', 200);
+    });
     final p = CheckoutProvider();
     await p.ensureDraft([1]); // POST #1
     expect(postCount, 1);
@@ -200,19 +194,17 @@ void main() {
 
   test('ensureDraft: items фильтруются по product_ids', () async {
     Map<String, dynamic>? body;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/orders/initiate') {
-          body = jsonDecode(req.body) as Map<String, dynamic>;
-          return http.Response(
-            '{"success":true,"order_id":42,"data":{"total":1000}}',
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        return http.Response('{"success":true,"data":{}}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/orders/initiate') {
+        body = jsonDecode(req.body) as Map<String, dynamic>;
+        return http.Response(
+          '{"success":true,"order_id":42,"data":{"total":1000}}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('{"success":true,"data":{}}', 200);
+    });
     final p = CheckoutProvider();
     final ok = await p.ensureDraft(
       const [2, 3],
@@ -234,19 +226,17 @@ void main() {
     'ensureDraft: items прошлого вызова не переносятся в новый выбор',
     () async {
       final bodies = <Map<String, dynamic>>[];
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path == '/api/orders/initiate') {
-            bodies.add(jsonDecode(req.body) as Map<String, dynamic>);
-            return http.Response(
-              '{"success":true,"order_id":42,"data":{"total":1000}}',
-              200,
-              headers: {'content-type': 'application/json'},
-            );
-          }
-          return http.Response('{"success":true,"data":{}}', 200);
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path == '/api/orders/initiate') {
+          bodies.add(jsonDecode(req.body) as Map<String, dynamic>);
+          return http.Response(
+            '{"success":true,"order_id":42,"data":{"total":1000}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{"success":true,"data":{}}', 200);
+      });
       final p = CheckoutProvider();
       await p.ensureDraft(
         const [1],

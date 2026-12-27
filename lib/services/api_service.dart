@@ -115,11 +115,8 @@ class ApiService {
   /// Подмена HTTP-клиента для unit-тестов (MockClient).
   /// В проде не вызывается — только в тестах.
   @visibleForTesting
-  // reason: @visibleForTesting, DI для тестов (static setter невозможен)
-  // ignore: use_setters_to_change_properties
-  static void setClient(http.Client client) {
-    _client = client;
-  }
+  static http.Client get client => _client;
+  static set client(http.Client client) => _client = client;
 
   /// Сброс клиента к дефолтному (тесты: tearDown после setClient(MockClient)).
   static void resetClient() => _client = _LoggingHttpClient();
@@ -142,26 +139,23 @@ class ApiService {
 
   static Timer? _healthCheckTimer;
   static bool _healthCheckActive = false;
-
-  // reason: публичная сигнатура callback, named — breaking change
-  // ignore: avoid_positional_boolean_parameters
-  static final List<void Function(bool isAvailable, bool isBlocking)>
+  static final List<
+    void Function({required bool isAvailable, required bool isBlocking})
+  >
   _availabilityListeners = [];
 
   /// Подписка на изменение доступности API.
   static void addAvailabilityListener(
-    // reason: публичная сигнатура callback, named — breaking change
-    // ignore: avoid_positional_boolean_parameters
-    void Function(bool isAvailable, bool isBlocking) listener,
+    void Function({required bool isAvailable, required bool isBlocking})
+    listener,
   ) {
     _availabilityListeners.add(listener);
   }
 
   /// Отписка от изменения доступности.
   static void removeAvailabilityListener(
-    // reason: публичная сигнатура callback, named — breaking change
-    // ignore: avoid_positional_boolean_parameters
-    void Function(bool isAvailable, bool isBlocking) listener,
+    void Function({required bool isAvailable, required bool isBlocking})
+    listener,
   ) {
     _availabilityListeners.remove(listener);
   }
@@ -184,7 +178,7 @@ class ApiService {
 
     for (final l in List.of(_availabilityListeners)) {
       try {
-        l(isAvailable, isBlocking);
+        l(isAvailable: isAvailable, isBlocking: isBlocking);
       } on Exception catch (e, st) {
         AppLogger.error(_logTag, 'availability listener failed', e, st);
       }

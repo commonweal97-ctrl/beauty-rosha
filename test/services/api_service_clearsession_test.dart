@@ -49,24 +49,20 @@ void main() {
 
   test('clearSession: clears cache (GET after -> server hit)', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return http.Response.bytes(utf8.encode(jsonEncode({'ok': true})), 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return http.Response.bytes(utf8.encode(jsonEncode({'ok': true})), 200);
+    });
 
     await ApiService.get('/api/health');
     await ApiService.get('/api/health');
     expect(calls, 1, reason: 'cache hit on 2nd call');
 
     await ApiService.clearSession();
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return http.Response.bytes(utf8.encode(jsonEncode({'ok': true})), 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return http.Response.bytes(utf8.encode(jsonEncode({'ok': true})), 200);
+    });
     await ApiService.get('/api/health');
     expect(calls, 2, reason: 'after clearSession -> server hit');
   });

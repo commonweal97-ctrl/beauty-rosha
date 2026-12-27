@@ -145,9 +145,7 @@ class ConnectivityService {
   Future<bool> _checkViaHttp({
     Duration timeout = const Duration(seconds: 3),
   }) async {
-    final client = HttpClient();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    client.connectionTimeout = timeout;
+    final client = HttpClient()..connectionTimeout = timeout;
     try {
       final request = await client.getUrl(Uri.parse(ApiConfig.baseUrl));
       // Завершаем запрос — сам ответ нам не нужен,

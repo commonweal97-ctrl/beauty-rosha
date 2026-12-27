@@ -64,14 +64,12 @@ void main() {
 
   // ── refreshToken ─────────────────────────────────────────
   test('refreshToken: успех -> новый токен сохранён', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return http.Response(
-          jsonEncode({'success': true, 'remember_token': 'new-token-123'}),
-          200,
-        );
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return http.Response(
+        jsonEncode({'success': true, 'remember_token': 'new-token-123'}),
+        200,
+      );
+    });
 
     final t = await AuthService.refreshToken();
     expect(t, 'new-token-123');
@@ -79,22 +77,18 @@ void main() {
   });
 
   test('refreshToken: ошибка -> null, токен не меняется', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return http.Response(jsonEncode({'success': false}), 500);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return http.Response(jsonEncode({'success': false}), 500);
+    });
 
     final t = await AuthService.refreshToken();
     expect(t, isNull);
   });
 
   test('refreshToken: пустой ответ -> null', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return http.Response(jsonEncode({'success': true}), 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return http.Response(jsonEncode({'success': true}), 200);
+    });
 
     final t = await AuthService.refreshToken();
     expect(t, isNull);

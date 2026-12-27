@@ -24,12 +24,10 @@ void main() {
 
   test('1. query < 3 -> пусто (без HTTP)', () async {
     var calls = 0;
-    DadataService.setClient(
-      MockClient((req) async {
-        calls++;
-        return http.Response('{"success":true,"data":[]}', 200);
-      }),
-    );
+    DadataService.client = MockClient((req) async {
+      calls++;
+      return http.Response('{"success":true,"data":[]}', 200);
+    });
 
     final result = await AddressSuggestService.suggest('Бр');
     expect(result, isEmpty);
@@ -39,17 +37,15 @@ void main() {
   test('2. debounce 500ms: 3 быстрых вызова -> 1 HTTP (последний)', () async {
     var calls = 0;
     String? lastQuery;
-    DadataService.setClient(
-      MockClient((req) async {
-        calls++;
-        lastQuery = req.url.queryParameters['q'];
-        return http.Response(
-          '{"success":true,"data":[{"value":"Брянск, Ленина 1","city":"Брянск"}]}',
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-    );
+    DadataService.client = MockClient((req) async {
+      calls++;
+      lastQuery = req.url.queryParameters['q'];
+      return http.Response(
+        '{"success":true,"data":[{"value":"Брянск, Ленина 1","city":"Брянск"}]}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
 
     // 3 вызова подряд — debounce должен оставить только последний
     final f1 = AddressSuggestService.suggest('Бря');
@@ -72,12 +68,10 @@ void main() {
   test('3. cancel in-flight: новый вызов до завершения -> старый пуст', () async {
     var calls = 0;
     final completer = Completer<http.Response>();
-    DadataService.setClient(
-      MockClient((req) async {
-        calls++;
-        return completer.future;
-      }),
-    );
+    DadataService.client = MockClient((req) async {
+      calls++;
+      return completer.future;
+    });
 
     final f1 = AddressSuggestService.suggest('Брянск');
     // Ждём debounce 500ms (f1 отправит HTTP)
@@ -101,10 +95,8 @@ void main() {
   });
 
   test('4. resetForTest сбрасывает in-flight', () async {
-    DadataService.setClient(
-      MockClient(
-        (req) async => http.Response('{"success":true,"data":[]}', 200),
-      ),
+    DadataService.client = MockClient(
+      (req) async => http.Response('{"success":true,"data":[]}', 200),
     );
 
     final f = AddressSuggestService.suggest('Брянск');

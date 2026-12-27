@@ -71,24 +71,22 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('A. _callNumber: тап -> call-verification + оверлей', (
     tester,
   ) async {
     var called = false;
-    ApiService.setClient(
-      _mock(
-        routes: {
-          '/api/auth/check-call-verification': (_) =>
-              _json({'success': true, 'verified': false}),
-          '/api/auth/call-verification': (_) {
-            called = true;
-            return _json({'success': true, 'data': <String, dynamic>{}});
-          },
+    ApiService.client = _mock(
+      routes: {
+        '/api/auth/check-call-verification': (_) =>
+            _json({'success': true, 'verified': false}),
+        '/api/auth/call-verification': (_) {
+          called = true;
+          return _json({'success': true, 'data': <String, dynamic>{}});
         },
-      ),
+      },
     );
     await _pump(tester, userId: 1);
     await tester.tap(find.text('Позвонить'));
@@ -107,26 +105,24 @@ void main() {
   ) async {
     final auth = FakeAuth();
     var loginCalled = false;
-    ApiService.setClient(
-      _mock(
-        routes: {
-          '/api/auth/check-call-verification': (_) =>
-              _json({'success': true, 'verified': true}),
-          '/api/auth/check': (_) => _json({
-            'success': true,
-            'data': {
-              'exists': true,
-              'user_id': 42,
-              'user_name': 'Иван',
-              'user_email': 'a@b.c',
-            },
-          }),
-          '/api/auth/login-by-call': (_) {
-            loginCalled = true;
-            return _json({'success': true, 'remember_token': 'tok-1'});
+    ApiService.client = _mock(
+      routes: {
+        '/api/auth/check-call-verification': (_) =>
+            _json({'success': true, 'verified': true}),
+        '/api/auth/check': (_) => _json({
+          'success': true,
+          'data': {
+            'exists': true,
+            'user_id': 42,
+            'user_name': 'Иван',
+            'user_email': 'a@b.c',
           },
+        }),
+        '/api/auth/login-by-call': (_) {
+          loginCalled = true;
+          return _json({'success': true, 'remember_token': 'tok-1'});
         },
-      ),
+      },
     );
     await _pump(tester, userId: 1, auth: auth);
     // 3с — первый тик _checkTimer
@@ -141,17 +137,15 @@ void main() {
   testWidgets(
     'C. _performLogin: exists=false -> ошибка «Пользователь не найден»',
     (tester) async {
-      ApiService.setClient(
-        _mock(
-          routes: {
-            '/api/auth/check-call-verification': (_) =>
-                _json({'success': true, 'verified': true}),
-            '/api/auth/check': (_) => _json({
-              'success': true,
-              'data': {'exists': false},
-            }),
-          },
-        ),
+      ApiService.client = _mock(
+        routes: {
+          '/api/auth/check-call-verification': (_) =>
+              _json({'success': true, 'verified': true}),
+          '/api/auth/check': (_) => _json({
+            'success': true,
+            'data': {'exists': false},
+          }),
+        },
       );
       await _pump(tester, userId: 1);
       await tester.pump(const Duration(seconds: 4));
@@ -164,21 +158,19 @@ void main() {
 
   testWidgets('D. _registerByCall success -> setLoggedIn', (tester) async {
     final auth = FakeAuth();
-    ApiService.setClient(
-      _mock(
-        routes: {
-          '/api/auth/check-call-verification': (_) =>
-              _json({'success': true, 'verified': true}),
-          '/api/auth/register-by-call': (_) => _json({
-            'success': true,
-            'remember_token': 'tok-reg',
-            'data': {
-              'user_id': 77,
-              'user': {'name': 'Иван Иванов', 'email': 'a@b.c'},
-            },
-          }),
-        },
-      ),
+    ApiService.client = _mock(
+      routes: {
+        '/api/auth/check-call-verification': (_) =>
+            _json({'success': true, 'verified': true}),
+        '/api/auth/register-by-call': (_) => _json({
+          'success': true,
+          'remember_token': 'tok-reg',
+          'data': {
+            'user_id': 77,
+            'user': {'name': 'Иван Иванов', 'email': 'a@b.c'},
+          },
+        }),
+      },
     );
     await _pump(tester, userId: 1, isRegistration: true, auth: auth);
     await tester.pump(const Duration(seconds: 4));
@@ -191,15 +183,13 @@ void main() {
   testWidgets('E. _registerByCall: data=null -> ошибка регистрации', (
     tester,
   ) async {
-    ApiService.setClient(
-      _mock(
-        routes: {
-          '/api/auth/check-call-verification': (_) =>
-              _json({'success': true, 'verified': true}),
-          '/api/auth/register-by-call': (_) =>
-              _json({'success': true, 'remember_token': ''}),
-        },
-      ),
+    ApiService.client = _mock(
+      routes: {
+        '/api/auth/check-call-verification': (_) =>
+            _json({'success': true, 'verified': true}),
+        '/api/auth/register-by-call': (_) =>
+            _json({'success': true, 'remember_token': ''}),
+      },
     );
     await _pump(tester, userId: 1, isRegistration: true);
     await tester.pump(const Duration(seconds: 4));
@@ -212,13 +202,11 @@ void main() {
   testWidgets(
     'F. таймер ожидания: 300с -> _isWaiting=false (текст пропадает)',
     (tester) async {
-      ApiService.setClient(
-        _mock(
-          routes: {
-            '/api/auth/check-call-verification': (_) =>
-                _json({'success': true, 'verified': false}),
-          },
-        ),
+      ApiService.client = _mock(
+        routes: {
+          '/api/auth/check-call-verification': (_) =>
+              _json({'success': true, 'verified': false}),
+        },
       );
       await _pump(tester, userId: 1);
       expect(find.textContaining('Ожидание звонка'), findsOneWidget);
@@ -234,13 +222,11 @@ void main() {
   testWidgets('G. dispose: таймеры отменяются (нет !timersPending)', (
     tester,
   ) async {
-    ApiService.setClient(
-      _mock(
-        routes: {
-          '/api/auth/check-call-verification': (_) =>
-              _json({'success': true, 'verified': false}),
-        },
-      ),
+    ApiService.client = _mock(
+      routes: {
+        '/api/auth/check-call-verification': (_) =>
+            _json({'success': true, 'verified': false}),
+      },
     );
     await _pump(tester, userId: 1);
     await tester.pumpWidget(const SizedBox());

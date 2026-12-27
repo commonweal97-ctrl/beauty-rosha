@@ -39,18 +39,16 @@ class _ApiMock {
   final List<String> calls = [];
 
   void install() {
-    ApiService.setClient(
-      MockClient((req) async {
-        calls.add('${req.method} ${req.url.path}');
-        if (req.url.path == '/api/products/bonuses') {
-          return _json(bonuses, bonusesCode);
-        }
-        if (req.url.path == '/api/reviews/save') {
-          return _json(save, saveCode);
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls.add('${req.method} ${req.url.path}');
+      if (req.url.path == '/api/products/bonuses') {
+        return _json(bonuses, bonusesCode);
+      }
+      if (req.url.path == '/api/reviews/save') {
+        return _json(save, saveCode);
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
   }
 }
 

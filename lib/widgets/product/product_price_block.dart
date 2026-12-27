@@ -44,61 +44,58 @@ class ProductPriceBlock extends StatelessWidget {
                   ),
                 ),
               const Spacer(),
-              if (product.inStock)
-                // ignore: см. обоснование ниже (осознанно)
-                // ignore: prefer_if_elements_to_conditional_expressions
-                // ignore: prefer_if_elements_to_conditional_expressions (читаемее)
-                product.stock <= 3
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
+              if (product.inStock && product.stock <= 3)
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/icons/lightning.svg',
+                      width: 14,
+                      height: 14,
+                    ),
+                    const SizedBox(width: 4),
+                    RichText(
+                      text: TextSpan(
+                        text: 'Осталось ',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: context.colors.error,
+                        ),
                         children: [
-                          SvgPicture.asset(
-                            'assets/icons/lightning.svg',
-                            width: 14,
-                            height: 14,
-                          ),
-                          const SizedBox(width: 4),
-                          RichText(
-                            text: TextSpan(
-                              text: 'Осталось ',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: context.colors.error,
-                              ),
-                              children: [
-                                TextSpan(
-                                  text: '${product.stock} шт',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.error,
-                                  ),
-                                ),
-                              ],
+                          TextSpan(
+                            text: '${product.stock} шт',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: context.colors.error,
                             ),
                           ),
                         ],
-                      )
-                    : RichText(
-                        text: TextSpan(
-                          text: 'Осталось ',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.colors.textMuted,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: '${product.stock} шт',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.error,
-                              ),
-                            ),
-                          ],
+                      ),
+                    ),
+                  ],
+                )
+              else if (product.inStock)
+                RichText(
+                  text: TextSpan(
+                    text: 'Осталось ',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: context.colors.textMuted,
+                    ),
+                    children: [
+                      TextSpan(
+                        text: '${product.stock} шт',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.error,
                         ),
                       ),
+                    ],
+                  ),
+                ),
             ],
           ),
 

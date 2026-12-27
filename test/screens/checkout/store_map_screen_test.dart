@@ -63,20 +63,20 @@ void main() {
     SmartImageLoader.loadOverride = (url, {priority = 50}) async {};
     ApiService.clearCache();
     HttpOverrides.global = FakeHttpOverrides();
-    MapTileLayer.setTilesEnabled(enabled: false);
+    MapTileLayer.tilesEnabled = false;
     ApiService.resetCookiesLoading();
     await ApiService.clearSession();
   });
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
     HttpOverrides.global = null;
     MapTileLayer.resetTiles();
   });
 
   testWidgets('1. 200 -> карта/список (не крашится)', (tester) async {
-    ApiService.setClient(_mock(stores: [_store(1, 'Магазин А')]));
+    ApiService.client = _mock(stores: [_store(1, 'Магазин А')]);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
@@ -84,38 +84,36 @@ void main() {
   testWidgets('2. 500 -> getStores глотает -> пусто/не крашится', (
     tester,
   ) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('3. пусто -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('4. список магазинов -> не крашится', (tester) async {
-    ApiService.setClient(_mock(stores: [_store(1, 'А'), _store(2, 'Б')]));
+    ApiService.client = _mock(stores: [_store(1, 'А'), _store(2, 'Б')]);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('5. сервис вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/stores') calls++;
-        return _json({'success': true, 'stores': <dynamic>[]});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/stores') calls++;
+      return _json({'success': true, 'stores': <dynamic>[]});
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });
   testWidgets('6. «Списком» -> список, тап магазина -> popup (name/address)', (
     tester,
   ) async {
-    ApiService.setClient(_mock(stores: [_store(1, 'Магазин А')]));
+    ApiService.client = _mock(stores: [_store(1, 'Магазин А')]);
     await _pump(tester);
     // переключить на список
     await tester.tap(find.text('Списком'));
@@ -129,8 +127,8 @@ void main() {
   });
 
   testWidgets('7. 2 магазина в списке -> оба видны', (tester) async {
-    ApiService.setClient(
-      _mock(stores: [_store(1, 'Магазин А'), _store(2, 'Магазин Б')]),
+    ApiService.client = _mock(
+      stores: [_store(1, 'Магазин А'), _store(2, 'Магазин Б')],
     );
     await _pump(tester);
     await tester.tap(find.text('Списком'));
@@ -142,7 +140,7 @@ void main() {
   testWidgets('8. «На карте» после «Списком» -> карта (переключение)', (
     tester,
   ) async {
-    ApiService.setClient(_mock(stores: [_store(1, 'Магазин А')]));
+    ApiService.client = _mock(stores: [_store(1, 'Магазин А')]);
     await _pump(tester);
     await tester.tap(find.text('Списком'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -153,7 +151,7 @@ void main() {
   });
 
   testWidgets('9. selectedStore в конструкторе -> не крашится', (tester) async {
-    ApiService.setClient(_mock(stores: [_store(1, 'Магазин А')]));
+    ApiService.client = _mock(stores: [_store(1, 'Магазин А')]);
     await tester.pumpWidget(
       pumpStoreMap(
         StoreMapScreen(selectedStore: Store.fromJson(_store(1, 'Магазин А'))),

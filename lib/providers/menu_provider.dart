@@ -127,14 +127,10 @@ class MenuProvider extends ChangeNotifier {
             final file = await AppCacheManager.instance.getSingleFile(fullUrl);
             final bytes = await file.readAsBytes();
             ImageMemoryCache().put(fullUrl, bytes);
-          } on Exception catch (_) {
-            // ignore: empty_catches — кэш не критичен
-          }
+          } on Exception catch (_) {}
         }
       }
-    } on Exception catch (_) {
-      // ignore: empty_catches — preload не критичен
-    }
+    } on Exception catch (_) {}
   }
 
   /// 🔥 Устанавливает баннеры (без isLoading — в фоне)

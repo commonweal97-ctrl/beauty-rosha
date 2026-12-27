@@ -11,18 +11,12 @@ import 'package:http/http.dart' as http;
 class DadataService {
   static const _path = '/api/address/suggest';
 
-  static http.Client? _client;
-
-  /// DI-seam для тестов (MockClient). Правило 114: runWithClient не подходит
-  /// (статические вызовы http.get внутри suggest).
-  // ignore: use_setters_to_change_properties — static setter нельзя в Dart
-  static void setClient(http.Client? client) {
-    _client = client;
-  }
+  /// HTTP-клиент (DI для тестов).
+  static http.Client? client;
 
   /// Сброс DI-seam (для тестов).
   static void resetClient() {
-    _client = null;
+    client = null;
   }
 
   /// Подсказки адресов по строке.
@@ -33,7 +27,7 @@ class DadataService {
       final uri = Uri.parse(
         '${ApiConfig.baseUrl}$_path',
       ).replace(queryParameters: {'q': query});
-      final response = await (_client ?? http.Client())
+      final response = await (client ?? http.Client())
           .get(uri, headers: {'Accept': 'application/json'})
           .timeout(const Duration(seconds: 6));
 

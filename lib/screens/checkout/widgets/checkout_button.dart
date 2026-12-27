@@ -263,14 +263,14 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
     if (!mounted) return;
 
+    final error = result.errorOrNull;
+    final payload = error is BusinessError ? error.payload : null;
     debugPrint(
       '[ORDER_CREATE] resp isFailure=${result.isFailure} '
-      'errType=${result.errorOrNull.runtimeType} '
-      'errMsg=${result.errorOrNull?.message} '
-      'userMsg=${result.errorOrNull?.userMessage} '
-      // reason: лог-сообщение, длинная строка
-      // ignore: lines_longer_than_80_chars
-      'payload=${result.errorOrNull is BusinessError ? (result.errorOrNull! as BusinessError).payload : null} '
+      'errType=${error.runtimeType} '
+      'errMsg=${error?.message} '
+      'userMsg=${error?.userMessage} '
+      'payload=$payload '
       'rawValue=${result.valueOrNull}',
     );
 

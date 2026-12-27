@@ -19,15 +19,13 @@ void main() {
 
   test('appInit(forceRefresh: true): GET /api/app/init -> success', () async {
     String? path;
-    ApiService.setClient(
-      MockClient((req) async {
-        path = req.url.path;
-        return _json({
-          'success': true,
-          'data': {'categories': <dynamic>[]},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      path = req.url.path;
+      return _json({
+        'success': true,
+        'data': {'categories': <dynamic>[]},
+      });
+    });
 
     final r = await ApiService.appInit(forceRefresh: true);
     expect(r.isSuccess, isTrue);
@@ -35,10 +33,8 @@ void main() {
   });
 
   test('appInit(forceRefresh: true): 500 -> failure', () async {
-    ApiService.setClient(
-      MockClient(
-        (req) async => _json({'success': false, 'message': 'down'}, 500),
-      ),
+    ApiService.client = MockClient(
+      (req) async => _json({'success': false, 'message': 'down'}, 500),
     );
 
     final r = await ApiService.appInit(forceRefresh: true);
@@ -46,11 +42,9 @@ void main() {
   });
 
   test('appInit(forceRefresh: true): network error -> failure', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        throw http.ClientException('network down');
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      throw http.ClientException('network down');
+    });
 
     final r = await ApiService.appInit(forceRefresh: true);
     expect(r.isFailure, isTrue);

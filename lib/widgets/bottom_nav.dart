@@ -324,12 +324,12 @@ class _HomeIconPainter extends CustomPainter {
       ..lineTo(4, 22)
       ..cubicTo(3.45, 22, 3, 21.55, 3, 21)
       ..close();
-    canvas.drawPath(path, paint);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawRRect(
-      RRect.fromLTRBR(9, 13, 15, 22, const Radius.circular(2)),
-      paint,
-    );
+    canvas
+      ..drawPath(path, paint)
+      ..drawRRect(
+        RRect.fromLTRBR(9, 13, 15, 22, const Radius.circular(2)),
+        paint,
+      );
   }
 
   @override
@@ -353,11 +353,11 @@ class _MenuIconPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     final scale = size.width / 24;
-    canvas.scale(scale);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawLine(const Offset(3, 12), const Offset(21, 12), paint);
-    canvas.drawLine(const Offset(3, 6), const Offset(21, 6), paint);
-    canvas.drawLine(const Offset(3, 18), const Offset(21, 18), paint);
+    canvas
+      ..scale(scale)
+      ..drawLine(const Offset(3, 12), const Offset(21, 12), paint)
+      ..drawLine(const Offset(3, 6), const Offset(21, 6), paint)
+      ..drawLine(const Offset(3, 18), const Offset(21, 18), paint);
   }
 
   @override
@@ -382,10 +382,10 @@ class _CartIconPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final scale = size.width / 24;
-    canvas.scale(scale);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawCircle(const Offset(9, 21), 1, paint);
-    canvas.drawCircle(const Offset(20, 21), 1, paint);
+    canvas
+      ..scale(scale)
+      ..drawCircle(const Offset(9, 21), 1, paint)
+      ..drawCircle(const Offset(20, 21), 1, paint);
     final path = Path()
       ..moveTo(1, 1)
       ..lineTo(5, 1)
@@ -428,9 +428,9 @@ class _ProfileIconPainter extends CustomPainter {
       ..lineTo(8, 15)
       ..cubicTo(5.8, 15, 4, 16.8, 4, 19)
       ..lineTo(4, 21);
-    canvas.drawPath(path, paint);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawCircle(const Offset(12, 7), 4, paint);
+    canvas
+      ..drawPath(path, paint)
+      ..drawCircle(const Offset(12, 7), 4, paint);
   }
 
   @override

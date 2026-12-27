@@ -301,63 +301,54 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                             ),
                           ),
                         )
+                      else if (_items.isEmpty)
+                        SliverFillRemaining(
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.shopping_bag_outlined,
+                                  size: 64,
+                                  color: context.colors.textDisabled,
+                                ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  'Нет купленных товаров',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: context.colors.textMuted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
                       else
-                        // Осознанно: см. обоснование выше (контекст)
-                        // ignore: prefer_if_elements_to_conditional_expressions
-                        // ignore: prefer_if_elements_to_conditional_expressions (читаемее)
-                        _items.isEmpty
-                            ? SliverFillRemaining(
-                                child: Center(
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.shopping_bag_outlined,
-                                        size: 64,
-                                        color: context.colors.textDisabled,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        'Нет купленных товаров',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                                    ],
+                        SliverPadding(
+                          padding: EdgeInsets.only(bottom: 100 + bottomPadding),
+                          sliver: SliverGrid(
+                            gridDelegate: const AdaptiveProductGridDelegate(),
+                            delegate: SliverChildBuilderDelegate(
+                              (context, index) {
+                                if (index >= _items.length) {
+                                  return const ProductCardSkeleton();
+                                }
+                                final item = _items[index];
+                                return GestureDetector(
+                                  onTap: () => MainShell.push<void>(
+                                    context,
+                                    ProductDetailScreen(
+                                      slug: item.product.slug,
+                                    ),
                                   ),
-                                ),
-                              )
-                            : SliverPadding(
-                                padding: EdgeInsets.only(
-                                  bottom: 100 + bottomPadding,
-                                ),
-                                sliver: SliverGrid(
-                                  gridDelegate:
-                                      const AdaptiveProductGridDelegate(),
-                                  delegate: SliverChildBuilderDelegate(
-                                    (context, index) {
-                                      if (index >= _items.length) {
-                                        return const ProductCardSkeleton();
-                                      }
-                                      final item = _items[index];
-                                      return GestureDetector(
-                                        onTap: () => MainShell.push<void>(
-                                          context,
-                                          ProductDetailScreen(
-                                            slug: item.product.slug,
-                                          ),
-                                        ),
-                                        child: ProductCard(
-                                          product: item.product,
-                                        ),
-                                      );
-                                    },
-                                    childCount:
-                                        _items.length + (_isLoading ? 4 : 0),
-                                  ),
-                                ),
-                              ),
+                                  child: ProductCard(product: item.product),
+                                );
+                              },
+                              childCount: _items.length + (_isLoading ? 4 : 0),
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                 ),
@@ -929,23 +920,23 @@ class _StarPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.scale(size.width / 24);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawPath(
-      Path()
-        ..moveTo(12, 2)
-        ..lineTo(15.09, 8.26)
-        ..lineTo(22, 9.27)
-        ..lineTo(17, 14.14)
-        ..lineTo(18.18, 21.02)
-        ..lineTo(12, 17.77)
-        ..lineTo(5.82, 21.02)
-        ..lineTo(7, 14.14)
-        ..lineTo(2, 9.27)
-        ..lineTo(8.91, 8.26)
-        ..close(),
-      paint,
-    );
+    canvas
+      ..scale(size.width / 24)
+      ..drawPath(
+        Path()
+          ..moveTo(12, 2)
+          ..lineTo(15.09, 8.26)
+          ..lineTo(22, 9.27)
+          ..lineTo(17, 14.14)
+          ..lineTo(18.18, 21.02)
+          ..lineTo(12, 17.77)
+          ..lineTo(5.82, 21.02)
+          ..lineTo(7, 14.14)
+          ..lineTo(2, 9.27)
+          ..lineTo(8.91, 8.26)
+          ..close(),
+        paint,
+      );
   }
 
   @override
@@ -963,23 +954,23 @@ class _StarBorderPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.scale(size.width / 24);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawPath(
-      Path()
-        ..moveTo(12, 2)
-        ..lineTo(15.09, 8.26)
-        ..lineTo(22, 9.27)
-        ..lineTo(17, 14.14)
-        ..lineTo(18.18, 21.02)
-        ..lineTo(12, 17.77)
-        ..lineTo(5.82, 21.02)
-        ..lineTo(7, 14.14)
-        ..lineTo(2, 9.27)
-        ..lineTo(8.91, 8.26)
-        ..close(),
-      paint,
-    );
+    canvas
+      ..scale(size.width / 24)
+      ..drawPath(
+        Path()
+          ..moveTo(12, 2)
+          ..lineTo(15.09, 8.26)
+          ..lineTo(22, 9.27)
+          ..lineTo(17, 14.14)
+          ..lineTo(18.18, 21.02)
+          ..lineTo(12, 17.77)
+          ..lineTo(5.82, 21.02)
+          ..lineTo(7, 14.14)
+          ..lineTo(2, 9.27)
+          ..lineTo(8.91, 8.26)
+          ..close(),
+        paint,
+      );
   }
 
   @override

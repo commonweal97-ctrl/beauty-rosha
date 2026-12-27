@@ -74,64 +74,60 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: «Заказ принят»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.textContaining('Успешно оплачен'), findsWidgets);
   });
 
   testWidgets('2. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('3. order detail вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/orders/detail')) calls++;
-        return _json({'success': true, 'data': <dynamic>[]});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/orders/detail')) calls++;
+      return _json({'success': true, 'data': <dynamic>[]});
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });
 
   testWidgets('4. upsells вызван (при товарах)', (tester) async {
     var upsellCalls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        final p = req.url.path;
-        if (p.contains('/api/orders/detail')) {
-          return _json({
-            'success': true,
-            'data': [
-              {
-                'id': 1,
-                'order_id': 1,
-                'status': 'completed',
-                'payment_status': 'paid',
-                'total': 1000,
-                'product_id': 10,
-                'quantity': 1,
-              },
-            ],
-          });
-        }
-        if (p.contains('/api/products/upsells')) {
-          upsellCalls++;
-          return _json({
-            'success': true,
-            'data': {'products': <dynamic>[]},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      final p = req.url.path;
+      if (p.contains('/api/orders/detail')) {
+        return _json({
+          'success': true,
+          'data': [
+            {
+              'id': 1,
+              'order_id': 1,
+              'status': 'completed',
+              'payment_status': 'paid',
+              'total': 1000,
+              'product_id': 10,
+              'quantity': 1,
+            },
+          ],
+        });
+      }
+      if (p.contains('/api/products/upsells')) {
+        upsellCalls++;
+        return _json({
+          'success': true,
+          'data': {'products': <dynamic>[]},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester);
     expect(upsellCalls, greaterThanOrEqualTo(1));
   });
@@ -140,41 +136,39 @@ void main() {
     '6. polling: pending -> check-status paid -> detail повторно + order_paid',
     (tester) async {
       final requests = <String>[];
-      ApiService.setClient(
-        MockClient((req) async {
-          requests.add('${req.url.path}?${req.url.query}');
-          final p = req.url.path;
-          if (p.contains('/api/payment/check-status')) {
-            return _json({
-              'success': true,
-              'data': {'status': 'paid'},
-            });
-          }
-          if (p.contains('/api/orders/detail')) {
-            return _json({
-              'success': true,
-              'data': [
-                {
-                  'id': 1,
-                  'order_id': 1,
-                  'status': 'processing',
-                  'payment_status': 'pending',
-                  'total': 1000,
-                  'items': <dynamic>[],
-                },
-              ],
-            });
-          }
-          if (p.contains('/api/products/upsells') ||
-              p.contains('/api/recommendations')) {
-            return _json({
-              'success': true,
-              'data': {'products': <dynamic>[]},
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        requests.add('${req.url.path}?${req.url.query}');
+        final p = req.url.path;
+        if (p.contains('/api/payment/check-status')) {
+          return _json({
+            'success': true,
+            'data': {'status': 'paid'},
+          });
+        }
+        if (p.contains('/api/orders/detail')) {
+          return _json({
+            'success': true,
+            'data': [
+              {
+                'id': 1,
+                'order_id': 1,
+                'status': 'processing',
+                'payment_status': 'pending',
+                'total': 1000,
+                'items': <dynamic>[],
+              },
+            ],
+          });
+        }
+        if (p.contains('/api/products/upsells') ||
+            p.contains('/api/recommendations')) {
+          return _json({
+            'success': true,
+            'data': {'products': <dynamic>[]},
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       await _pump(tester);
       // Timer.periodic(3s) — первый тик через 3 сек
@@ -202,35 +196,33 @@ void main() {
     tester,
   ) async {
     final requests = <String>[];
-    ApiService.setClient(
-      MockClient((req) async {
-        requests.add(req.url.path);
-        final p = req.url.path;
-        if (p.contains('/api/orders/detail')) {
-          return _json({
-            'success': true,
-            'data': [
-              {
-                'id': 1,
-                'order_id': 1,
-                'status': 'completed',
-                'payment_status': 'paid',
-                'total': 1000,
-                'items': <dynamic>[],
-              },
-            ],
-          });
-        }
-        if (p.contains('/api/products/upsells') ||
-            p.contains('/api/recommendations')) {
-          return _json({
-            'success': true,
-            'data': {'products': <dynamic>[]},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      requests.add(req.url.path);
+      final p = req.url.path;
+      if (p.contains('/api/orders/detail')) {
+        return _json({
+          'success': true,
+          'data': [
+            {
+              'id': 1,
+              'order_id': 1,
+              'status': 'completed',
+              'payment_status': 'paid',
+              'total': 1000,
+              'items': <dynamic>[],
+            },
+          ],
+        });
+      }
+      if (p.contains('/api/products/upsells') ||
+          p.contains('/api/recommendations')) {
+        return _json({
+          'success': true,
+          'data': {'products': <dynamic>[]},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await _pump(tester);
 
@@ -241,48 +233,44 @@ void main() {
   });
 
   testWidgets('8. polling: check-status 500 -> не крашится', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        final p = req.url.path;
-        if (p.contains('/api/payment/check-status')) {
-          return _json({}, 500);
-        }
-        if (p.contains('/api/orders/detail')) {
-          return _json({
-            'success': true,
-            'data': [
-              {
-                'id': 1,
-                'order_id': 1,
-                'status': 'processing',
-                'payment_status': 'pending',
-                'total': 1000,
-                'items': <dynamic>[],
-              },
-            ],
-          });
-        }
-        if (p.contains('/api/products/upsells') ||
-            p.contains('/api/recommendations')) {
-          return _json({
-            'success': true,
-            'data': {'products': <dynamic>[]},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      final p = req.url.path;
+      if (p.contains('/api/payment/check-status')) {
+        return _json({}, 500);
+      }
+      if (p.contains('/api/orders/detail')) {
+        return _json({
+          'success': true,
+          'data': [
+            {
+              'id': 1,
+              'order_id': 1,
+              'status': 'processing',
+              'payment_status': 'pending',
+              'total': 1000,
+              'items': <dynamic>[],
+            },
+          ],
+        });
+      }
+      if (p.contains('/api/products/upsells') ||
+          p.contains('/api/recommendations')) {
+        return _json({
+          'success': true,
+          'data': {'products': <dynamic>[]},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await _pump(tester);
     expect(find.byType(ThankYouScreen), findsOneWidget);
   });
 
   testWidgets('5. пусто order data -> не крашится', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return _json({'success': true, 'data': <dynamic>[]});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return _json({'success': true, 'data': <dynamic>[]});
+    });
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });

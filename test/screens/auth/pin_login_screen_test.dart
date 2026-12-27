@@ -66,11 +66,11 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: «Введите PIN-код» + клавиши', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.text('Введите PIN-код'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
@@ -78,18 +78,16 @@ void main() {
 
   testWidgets('2. 4 цифры -> verifyPin вызван', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/security/verify-pin')) calls++;
-        return _json({
-          'success': true,
-          'data': {
-            'user_id': 1,
-            'user': {'name': 'Test', 'email': 'test@mail.ru'},
-          },
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/security/verify-pin')) calls++;
+      return _json({
+        'success': true,
+        'data': {
+          'user_id': 1,
+          'user': {'name': 'Test', 'email': 'test@mail.ru'},
+        },
+      });
+    });
     await _pump(tester);
     await _enterPin(tester, '1234');
     for (var i = 0; i < 10; i++) {
@@ -99,7 +97,7 @@ void main() {
   });
 
   testWidgets('3. verify ошибка -> «Неверный»', (tester) async {
-    ApiService.setClient(_mock(verifyStatus: 400));
+    ApiService.client = _mock(verifyStatus: 400);
     await _pump(tester);
     await _enterPin(tester, '0000');
     for (var i = 0; i < 10; i++) {
@@ -109,7 +107,7 @@ void main() {
   });
 
   testWidgets('4. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(verifyStatus: 500));
+    ApiService.client = _mock(verifyStatus: 500);
     await _pump(tester);
     await _enterPin(tester, '1111');
     await tester.pump(const Duration(seconds: 10));
@@ -117,7 +115,7 @@ void main() {
   });
 
   testWidgets('5. удаление цифры (⌫) работает', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.tap(find.text('1').first);
     await tester.pump(const Duration(milliseconds: 100));

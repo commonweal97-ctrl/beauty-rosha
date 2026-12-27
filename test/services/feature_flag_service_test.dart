@@ -18,13 +18,11 @@ void main() {
   tearDown(FeatureFlagService.reset);
 
   test('load: 200 -> флаги доступны через isEnabled', () async {
-    FeatureFlagService.setClient(
-      MockClient(
-        (_) async => _json({
-          'success': true,
-          'flags': {'rum_enabled': true, 'new_checkout': false},
-        }),
-      ),
+    FeatureFlagService.client = MockClient(
+      (_) async => _json({
+        'success': true,
+        'flags': {'rum_enabled': true, 'new_checkout': false},
+      }),
     );
     await FeatureFlagService.load();
     expect(FeatureFlagService.isEnabled('rum_enabled'), isTrue);
@@ -33,18 +31,16 @@ void main() {
   });
 
   test('load: 500 -> fallback false, не бросает', () async {
-    FeatureFlagService.setClient(
-      MockClient((_) async => _json({'success': false}, 500)),
+    FeatureFlagService.client = MockClient(
+      (_) async => _json({'success': false}, 500),
     );
     await FeatureFlagService.load();
     expect(FeatureFlagService.isEnabled('rum_enabled'), isFalse);
   });
 
   test('load: невалидный JSON -> fallback, не бросает', () async {
-    FeatureFlagService.setClient(
-      MockClient(
-        (_) async => http.Response.bytes(utf8.encode('not-json{'), 200),
-      ),
+    FeatureFlagService.client = MockClient(
+      (_) async => http.Response.bytes(utf8.encode('not-json{'), 200),
     );
     await FeatureFlagService.load();
     expect(FeatureFlagService.isEnabled('rum_enabled'), isFalse);
@@ -52,15 +48,13 @@ void main() {
 
   test('TTL: 2-й load в пределах 60с не идёт в сеть', () async {
     var calls = 0;
-    FeatureFlagService.setClient(
-      MockClient((_) async {
-        calls++;
-        return _json({
-          'success': true,
-          'flags': {'rum_enabled': true},
-        });
-      }),
-    );
+    FeatureFlagService.client = MockClient((_) async {
+      calls++;
+      return _json({
+        'success': true,
+        'flags': {'rum_enabled': true},
+      });
+    });
     await FeatureFlagService.load();
     await FeatureFlagService.load();
     expect(calls, 1, reason: 'TTL 60с — второй вызов кэширован');
@@ -74,13 +68,11 @@ void main() {
 
   test('setBaseUrl: DI seam подменяет URL', () async {
     var uri = '';
-    FeatureFlagService.setBaseUrl('https://test.local');
-    FeatureFlagService.setClient(
-      MockClient((req) async {
-        uri = req.url.toString();
-        return _json({'success': true, 'flags': <String, dynamic>{}});
-      }),
-    );
+    FeatureFlagService.baseUrl = 'https://test.local';
+    FeatureFlagService.client = MockClient((req) async {
+      uri = req.url.toString();
+      return _json({'success': true, 'flags': <String, dynamic>{}});
+    });
     await FeatureFlagService.load();
     expect(uri, contains('test.local/api/features'));
   });

@@ -38,19 +38,18 @@ class _BonusLogoPainter extends CustomPainter {
     final rect = Rect.fromCenter(center: center, width: side, height: side);
     final rrect = RRect.fromRectAndRadius(rect, Radius.circular(w * 0.18));
 
-    canvas.save();
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(-0.2618); // -15° в радианах
-    canvas.translate(-center.dx, -center.dy);
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy)
+      ..rotate(-0.2618) // -15° в радианах
+      ..translate(-center.dx, -center.dy);
 
     final fill = Paint()
       ..color = color
       ..style = PaintingStyle.fill;
-    canvas.drawRRect(rrect, fill);
-
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.restore();
+    canvas
+      ..drawRRect(rrect, fill)
+      ..restore();
 
     // 2. Белая буква «Б» по центру (без поворота — ровно)
     final textPainter = TextPainter(

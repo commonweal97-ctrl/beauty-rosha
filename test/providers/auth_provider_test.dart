@@ -54,15 +54,13 @@ void main() {
     await prefs.setBool('isLoggedIn', true);
 
     var logoutCalled = false;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/auth/logout') {
-          logoutCalled = true;
-          return http.Response('{"success":true}', 200);
-        }
-        return http.Response('{"success":true,"data":{}}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/auth/logout') {
+        logoutCalled = true;
+        return http.Response('{"success":true}', 200);
+      }
+      return http.Response('{"success":true,"data":{}}', 200);
+    });
 
     final p = AuthProvider();
     p.setLoggedIn(isLoggedIn: true, userId: 1, name: 'Ann');
@@ -78,18 +76,16 @@ void main() {
   });
 
   test('checkAuth: is_logged_in=true -> user из ответа, prefs', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/auth/check') {
-          return http.Response(
-            '{"success":true,"data":{"is_logged_in":true,"user_id":7,"user_name":"Bob","user_email":"b@b.ru"}}',
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        return http.Response('{"success":true,"data":{}}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/auth/check') {
+        return http.Response(
+          '{"success":true,"data":{"is_logged_in":true,"user_id":7,"user_name":"Bob","user_email":"b@b.ru"}}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('{"success":true,"data":{}}', 200);
+    });
 
     final p = AuthProvider();
     await p.checkAuth();
@@ -104,18 +100,16 @@ void main() {
   });
 
   test('checkAuth: is_logged_in=false -> гость', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/auth/check') {
-          return http.Response(
-            '{"success":true,"data":{"is_logged_in":false}}',
-            200,
-            headers: {'content-type': 'application/json'},
-          );
-        }
-        return http.Response('{"success":true,"data":{}}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/auth/check') {
+        return http.Response(
+          '{"success":true,"data":{"is_logged_in":false}}',
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      return http.Response('{"success":true,"data":{}}', 200);
+    });
 
     final p = AuthProvider();
     await p.checkAuth();

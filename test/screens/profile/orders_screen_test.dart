@@ -102,23 +102,23 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. загрузка -> заказ виден', (tester) async {
-    ApiService.setClient(_mock(orders: [_order(1)]));
+    ApiService.client = _mock(orders: [_order(1)]);
     await _pump(tester);
     expect(find.textContaining('Заказ'), findsWidgets);
   });
 
   testWidgets('2. пусто -> «У вас пока нет заказов»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.text('У вас пока нет заказов'), findsOneWidget);
   });
 
   testWidgets('3. 500 -> snackbar (ошибка)', (tester) async {
-    ApiService.setClient(_mock(historyStatus: 500));
+    ApiService.client = _mock(historyStatus: 500);
     await tester.pumpWidget(pumpOrders(const OrdersScreen()));
     await tester.pump(const Duration(seconds: 30));
     await tester.pump(const Duration(seconds: 30));
@@ -126,15 +126,13 @@ void main() {
   });
 
   testWidgets('4. статус «Ожидает оплаты»', (tester) async {
-    ApiService.setClient(
-      _mock(orders: [_order(1, status: 'awaiting_payment')]),
-    );
+    ApiService.client = _mock(orders: [_order(1, status: 'awaiting_payment')]);
     await _pump(tester);
     expect(find.text('Ожидает оплаты'), findsWidgets);
   });
 
   testWidgets('5. notify -> слушатель сработал (refreshCount)', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     final or = FakeOrderRefresh();
     await _pump(tester, or: or);
     or.notifyOrderChanged();

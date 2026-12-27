@@ -55,7 +55,6 @@ class BaseMap extends StatefulWidget {
   /// Смещение камеры.
   // Контракт flutter_map: onPositionChanged(MapCamera, bool hasGesture) —
   // позиционный bool в API плагина, не наш API.
-  // ignore: avoid_positional_boolean_parameters
   final void Function(MapCamera camera, bool hasGesture)? onPositionChanged;
 
   /// Событие карты (MapEvent).

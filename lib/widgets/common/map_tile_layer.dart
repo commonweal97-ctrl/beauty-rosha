@@ -96,12 +96,6 @@ class MapTileLayer {
   /// Включены ли реальные тайлы (default true). Для тестов — false.
   static bool tilesEnabled = true;
 
-  /// DI-seam: включить/выключить тайлы (тесты).
-  // ignore: use_setters_to_change_properties — static setter нельзя в Dart
-  static void setTilesEnabled({required bool enabled}) {
-    tilesEnabled = enabled;
-  }
-
   /// Сбросить к реальным тайлам.
   static void resetTiles() {
     tilesEnabled = true;

@@ -28,20 +28,18 @@ void main() {
   group('loadOrders', () {
     test('cache miss -> server success -> isFromCache=false', () async {
       var historyCalls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            historyCalls++;
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(1)],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          historyCalls++;
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(1)],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders();
       expect(r.isFromCache, isFalse);
@@ -57,20 +55,18 @@ void main() {
         'cached_orders_timestamp': now,
       });
       var historyCalls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            historyCalls++;
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(99)],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          historyCalls++;
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(99)],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders();
       expect(r.isFromCache, isTrue);
@@ -88,20 +84,18 @@ void main() {
         'cached_orders_timestamp': old,
       });
       var historyCalls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            historyCalls++;
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(4)],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          historyCalls++;
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(4)],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders();
       expect(r.isFromCache, isFalse);
@@ -115,19 +109,17 @@ void main() {
         'cached_orders_data': jsonEncode([_order(5)]),
         'cached_orders_timestamp': now,
       });
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(6)],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(6)],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(r.isFromCache, isFalse);
@@ -140,14 +132,12 @@ void main() {
         'cached_orders_data': jsonEncode([_order(7)]),
         'cached_orders_timestamp': now,
       });
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({'success': false, 'message': 'x'}, 500);
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({'success': false, 'message': 'x'}, 500);
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders();
       expect(r.isFromCache, isTrue);
@@ -155,10 +145,8 @@ void main() {
     });
 
     test('server fail + NO cache -> rethrow', () async {
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({'success': false, 'message': 'down'}, 500),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({'success': false, 'message': 'down'}, 500),
       );
 
       expect(OrdersService.loadOrders, throwsA(isA<Exception>()));
@@ -167,10 +155,8 @@ void main() {
 
   group('_fetchFromServer (via loadOrders forceRefresh)', () {
     test('history fail (500) -> rethrow', () async {
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({'success': false, 'message': 'down'}, 500),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({'success': false, 'message': 'down'}, 500),
       );
 
       expect(
@@ -180,8 +166,8 @@ void main() {
     });
 
     test('history data not Map -> throw', () async {
-      ApiService.setClient(
-        MockClient((req) async => _json({'success': true, 'data': 'oops'})),
+      ApiService.client = MockClient(
+        (req) async => _json({'success': true, 'data': 'oops'}),
       );
 
       expect(
@@ -192,20 +178,18 @@ void main() {
 
     test('orders empty -> [] (no batch call)', () async {
       var batchCalls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {'orders': <dynamic>[]},
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            batchCalls++;
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {'orders': <dynamic>[]},
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          batchCalls++;
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(r.data, isEmpty);
@@ -214,24 +198,22 @@ void main() {
 
     test('orders without id -> returned as-is (no batch)', () async {
       var batchCalls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [
-                  {'status': 'x'},
-                ],
-              },
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            batchCalls++;
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [
+                {'status': 'x'},
+              ],
+            },
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          batchCalls++;
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(r.data.length, 1);
@@ -239,22 +221,20 @@ void main() {
     });
 
     test('batch fail -> orders without _first_image', () async {
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(1)],
-              },
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            return _json({'success': false, 'message': 'batch down'}, 500);
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(1)],
+            },
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          return _json({'success': false, 'message': 'batch down'}, 500);
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(r.data.length, 1);
@@ -262,29 +242,27 @@ void main() {
     });
 
     test('batch success: main_image_card -> baseUrl/card', () async {
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(1)],
-              },
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            return _json({
-              'success': true,
-              'data': {
-                '1': [
-                  {'main_image_card': 'uploads/card.webp'},
-                ],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(1)],
+            },
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          return _json({
+            'success': true,
+            'data': {
+              '1': [
+                {'main_image_card': 'uploads/card.webp'},
+              ],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(
@@ -294,29 +272,27 @@ void main() {
     });
 
     test('batch success: main_image fallback -> baseUrl/main', () async {
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(1)],
-              },
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            return _json({
-              'success': true,
-              'data': {
-                '1': [
-                  {'main_image': 'uploads/main.webp'},
-                ],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(1)],
+            },
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          return _json({
+            'success': true,
+            'data': {
+              '1': [
+                {'main_image': 'uploads/main.webp'},
+              ],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(
@@ -326,51 +302,47 @@ void main() {
     });
 
     test('batch success: http URL kept as-is', () async {
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(1)],
-              },
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            return _json({
-              'success': true,
-              'data': {
-                '1': [
-                  {'main_image_card': 'https://cdn.example.com/x.webp'},
-                ],
-              },
-            });
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(1)],
+            },
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          return _json({
+            'success': true,
+            'data': {
+              '1': [
+                {'main_image_card': 'https://cdn.example.com/x.webp'},
+              ],
+            },
+          });
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(r.data.first['_first_image'], 'https://cdn.example.com/x.webp');
     });
 
     test('batch data not Map -> orders as-is', () async {
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path.endsWith('/api/orders/history')) {
-            return _json({
-              'success': true,
-              'data': {
-                'orders': [_order(1)],
-              },
-            });
-          }
-          if (req.url.path.endsWith('/api/orders/batch-details')) {
-            return _json({'success': true, 'data': <dynamic>[]});
-          }
-          return _json({'success': true, 'data': <String, dynamic>{}});
-        }),
-      );
+      ApiService.client = MockClient((req) async {
+        if (req.url.path.endsWith('/api/orders/history')) {
+          return _json({
+            'success': true,
+            'data': {
+              'orders': [_order(1)],
+            },
+          });
+        }
+        if (req.url.path.endsWith('/api/orders/batch-details')) {
+          return _json({'success': true, 'data': <dynamic>[]});
+        }
+        return _json({'success': true, 'data': <String, dynamic>{}});
+      });
 
       final r = await OrdersService.loadOrders(forceRefresh: true);
       expect(r.data.length, 1);

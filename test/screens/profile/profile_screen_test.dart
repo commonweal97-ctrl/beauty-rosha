@@ -62,26 +62,26 @@ void main() {
   });
 
   tearDown(() {
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. загрузка: экран рендерится (контент профиля)', (
     tester,
   ) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     // RefreshOverlay всегда строит спиннер (opacity 0) — проверяем контент
     expect(find.text('Бонусы'), findsWidgets);
   });
 
   testWidgets('2. stats рендерятся (контент профиля)', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.text('Бонусы'), findsWidgets);
   });
 
   testWidgets('3. 500 на stats — не крашится', (tester) async {
-    ApiService.setClient(_mock(statsStatus: 500));
+    ApiService.client = _mock(statsStatus: 500);
     await tester.pumpWidget(pumpProfile(const ProfileScreen()));
     await tester.pump(const Duration(seconds: 30));
     await tester.pump(const Duration(seconds: 30));
@@ -92,7 +92,7 @@ void main() {
 
   testWidgets('4. тап «Выйти» -> logout вызван', (tester) async {
     final auth = FakeAuth(isLoggedIn: true);
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester, auth: auth);
 
     final logoutBtn = find.byKey(const ValueKey('profile_logout'));
@@ -112,7 +112,7 @@ void main() {
   testWidgets('5. без user (unauth) — экран рендерится без краша', (
     tester,
   ) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });

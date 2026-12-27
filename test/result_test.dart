@@ -40,12 +40,11 @@ void main() {
       expect(mapped.valueOrNull, null);
     });
 
-    test('onSuccess: вызывается на Success, возвращает this', () {
+    test('onSuccess: вызывается на Success', () {
       var called = 0;
       const r = Result<int>.success(5);
-      final out = r.onSuccess((v) => called = v);
+      r.onSuccess((v) => called = v);
       expect(called, 5);
-      expect(identical(out, r), true);
     });
 
     test('onSuccess: НЕ вызывается на Failure', () {
@@ -59,9 +58,8 @@ void main() {
       ApiError? captured;
       const err = BusinessError('sold out');
       const r = Result<int>.failure(err);
-      final out = r.onFailure((e) => captured = e);
+      r.onFailure((e) => captured = e);
       expect(captured, err);
-      expect(identical(out, r), true);
     });
 
     test('onFailure: НЕ вызывается на Success', () {
@@ -75,12 +73,16 @@ void main() {
       var ok = 0;
       var fail = 0;
       const good = Result<int>.success(7);
-      good.map((v) => v * 2).onSuccess((v) => ok = v).onFailure((_) => fail++);
+      final mapped = good.map((v) => v * 2);
+      mapped.onSuccess((v) => ok = v);
+      mapped.onFailure((_) => fail++);
       expect(ok, 14);
       expect(fail, 0);
 
       const bad = Result<int>.failure(ParseError('json'));
-      bad.map((v) => v * 2).onSuccess((_) => ok++).onFailure((_) => fail++);
+      final mappedBad = bad.map((v) => v * 2);
+      mappedBad.onSuccess((_) => ok++);
+      mappedBad.onFailure((_) => fail++);
       expect(fail, 1);
     });
   });

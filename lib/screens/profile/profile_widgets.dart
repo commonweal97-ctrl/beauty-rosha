@@ -98,10 +98,8 @@ class ProfileMenuItem extends StatelessWidget {
     super.key,
     this.subtitle,
     this.subtitleLoading = false,
-    // Осознанно: см. обоснование выше (контекст)
-    // ignore: avoid_field_initializers_in_const_classes
-    // ignore: avoid_field_initializers_in_const_classes (const getter)
-  }) : trailing = null;
+    this.trailing,
+  });
 
   /// Заголовок.
   final String title;
@@ -263,23 +261,23 @@ class StarPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.scale(size.width / 24);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawPath(
-      Path()
-        ..moveTo(12, 2)
-        ..lineTo(15.09, 8.26)
-        ..lineTo(22, 9.27)
-        ..lineTo(17, 14.14)
-        ..lineTo(18.18, 21.02)
-        ..lineTo(12, 17.77)
-        ..lineTo(5.82, 21.02)
-        ..lineTo(7, 14.14)
-        ..lineTo(2, 9.27)
-        ..lineTo(8.91, 8.26)
-        ..close(),
-      paint,
-    );
+    canvas
+      ..scale(size.width / 24)
+      ..drawPath(
+        Path()
+          ..moveTo(12, 2)
+          ..lineTo(15.09, 8.26)
+          ..lineTo(22, 9.27)
+          ..lineTo(17, 14.14)
+          ..lineTo(18.18, 21.02)
+          ..lineTo(12, 17.77)
+          ..lineTo(5.82, 21.02)
+          ..lineTo(7, 14.14)
+          ..lineTo(2, 9.27)
+          ..lineTo(8.91, 8.26)
+          ..close(),
+        paint,
+      );
   }
 
   @override
@@ -301,29 +299,29 @@ class PurchasesIconPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.scale(size.width / 24);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawPath(
-      Path()
-        ..moveTo(6, 2)
-        ..lineTo(3, 6)
-        ..lineTo(3, 20)
-        ..cubicTo(3, 21.1, 3.9, 22, 5, 22)
-        ..lineTo(19, 22)
-        ..cubicTo(20.1, 22, 21, 21.1, 21, 20)
-        ..lineTo(21, 6)
-        ..lineTo(18, 2)
-        ..close(),
-      paint,
-    );
-    canvas.drawLine(const Offset(3, 6), const Offset(21, 6), paint);
-    canvas.drawPath(
-      Path()
-        ..moveTo(16, 10)
-        ..cubicTo(16, 12.2, 14.2, 14, 12, 14)
-        ..cubicTo(9.8, 14, 8, 12.2, 8, 10),
-      paint,
-    );
+    canvas
+      ..scale(size.width / 24)
+      ..drawPath(
+        Path()
+          ..moveTo(6, 2)
+          ..lineTo(3, 6)
+          ..lineTo(3, 20)
+          ..cubicTo(3, 21.1, 3.9, 22, 5, 22)
+          ..lineTo(19, 22)
+          ..cubicTo(20.1, 22, 21, 21.1, 21, 20)
+          ..lineTo(21, 6)
+          ..lineTo(18, 2)
+          ..close(),
+        paint,
+      )
+      ..drawLine(const Offset(3, 6), const Offset(21, 6), paint)
+      ..drawPath(
+        Path()
+          ..moveTo(16, 10)
+          ..cubicTo(16, 12.2, 14.2, 14, 12, 14)
+          ..cubicTo(9.8, 14, 8, 12.2, 8, 10),
+        paint,
+      );
   }
 
   @override
@@ -345,11 +343,11 @@ class WaitlistIconPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    canvas.scale(size.width / 24);
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    canvas.drawCircle(const Offset(12, 12), 10, paint);
-    canvas.drawLine(const Offset(12, 12), const Offset(12, 6), paint);
-    canvas.drawLine(const Offset(12, 12), const Offset(16, 14), paint);
+    canvas
+      ..scale(size.width / 24)
+      ..drawCircle(const Offset(12, 12), 10, paint)
+      ..drawLine(const Offset(12, 12), const Offset(12, 6), paint)
+      ..drawLine(const Offset(12, 12), const Offset(16, 14), paint);
   }
 
   @override

@@ -23,13 +23,11 @@ void main() {
   setUp(() {
     // ВАЖНО: поиск города — Dadata API (лимит 10k). В тестах — MockClient
     // (0 реальных запросов). Любой HTTP -> 200 {}.
-    ApiService.setClient(
-      MockClient(
-        (_) async => http.Response(
-          '{"success":true,"data":[]}',
-          200,
-          headers: {'content-type': 'application/json'},
-        ),
+    ApiService.client = MockClient(
+      (_) async => http.Response(
+        '{"success":true,"data":[]}',
+        200,
+        headers: {'content-type': 'application/json'},
       ),
     );
     ApiService.resetCookiesLoading();
@@ -37,7 +35,6 @@ void main() {
   tearDown(ApiService.resetClient);
 
   testWidgets('popular cities: Москва, СПб, Минск (9)', (tester) async {
-    // ignore: unnecessary_lambdas — пустой callback (не tearoff, осознанно)
     await tester.pumpWidget(_wrap(onSelect: (_, _) {}));
     await tester.pump();
 
@@ -72,7 +69,6 @@ void main() {
   });
 
   testWidgets('поиск <2 символов: нет результатов (нет API)', (tester) async {
-    // ignore: unnecessary_lambdas — пустой callback (не tearoff, осознанно)
     await tester.pumpWidget(_wrap(onSelect: (_, _) {}));
     await tester.pump();
 
@@ -88,17 +84,13 @@ void main() {
 
   testWidgets('поиск >=2: debounce 300ms (не каждый символ)', (tester) async {
     var apiCalls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('suggest') ||
-            req.url.host.contains('dadata')) {
-          apiCalls++;
-        }
-        return http.Response('{}', 200);
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('suggest') || req.url.host.contains('dadata')) {
+        apiCalls++;
+      }
+      return http.Response('{}', 200);
+    });
 
-    // ignore: unnecessary_lambdas — пустой callback (не tearoff, осознанно)
     await tester.pumpWidget(_wrap(onSelect: (_, _) {}));
     await tester.pump();
 

@@ -32,12 +32,12 @@ class AppInitCache {
   static Future<Map<String, dynamic>?> load() async {
     try {
       final file = await _cacheFile();
-      // ignore: sync метод только на старте, async — не блокирует UI
-      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
-      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
-      if (!await file.exists()) return null;
-
-      final raw = await file.readAsString();
+      final String raw;
+      try {
+        raw = await file.readAsString();
+      } on FileSystemException {
+        return null;
+      }
       if (raw.isEmpty) return null;
 
       final decoded = jsonDecode(raw) as Map<String, dynamic>;
@@ -96,16 +96,13 @@ class AppInitCache {
 
   /// Очищает кэш (при logout или forceRefresh).
   static Future<void> clear() async {
-    // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
     try {
-      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
       final file = await _cacheFile();
-      // Осознанно: см. обоснование выше (контекст)
-      // ignore: avoid_slow_async_io
-      // ignore: avoid_slow_async_io (async не блокирует UI)
-      if (await file.exists()) {
+      try {
         await file.delete();
         AppLogger.info(_logTag, 'cache CLEARED');
+      } on FileSystemException {
+        // Cache file is already absent.
       }
     } on Exception catch (e) {
       AppLogger.warning(_logTag, 'clear failed', e);

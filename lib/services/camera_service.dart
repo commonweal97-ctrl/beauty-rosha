@@ -43,9 +43,7 @@ class CameraService {
       if (xFile == null) return null;
 
       final file = File(xFile.path);
-      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
-      // ignore: avoid_slow_async_io (async не блокирует UI; sync — на старте)
-      if (!await file.exists()) {
+      if (!file.existsSync()) {
         throw const CameraException(
           code: CameraErrorCode.fileNotFound,
           message: 'Файл изображения не найден',

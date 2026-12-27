@@ -53,18 +53,18 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: «Укажите email» + кнопка', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.textContaining('Укажите email'), findsWidgets);
     expect(find.text('Продолжить'), findsOneWidget);
   });
 
   testWidgets('2. пустой email -> кнопка disabled', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     final btn = tester.widget<ElevatedButton>(
       find.byType(ElevatedButton).first,
@@ -73,7 +73,7 @@ void main() {
   });
 
   testWidgets('3. валидный email -> кнопка active', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.enterText(find.byType(TextField).first, 'test@mail.ru');
     await tester.pump(const Duration(milliseconds: 100));
@@ -85,15 +85,13 @@ void main() {
 
   testWidgets('4. sendOtp вызван -> запрос', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/auth/send-otp')) calls++;
-        return _json({
-          'success': true,
-          'data': {'ok': true},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/auth/send-otp')) calls++;
+      return _json({
+        'success': true,
+        'data': {'ok': true},
+      });
+    });
     await _pump(tester);
     await tester.enterText(find.byType(TextField).first, 'test@mail.ru');
     await tester.pump(const Duration(milliseconds: 100));
@@ -108,7 +106,7 @@ void main() {
   });
 
   testWidgets('5. 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     await tester.enterText(find.byType(TextField).first, 'test@mail.ru');
     await tester.pump(const Duration(milliseconds: 100));

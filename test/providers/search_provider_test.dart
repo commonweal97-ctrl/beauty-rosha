@@ -28,12 +28,10 @@ void main() {
 
   test('defaults и autoLoad=false не ходит в сеть', () {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     final p = SearchProvider(autoLoad: false);
 
     expect(p.query, '');
@@ -58,21 +56,19 @@ void main() {
   });
 
   test('autoLoad=true загружает popular/history через suggestions', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        expect(req.url.path, '/api/search/suggestions');
-        expect(req.url.queryParameters['q'], '');
-        return _json({
-          'success': true,
-          'data': {
-            'popular': [
-              {'query': 'помада'},
-            ],
-            'history': ['шампунь', 'крем'],
-          },
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      expect(req.url.path, '/api/search/suggestions');
+      expect(req.url.queryParameters['q'], '');
+      return _json({
+        'success': true,
+        'data': {
+          'popular': [
+            {'query': 'помада'},
+          ],
+          'history': ['шампунь', 'крем'],
+        },
+      });
+    });
     final p = SearchProvider();
     await Future<void>.delayed(const Duration(milliseconds: 20));
 
@@ -84,20 +80,18 @@ void main() {
 
   test('onSearchChanged <2 очищает результаты и грузит popular', () async {
     final paths = <String>[];
-    ApiService.setClient(
-      MockClient((req) async {
-        paths.add(req.url.toString());
-        return _json({
-          'success': true,
-          'data': {
-            'popular': [
-              {'query': 'тушь'},
-            ],
-            'history': ['тени'],
-          },
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      paths.add(req.url.toString());
+      return _json({
+        'success': true,
+        'data': {
+          'popular': [
+            {'query': 'тушь'},
+          ],
+          'history': ['тени'],
+        },
+      });
+    });
     final p = SearchProvider(autoLoad: false);
     p.onSearchChanged('a');
     expect(p.isSearching, isFalse);
@@ -113,24 +107,22 @@ void main() {
 
   test('onSearchChanged >=2: debounce 300ms + suggestions/history', () async {
     final queries = <String>[];
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/search/suggestions') {
-          queries.add(req.url.queryParameters['q'] ?? '');
-          return _json({
-            'success': true,
-            'data': {
-              'suggestions': [
-                {'id': 1, 'name': 'крем'},
-              ],
-              'history': ['крем'],
-              'popular': <dynamic>[],
-            },
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/search/suggestions') {
+        queries.add(req.url.queryParameters['q'] ?? '');
+        return _json({
+          'success': true,
+          'data': {
+            'suggestions': [
+              {'id': 1, 'name': 'крем'},
+            ],
+            'history': ['крем'],
+            'popular': <dynamic>[],
+          },
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     final p = SearchProvider(autoLoad: false);
     p.onSearchChanged('кр');
     expect(p.isSearching, isFalse);
@@ -147,12 +139,10 @@ void main() {
 
   test('performSearch <2 — no-op', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     final p = SearchProvider(autoLoad: false);
     await p.performSearch('a');
     expect(calls, 0);
@@ -162,21 +152,19 @@ void main() {
 
   test('performSearch: продукты, total, hasMore, фильтры в query', () async {
     Uri? searchUri;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/search') {
-          searchUri = req.url;
-          return _json({
-            'success': true,
-            'data': {
-              'products': [_product(1), _product(2)],
-              'total': 2,
-            },
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/search') {
+        searchUri = req.url;
+        return _json({
+          'success': true,
+          'data': {
+            'products': [_product(1), _product(2)],
+            'total': 2,
+          },
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     final p = SearchProvider(autoLoad: false);
     p.setColor('red');
     p.setCollection('spring');
@@ -219,24 +207,22 @@ void main() {
   test('loadMore: дозагрузка страницы 2 и guard-ы', () async {
     final pages = <String>[];
     const totalProducts = 30;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/search') {
-          final page = req.url.queryParameters['page'] ?? '1';
-          pages.add(page);
-          final start = page == '1' ? 1 : 25;
-          final count = page == '1' ? 24 : 6;
-          return _json({
-            'success': true,
-            'data': {
-              'products': [for (var i = 0; i < count; i++) _product(start + i)],
-              'total': totalProducts,
-            },
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/search') {
+        final page = req.url.queryParameters['page'] ?? '1';
+        pages.add(page);
+        final start = page == '1' ? 1 : 25;
+        final count = page == '1' ? 24 : 6;
+        return _json({
+          'success': true,
+          'data': {
+            'products': [for (var i = 0; i < count; i++) _product(start + i)],
+            'total': totalProducts,
+          },
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     final p = SearchProvider(autoLoad: false);
     await p.performSearch('шампунь');
     expect(p.products.length, 24);
@@ -254,14 +240,12 @@ void main() {
   });
 
   test('applyFilters/resetFilters: состояние и сброс фильтров', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return _json({
-          'success': true,
-          'data': {'products': <dynamic>[], 'total': 0},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return _json({
+        'success': true,
+        'data': {'products': <dynamic>[], 'total': 0},
+      });
+    });
     final p = SearchProvider(autoLoad: false);
     p.applyFilters(
       color: 'blue',
@@ -291,14 +275,12 @@ void main() {
   });
 
   test('setStock без stock=null сохраняет default при applyFilters', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        return _json({
-          'success': true,
-          'data': {'products': <dynamic>[], 'total': 0},
-        });
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      return _json({
+        'success': true,
+        'data': {'products': <dynamic>[], 'total': 0},
+      });
+    });
     final p = SearchProvider(autoLoad: false);
     p.applyFilters(color: 'red');
     await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -317,27 +299,25 @@ void main() {
   });
 
   test('clearSearch сбрасывает всё', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path == '/api/search') {
-          return _json({
-            'success': true,
-            'data': {
-              'products': [_product(1)],
-              'total': 1,
-            },
-          });
-        }
+    ApiService.client = MockClient((req) async {
+      if (req.url.path == '/api/search') {
         return _json({
           'success': true,
           'data': {
-            'popular': <dynamic>[],
-            'history': <dynamic>[],
-            'suggestions': <dynamic>[],
+            'products': [_product(1)],
+            'total': 1,
           },
         });
-      }),
-    );
+      }
+      return _json({
+        'success': true,
+        'data': {
+          'popular': <dynamic>[],
+          'history': <dynamic>[],
+          'suggestions': <dynamic>[],
+        },
+      });
+    });
     final p = SearchProvider(autoLoad: false);
     await p.performSearch('крем');
     expect(p.products, isNotEmpty);
@@ -356,30 +336,28 @@ void main() {
     'resetResults: no-op вне поиска и возврат к подсказкам в поиске',
     () async {
       var suggestionCalls = 0;
-      ApiService.setClient(
-        MockClient((req) async {
-          if (req.url.path == '/api/search') {
-            return _json({
-              'success': true,
-              'data': {
-                'products': [_product(1)],
-                'total': 1,
-              },
-            });
-          }
-          suggestionCalls++;
+      ApiService.client = MockClient((req) async {
+        if (req.url.path == '/api/search') {
           return _json({
             'success': true,
             'data': {
-              'suggestions': [
-                {'id': 9},
-              ],
-              'history': ['крем'],
-              'popular': <dynamic>[],
+              'products': [_product(1)],
+              'total': 1,
             },
           });
-        }),
-      );
+        }
+        suggestionCalls++;
+        return _json({
+          'success': true,
+          'data': {
+            'suggestions': [
+              {'id': 9},
+            ],
+            'history': ['крем'],
+            'popular': <dynamic>[],
+          },
+        });
+      });
       final p = SearchProvider(autoLoad: false);
       p.resetResults();
       expect(p.isSearching, isFalse);
@@ -404,10 +382,8 @@ void main() {
   test(
     'search failure не залипает: isLoading=false, пустые продукты',
     () async {
-      ApiService.setClient(
-        MockClient(
-          (req) async => _json({'success': false, 'message': 'fail'}, 500),
-        ),
+      ApiService.client = MockClient(
+        (req) async => _json({'success': false, 'message': 'fail'}, 500),
       );
       final p = SearchProvider(autoLoad: false);
       await p.performSearch('крем');

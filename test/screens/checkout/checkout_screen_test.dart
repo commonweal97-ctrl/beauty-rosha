@@ -39,28 +39,26 @@ void main() {
     // ApiService: тесты не должны ходить в сеть (правило 114).
     ApiService.clearCache();
     HttpOverrides.global = FakeHttpOverrides();
-    ApiService.setClient(
-      MockClient((req) async {
-        final body = <String, dynamic>{
-          'success': true,
-          'data': <String, dynamic>{},
+    ApiService.client = MockClient((req) async {
+      final body = <String, dynamic>{
+        'success': true,
+        'data': <String, dynamic>{},
+      };
+      if (req.url.path == '/api/bonus/balance') {
+        body['data'] = {'points': 100, 'bonus_rate': <String, dynamic>{}};
+      } else if (req.url.path == '/api/bonus/check') {
+        body['data'] = {
+          'max_spend_rub': 100,
+          'max_spend': 100,
+          'currency': 'RUB',
         };
-        if (req.url.path == '/api/bonus/balance') {
-          body['data'] = {'points': 100, 'bonus_rate': <String, dynamic>{}};
-        } else if (req.url.path == '/api/bonus/check') {
-          body['data'] = {
-            'max_spend_rub': 100,
-            'max_spend': 100,
-            'currency': 'RUB',
-          };
-        }
-        return http.Response(
-          jsonEncode(body),
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }),
-    );
+      }
+      return http.Response(
+        jsonEncode(body),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
   });
 
   tearDown(() {

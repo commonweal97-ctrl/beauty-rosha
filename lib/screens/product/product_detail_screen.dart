@@ -568,9 +568,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final anchor = _anchorProduct;
     if (anchor == null) return _anchorCrossSells;
 
-    final items = <ProductCrossSell>[];
-    // ignore: cascade_invocations (ложный: 1 receiver / поле-лямбда / if между)
-    items.add(
+    final items = <ProductCrossSell>[
       ProductCrossSell(
         id: anchor.id,
         name: anchor.name,
@@ -582,7 +580,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         gallery: anchor.gallery,
         stock: anchor.stock,
       ),
-    );
+    ];
     for (final cs in _anchorCrossSells) {
       if (cs.id != anchor.id) items.add(cs);
     }

@@ -101,18 +101,18 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: табы «Телефон»/«Почта»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.text('Телефон'), findsWidgets);
     expect(find.text('Почта'), findsWidgets);
   });
 
   testWidgets('2. пустой email -> кнопка disabled', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await _switchToEmail(tester);
     final btn = tester.widget<ElevatedButton>(
@@ -122,7 +122,7 @@ void main() {
   });
 
   testWidgets('3. check-user 500 -> «Ошибка соединения»', (tester) async {
-    ApiService.setClient(_mock(checkUserStatus: 500));
+    ApiService.client = _mock(checkUserStatus: 500);
     await _pump(tester);
     await _switchToEmail(tester);
     await _enterEmail(tester, 'test@mail.ru');
@@ -132,7 +132,7 @@ void main() {
   });
 
   testWidgets('4. exists=false -> RegisterScreen', (tester) async {
-    ApiService.setClient(_mock(exists: false));
+    ApiService.client = _mock(exists: false);
     await _pump(tester);
     await _switchToEmail(tester);
     await _enterEmail(tester, 'new@mail.ru');
@@ -145,36 +145,34 @@ void main() {
 
   testWidgets('5. exists=true -> sendOtp -> OtpScreen', (tester) async {
     var otpSent = false;
-    ApiService.setClient(
-      MockClient((req) async {
-        final p = req.url.path;
-        if (p == '/api/auth/check-user') {
-          return _json({
-            'success': true,
-            'data': {'exists': true, 'user_id': 1, 'has_email': true},
-          });
-        }
-        if (p == '/api/auth/check') {
-          return _json({
-            'success': true,
-            'data': {
-              'user_email': 'test@mail.ru',
-              'has_email': true,
-              'user_name': 'Test',
-              'methods': {'pin': false},
-            },
-          });
-        }
-        if (p == '/api/auth/send-otp') {
-          otpSent = true;
-          return _json({
-            'success': true,
-            'data': {'ok': true},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      final p = req.url.path;
+      if (p == '/api/auth/check-user') {
+        return _json({
+          'success': true,
+          'data': {'exists': true, 'user_id': 1, 'has_email': true},
+        });
+      }
+      if (p == '/api/auth/check') {
+        return _json({
+          'success': true,
+          'data': {
+            'user_email': 'test@mail.ru',
+            'has_email': true,
+            'user_name': 'Test',
+            'methods': {'pin': false},
+          },
+        });
+      }
+      if (p == '/api/auth/send-otp') {
+        otpSent = true;
+        return _json({
+          'success': true,
+          'data': {'ok': true},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester);
     await _switchToEmail(tester);
     await _enterEmail(tester, 'test@mail.ru');

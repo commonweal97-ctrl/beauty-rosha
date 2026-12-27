@@ -13,18 +13,16 @@ import '../../../helpers/fake_http.dart';
 import '../../../helpers/pump_app.dart';
 
 void _mockCost({double cost = 350, bool isFree = false}) {
-  ApiService.setClient(
-    MockClient((req) async {
-      if (req.url.path == '/api/delivery/courier-cost') {
-        return http.Response(
-          '{"success":true,"data":{"delivery_cost":$cost,"is_free":$isFree,"has_address":true}}',
-          200,
-          headers: {'content-type': 'application/json'},
-        );
-      }
-      return http.Response('{"success":true,"data":{}}', 200);
-    }),
-  );
+  ApiService.client = MockClient((req) async {
+    if (req.url.path == '/api/delivery/courier-cost') {
+      return http.Response(
+        '{"success":true,"data":{"delivery_cost":$cost,"is_free":$isFree,"has_address":true}}',
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    }
+    return http.Response('{"success":true,"data":{}}', 200);
+  });
 }
 
 void main() {
@@ -33,7 +31,7 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     ApiService.clearCache();
-    GeolocationService.setClient(FakeGeolocationClient());
+    GeolocationService.client = FakeGeolocationClient();
     HttpOverrides.global = FakeHttpOverrides();
   });
 

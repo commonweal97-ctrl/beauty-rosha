@@ -426,38 +426,38 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (!mounted) return;
 
     result
-        .onSuccess((data) {
-          final payload = asMap(data['data']) ?? {};
-          final wasActive = _hasCard && _cardStatus == 'Активна';
-          setState(() {
-            _bonusBalance = asInt(payload['bonus_balance']) ?? 0;
-            _purchasesCount = asInt(payload['purchases_count']) ?? 0;
-            _toRateCount = asInt(payload['to_rate_count']) ?? 0;
-            _hasCard = asBool(payload['has_card']) ?? false;
-            _cardNumber = asString(payload['card_number']) ?? '';
-            _waitlistInStock = asInt(payload['waitlist_in_stock']) ?? 0;
-            if (_hasCard) {
-              _cardStatus = asString(payload['card_status']) == 'active'
-                  ? 'Активна'
-                  : 'Ожидает активации';
-            }
-          });
-          _animateBonus();
-
-          // 🎉 Первое открытие профиля после активации — премиум-анимация
-          final isNowActive = _hasCard && _cardStatus == 'Активна';
-          if (isNowActive && !wasActive && mounted) {
-            _scheduleCardActivationAnimation(attempt: 0);
-          } else if (!isNowActive) {
-            // Карта не активна — сбрасываем флаги, чтобы при следующей
-            // активации анимация и Аля показались снова
-            CardActivationAnimation.reset();
-            CatBCardHint.reset();
+      ..onSuccess((data) {
+        final payload = asMap(data['data']) ?? {};
+        final wasActive = _hasCard && _cardStatus == 'Активна';
+        setState(() {
+          _bonusBalance = asInt(payload['bonus_balance']) ?? 0;
+          _purchasesCount = asInt(payload['purchases_count']) ?? 0;
+          _toRateCount = asInt(payload['to_rate_count']) ?? 0;
+          _hasCard = asBool(payload['has_card']) ?? false;
+          _cardNumber = asString(payload['card_number']) ?? '';
+          _waitlistInStock = asInt(payload['waitlist_in_stock']) ?? 0;
+          if (_hasCard) {
+            _cardStatus = asString(payload['card_status']) == 'active'
+                ? 'Активна'
+                : 'Ожидает активации';
           }
-        })
-        .onFailure((e) {
-          AppLogger.warning(_logTag, 'profile/stats failed: ${e.message}');
         });
+        _animateBonus();
+
+        // 🎉 Первое открытие профиля после активации — премиум-анимация
+        final isNowActive = _hasCard && _cardStatus == 'Активна';
+        if (isNowActive && !wasActive && mounted) {
+          _scheduleCardActivationAnimation(attempt: 0);
+        } else if (!isNowActive) {
+          // Карта не активна — сбрасываем флаги, чтобы при следующей
+          // активации анимация и Аля показались снова
+          CardActivationAnimation.reset();
+          CatBCardHint.reset();
+        }
+      })
+      ..onFailure((e) {
+        AppLogger.warning(_logTag, 'profile/stats failed: ${e.message}');
+      });
   }
 
   Future<void> _loadBanner() async {

@@ -26,9 +26,17 @@ sealed class ApiError implements Exception {
   bool get isRetryable => false;
 
   @override
-  // Type.toString() — только для логов/ошибок
-  // ignore: no_runtimetype_tostring (Type для логов)
-  String toString() => '$runtimeType: $message';
+  String toString() {
+    final typeName = switch (this) {
+      NetworkError() => 'NetworkError',
+      TimeoutError() => 'TimeoutError',
+      ServerError() => 'ServerError',
+      ParseError() => 'ParseError',
+      BusinessError() => 'BusinessError',
+      UnknownError() => 'UnknownError',
+    };
+    return '$typeName: $message';
+  }
 }
 
 /// Ошибка сети (нет соединения, DNS, connection refused).

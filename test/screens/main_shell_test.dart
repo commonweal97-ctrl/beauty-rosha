@@ -45,23 +45,23 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер -> не крашится', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('2. BottomNav/вкладки', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.byType(Text).evaluate().isNotEmpty, isTrue);
   });
 
   testWidgets('3. переключение вкладки не крашит', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     // тап по любой иконке навигации
     final navIcons = find.byType(Icon);
@@ -74,18 +74,16 @@ void main() {
 
   testWidgets('4. checkAuth/loadCartCount (api вызван)', (tester) async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((req) async {
-        calls++;
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      calls++;
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester);
     expect(calls, greaterThanOrEqualTo(1));
   });
 
   testWidgets('5. длинный pump -> нет exception', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     await tester.pump(const Duration(seconds: 5));
     expect(tester.takeException(), isNull);

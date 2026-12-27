@@ -64,35 +64,35 @@ void main() {
   });
 
   tearDown(() {
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. рендер: «Безопасный вход»', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.textContaining('Безопасный вход'), findsWidgets);
   });
 
   testWidgets('2. has_pin -> «PIN-код» switch', (tester) async {
-    ApiService.setClient(_mock(hasPin: true));
+    ApiService.client = _mock(hasPin: true);
     await _pump(tester);
     expect(find.text('PIN-код'), findsWidgets);
   });
 
   testWidgets('3. has_password -> «Пароль»', (tester) async {
-    ApiService.setClient(_mock(hasPassword: true));
+    ApiService.client = _mock(hasPassword: true);
     await _pump(tester);
     expect(find.text('Пароль'), findsWidgets);
   });
 
   testWidgets('4. status 500 -> не крашится', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await _pump(tester);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('5. биометрия недоступна -> switch off', (tester) async {
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
     await _pump(tester);
     expect(find.text('Биометрия'), findsWidgets);
   });

@@ -83,17 +83,13 @@ void main() {
 
   // ── _saveCookies через _request (set-cookie header) ──────
   test('ответ с set-cookie → cookies обновлён (_saveCookies)', () async {
-    ApiService.setClient(
-      MockClient((_) async {
-        return http.Response.bytes(
-          utf8.encode(
-            jsonEncode({'success': true, 'data': <String, dynamic>{}}),
-          ),
-          200,
-          headers: {'set-cookie': 'session_id=s1; Path=/; HttpOnly'},
-        );
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      return http.Response.bytes(
+        utf8.encode(jsonEncode({'success': true, 'data': <String, dynamic>{}})),
+        200,
+        headers: {'set-cookie': 'session_id=s1; Path=/; HttpOnly'},
+      );
+    });
 
     await ApiService.get('/api/test/setcookie');
     expect(

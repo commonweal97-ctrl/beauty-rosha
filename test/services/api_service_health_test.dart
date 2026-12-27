@@ -18,60 +18,58 @@ void main() {
   tearDown(ApiService.clearCache);
 
   test('checkApiAvailability: 200 -> true', () async {
-    ApiService.setClient(MockClient((req) async => _json({'ok': true})));
+    ApiService.client = MockClient((req) async => _json({'ok': true}));
     final ok = await ApiService.checkApiAvailability();
     expect(ok, isTrue);
   });
 
   test('checkApiAvailability: 500 -> false', () async {
-    ApiService.setClient(
-      MockClient((req) async => _json({'success': false}, 500)),
+    ApiService.client = MockClient(
+      (req) async => _json({'success': false}, 500),
     );
     final ok = await ApiService.checkApiAvailability();
     expect(ok, isFalse);
   });
 
   test('checkApiAvailability: timeout -> false', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        await Future<void>.delayed(const Duration(seconds: 30));
-        return _json({'ok': true});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      await Future<void>.delayed(const Duration(seconds: 30));
+      return _json({'ok': true});
+    });
     final ok = await ApiService.checkApiAvailability();
     expect(ok, isFalse);
   }, timeout: const Timeout(Duration(seconds: 10)));
 
   test('listener: add + notify (200 -> true)', () async {
     final events = <bool>[];
-    ApiService.addAvailabilityListener((available, blocking) {
-      events.add(available);
+    ApiService.addAvailabilityListener(({
+      required bool isAvailable,
+      required bool isBlocking,
+    }) {
+      events.add(isAvailable);
     });
-    ApiService.setClient(MockClient((req) async => _json({'ok': true})));
+    ApiService.client = MockClient((req) async => _json({'ok': true}));
     await ApiService.checkApiAvailability();
     expect(events, [true]);
   });
 
   test('listener: remove -> no notify', () async {
     final events = <bool>[];
-    // ignore: avoid_positional_boolean_parameters — сигнатура API сервиса фиксирована
-    void listener(bool available, bool blocking) {
-      events.add(available);
+    void listener({required bool isAvailable, required bool isBlocking}) {
+      events.add(isAvailable);
     }
 
     ApiService.addAvailabilityListener(listener);
     ApiService.removeAvailabilityListener(listener);
-    ApiService.setClient(MockClient((req) async => _json({'ok': true})));
+    ApiService.client = MockClient((req) async => _json({'ok': true}));
     await ApiService.checkApiAvailability();
     expect(events, isEmpty);
   });
 
   test('checkApiAvailability: network error -> false', () async {
-    ApiService.setClient(
-      MockClient((req) async {
-        throw http.ClientException('network down');
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      throw http.ClientException('network down');
+    });
     final ok = await ApiService.checkApiAvailability();
     expect(ok, isFalse);
   });

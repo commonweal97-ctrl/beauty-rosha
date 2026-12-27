@@ -53,25 +53,23 @@ void main() {
   tearDown(() {
     SmartImageLoader.loadOverride = null;
     SmartImageLoader().reset();
-    ApiService.setClient(http.Client());
+    ApiService.client = http.Client();
   });
 
   testWidgets('1. _loadPoints успех -> точки в списке', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) {
-          return _json({
-            'success': true,
-            'data': {
-              'points': [_point(1, 'ПВЗ А')],
-              'total': 1,
-              'has_more': false,
-            },
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) {
+        return _json({
+          'success': true,
+          'data': {
+            'points': [_point(1, 'ПВЗ А')],
+            'total': 1,
+            'has_more': false,
+          },
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester, FakeCity());
     // переключаем на список
     await tester.tap(find.text('Списком'));
@@ -82,14 +80,12 @@ void main() {
   });
 
   testWidgets('2. _loadPoints 500 -> «Ошибка загрузки»', (tester) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) {
-          return _json({}, 500);
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) {
+        return _json({}, 500);
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester, FakeCity());
     await tester.tap(find.text('Списком'));
     await tester.pump(const Duration(milliseconds: 200));
@@ -101,14 +97,12 @@ void main() {
   testWidgets('3. _loadPoints data не Map -> «Нет доступных пунктов»', (
     tester,
   ) async {
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) {
-          return _json({'success': true, 'data': 'not-map'});
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) {
+        return _json({'success': true, 'data': 'not-map'});
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester, FakeCity());
     await tester.tap(find.text('Списком'));
     await tester.pump(const Duration(milliseconds: 200));
@@ -119,20 +113,18 @@ void main() {
 
   testWidgets('4. _loadPoints поиск -> search в query', (tester) async {
     var searchSeen = false;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) {
-          if (req.url.queryParameters['search'] == 'пвз') {
-            searchSeen = true;
-          }
-          return _json({
-            'success': true,
-            'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
-          });
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) {
+        if (req.url.queryParameters['search'] == 'пвз') {
+          searchSeen = true;
         }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+        return _json({
+          'success': true,
+          'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester, FakeCity());
     // поле поиска (в списке)
     await tester.tap(find.text('Списком'));
@@ -152,25 +144,22 @@ void main() {
     tester,
   ) async {
     final offsets = <String>[];
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) {
-          offsets.add(req.url.queryParameters['offset'] ?? '0');
-          final off =
-              int.tryParse(req.url.queryParameters['offset'] ?? '0') ?? 0;
-          // 20 точек в первой странице -> ListView реально скроллится
-          final pts = <Map<String, dynamic>>[
-            for (var i = 0; i < 20; i++)
-              _point(off + i + 1, 'ПВЗ ${off + i + 1}'),
-          ];
-          return _json({
-            'success': true,
-            'data': {'points': pts, 'total': 40, 'has_more': off == 0},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) {
+        offsets.add(req.url.queryParameters['offset'] ?? '0');
+        final off = int.tryParse(req.url.queryParameters['offset'] ?? '0') ?? 0;
+        // 20 точек в первой странице -> ListView реально скроллится
+        final pts = <Map<String, dynamic>>[
+          for (var i = 0; i < 20; i++)
+            _point(off + i + 1, 'ПВЗ ${off + i + 1}'),
+        ];
+        return _json({
+          'success': true,
+          'data': {'points': pts, 'total': 40, 'has_more': off == 0},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester, FakeCity());
     await tester.tap(find.text('Списком'));
     await tester.pump(const Duration(milliseconds: 200));
@@ -190,18 +179,16 @@ void main() {
   ) async {
     var calls = 0;
     final city = FakeCity();
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/points')) {
-          calls++;
-          return _json({
-            'success': true,
-            'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
-          });
-        }
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/points')) {
+        calls++;
+        return _json({
+          'success': true,
+          'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
+        });
+      }
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
     await _pump(tester, city);
     final before = calls;
     city.cityOverride = 'Москва';
@@ -216,21 +203,19 @@ void main() {
     tester,
   ) async {
     var clustersCalled = false;
-    ApiService.setClient(
-      MockClient((req) async {
-        if (req.url.path.contains('/api/pickup/clusters')) {
-          clustersCalled = true;
-          return _json({
-            'success': true,
-            'data': {'clusters': <dynamic>[], 'singles': <dynamic>[]},
-          });
-        }
+    ApiService.client = MockClient((req) async {
+      if (req.url.path.contains('/api/pickup/clusters')) {
+        clustersCalled = true;
         return _json({
           'success': true,
-          'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
+          'data': {'clusters': <dynamic>[], 'singles': <dynamic>[]},
         });
-      }),
-    );
+      }
+      return _json({
+        'success': true,
+        'data': {'points': <dynamic>[], 'total': 0, 'has_more': false},
+      });
+    });
     await _pump(tester, FakeCity());
     expect(clustersCalled, isTrue);
     await tester.pumpWidget(const SizedBox());

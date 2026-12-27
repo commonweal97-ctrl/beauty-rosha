@@ -55,7 +55,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     ApiService.resetCookiesLoading();
     ApiService.clearCache();
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
   });
   tearDown(() => ApiService.resetClient);
 
@@ -72,17 +72,15 @@ void main() {
   });
 
   testWidgets('сообщения: 1 message -> текст', (tester) async {
-    ApiService.setClient(
-      _mock(
-        messages: [
-          {
-            'id': 1,
-            'message': 'Здравствуйте!',
-            'is_from_admin': true,
-            'created_at': '2026-12-12 10:00:00',
-          },
-        ],
-      ),
+    ApiService.client = _mock(
+      messages: [
+        {
+          'id': 1,
+          'message': 'Здравствуйте!',
+          'is_from_admin': true,
+          'created_at': '2026-12-12 10:00:00',
+        },
+      ],
     );
     await tester.pumpWidget(_wrap());
     await tester.pump();
@@ -113,7 +111,7 @@ void main() {
   });
 
   testWidgets('ошибка 500: без краша', (tester) async {
-    ApiService.setClient(_mock(status: 500));
+    ApiService.client = _mock(status: 500);
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

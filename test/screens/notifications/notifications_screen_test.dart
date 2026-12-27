@@ -49,7 +49,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     ApiService.resetCookiesLoading();
-    ApiService.setClient(_mock());
+    ApiService.client = _mock();
   });
   tearDown(ApiService.resetClient);
 
@@ -64,18 +64,16 @@ void main() {
   });
 
   testWidgets('список: 1 notification -> title/message', (tester) async {
-    ApiService.setClient(
-      _mock(
-        notifications: [
-          {
-            'id': 1,
-            'title': 'Заказ оформлен',
-            'message': 'Ваш заказ #42 создан',
-            'is_read': false,
-            'link': '/orders/42',
-          },
-        ],
-      ),
+    ApiService.client = _mock(
+      notifications: [
+        {
+          'id': 1,
+          'title': 'Заказ оформлен',
+          'message': 'Ваш заказ #42 создан',
+          'is_read': false,
+          'link': '/orders/42',
+        },
+      ],
     );
     await tester.pumpWidget(_wrap());
     await tester.pump();
@@ -87,7 +85,7 @@ void main() {
 
   testWidgets('markAllAsRead вызван (init)', (tester) async {
     final paths = <String>[];
-    ApiService.setClient(_mock(onRequest: paths.add));
+    ApiService.client = _mock(onRequest: paths.add);
     await tester.pumpWidget(_wrap());
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -98,12 +96,10 @@ void main() {
 
   testWidgets('refresh: повторный getNotifications', (tester) async {
     var notifCalls = 0;
-    ApiService.setClient(
-      _mock(
-        onRequest: (p) {
-          if (p.contains('/api/notifications')) notifCalls++;
-        },
-      ),
+    ApiService.client = _mock(
+      onRequest: (p) {
+        if (p.contains('/api/notifications')) notifCalls++;
+      },
     );
     await tester.pumpWidget(_wrap());
     await tester.pump();
@@ -115,18 +111,16 @@ void main() {
   testWidgets('tap notification: link -> navigation (без краша)', (
     tester,
   ) async {
-    ApiService.setClient(
-      _mock(
-        notifications: [
-          {
-            'id': 1,
-            'title': 'T',
-            'message': 'M',
-            'is_read': false,
-            'link': '/orders/42',
-          },
-        ],
-      ),
+    ApiService.client = _mock(
+      notifications: [
+        {
+          'id': 1,
+          'title': 'T',
+          'message': 'M',
+          'is_read': false,
+          'link': '/orders/42',
+        },
+      ],
     );
     await tester.pumpWidget(_wrap());
     await tester.pump();

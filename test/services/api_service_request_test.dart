@@ -20,12 +20,10 @@ void main() {
   // ── 5xx → retry (maxAttempts=2, _maxRetries=1) ────────────
   test('GET 500 → ровно 2 попытки (retry 1 раз)', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        return _json({'success': false, 'message': 'boom'}, 500);
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      return _json({'success': false, 'message': 'boom'}, 500);
+    });
 
     final r = await ApiService.get('/api/test/500');
     expect(r.isFailure, isTrue);
@@ -34,18 +32,16 @@ void main() {
 
   test('GET 500 → 500: retry не бесконечен, failure', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        // первый 500, второй 200
-        return calls == 1
-            ? _json({'success': false}, 500)
-            : _json({
-                'success': true,
-                'data': {'ok': 1},
-              });
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      // первый 500, второй 200
+      return calls == 1
+          ? _json({'success': false}, 500)
+          : _json({
+              'success': true,
+              'data': {'ok': 1},
+            });
+    });
 
     final r = await ApiService.get('/api/test/500-200');
     expect(r.isSuccess, isTrue);
@@ -55,12 +51,10 @@ void main() {
   // ── пустое тело → ServerError, без retry ─────────────────
   test('GET 200 + пустое тело → failure, 1 попытка', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        return http.Response.bytes(utf8.encode(''), 200);
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      return http.Response.bytes(utf8.encode(''), 200);
+    });
 
     final r = await ApiService.get('/api/test/empty');
     expect(r.isFailure, isTrue);
@@ -69,8 +63,8 @@ void main() {
 
   // ── success:false в теле → failure ───────────────────────
   test('GET 200 + success:false → failure', () async {
-    ApiService.setClient(
-      MockClient((_) async => _json({'success': false, 'message': 'нет'})),
+    ApiService.client = MockClient(
+      (_) async => _json({'success': false, 'message': 'нет'}),
     );
     final r = await ApiService.get('/api/test/false');
     expect(r.isFailure, isTrue);
@@ -79,14 +73,12 @@ void main() {
   // ── 429 → rateLimitBackoff + retry (~1s) // slow ────────
   test('GET 429 → 2 попытки (rate-limit retry) // slow', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        return calls == 1
-            ? _json({'success': false, 'message': 'rate'}, 429)
-            : _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      return calls == 1
+          ? _json({'success': false, 'message': 'rate'}, 429)
+          : _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     final r = await ApiService.get('/api/test/429');
     expect(r.isSuccess, isTrue);
@@ -96,15 +88,13 @@ void main() {
   // ── кэш GET: 2-й вызов без запроса ──────────────────────
   test('GET кэширует: 2-й вызов не идёт в сеть', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        return _json({
-          'success': true,
-          'data': {'x': 1},
-        });
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      return _json({
+        'success': true,
+        'data': {'x': 1},
+      });
+    });
 
     await ApiService.get('/api/test/cache');
     await ApiService.get('/api/test/cache');
@@ -114,12 +104,10 @@ void main() {
   // ── POST не кэшируется ──────────────────────────────────
   test('POST не кэшируется: 2 вызова = 2 запроса', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await ApiService.post('/api/test/post', {'a': 1});
     await ApiService.post('/api/test/post', {'a': 1});
@@ -129,12 +117,10 @@ void main() {
   // ── queryParams: URL-энкод + фильтр null ─────────────────
   test('GET queryParams: null отбрасывается, значения URL-энкодятся', () async {
     var uri = '';
-    ApiService.setClient(
-      MockClient((req) async {
-        uri = req.url.toString();
-        return _json({'success': true, 'data': <String, dynamic>{}});
-      }),
-    );
+    ApiService.client = MockClient((req) async {
+      uri = req.url.toString();
+      return _json({'success': true, 'data': <String, dynamic>{}});
+    });
 
     await ApiService.get(
       '/api/test/q',
@@ -153,12 +139,10 @@ void main() {
   // ── timeout → failure ───────────────────────────────────
   test('GET TimeoutException → failure (2 попытки)', () async {
     var calls = 0;
-    ApiService.setClient(
-      MockClient((_) async {
-        calls++;
-        throw http.ClientException('timeout');
-      }),
-    );
+    ApiService.client = MockClient((_) async {
+      calls++;
+      throw http.ClientException('timeout');
+    });
 
     final r = await ApiService.get('/api/test/timeout');
     expect(r.isFailure, isTrue);
