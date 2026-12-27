@@ -528,4 +528,157 @@ void main() {
       expect(p.potentialCardDiscount, 0.0);
     },
   );
+
+  // ===== Checkout selection retention (27.12.2026) =====
+
+  const promoEmpty =
+      '{"data":{"prices":{},"is_guest":false,"total_price":0,"total_old_price":0,"promo_discount":0,"first_order_discount":0,"final_total":0,"has_card":false,"card_discount":0,"free_items":[],"promo_products":[]}}';
+
+  test(
+    '27. явный выбор сохраняется в loadFullCart/loadCartCount/syncFromServer',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/cart/items') {
+            return jsonResp(
+              '{"data":{"is_authenticated":true,"items":['
+              '{"product_id":1,"quantity":1,"stock":10,"price":100},'
+              '{"product_id":2,"quantity":2,"stock":10,"price":200},'
+              '{"product_id":3,"quantity":1,"stock":10,"price":300}]}}',
+            );
+          }
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(promoEmpty);
+          }
+          if (req.url.path == '/api/loyalty/status') {
+            return jsonResp('{"data":{"status":"none"}}');
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      await p.loadFullCart();
+      expect(p.checkedIds, {1, 2, 3});
+
+      p.toggleItem(2); // пользователь снял галочку
+      expect(p.checkedIds, {1, 3});
+
+      await p.syncFromServer();
+      expect(p.checkedIds, {1, 3});
+
+      await p.loadFullCart();
+      expect(p.checkedIds, {1, 3});
+
+      await p.loadCartCount();
+      expect(p.checkedIds, {1, 3});
+      expect(
+        p.itemsPayload(p.checkedIds.toList()).map((e) => e['product_id']),
+        [1, 3],
+      );
+    },
+  );
+
+  test(
+    '28. reload дропает недоступные/удалённые и не отмечает новые товары',
+    () async {
+      var call = 0;
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/cart/items') {
+            call++;
+            if (call == 1) {
+              return jsonResp(
+                '{"data":{"is_authenticated":true,"items":['
+                '{"product_id":1,"quantity":1,"stock":10,"price":100},'
+                '{"product_id":2,"quantity":1,"stock":10,"price":200}]}}',
+              );
+            }
+            return jsonResp(
+              '{"data":{"is_authenticated":true,"items":['
+              '{"product_id":1,"quantity":1,"stock":10,"price":100},'
+              '{"product_id":2,"quantity":1,"stock":0,"price":200},'
+              '{"product_id":4,"quantity":1,"stock":10,"price":400}]}}',
+            );
+          }
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(promoEmpty);
+          }
+          if (req.url.path == '/api/loyalty/status') {
+            return jsonResp('{"data":{"status":"none"}}');
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      await p.loadFullCart();
+      expect(p.checkedIds, {1, 2});
+
+      p.toggleItem(1); // выбран только 2
+      expect(p.checkedIds, {2});
+
+      await p.syncFromServer();
+      // 2 стал недоступен -> снят; 4 новый -> сам не отметился
+      expect(p.checkedIds, isEmpty);
+    },
+  );
+
+  test('29. toggleAll(false) сохраняется после syncFromServer', () async {
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/cart/items') {
+          return jsonResp(
+            '{"data":{"is_authenticated":true,"items":['
+            '{"product_id":1,"quantity":1,"stock":10,"price":100},'
+            '{"product_id":2,"quantity":1,"stock":10,"price":200}]}}',
+          );
+        }
+        if (req.url.path == '/api/promotions/cart-by-ids') {
+          return jsonResp(promoEmpty);
+        }
+        if (req.url.path == '/api/loyalty/status') {
+          return jsonResp('{"data":{"status":"none"}}');
+        }
+        return jsonResp('{"success":true,"data":{}}');
+      }),
+    );
+    final p = makeProvider();
+    await p.loadFullCart();
+    p.toggleAll(selectAll: false);
+    expect(p.checkedIds, isEmpty);
+
+    await p.syncFromServer();
+    expect(p.checkedIds, isEmpty);
+  });
+
+  test(
+    '30. reset() сбрасывает явный выбор -> следующий load = все доступные',
+    () async {
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/cart/items') {
+            return jsonResp(
+              '{"data":{"is_authenticated":true,"items":['
+              '{"product_id":1,"quantity":1,"stock":10,"price":100},'
+              '{"product_id":2,"quantity":1,"stock":10,"price":200}]}}',
+            );
+          }
+          if (req.url.path == '/api/promotions/cart-by-ids') {
+            return jsonResp(promoEmpty);
+          }
+          if (req.url.path == '/api/loyalty/status') {
+            return jsonResp('{"data":{"status":"none"}}');
+          }
+          return jsonResp('{"success":true,"data":{}}');
+        }),
+      );
+      final p = makeProvider();
+      await p.loadFullCart();
+      p.toggleItem(2);
+      expect(p.checkedIds, {1});
+
+      p.reset();
+      await p.loadFullCart();
+      expect(p.checkedIds, {1, 2});
+    },
+  );
 }

@@ -134,10 +134,23 @@ class CheckoutProvider extends ChangeNotifier {
     bool forceRecalc = false,
   }) async {
     if (productIds.isEmpty) return false;
+    final ids = List<int>.unmodifiable(productIds);
+    final normalizedItems = items == null
+        ? null
+        : List<Map<String, dynamic>>.unmodifiable(
+            items
+                .where((item) {
+                  final pid = item['product_id'];
+                  return pid is num && ids.contains(pid.toInt());
+                })
+                .map(Map<String, dynamic>.from),
+          );
     final prevKey = _lastProductIds.join(',');
-    final newKey = productIds.join(',');
-    _lastProductIds = List<int>.from(productIds);
-    _lastItems = items ?? _lastItems;
+    final newKey = ids.join(',');
+    _lastProductIds = ids;
+    // Не тащим items прошлого заказа: при пустой корзине бэкенд может
+    // использовать их как fallback и собрать черновик не из того выбора.
+    _lastItems = normalizedItems;
     if (_orderId != null && !forceRecalc && prevKey == newKey) return true;
 
     // SSOT: items (product_id + quantity) передаёт вызывающий
@@ -149,8 +162,8 @@ class CheckoutProvider extends ChangeNotifier {
     final dm = _deliveryMethod ?? 'pickup-store';
     final dd = _deliveryDataForInitiate();
     final result = await ApiService.post('/api/orders/initiate', {
-      'product_ids': productIds,
-      if (items != null) 'items': items,
+      'product_ids': ids,
+      if (normalizedItems != null) 'items': normalizedItems,
       'payment_method': _paymentMethod,
       'delivery_method': dm,
       if (dd.isNotEmpty) 'delivery_data': dd,

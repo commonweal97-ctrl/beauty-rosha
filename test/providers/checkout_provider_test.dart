@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:beauty_rosha/providers/checkout_provider.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -193,6 +195,75 @@ void main() {
       expect(p.deliveryCost, 0);
       p.setDeliveryMethod('pickup-store');
       expect(p.selectedPickupPoint, isNull);
+    },
+  );
+
+  test('ensureDraft: items фильтруются по product_ids', () async {
+    Map<String, dynamic>? body;
+    ApiService.setClient(
+      MockClient((req) async {
+        if (req.url.path == '/api/orders/initiate') {
+          body = jsonDecode(req.body) as Map<String, dynamic>;
+          return http.Response(
+            '{"success":true,"order_id":42,"data":{"total":1000}}',
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response('{"success":true,"data":{}}', 200);
+      }),
+    );
+    final p = CheckoutProvider();
+    final ok = await p.ensureDraft(
+      const [2, 3],
+      items: const [
+        {'product_id': 1, 'quantity': 5},
+        {'product_id': 2, 'quantity': 2},
+        {'product_id': 3, 'quantity': 3},
+      ],
+    );
+    expect(ok, isTrue);
+    expect(body?['product_ids'], [2, 3]);
+    expect(body?['items'], [
+      {'product_id': 2, 'quantity': 2},
+      {'product_id': 3, 'quantity': 3},
+    ]);
+  });
+
+  test(
+    'ensureDraft: items прошлого вызова не переносятся в новый выбор',
+    () async {
+      final bodies = <Map<String, dynamic>>[];
+      ApiService.setClient(
+        MockClient((req) async {
+          if (req.url.path == '/api/orders/initiate') {
+            bodies.add(jsonDecode(req.body) as Map<String, dynamic>);
+            return http.Response(
+              '{"success":true,"order_id":42,"data":{"total":1000}}',
+              200,
+              headers: {'content-type': 'application/json'},
+            );
+          }
+          return http.Response('{"success":true,"data":{}}', 200);
+        }),
+      );
+      final p = CheckoutProvider();
+      await p.ensureDraft(
+        const [1],
+        items: const [
+          {'product_id': 1, 'quantity': 2},
+        ],
+      );
+      await p.ensureDraft(const [2], forceRecalc: true);
+      await p.recalcWithBonus();
+
+      expect(bodies, hasLength(3));
+      expect(bodies[0]['items'], [
+        {'product_id': 1, 'quantity': 2},
+      ]);
+      expect(bodies[1].containsKey('items'), isFalse);
+      expect(bodies[2].containsKey('items'), isFalse);
+      expect(bodies[2]['product_ids'], [2]);
     },
   );
 }

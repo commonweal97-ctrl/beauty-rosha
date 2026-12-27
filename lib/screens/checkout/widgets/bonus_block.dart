@@ -16,7 +16,10 @@ import 'package:provider/provider.dart';
 /// Блок списания бонусов (деньги).
 class BonusBlock extends StatefulWidget {
   /// Создаёт блок.
-  const BonusBlock({super.key});
+  const BonusBlock({super.key, this.selectedIds});
+
+  /// Снапшот выбора checkout; null — fallback на live cart.checkedIds.
+  final List<int>? selectedIds;
 
   @override
   State<BonusBlock> createState() => _BonusBlockState();
@@ -82,7 +85,7 @@ class _BonusBlockState extends State<BonusBlock> {
     // bonus_amount на бекенде — ВСЕГДА в RUB (1 бонус = 1 RUB).
     // _maxBonusConverted (BYN/KZT) — только для отображения, НЕ для отправки.
     final cart = context.read<CartProvider>();
-    final ids = cart.checkedIds.toList();
+    final ids = widget.selectedIds ?? cart.checkedIds.toList();
     final checkout = context.read<CheckoutProvider>()
       ..setBonusAmount(value ? _maxBonusRub.toDouble() : 0);
     unawaited(
@@ -161,7 +164,7 @@ class _BonusBlockState extends State<BonusBlock> {
     // bonus_amount на бекенде — ВСЕГДА в RUB (1 бонус = 1 RUB).
     // convertedAmount (BYN/KZT) — только для отображения, НЕ для отправки.
     final cart2 = context.read<CartProvider>();
-    final ids2 = cart2.checkedIds.toList();
+    final ids2 = widget.selectedIds ?? cart2.checkedIds.toList();
     final checkout2 = context.read<CheckoutProvider>()
       ..setBonusAmount(_useBonus ? _bonusToSpend.toDouble() : 0.0);
     unawaited(

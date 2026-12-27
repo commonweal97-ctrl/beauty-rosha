@@ -32,11 +32,19 @@ http.Client _mock({int maxSpendRub = 100}) {
 Future<void> _pump(
   WidgetTester tester, {
   FakeAuth? auth,
+  FakeCart? cart,
   FakeCheckout? co,
   FakeBonus? bonus,
+  Widget? child,
 }) async {
   await tester.pumpWidget(
-    pumpBonus(const BonusBlock(), auth: auth, checkout: co, bonus: bonus),
+    pumpBonus(
+      child ?? const BonusBlock(),
+      auth: auth,
+      cart: cart,
+      checkout: co,
+      bonus: bonus,
+    ),
   );
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -201,4 +209,40 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.textContaining('не более 300'), findsNothing);
   });
+
+  testWidgets('11. recalcWithBonus использует selectedIds-снапшот', (
+    tester,
+  ) async {
+    ApiService.setClient(_mock());
+    final co = _RecordingCheckout();
+    final cart = FakeCart(1000, checked: [1, 2], items: {1: 2, 2: 1});
+    await _pump(
+      tester,
+      co: co,
+      cart: cart,
+      bonus: FakeBonus(balanceValue: 150),
+      child: const BonusBlock(selectedIds: [1]),
+    );
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(co.recalcProductIds, [
+      [1],
+    ]);
+    expect(co.recalcItems?.map((e) => e['product_id']), [1]);
+  });
+}
+
+class _RecordingCheckout extends FakeCheckout {
+  final List<List<int>?> recalcProductIds = [];
+  List<Map<String, dynamic>>? recalcItems;
+
+  @override
+  Future<void> recalcWithBonus({
+    List<int>? productIds,
+    List<Map<String, dynamic>>? items,
+  }) async {
+    recalcProductIds.add(productIds);
+    recalcItems = items;
+  }
 }

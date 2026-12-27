@@ -83,6 +83,18 @@ class FakeCart extends CartProvider {
   @override
   Set<int> get checkedIds => (checked ?? const [1]).toSet();
   @override
+  List<Map<String, dynamic>> itemsPayload(List<int> ids) {
+    return [
+      for (final id in ids)
+        {
+          'product_id': id,
+          'quantity':
+              _items[id] ?? (detailsMap[id]?['quantity'] as num?)?.toInt() ?? 1,
+        },
+    ];
+  }
+
+  @override
   int getQuantity(int productId) => qtys[productId] ?? 0;
   @override
   bool get isFullyLoaded => true;

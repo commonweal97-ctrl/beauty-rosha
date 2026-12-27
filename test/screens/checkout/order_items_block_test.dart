@@ -81,4 +81,16 @@ void main() {
     expect(find.text('×1'), findsOneWidget);
     expect(find.text('×2'), findsOneWidget);
   });
+
+  testWidgets('6. selectedIds-снапшот важнее live checkedIds', (tester) async {
+    await tester.pumpWidget(
+      pumpOrderItems(
+        const OrderItemsBlock(selectedIds: [1]),
+        cart: _cart([_item(1, 'А', 1), _item(2, 'Б', 3)], checked: [1, 2]),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('×1'), findsOneWidget);
+    expect(find.text('×3'), findsNothing);
+  });
 }

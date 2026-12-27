@@ -130,4 +130,39 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('6. productIds-снапшот: UI показывает только выбранные товары', (
+    tester,
+  ) async {
+    final cart = FakeCart(0, checked: [1, 2], items: {1: 2, 2: 3});
+    cart.detailsMap = {
+      1: {
+        'product_id': 1,
+        'quantity': 2,
+        'name': 'Товар 1',
+        'price': 100,
+        'stock': 10,
+      },
+      2: {
+        'product_id': 2,
+        'quantity': 3,
+        'name': 'Товар 2',
+        'price': 200,
+        'stock': 10,
+      },
+    };
+    await tester.pumpWidget(
+      pumpCheckout(
+        const CheckoutScreen(productIds: [1]),
+        cart: cart,
+        checkout: FakeCheckout(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.textContaining('2 товара'), findsOneWidget);
+    expect(find.text('×2'), findsOneWidget);
+    expect(find.text('×3'), findsNothing);
+    expect(find.text('Товары (2 шт.)'), findsOneWidget);
+  });
 }

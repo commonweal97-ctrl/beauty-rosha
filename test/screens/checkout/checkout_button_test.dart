@@ -22,6 +22,7 @@ Widget _wrap({
   required CheckoutProvider checkout,
   required CartProvider cart,
   required CurrencyProvider currency,
+  List<int>? selectedIds,
 }) {
   return MultiProvider(
     providers: [
@@ -32,7 +33,7 @@ Widget _wrap({
         create: (_) => OrderRefreshProvider(),
       ),
     ],
-    child: pumpApp(const CheckoutButton()),
+    child: pumpApp(CheckoutButton(selectedIds: selectedIds)),
   );
 }
 
@@ -621,6 +622,120 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(CheckoutButton), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets(
+    'selectedIds-снапшот: initiate шлёт только выбранные product_ids/items, '
+    'а не live cart.checkedIds',
+    (tester) async {
+      final checkout = CheckoutProvider();
+      checkout.setDeliveryMethod('pickup-store');
+      checkout.setPaymentMethod('cod');
+      checkout.setSelectedStore(
+        const Store(
+          id: 1,
+          name: 'S',
+          address: '',
+          phone: '',
+          workHours: '',
+          lat: 0,
+          lon: 0,
+          storageDays: 3,
+          pickupDate: '',
+        ),
+      );
+      checkout.setFromInitiate({'total': 1000});
+
+      Map<String, dynamic>? initiateBody;
+      ApiService.setClient(
+        _mock(orderId: 42, onInitiateBody: (b) => initiateBody = b),
+      );
+      final cart = FakeCart(
+        1000,
+        checked: [1, 2, 3],
+        items: {1: 2, 2: 1, 3: 3},
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          checkout: checkout,
+          cart: cart,
+          currency: FakeCurrency('RUB', 1),
+          selectedIds: const [1, 3],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(GradientButton));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(initiateBody?['product_ids'], [1, 3]);
+      expect(initiateBody?['items'], [
+        {'product_id': 1, 'quantity': 2},
+        {'product_id': 3, 'quantity': 3},
+      ]);
+    },
+  );
+
+  testWidgets('PRICE_CHANGED retry держит тот же selectedIds-снапшот', (
+    tester,
+  ) async {
+    final checkout = _PriceChangedCheckout()..serverTotalValue = 1000;
+    checkout.setDeliveryMethod('pickup-store');
+    checkout.setPaymentMethod('cod');
+    checkout.setSelectedStore(
+      const Store(
+        id: 1,
+        name: 'S',
+        address: '',
+        phone: '',
+        workHours: '',
+        lat: 0,
+        lon: 0,
+        storageDays: 3,
+        pickupDate: '',
+      ),
+    );
+    final initiateBodies = <Map<String, dynamic>>[];
+    ApiService.setClient(
+      _mock(
+        orderId: 42,
+        createStatus: 400,
+        createErrorCode: 'PRICE_CHANGED',
+        onInitiateBody: initiateBodies.add,
+      ),
+    );
+    final cart = FakeCart(1000, checked: [1, 2, 3], items: {1: 2, 2: 1, 3: 3});
+
+    await tester.pumpWidget(
+      _wrap(
+        checkout: checkout,
+        cart: cart,
+        currency: FakeCurrency('RUB', 1),
+        selectedIds: const [1, 3],
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(GradientButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100)); // initiate
+    await tester.pump(const Duration(milliseconds: 100)); // create
+    await tester.pump(const Duration(milliseconds: 900)); // delayed 800ms
+    await tester.pump(const Duration(milliseconds: 100)); // re-init
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(initiateBodies, hasLength(2));
+    for (final body in initiateBodies) {
+      expect(body['product_ids'], [1, 3]);
+      expect(body['items'], [
+        {'product_id': 1, 'quantity': 2},
+        {'product_id': 3, 'quantity': 3},
+      ]);
+    }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 5));
   });

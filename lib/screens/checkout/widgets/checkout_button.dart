@@ -28,7 +28,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Кнопка «Оформить заказ» (initiate → create, деньги).
 class CheckoutButton extends StatefulWidget {
   /// Создаёт кнопку.
-  const CheckoutButton({super.key});
+  const CheckoutButton({super.key, this.selectedIds});
+
+  /// Снапшот выбора checkout; null — fallback на live cart.checkedIds.
+  final List<int>? selectedIds;
 
   @override
   State<CheckoutButton> createState() => _CheckoutButtonState();
@@ -186,12 +189,16 @@ class _CheckoutButtonState extends State<CheckoutButton> {
         };
     }
 
-    // Единая точка initiate (ensureDraft). Идемпотентно: если CheckoutScreen
-    // уже создал черновик — no-op; иначе создаст с payment_method.
-    final checkedIds = cart.checkedIds.toList();
+    // Единая точка initiate (ensureDraft). Состав заказа фиксируем один раз
+    // на снапшоте checkout: submit и PRICE_CHANGED-retry не читают live
+    // cart.checkedIds, который мог изменить фоновый sync.
+    final checkedIds = List<int>.unmodifiable(
+      widget.selectedIds ?? cart.checkedIds.toList(),
+    );
+    final payloadItems = cart.itemsPayload(checkedIds);
     final draftOk = await checkout.ensureDraft(
       checkedIds,
-      items: cart.itemsPayload(checkedIds),
+      items: payloadItems,
       forceRecalc: true,
     );
     if (!mounted) return;
@@ -283,10 +290,9 @@ class _CheckoutButtonState extends State<CheckoutButton> {
 
         if (!mounted) return;
 
-        final reinitIds = cart.checkedIds.toList();
         final reinitOk = await checkout.ensureDraft(
-          reinitIds,
-          items: cart.itemsPayload(reinitIds),
+          checkedIds,
+          items: payloadItems,
           forceRecalc: true,
         );
         if (!mounted) return;

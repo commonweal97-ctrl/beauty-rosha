@@ -124,4 +124,21 @@ void main() {
       expect(find.textContaining('1000', findRichText: true), findsWidgets);
     },
   );
+
+  testWidgets('selectedIds-снапшот считает штуки только по выбору checkout', (
+    tester,
+  ) async {
+    final cart = FakeCart(1000, checked: [1, 2], items: {1: 2, 2: 3});
+    cart.totalOldPriceValue = 1000;
+    await tester.pumpWidget(
+      pumpSummary(
+        const OrderSummaryBlock(selectedIds: [1]),
+        cart: cart,
+        checkout: FakeCheckout(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Товары (2 шт.)'), findsOneWidget);
+    expect(find.text('Товары (5 шт.)'), findsNothing);
+  });
 }

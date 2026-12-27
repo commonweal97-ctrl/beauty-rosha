@@ -43,8 +43,24 @@ class CheckoutScreen extends StatefulWidget {
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
   bool _preloadStarted = false;
+  bool _selectionInitialized = false;
+  bool _hasExplicitSelection = false;
+  late List<int> _selectedIds;
 
   static const _logTag = 'CheckoutScreen';
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_selectionInitialized) return;
+    _hasExplicitSelection = widget.productIds != null;
+    final source =
+        widget.productIds ?? context.read<CartProvider>().checkedIds.toList();
+    // Фиксируем выбор на входе в checkout: фоновый sync/refresh корзины
+    // не должен менять состав заказа.
+    _selectedIds = List<int>.unmodifiable(source);
+    _selectionInitialized = true;
+  }
 
   @override
   void initState() {
@@ -65,8 +81,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
       if (widget.orderId != null) {
         checkout.init(widget.orderId!);
-      } else if (widget.productIds != null) {
-        final ok = await checkout.ensureDraft(widget.productIds!);
+      } else if (_hasExplicitSelection) {
+        final ok = await checkout.ensureDraft(_selectedIds);
         if (!ok || !mounted) return;
       }
 
@@ -210,7 +226,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final currency = context.watch<CurrencyProvider>();
     final city = context.watch<CityProvider>().city;
 
-    final checkedCount = cart.checkedIds.fold(
+    final checkedCount = _selectedIds.fold(
       0,
       (sum, id) => sum + (cart.items[id] ?? 0),
     );
@@ -244,10 +260,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           onCityTap: _openCityPicker,
                         ),
                         DeliveryMethodSelector(city: city),
-                        const BonusBlock(),
+                        BonusBlock(selectedIds: _selectedIds),
                         const PaymentMethodsBlock(),
-                        const OrderItemsBlock(),
-                        const OrderSummaryBlock(),
+                        OrderItemsBlock(selectedIds: _selectedIds),
+                        OrderSummaryBlock(selectedIds: _selectedIds),
                         const SizedBox(height: 16),
                       ],
                     ),
@@ -328,7 +344,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             bottom: bottomPadding > 0 ? bottomPadding + 0 : 16,
             left: 0,
             right: 0,
-            child: const CheckoutButton(),
+            child: CheckoutButton(selectedIds: _selectedIds),
           ),
         ],
       ),

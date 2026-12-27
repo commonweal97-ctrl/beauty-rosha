@@ -79,6 +79,9 @@ class CartProvider extends ChangeNotifier {
   List<Map<String, dynamic>> _promoProducts = [];
 
   Set<int> _checkedIds = {};
+  // true после явного выбора пользователя (toggleItem/toggleAll):
+  // reload/sync сохраняют выбор, а не сбрасывают на «все доступные».
+  bool _selectionTouched = false;
 
   /// Товары: productId -> quantity.
   Map<int, int> get items => _items;
@@ -218,17 +221,25 @@ class CartProvider extends ChangeNotifier {
         AppLogger.warning(_logTag, 'loadLocalCartSync parse failed', e);
       }
       _loaded = true;
-      _initCheckedIds();
+      _resolveCheckedIds();
       if (!_disposed) notifyListeners();
     });
   }
 
-  void _initCheckedIds() {
-    _checkedIds = CartCheckedIds.available(_details);
+  /// Пересчитать отметки после загрузки/синхронизации:
+  /// до первого выбора — все доступные, после явного выбора — только выбранные
+  /// и всё ещё доступные (без самопроизвольного выбора всех товаров).
+  void _resolveCheckedIds() {
+    _checkedIds = CartCheckedIds.resolve(
+      details: _details,
+      previousChecked: _checkedIds,
+      selectionTouched: _selectionTouched,
+    );
   }
 
   /// Отметить/снять все доступные товары.
   void toggleAll({required bool selectAll}) {
+    _selectionTouched = true;
     final available = CartCheckedIds.available(_details);
     _checkedIds = selectAll ? available : {};
     recalculateLocal(_checkedIds);
@@ -237,6 +248,7 @@ class CartProvider extends ChangeNotifier {
 
   /// Переключить отметку товара.
   void toggleItem(int productId) {
+    _selectionTouched = true;
     if (_checkedIds.contains(productId)) {
       _checkedIds.remove(productId);
     } else {
@@ -268,7 +280,7 @@ class CartProvider extends ChangeNotifier {
       // Fallback: локальные данные
       _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
       _loaded = true;
-      _initCheckedIds();
+      _resolveCheckedIds();
       if (!_disposed) notifyListeners();
       return;
     }
@@ -276,7 +288,7 @@ class CartProvider extends ChangeNotifier {
     final data = cartResult.valueOrNull?['data'];
     if (data is! Map) {
       _loaded = true;
-      _initCheckedIds();
+      _resolveCheckedIds();
       if (!_disposed) notifyListeners();
       return;
     }
@@ -330,7 +342,7 @@ class CartProvider extends ChangeNotifier {
 
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
     _loaded = true;
-    _initCheckedIds();
+    _resolveCheckedIds();
     await _saveToCache();
 
     if (!_disposed) notifyListeners();
@@ -350,7 +362,7 @@ class CartProvider extends ChangeNotifier {
         'loadFullCart failed: ${cartResult.errorOrNull?.message}',
       );
       // Fallback: оставляем локальные данные
-      _initCheckedIds();
+      _resolveCheckedIds();
       if (_items.isNotEmpty) {
         await _loadPromotions();
         await _loadCardStatus();
@@ -365,7 +377,7 @@ class CartProvider extends ChangeNotifier {
 
     final data = cartResult.valueOrNull?['data'];
     if (data is! Map) {
-      _initCheckedIds();
+      _resolveCheckedIds();
       _loaded = true;
       _fullyLoaded = true;
       notifyListeners();
@@ -423,7 +435,7 @@ class CartProvider extends ChangeNotifier {
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
     _loaded = true;
     _fullyLoaded = true;
-    _initCheckedIds();
+    _resolveCheckedIds();
     await _saveToCache();
 
     if (_items.isNotEmpty) {
@@ -473,7 +485,7 @@ class CartProvider extends ChangeNotifier {
       _details[pid] = Map<String, dynamic>.from(item);
     }
 
-    _checkedIds = CartCheckedIds.available(_details);
+    _resolveCheckedIds();
 
     _totalCount = _items.values.fold(0, (sum, qty) => sum + qty);
     await _saveToCache();
@@ -514,6 +526,7 @@ class CartProvider extends ChangeNotifier {
     _items.clear();
     _details.clear();
     _checkedIds.clear();
+    _selectionTouched = false;
     _loaded = false;
     _fullyLoaded = false;
     _totalPrice = 0;
@@ -779,6 +792,7 @@ class CartProvider extends ChangeNotifier {
       _hasCard = false;
       _freeItemsMap.clear();
       _checkedIds.clear();
+      _selectionTouched = false;
     }
     await _saveToCache();
     notifyListeners();
@@ -837,6 +851,7 @@ class CartProvider extends ChangeNotifier {
       _hasCard = false;
       _freeItemsMap.clear();
       _checkedIds.clear();
+      _selectionTouched = false;
     }
   }
 
@@ -874,6 +889,7 @@ class CartProvider extends ChangeNotifier {
       _hasCard = false;
       _freeItemsMap.clear();
       _checkedIds.clear();
+      _selectionTouched = false;
     } else {
       _checkedIds.isNotEmpty
           ? unawaited(_loadPromotions(_checkedIds.toList()))
@@ -902,6 +918,7 @@ class CartProvider extends ChangeNotifier {
     _items.clear();
     _details.clear();
     _checkedIds.clear();
+    _selectionTouched = false;
     _totalPrice = 0;
     _totalOldPrice = 0;
     _cardDiscount = 0;

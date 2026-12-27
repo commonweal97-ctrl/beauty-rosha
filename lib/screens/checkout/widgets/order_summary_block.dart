@@ -10,15 +10,19 @@ import 'package:provider/provider.dart';
 /// Итоги заказа (checkout): суммы, доставка, скидки.
 class OrderSummaryBlock extends StatelessWidget {
   /// Создаёт блок.
-  const OrderSummaryBlock({super.key});
+  const OrderSummaryBlock({super.key, this.selectedIds});
+
+  /// Снапшот выбора checkout; null — fallback на live cart.checkedIds.
+  final List<int>? selectedIds;
 
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
     final currency = context.watch<CurrencyProvider>();
     final checkout = context.watch<CheckoutProvider>();
+    final selected = selectedIds?.toSet() ?? cart.checkedIds;
 
-    final checkedCount = cart.checkedIds.fold(
+    final checkedCount = selected.fold(
       0,
       (sum, id) => sum + (cart.items[id] ?? 0),
     );

@@ -11,15 +11,19 @@ import 'package:provider/provider.dart';
 /// Список товаров в заказе (checkout).
 class OrderItemsBlock extends StatelessWidget {
   /// Создаёт блок.
-  const OrderItemsBlock({super.key});
+  const OrderItemsBlock({super.key, this.selectedIds});
+
+  /// Снапшот выбора checkout; null — fallback на live cart.checkedIds.
+  final List<int>? selectedIds;
 
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
+    final selected = selectedIds?.toSet() ?? cart.checkedIds;
 
-    // ✅ Только отмеченные товары
+    // ✅ Только выбранные товары (снапшот checkout)
     final items = cart.details.entries
-        .where((e) => cart.checkedIds.contains(e.key))
+        .where((e) => selected.contains(e.key))
         .map((e) => e.value)
         .toList();
 
