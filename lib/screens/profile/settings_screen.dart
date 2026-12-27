@@ -15,6 +15,9 @@ import 'package:beauty_rosha/providers/user_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
 import 'package:beauty_rosha/screens/profile/notification_settings_screen.dart';
 import 'package:beauty_rosha/screens/profile/security_screen.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/clear_cache_dialog.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/currency_picker_sheet.dart';
+import 'package:beauty_rosha/screens/profile/settings/widgets/delete_confirmation_dialog.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/widgets/common/index.dart';
 import 'package:beauty_rosha/widgets/common/phone_input.dart';
@@ -1024,46 +1027,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _showClearCacheDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Очистка кэша',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        ),
-        content: Text(
-          'Будут удалены сохранённые данные заказов, корзины и изображений. '
-          'Это может ускорить работу приложения.',
-          style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              'Отмена',
-              style: TextStyle(color: context.colors.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              _clearCache();
-            },
-            child: Text(
-              'Очистить',
-              style: TextStyle(
-                color: context.colors.brand,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
@@ -1256,7 +1219,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             width: double.infinity,
                             height: 52,
                             child: OutlinedButton.icon(
-                              onPressed: _showClearCacheDialog,
+                              onPressed: () async {
+                                final confirmed =
+                                    await showClearCacheDialog(context) ??
+                                    false;
+                                if (confirmed && mounted) {
+                                  await _clearCache();
+                                }
+                              },
                               icon: const Icon(
                                 Icons.cleaning_services_outlined,
                                 size: 20,
@@ -1328,7 +1298,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                           : null,
                                     ),
                                   ),
-                                  onTap: _showCurrencyPicker,
+                                  onTap: () async {
+                                    final currency = await showCurrencyPicker(
+                                      context,
+                                    );
+                                    if (currency != null && mounted) {
+                                      await _setCurrency(currency);
+                                    }
+                                  },
                                 ),
                               ],
                             ),
@@ -1451,7 +1428,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             width: double.infinity,
                             height: 52,
                             child: TextButton(
-                              onPressed: _showDeleteConfirmation,
+                              onPressed: () =>
+                                  showDeleteConfirmationDialog(context),
                               style: TextButton.styleFrom(
                                 foregroundColor: context.colors.textMuted,
                                 shape: RoundedRectangleBorder(
@@ -1523,179 +1501,4 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
     );
   }
-
-  void _showCurrencyPicker() {
-    final currencyProvider = context.read<CurrencyProvider>();
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      useRootNavigator: true,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: context.colors.border,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Выберите валюту',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            _CurrencyOption(
-              currency: 'RUB',
-              symbol: '₽',
-              label: 'Российский рубль',
-              isSelected: currencyProvider.currency == 'RUB',
-              onTap: () {
-                _setCurrency('RUB');
-                Navigator.pop(ctx);
-              },
-            ),
-            _CurrencyOption(
-              currency: 'BYN',
-              symbol: '\u{E901}',
-              label: 'Белорусский рубль',
-              isSelected: currencyProvider.currency == 'BYN',
-              useCustomFont: true,
-              onTap: () {
-                _setCurrency('BYN');
-                Navigator.pop(ctx);
-              },
-            ),
-            _CurrencyOption(
-              currency: 'KZT',
-              symbol: '₸',
-              label: 'Казахстанский тенге',
-              isSelected: currencyProvider.currency == 'KZT',
-              onTap: () {
-                _setCurrency('KZT');
-                Navigator.pop(ctx);
-              },
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showDeleteConfirmation() {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text(
-          'Удаление профиля',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-        ),
-        content: Text(
-          'Вы уверены, что хотите удалить профиль? '
-          'Это действие нельзя отменить.',
-          style: TextStyle(fontSize: 14, color: context.colors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(
-              'Отмена',
-              style: TextStyle(color: context.colors.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-            },
-            child: Text(
-              'Удалить',
-              style: TextStyle(
-                color: context.colors.error,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CurrencyOption extends StatelessWidget {
-  const _CurrencyOption({
-    required this.currency,
-    required this.symbol,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-    this.useCustomFont = false,
-  });
-  final String currency;
-  final String symbol;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final bool useCustomFont;
-
-  @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: isSelected
-            ? context.colors.brandLight
-            : context.colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(12),
-        border: isSelected
-            ? Border.all(color: context.colors.brand.withValues(alpha: 0.3))
-            : null,
-      ),
-      child: Row(
-        children: [
-          Text(
-            symbol,
-            style: TextStyle(
-              fontSize: useCustomFont ? 22 : 20,
-              fontWeight: FontWeight.w700,
-              fontFamily: useCustomFont ? 'NBRB' : null,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
-            ),
-          ),
-          if (isSelected)
-            Icon(Icons.check_circle, color: context.colors.brand, size: 22)
-          else
-            Container(
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: context.colors.textDisabled,
-                  width: 2,
-                ),
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
 }
