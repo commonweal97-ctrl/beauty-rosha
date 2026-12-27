@@ -65,8 +65,7 @@ void main() {
   });
 
   testWidgets('login flow: email -> OtpScreen (навигация)', (tester) async {
-    ApiService.client = 
-      MockClient((req) async {
+    ApiService.client = MockClient((req) async {
         final p = req.url.path;
         if (p == '/api/auth/check-user') {
           return _json({
@@ -119,11 +118,9 @@ void main() {
   });
 
   testWidgets('pumpAndSettle: login screen стабилен', (tester) async {
-    ApiService.client = 
-      MockClient(
-        (req) async => _json({'success': true, 'data': <String, dynamic>{}}),
-      ),
-    ;
+    ApiService.client = MockClient(
+      (req) async => _json({'success': true, 'data': <String, dynamic>{}}),
+    );
     await tester.pumpWidget(_loginFlow());
     await tester.pumpAndSettle();
     expect(find.text('Телефон'), findsWidgets);
