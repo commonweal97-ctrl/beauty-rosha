@@ -59,7 +59,7 @@ class _QrPopupState extends State<QrPopup> {
   Future<void> _loadData() async {
     try {
       final bonusProvider = context.read<BonusProvider>();
-      final status = await LoyaltyService.getStatus();
+      final status = await LoyaltyService.getStatus(forceRefresh: true);
       await bonusProvider.loadBalance(forceRefresh: true);
       final bonus = bonusProvider.balance;
 

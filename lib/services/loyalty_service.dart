@@ -8,8 +8,13 @@ class LoyaltyService {
   static const _logTag = 'LoyaltyService';
 
   /// Статус программы лояльности. При ошибке — пустая Map.
-  static Future<Map<String, dynamic>> getStatus() async {
-    final result = await ApiService.get('/api/loyalty/status');
+  static Future<Map<String, dynamic>> getStatus({
+    bool forceRefresh = false,
+  }) async {
+    final result = await ApiService.get(
+      '/api/loyalty/status',
+      forceRefresh: forceRefresh,
+    );
 
     if (result.isFailure) {
       AppLogger.warning(
