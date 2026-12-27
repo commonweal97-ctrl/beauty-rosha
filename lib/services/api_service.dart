@@ -7,6 +7,7 @@ import 'package:beauty_rosha/core/app_cache_manager.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api/api_error_mapper.dart';
+import 'package:beauty_rosha/services/api/api_health.dart';
 import 'package:beauty_rosha/services/api/cached_response.dart';
 import 'package:beauty_rosha/services/api/logging_http_client.dart';
 import 'package:beauty_rosha/services/app_init_cache.dart';
@@ -26,7 +27,6 @@ class ApiService {
   static const String baseUrlIp = 'https://185.19.206.67';
 
   static const Duration _requestTimeout = Duration(seconds: 20);
-  static const Duration _connectionTimeout = Duration(seconds: 5);
   static const Duration _uploadTimeout = Duration(seconds: 30);
   static const Duration _uploadMultipleTimeout = Duration(seconds: 60);
   static const int _maxRetries = 1;
@@ -36,8 +36,6 @@ class ApiService {
   static const String _logTag = 'ApiService';
 
   /// 🔥 Интервал health-check: 60 сек когда всё ок, 5 сек когда упало.
-  static const Duration _healthOkInterval = Duration(seconds: 60);
-  static const Duration _healthFailInterval = Duration(seconds: 5);
 
   static http.Client _client = LoggingHttpClient();
 
@@ -57,28 +55,18 @@ class ApiService {
 
   static final Map<String, CachedResponse> _cache = {};
 
-  static bool _isAvailable = true;
-
   /// Доступен ли API (по health-check).
-  static bool get isAvailable => _isAvailable;
+  static bool get isAvailable => ApiHealth.isAvailable;
 
   /// 🔥 Порог: показываем баннер только после N подряд неудач health-check.
-  static int _consecutiveFailures = 0;
-  static const int _failureThreshold = 2;
 
-  static Timer? _healthCheckTimer;
-  static bool _healthCheckActive = false;
-  static final List<
-    void Function({required bool isAvailable, required bool isBlocking})
-  >
-  _availabilityListeners = [];
-
+  /// Подписка на изменение доступности API.
   /// Подписка на изменение доступности API.
   static void addAvailabilityListener(
     void Function({required bool isAvailable, required bool isBlocking})
     listener,
   ) {
-    _availabilityListeners.add(listener);
+    ApiHealth.addListener(listener);
   }
 
   /// Отписка от изменения доступности.
@@ -86,32 +74,7 @@ class ApiService {
     void Function({required bool isAvailable, required bool isBlocking})
     listener,
   ) {
-    _availabilityListeners.remove(listener);
-  }
-
-  /// 🔥 Уведомляем только при РЕАЛЬНОЙ смене состояния.
-  /// Иначе при недоступном API каждый health-check (5 сек) будет
-  /// спамить слушателей.
-  static void _notifyAvailability(bool isAvailable, bool isBlocking) {
-    if (isAvailable) {
-      _consecutiveFailures = 0;
-    } else {
-      _consecutiveFailures++;
-      if (_consecutiveFailures < _failureThreshold) {
-        return; // ещё рано паниковать
-      }
-    }
-    if (_isAvailable == isAvailable) return;
-
-    _isAvailable = isAvailable;
-
-    for (final l in List.of(_availabilityListeners)) {
-      try {
-        l(isAvailable: isAvailable, isBlocking: isBlocking);
-      } on Exception catch (e, st) {
-        AppLogger.error(_logTag, 'availability listener failed', e, st);
-      }
-    }
+    ApiHealth.removeListener(listener);
   }
 
   // ============================================================
@@ -312,58 +275,29 @@ class ApiService {
   // ============================================================
 
   /// Проверяет доступность API (health-check).
+  /// Проверить доступность API (делегат в [ApiHealth.check]).
   static Future<bool> checkApiAvailability() async {
-    try {
-      final uri = Uri.parse('$baseUrl/api/health');
-      final response = await _client
-          .get(uri, headers: _headers)
-          .timeout(_connectionTimeout);
-
-      final ok = response.statusCode == 200;
-      final wasUnavailable = !_isAvailable;
-
-      _notifyAvailability(ok, false);
-
-      if (wasUnavailable && ok) {
-        AppLogger.info(_logTag, 'API is available again');
-      }
-
-      // 🔥 Перепланируем таймер в зависимости от нового состояния.
-      _scheduleNextHealthCheck();
-
-      return ok;
-    } on Exception catch (e) {
-      final isBlocking = isBlockingError(e);
-      _notifyAvailability(false, isBlocking);
-
-      _scheduleNextHealthCheck();
-      return false;
-    }
+    ApiHealth.configure(
+      client: _client,
+      baseUrl: baseUrl,
+      headersFn: () => _headers,
+    );
+    return ApiHealth.check();
   }
 
-  /// Запускает периодический health-check.
+  /// Запуск периодического health-check.
   static void startHealthCheck() {
-    _healthCheckActive = true;
-    _healthCheckTimer?.cancel();
-    _scheduleNextHealthCheck();
+    ApiHealth.configure(
+      client: _client,
+      baseUrl: baseUrl,
+      headersFn: () => _headers,
+    );
+    ApiHealth.start();
   }
 
-  /// 🔥 Пересоздаёт таймер с интервалом, зависящим от `_isAvailable`.
-  static void _scheduleNextHealthCheck() {
-    if (!_healthCheckActive) return;
-
-    _healthCheckTimer?.cancel();
-
-    final interval = _isAvailable ? _healthOkInterval : _healthFailInterval;
-
-    _healthCheckTimer = Timer(interval, checkApiAvailability);
-  }
-
-  /// Останавливает health-check.
+  /// Остановка health-check.
   static void stopHealthCheck() {
-    _healthCheckActive = false;
-    _healthCheckTimer?.cancel();
-    _healthCheckTimer = null;
+    ApiHealth.stop();
   }
 
   // ============================================================
@@ -846,7 +780,7 @@ class ApiService {
 
     /// 🔥 Сбрасываем флаг доступности — иначе следующий health-check
     /// может показать ложный баннер, пока не пройдёт первая проверка.
-    _isAvailable = true;
+    ApiHealth.resetAvailability();
 
     stopHealthCheck();
 
