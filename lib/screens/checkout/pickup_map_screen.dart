@@ -3,35 +3,28 @@ import 'dart:async';
 
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/pickup_format.dart';
-import 'package:beauty_rosha/core/pickup_parse.dart';
-import 'package:beauty_rosha/core/pickup_urls.dart';
 import 'package:beauty_rosha/models/pickup_cluster.dart';
 import 'package:beauty_rosha/models/pickup_point.dart';
 import 'package:beauty_rosha/models/pickup_provider_meta.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
+import 'package:beauty_rosha/screens/checkout/pickup_map_preload.dart';
+import 'package:beauty_rosha/screens/checkout/pickup_points_client.dart';
+import 'package:beauty_rosha/screens/checkout/pickup_viewport_loader.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/geolocation_service.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/common/base_map.dart';
-import 'package:beauty_rosha/widgets/common/map_tile_layer.dart';
-import 'package:beauty_rosha/widgets/pickup/pickup_city_info_bar.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_list_view.dart';
-import 'package:beauty_rosha/widgets/pickup/pickup_map_controls.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_map_header.dart';
+import 'package:beauty_rosha/widgets/pickup/pickup_map_view.dart';
 import 'package:beauty_rosha/widgets/pickup/pickup_point_popup.dart';
-import 'package:beauty_rosha/widgets/pickup/pickup_single_marker.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-
-// ============================================================
-// МОДЕЛИ
-// ============================================================
 
 // ============================================================
 // ЭКРАН
@@ -89,7 +82,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   bool _mapReady = false;
   Timer? _debounce;
   bool _viewportLoading = false;
-  final Map<String, List<dynamic>> _viewportCache = {};
+  final PickupViewportLoader _viewportLoader = PickupViewportLoader();
 
   ProviderMeta _getMeta(String provider) =>
       metaFor(provider, context.colors.textMuted);
@@ -139,73 +132,7 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     super.dispose();
   }
 
-  Future<void> _preloadMapTiles() async {
-    // Приоритет 1: координаты города из CityProvider (из API)
-    final cityProvider = context.read<CityProvider>();
-    var center = const LatLng(53.23, 34.32);
-    if (cityProvider.cityLat != null && cityProvider.cityLng != null) {
-      center = LatLng(cityProvider.cityLat!, cityProvider.cityLng!);
-    } else {}
-
-    try {
-      // Для предзагрузки тайлов GPS не нужен — короткий таймаут
-      final position = await GeolocationService.getAccuratePosition(
-        timeout: const Duration(seconds: 3),
-        minAccuracy: 1000,
-        accuracy: LocationAccuracy.low,
-      );
-      if (position != null) {
-        center = LatLng(position.latitude, position.longitude);
-      } else {
-        throw Exception('no position');
-      }
-    } on Exception catch (_) {
-      try {
-        if (!mounted) return;
-        final cp = context.read<CityProvider>();
-        final fallbackBbox = (cp.cityLat != null && cp.cityLng != null)
-            ? '${cp.cityLat! - 0.15},${cp.cityLng! - 0.15},'
-                  '${cp.cityLat! + 0.15},${cp.cityLng! + 0.15}'
-            : '50,30,60,40';
-        final result = await ApiService.get(
-          pickupClustersUrl(
-            city: cp.city,
-            region: cp.region,
-            bbox: fallbackBbox,
-            zoom: 11,
-          ),
-        );
-
-        if (!mounted) return;
-
-        if (result.isSuccess) {
-          final data = result.valueOrNull?['data'];
-          if (data is Map) {
-            final clusters = (data['clusters'] as List?) ?? const [];
-            final singles = (data['singles'] as List?) ?? const [];
-            if (clusters.isNotEmpty && clusters.first is Map) {
-              final first = clusters.first as Map;
-              center = LatLng(
-                (first['lat'] as num? ?? 53.23).toDouble(),
-                (first['lng'] as num? ?? 34.32).toDouble(),
-              );
-            } else if (singles.isNotEmpty && singles.first is Map) {
-              final first = singles.first as Map;
-              center = LatLng(
-                (first['lat'] as num? ?? 53.23).toDouble(),
-                (first['lng'] as num? ?? 34.32).toDouble(),
-              );
-            }
-          }
-        }
-      } on Exception catch (e) {
-        AppLogger.warning(_logTag, 'preloadMapTiles/clusters failed', e);
-      }
-    }
-
-    if (!mounted) return;
-    await preloadMapTiles(context: context, center: center);
-  }
+  Future<void> _preloadMapTiles() => preloadPickupMapTiles(context: context);
 
   Future<void> _loadPoints({String? search}) async {
     try {
@@ -215,64 +142,27 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
       });
 
       final cart = context.read<CartProvider>();
-      final checkedTotal = cart.finalTotal;
-      final searchParam = (search ?? '').trim();
-
       final cp = context.read<CityProvider>();
-      final url = pickupPointsUrl(
+      final result = await PickupPointsClient.loadFirstPage(
         city: cp.city,
         region: cp.region,
+        cartTotal: cart.finalTotal,
+        search: (search ?? '').trim(),
         limit: _pageSize,
-        offset: 0,
-        cartTotal: checkedTotal,
-        search: searchParam,
+        isMounted: () => mounted,
       );
 
-      // Retry: 1 попытка при Timeout
-      var result = await ApiService.get(url);
-      if (result.isFailure) {
-        final err = result.errorOrNull?.message ?? '';
-        if (err.toLowerCase().contains('timeout')) {
-          AppLogger.warning(_logTag, 'loadPoints timeout, retry in 2s');
-          await Future<void>.delayed(const Duration(seconds: 2));
-          if (!mounted) return;
-          result = await ApiService.get(url);
-        }
-      }
-
-      if (!mounted) return;
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'loadPoints failed: ${result.errorOrNull?.message}',
-        );
-        setState(() {
-          _error = 'Ошибка загрузки';
-          _loading = false;
-        });
-        return;
-      }
-
-      final data = result.valueOrNull?['data'];
-      if (data is! Map) {
-        setState(() {
-          _error = 'Нет доступных пунктов';
-          _loading = false;
-        });
-        return;
-      }
-
-      final points = parsePickupPoints(data['points'] as List?);
-
-      final total = asInt(data['total']) ?? points.length;
-      final hasMore = data['has_more'] == true;
+      if (!mounted || result == null) return;
 
       setState(() {
-        _listPoints = points;
-        _offset = points.length;
-        _hasMore = hasMore;
-        _total = total;
+        if (result.outcome == PickupPointsOutcome.success) {
+          _listPoints = result.points;
+          _offset = result.points.length;
+          _hasMore = result.hasMore;
+          _total = result.total;
+        } else {
+          _error = result.error;
+        }
         _loading = false;
       });
     } on Exception {
@@ -292,47 +182,28 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
     setState(() => _loading = true);
 
     final cart = context.read<CartProvider>();
-    final checkedTotal = cart.finalTotal;
-    final searchParam = _searchQuery.trim();
     final cp = context.read<CityProvider>();
-    final url = pickupPointsUrl(
+    final result = await PickupPointsClient.loadMore(
       city: cp.city,
       region: cp.region,
+      cartTotal: cart.finalTotal,
+      search: _searchQuery.trim(),
       limit: _pageSize,
       offset: _offset,
-      cartTotal: checkedTotal,
-      search: searchParam,
+      currentCount: _listPoints.length,
+      isMounted: () => mounted,
     );
-
-    final result = await ApiService.get(url);
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      setState(() => _loading = false);
-      return;
-    }
-
-    final data = result.valueOrNull?['data'];
-    if (data is! Map) {
-      setState(() {
-        _loading = false;
-        _hasMore = false;
-      });
-      return;
-    }
-
-    final newPoints = parsePickupPoints(data['points'] as List?);
-
-    final total =
-        (data['total'] as num?)?.toInt() ??
-        (_listPoints.length + newPoints.length);
-    final hasMore = data['has_more'] == true;
+    if (!mounted || result == null) return;
 
     setState(() {
-      _listPoints.addAll(newPoints);
-      _offset += newPoints.length;
-      _hasMore = hasMore;
-      _total = total;
+      if (result.outcome == PickupPointsOutcome.success) {
+        _listPoints.addAll(result.points);
+        _offset += result.points.length;
+        _hasMore = result.hasMore;
+        _total = result.total;
+      } else if (result.outcome == PickupPointsOutcome.noData) {
+        _hasMore = false;
+      }
       _loading = false;
     });
   }
@@ -360,119 +231,39 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   }
 
   Future<void> _loadForViewport(LatLngBounds b, int zoom) async {
-    final bbox = '${b.south},${b.west},${b.north},${b.east}';
-    final cart = context.read<CartProvider>();
-    final cartTotal = cart.finalTotal;
-
-    final cacheKey = '${bbox}_$zoom';
-
-    if (_viewportCache.containsKey(cacheKey)) {
-      final cached = _viewportCache[cacheKey]!;
-      if (mounted) {
+    final cartTotal = context.read<CartProvider>().finalTotal;
+    final cp = context.read<CityProvider>();
+    try {
+      final result = await _viewportLoader.load(
+        bounds: b,
+        zoom: zoom,
+        city: cp.city,
+        region: cp.region,
+        cartTotal: cartTotal,
+      );
+      if (!mounted) return;
+      if (result != null) {
         setState(() {
-          _clusters = cached[0] as List<PickupCluster>;
-          _singles = cached[1] as List<PickupPoint>;
+          if (result.isPointsResult) {
+            _allPoints = result.points!;
+            _clusters = [];
+            _singles = [];
+          } else {
+            _clusters = result.clusters;
+            _singles = result.singles;
+            if (!result.fromCache) {
+              _allPoints = [];
+            }
+          }
         });
       }
-      return;
-    }
-
-    try {
-      if (zoom < 15) {
-        final cp = context.read<CityProvider>();
-        final res = await ApiService.get(
-          pickupClustersUrl(
-            city: cp.city,
-            region: cp.region,
-            bbox: bbox,
-            zoom: zoom,
-            cartTotal: cartTotal,
-          ),
-        );
-
-        if (!mounted) return;
-
-        if (res.isFailure) {
-          AppLogger.warning(
-            _logTag,
-            'clusters failed: ${res.errorOrNull?.message}',
-          );
-        } else {
-          final data = res.valueOrNull?['data'];
-          if (data is Map) {
-            final clustersRaw = (data['clusters'] as List?) ?? const [];
-            final singlesRaw = (data['singles'] as List?) ?? const [];
-
-            final clusters = parsePickupClusters(clustersRaw);
-            final singles = parsePickupPoints(singlesRaw);
-
-            setState(() {
-              _clusters = clusters;
-              _singles = singles;
-              _allPoints = [];
-            });
-
-            _viewportCache[cacheKey] = [clusters, singles];
-          }
-        }
-      } else {
-        final cp = context.read<CityProvider>();
-        final url = pickupPointsUrl(
-          city: cp.city,
-          region: cp.region,
-          bbox: bbox,
-          limit: 500,
-          cartTotal: cartTotal,
-        );
-        final res = await ApiService.get(url);
-
-        if (!mounted) return;
-
-        if (res.isFailure) {
-          AppLogger.warning(
-            _logTag,
-            'points failed: ${res.errorOrNull?.message}',
-          );
-        } else {
-          final data = res.valueOrNull?['data'];
-          if (data is Map) {
-            final points = parsePickupPoints(data['points'] as List?);
-
-            setState(() {
-              _allPoints = points;
-              _clusters = [];
-              _singles = [];
-            });
-          }
-        }
-      }
-    } on Exception catch (e) {
-      AppLogger.warning(_logTag, 'loadForViewport failed', e);
     } finally {
       _viewportLoading = false;
     }
   }
 
-  List<PickupPoint> get _filteredPoints {
-    return _allPoints
-        .where((p) => _activeProviders.contains(p.provider))
-        .toList();
-  }
-
   List<PickupPoint> get _filteredListPoints {
     return _listPoints
-        .where((p) => _activeProviders.contains(p.provider))
-        .toList();
-  }
-
-  List<PickupCluster> get _filteredClusters {
-    return _clusters
-        .where((c) => _activeProviders.contains(c.provider))
-        .toList();
-  }
-
-  List<PickupPoint> get _filteredSingles {
-    return _singles
         .where((p) => _activeProviders.contains(p.provider))
         .toList();
   }
@@ -639,495 +430,65 @@ class _PickupMapScreenState extends State<PickupMapScreen> {
   }
 
   Widget _buildHeader() {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        border: Border(bottom: BorderSide(color: context.colors.border)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                IconButton(
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: context.colors.textPrimary,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                Expanded(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      GestureDetector(
-                        onTap: () => setState(() {
-                          _isMapView = true;
-                          _selectedPoint = null;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: _isMapView
-                                    ? context.colors.brand
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            'На карте',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: _isMapView
-                                  ? context.colors.brand
-                                  : context.colors.textMuted,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 20),
-                      GestureDetector(
-                        onTap: () => setState(() {
-                          _isMapView = false;
-                          _selectedPoint = null;
-                        }),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: !_isMapView
-                                    ? context.colors.brand
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          child: Text(
-                            'Списком',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: !_isMapView
-                                  ? context.colors.brand
-                                  : context.colors.textMuted,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 48),
-              ],
-            ),
-          ),
-          if (!_isMapView)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (v) {
-                  setState(() => _searchQuery = v.toLowerCase().trim());
-                  _searchDebounce?.cancel();
-                  _searchDebounce = Timer(
-                    const Duration(milliseconds: 400),
-                    () {
-                      if (mounted) {
-                        _loadPoints(search: _searchQuery);
-                      }
-                    },
-                  );
-                },
-                decoration: InputDecoration(
-                  hintText: 'Поиск пункта выдачи',
-                  prefixIcon: Icon(
-                    Icons.search,
-                    color: context.colors.textMuted,
-                    size: 20,
-                  ),
-                  filled: true,
-                  fillColor: context.colors.surfaceAlt,
-                  border: const OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(35)),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  isDense: true,
-                ),
-                style: const TextStyle(fontSize: 14),
-              ),
-            ),
-        ],
-      ),
+    return PickupMapHeader(
+      isMapView: _isMapView,
+      onMapTap: () => setState(() {
+        _isMapView = true;
+        _selectedPoint = null;
+      }),
+      onListTap: () => setState(() {
+        _isMapView = false;
+        _selectedPoint = null;
+      }),
+      searchController: _searchController,
+      onSearchChanged: (v) {
+        setState(() => _searchQuery = v.toLowerCase().trim());
+        _searchDebounce?.cancel();
+        _searchDebounce = Timer(const Duration(milliseconds: 400), () {
+          if (mounted) {
+            _loadPoints(search: _searchQuery);
+          }
+        });
+      },
     );
   }
 
   Widget _buildMapView() {
-    final points = _filteredPoints;
-    final clusters = _filteredClusters;
-    final singles = _filteredSingles;
-
-    // Приоритет 1: CityProvider.coords (центр города)
-    final cityProvider = context.read<CityProvider>();
-    LatLng center;
-    if (cityProvider.cityLat != null && cityProvider.cityLng != null) {
-      center = LatLng(cityProvider.cityLat!, cityProvider.cityLng!);
-    } else if (points.isNotEmpty) {
-      center = LatLng(points.first.lat, points.first.lng);
-    } else if (singles.isNotEmpty) {
-      center = LatLng(singles.first.lat, singles.first.lng);
-    } else if (clusters.isNotEmpty) {
-      center = LatLng(clusters.first.lat, clusters.first.lng);
-    } else {
-      center = const LatLng(53.23, 34.32);
-    }
-
-    return Stack(
-      children: [
-        BaseMap(
-          initialCenter: center,
-          initialZoom: 12,
-          onMapReady: (c) {
-            _mapController = c;
-            _mapReady = true;
-            final camera = c.camera;
-            _currentZoom = camera.zoom.round();
-            _lastBounds = camera.visibleBounds;
-            _loadForViewport(camera.visibleBounds, _currentZoom);
-          },
-          onTap: (_, _) => setState(() => _selectedPoint = null),
-          onPositionChanged: _onMapChanged,
-          extraLayers: [
-            if (_currentZoom < 15 && clusters.isNotEmpty)
-              MarkerLayer(
-                markers: clusters.map((c) {
-                  final meta = _getMeta(c.provider);
-                  final size = 32 + c.count.clamp(0, 100) * 0.5;
-                  return Marker(
-                    point: LatLng(c.lat, c.lng),
-                    width: size,
-                    height: size,
-                    child: GestureDetector(
-                      onTap: () => _onClusterTap(c),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: meta.color.withValues(alpha: 0.9),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: meta.color.withValues(alpha: 0.4),
-                              blurRadius: 10,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(
-                          c.count > 99 ? '99+' : '${c.count}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            if (_currentZoom < 15 && singles.isNotEmpty)
-              MarkerLayer(
-                markers: singles
-                    .map(
-                      (p) => Marker(
-                        point: LatLng(p.lat, p.lng),
-                        width: 44,
-                        height: 44,
-                        child: GestureDetector(
-                          onTap: () => _selectPoint(p),
-                          child: PickupSingleMarker(meta: _getMeta(p.provider)),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            if (_currentZoom >= 15)
-              MarkerLayer(
-                markers: points
-                    .map(
-                      (p) => Marker(
-                        point: LatLng(p.lat, p.lng),
-                        width: 44,
-                        height: 44,
-                        child: GestureDetector(
-                          onTap: () => _selectPoint(p),
-                          child: PickupSingleMarker(meta: _getMeta(p.provider)),
-                        ),
-                      ),
-                    )
-                    .toList(),
-              ),
-            if (_userLocation != null)
-              MarkerLayer(
-                markers: [
-                  Marker(
-                    point: _userLocation!,
-                    width: 80,
-                    height: 60,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 16,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2196F3),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                  0xFF2196F3,
-                                ).withValues(alpha: 0.4),
-                                blurRadius: 8,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 4,
-                              ),
-                            ],
-                          ),
-                          child: const Text(
-                            'Я тут',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF2196F3),
-                            ),
-                          ),
-                        ),
-                        const Icon(
-                          Icons.arrow_drop_down,
-                          size: 14,
-                          color: Color(0xFF2196F3),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-        if (_viewportLoading)
-          Positioned(
-            top: 70,
-            right: 16,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: context.colors.surface.withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 12,
-                    height: 12,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: context.colors.brand,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Загрузка...',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: context.colors.textSecondary,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        PickupCityInfoBar(
-          city: context.watch<CityProvider>().city,
-          isFree:
-              context.watch<CartProvider>().finalTotal >=
-              context.watch<CityProvider>().freeDeliveryThreshold,
-          freeThreshold: context
-              .watch<CityProvider>()
-              .freeDeliveryThreshold
-              .toDouble(),
-          onOpenCityPicker: _openCityPicker,
-        ),
-        Positioned(
-          bottom: 20,
-          left: 16,
-          right: 16,
-          child: SizedBox(
-            height: 50,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: pickupProviderMeta.entries.map((e) {
-                final provider = e.key;
-                final meta = e.value;
-                final isActive = _activeProviders.contains(provider);
-                final daysLabel = _getProviderDaysLabel(provider);
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        if (isActive) {
-                          _activeProviders.remove(provider);
-                        } else {
-                          _activeProviders.add(provider);
-                        }
-                      });
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isActive
-                            ? context.colors.surface
-                            : context.colors.surface.withValues(alpha: 0.7),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: isActive ? meta.color : context.colors.border,
-                          width: 2,
-                        ),
-                        boxShadow: isActive
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.1),
-                                  blurRadius: 8,
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (meta.logoAsset.isNotEmpty)
-                            Image.asset(
-                              meta.logoAsset,
-                              width: 22,
-                              height: 22,
-                              errorBuilder: (_, _, _) =>
-                                  const SizedBox(width: 22, height: 22),
-                            )
-                          else
-                            Container(
-                              width: 22,
-                              height: 22,
-                              decoration: BoxDecoration(
-                                color: meta.color,
-                                borderRadius: BorderRadius.circular(11),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  meta.name[0],
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          const SizedBox(width: 6),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                meta.name,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: isActive
-                                      ? meta.color
-                                      : context.colors.textMuted,
-                                ),
-                              ),
-                              if (daysLabel.isNotEmpty)
-                                Text(
-                                  daysLabel,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w500,
-                                    color: isActive
-                                        ? meta.color.withValues(alpha: 0.8)
-                                        : context.colors.textDisabled,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-        ),
-        PickupMapControls(
-          onZoomIn: () => _mapController?.move(
-            _mapController?.camera.center ?? const LatLng(53.23, 34.32),
-            (_mapController?.camera.zoom ?? 12) + 1,
-          ),
-          onZoomOut: () => _mapController?.move(
-            _mapController?.camera.center ?? const LatLng(53.23, 34.32),
-            (_mapController?.camera.zoom ?? 12) - 1,
-          ),
-          onLocate: _goToMyLocation,
-          isLocating: _isLocating,
-        ),
-      ],
+    return PickupMapView(
+      points: _allPoints,
+      clusters: _clusters,
+      singles: _singles,
+      currentZoom: _currentZoom,
+      userLocation: _userLocation,
+      isLocating: _isLocating,
+      viewportLoading: _viewportLoading,
+      mapController: _mapController,
+      activeProviders: _activeProviders,
+      metaFor: _getMeta,
+      daysLabelFor: _getProviderDaysLabel,
+      onMapReady: (c) {
+        _mapController = c;
+        _mapReady = true;
+        final camera = c.camera;
+        _currentZoom = camera.zoom.round();
+        _lastBounds = camera.visibleBounds;
+        _loadForViewport(camera.visibleBounds, _currentZoom);
+      },
+      onMapTap: () => setState(() => _selectedPoint = null),
+      onMapChanged: _onMapChanged,
+      onClusterTap: _onClusterTap,
+      onSelectPoint: _selectPoint,
+      onOpenCityPicker: _openCityPicker,
+      onToggleProvider: (provider) {
+        setState(() {
+          if (_activeProviders.contains(provider)) {
+            _activeProviders.remove(provider);
+          } else {
+            _activeProviders.add(provider);
+          }
+        });
+      },
+      onLocate: _goToMyLocation,
     );
   }
 }
