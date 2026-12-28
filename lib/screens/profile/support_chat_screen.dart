@@ -5,13 +5,15 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/support_message.dart';
 import 'package:beauty_rosha/models/support_ticket.dart';
+import 'package:beauty_rosha/screens/profile/support_chat/attach_sheet.dart';
+import 'package:beauty_rosha/screens/profile/support_chat/chat_app_bar.dart';
 import 'package:beauty_rosha/screens/profile/support_chat/chat_body.dart';
+import 'package:beauty_rosha/screens/profile/support_chat/chat_send_mixin.dart';
 import 'package:beauty_rosha/screens/profile/support_chat/input_area.dart';
 import 'package:beauty_rosha/screens/profile/support_chat/upload_banner.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +29,8 @@ class SupportChatScreen extends StatefulWidget {
   State<SupportChatScreen> createState() => _SupportChatScreenState();
 }
 
-class _SupportChatScreenState extends State<SupportChatScreen> {
+class _SupportChatScreenState extends State<SupportChatScreen>
+    with SupportChatSendMixin<SupportChatScreen> {
   static const _logTag = 'SupportChatScreen';
 
   final TextEditingController _messageController = TextEditingController();
@@ -45,6 +48,51 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
   String? _lastMessageId;
 
   final Map<int, bool> _showDateCache = {};
+
+  @override
+  String get chatLogTag => _logTag;
+
+  @override
+  int get chatTicketId => widget.ticket.id;
+
+  @override
+  TextEditingController get chatMessageController => _messageController;
+
+  @override
+  FocusNode get chatFocusNode => _focusNode;
+
+  @override
+  List<SupportMessage> get chatMessages => _messages;
+
+  @override
+  String get chatStatus => _currentStatus;
+
+  @override
+  set chatStatus(String value) => _currentStatus = value;
+
+  @override
+  void clearChatDateCache() => _showDateCache.clear();
+
+  @override
+  void scrollChatToBottom() => _scrollToBottom();
+
+  @override
+  void updateLastChatMessageId(int id) => _lastMessageId = id.toString();
+
+  @override
+  void showChatErrorSnackBar(
+    String text, {
+    String? actionLabel,
+    VoidCallback? onAction,
+  }) {
+    showAppleSnackBar(
+      context,
+      text,
+      type: SnackType.error,
+      actionLabel: actionLabel,
+      onAction: onAction,
+    );
+  }
 
   @override
   void initState() {
@@ -179,184 +227,6 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     });
   }
 
-  Future<void> _sendMessage() async {
-    final text = _messageController.text.trim();
-    if (text.isEmpty) return;
-
-    unawaited(HapticFeedback.lightImpact());
-
-    final localMsg = SupportMessage(
-      id: 0,
-      userId: 1,
-      message: text,
-      createdAt: DateTime.now().toIso8601String(),
-      isMine: true,
-      isPending: true,
-    );
-
-    setState(() {
-      _messages.add(localMsg);
-      _showDateCache.clear();
-      _messageController.clear();
-    });
-
-    _scrollToBottom();
-    _focusNode.requestFocus();
-
-    try {
-      if (_currentStatus == 'closed') {
-        final statusResult = await ApiService.post(
-          '/api/support/toggle-status',
-          {'ticket_id': widget.ticket.id},
-        );
-
-        if (!mounted) return;
-
-        if (statusResult.isFailure) {
-          AppLogger.warning(
-            _logTag,
-            'toggle-status failed: ${statusResult.errorOrNull?.message}',
-          );
-        }
-      }
-
-      final result = await ApiService.post('/api/support/send', {
-        'ticket_id': widget.ticket.id,
-        'message': text,
-      });
-
-      if (!mounted) return;
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'send message failed: ${result.errorOrNull?.message}',
-        );
-        _markMessageFailed(text);
-        return;
-      }
-
-      final data = result.valueOrNull?['data'];
-      if (data is! Map) {
-        _markMessageFailed(text);
-        return;
-      }
-
-      _currentStatus = (data['status'] as String?) ?? 'open';
-      final sentId = (data['id'] as num?)?.toInt() ?? 0;
-
-      setState(() {
-        final index = _messages.indexWhere(
-          (m) => m.id == 0 && m.message == text && m.isPending,
-        );
-
-        if (index != -1) {
-          _messages[index] = SupportMessage(
-            id: sentId,
-            userId: 1,
-            message: text,
-            createdAt: _messages[index].createdAt,
-            isMine: true,
-            isSent: true,
-          );
-        }
-        _showDateCache.clear();
-      });
-
-      if (sentId > 0) {
-        _lastMessageId = sentId.toString();
-      }
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'sendMessage unexpected error', e, st);
-      _markMessageFailed(text);
-    }
-  }
-
-  void _markMessageFailed(String text) {
-    if (!mounted) return;
-
-    setState(() {
-      final index = _messages.indexWhere(
-        (m) => m.id == 0 && m.message == text && m.isPending,
-      );
-
-      if (index != -1) {
-        _messages[index] = _messages[index].copyWith(
-          isPending: false,
-          isFailed: true,
-        );
-      }
-    });
-
-    showAppleSnackBar(
-      context,
-      'Ошибка отправки',
-      type: SnackType.error,
-      actionLabel: 'Повторить',
-      onAction: () => _retrySend(text),
-    );
-  }
-
-  Future<void> _retrySend(String text) async {
-    setState(() {
-      final index = _messages.indexWhere(
-        (m) => m.id == 0 && m.message == text && m.isFailed,
-      );
-      if (index != -1) {
-        _messages[index] = _messages[index].copyWith(
-          isPending: true,
-          isFailed: false,
-        );
-      }
-    });
-
-    try {
-      final result = await ApiService.post('/api/support/send', {
-        'ticket_id': widget.ticket.id,
-        'message': text,
-      });
-
-      if (!mounted) return;
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'retrySend failed: ${result.errorOrNull?.message}',
-        );
-        _markMessageFailed(text);
-        return;
-      }
-
-      final data = result.valueOrNull?['data'];
-      if (data is! Map) {
-        _markMessageFailed(text);
-        return;
-      }
-
-      final sentId = (data['id'] as num?)?.toInt() ?? 0;
-
-      setState(() {
-        final index = _messages.indexWhere(
-          (m) => m.id == 0 && m.message == text,
-        );
-
-        if (index != -1) {
-          _messages[index] = SupportMessage(
-            id: sentId,
-            userId: 1,
-            message: text,
-            createdAt: _messages[index].createdAt,
-            isMine: true,
-            isSent: true,
-          );
-        }
-      });
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'retrySend unexpected error', e, st);
-      _markMessageFailed(text);
-    }
-  }
-
   Future<void> _attachFile() async {
     if (_currentStatus == 'closed') {
       final statusResult = await ApiService.post('/api/support/toggle-status', {
@@ -379,55 +249,11 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
     final hasCamera = await _cameraService.isCameraAvailable;
     if (!mounted) return;
 
-    await showModalBottomSheet<void>(
+    await showSupportAttachSheet(
       context: context,
-      backgroundColor: context.colors.surface,
-      useSafeArea: true,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Прикрепить фото',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 16),
-              if (hasCamera)
-                ListTile(
-                  leading: Icon(Icons.camera_alt, color: context.colors.brand),
-                  title: const Text('Сделать снимок'),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _handleImagePick(ImageSource.camera);
-                  },
-                ),
-              ListTile(
-                leading: Icon(Icons.photo_library, color: context.colors.brand),
-                title: const Text('Выбрать из галереи'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  _handleImagePick(ImageSource.gallery);
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
+      hasCamera: hasCamera,
+      onCamera: () => _handleImagePick(ImageSource.camera),
+      onGallery: () => _handleImagePick(ImageSource.gallery),
     );
   }
 
@@ -596,7 +422,12 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
 
     return Scaffold(
       backgroundColor: context.colors.surfaceAlt,
-      appBar: _buildAppBar(isClosed),
+      appBar: buildSupportChatAppBar(
+        context: context,
+        ticket: widget.ticket,
+        isClosed: isClosed,
+        onBack: () => Navigator.of(context).pop(),
+      ),
       body: GestureDetector(
         onTap: _focusNode.unfocus,
         child: Column(
@@ -608,7 +439,7 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
                 isLoading: _isLoading,
                 formatTime: _formatTime,
                 shouldShowDate: _shouldShowDate,
-                onRetry: (m) => _retrySend(m.message ?? ''),
+                onRetry: (m) => retryChatMessage(m.message ?? ''),
                 scrollController: _scrollController,
               ),
             ),
@@ -618,64 +449,12 @@ class _SupportChatScreenState extends State<SupportChatScreen> {
               isClosed: isClosed,
               isUploading: _isUploading,
               onAttach: _attachFile,
-              onSend: _sendMessage,
+              onSend: sendChatMessage,
               onChanged: () => setState(() {}),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  PreferredSizeWidget _buildAppBar(bool isClosed) {
-    return AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: Colors.white),
-        onPressed: () => Navigator.of(context).pop(),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.ticket.subject,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-          Row(
-            children: [
-              Text(
-                'Обращение #${widget.ticket.id}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isClosed
-                      ? Colors.white24
-                      : context.colors.success.withValues(alpha: 0.3),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  isClosed ? 'Закрыто' : 'Открыто',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-      backgroundColor: context.colors.brand,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      elevation: 0,
     );
   }
 }
