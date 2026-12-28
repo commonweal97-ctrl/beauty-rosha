@@ -16,6 +16,10 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+part 'api/api_service_lifecycle.dart';
+part 'api/api_service_request.dart';
+part 'api/api_service_uploads.dart';
+
 /// HTTP-клиент приложения: `get`/`post`/`upload` с retry, таймаутом,
 /// кэшем GET и cookies. Все методы возвращают [Result].
 class ApiService {
@@ -154,185 +158,6 @@ class ApiService {
       ApiErrorMapper.isBlockingError(error);
 
   // ============================================================
-  //  CORE REQUEST
-  // ============================================================
-
-  static Future<Result<Map<String, dynamic>>> _request({
-    required String method,
-    required String path,
-    Map<String, dynamic>? body,
-    Map<String, dynamic>? queryParams,
-    Duration? timeout,
-    bool retry = true,
-  }) async {
-    // cookies не должны блокировать запрос (F-2, правило 67):
-    // loadCookies вызывается в AppInit/main один раз; здесь — только используем.
-    var fullPath = path;
-    if (queryParams != null && queryParams.isNotEmpty) {
-      final filtered = queryParams.entries
-          .where((e) => e.value != null)
-          .map(
-            (e) =>
-                '${Uri.encodeComponent(e.key)}='
-                '${Uri.encodeComponent(e.value.toString())}',
-          )
-          .join('&');
-      if (filtered.isNotEmpty) {
-        fullPath = '$path${path.contains('?') ? '&' : '?'}$filtered';
-      }
-    }
-
-    final uri = Uri.parse('$baseUrl$fullPath');
-    final requestTimeout = timeout ?? _requestTimeout;
-    final maxAttempts = retry ? _maxRetries + 1 : 1;
-
-    ApiError? lastError;
-
-    for (var attempt = 0; attempt < maxAttempts; attempt++) {
-      try {
-        http.Response response;
-
-        if (method == 'GET') {
-          response = await _client
-              .get(uri, headers: _headers)
-              .timeout(requestTimeout);
-        } else if (method == 'POST') {
-          response = await _client
-              .post(uri, headers: _headers, body: jsonEncode(body ?? {}))
-              .timeout(requestTimeout);
-        } else {
-          throw ArgumentError('Unsupported method: $method');
-        }
-
-        ApiSession.save(response);
-
-        if (method == 'POST' &&
-            (path.contains('/cart/') ||
-                path.contains('/orders/') ||
-                path.contains('/wishlist/'))) {
-          invalidateCache(prefix: '/api/cart/');
-          invalidateCache(prefix: '/api/orders/');
-          invalidateCache(prefix: '/api/wishlist/');
-        }
-
-        if (response.body.isEmpty) {
-          lastError = ParseError(
-            'Empty response body from $path (status ${response.statusCode})',
-          );
-          if (lastError.isRetryable && attempt < maxAttempts - 1) {
-            await _backoff(attempt);
-            continue;
-          }
-          return Result.failure(lastError);
-        }
-
-        if (response.statusCode == 429) {
-          final retryAfterHeader = response.headers['retry-after'];
-          final delay = _rateLimitBackoff(attempt, retryAfterHeader);
-
-          lastError = ServerError(
-            'Rate limited (429) on $path',
-            statusCode: 429,
-          );
-
-          if (attempt < maxAttempts - 1) {
-            AppLogger.warning(
-              _logTag,
-              '429 on $path, retrying in ${delay.inMilliseconds}ms '
-              '(attempt ${attempt + 1}/$maxAttempts)',
-            );
-            await Future<void>.delayed(delay);
-            continue;
-          }
-
-          AppLogger.warning(
-            _logTag,
-            '429 on $path, exhausted retries ($maxAttempts)',
-          );
-          return Result.failure(lastError);
-        }
-
-        if (response.statusCode >= 500) {
-          lastError = ServerError(
-            'Server error ${response.statusCode} on $path',
-            statusCode: response.statusCode,
-          );
-          if (attempt < maxAttempts - 1) {
-            await _backoff(attempt);
-            continue;
-          }
-          return Result.failure(lastError);
-        }
-
-        Map<String, dynamic> decoded;
-        try {
-          final raw = jsonDecode(response.body);
-          if (raw is! Map<String, dynamic>) {
-            return Result.failure(
-              ParseError(
-                'Expected JSON object, got ${raw.runtimeType} from $path',
-              ),
-            );
-          }
-          decoded = raw;
-        } on FormatException catch (e, st) {
-          return Result.failure(
-            ParseError('Invalid JSON from $path: $e', cause: e, stackTrace: st),
-          );
-        }
-
-        if (decoded['success'] == false) {
-          return Result.failure(
-            BusinessError(
-              (decoded['message'] as String?) ?? 'Request failed',
-              payload: decoded,
-            ),
-          );
-        }
-
-        return Result.success(decoded);
-      } on Exception catch (e, st) {
-        final mapped = ApiErrorMapper.mapException(e, st, path);
-        lastError = mapped;
-
-        AppLogger.warning(_logTag, '$method $path attempt ${attempt + 1}', e);
-
-        if (mapped.isRetryable && attempt < maxAttempts - 1) {
-          await _backoff(attempt);
-          continue;
-        }
-
-        AppLogger.error(_logTag, '$method $path failed permanently', e, st);
-        return Result.failure(mapped);
-      }
-    }
-
-    return Result.failure(
-      lastError ?? UnknownError('Exhausted retries on $path'),
-    );
-  }
-
-  /// 🔥 Экспоненциальный backoff с ограничением сверху.
-  /// 500ms → 1s → 2s → 4s, максимум 10s.
-  static Future<void> _backoff(int attempt) async {
-    final ms = (500 * (1 << attempt)).clamp(500, 10000);
-    await Future<void>.delayed(Duration(milliseconds: ms));
-  }
-
-  /// 🔥 Backoff для 429: если есть Retry-After — уважаем его,
-  /// иначе экспоненциальный 1s → 2s → 4s → 8s (максимум 10s).
-  static Duration _rateLimitBackoff(int attempt, String? retryAfterHeader) {
-    if (retryAfterHeader != null) {
-      final seconds = int.tryParse(retryAfterHeader.trim());
-      if (seconds != null && seconds > 0) {
-        return Duration(seconds: seconds.clamp(1, 10));
-      }
-    }
-    final ms = (1000 * (1 << attempt)).clamp(1000, 10000);
-    return Duration(milliseconds: ms);
-  }
-
-  // ============================================================
   //  PUBLIC API
   // ============================================================
 
@@ -352,7 +177,7 @@ class ApiService {
       }
     }
 
-    final result = await _request(
+    final result = await _requestImpl(
       method: 'GET',
       path: path,
       queryParams: queryParams,
@@ -376,7 +201,7 @@ class ApiService {
     Duration? timeout,
     bool retry = true,
   }) {
-    return _request(
+    return _requestImpl(
       method: 'POST',
       path: path,
       body: body,
@@ -410,95 +235,13 @@ class ApiService {
     required String fileName,
     String fieldName = 'file',
     Map<String, String>? additionalFields,
-  }) async {
-    if (ApiSession.cookies == null) await loadCookies();
-
-    final uri = Uri.parse('$baseUrl$path');
-    ApiError? lastError;
-
-    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
-      try {
-        final request = http.MultipartRequest('POST', uri);
-        request.headers['User-Agent'] = 'BeautyRosha/1.0 (Flutter; Dart)';
-
-        final cookies = ApiSession.cookies;
-        if (cookies != null && cookies.isNotEmpty) {
-          request.headers['Cookie'] = cookies;
-          for (final cookie in cookies.split('; ')) {
-            if (cookie.startsWith('csrf_token=')) {
-              request.headers['X-CSRF-Token'] = cookie.replaceFirst(
-                'csrf_token=',
-                '',
-              );
-              break;
-            }
-          }
-        }
-
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            fieldName,
-            filePath,
-            filename: fileName,
-          ),
-        );
-
-        if (additionalFields != null) {
-          request.fields.addAll(additionalFields);
-        }
-
-        final streamed = await request.send().timeout(_uploadTimeout);
-        final response = await http.Response.fromStream(streamed);
-        ApiSession.save(response);
-
-        if (response.body.isEmpty) {
-          lastError = ParseError('Empty upload response from $path');
-          if (attempt < _maxRetries) {
-            await _backoff(attempt);
-            continue;
-          }
-          return Result.failure(lastError);
-        }
-
-        try {
-          final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-          if (decoded['success'] == false) {
-            return Result.failure(
-              BusinessError(
-                (decoded['message'] as String?) ?? 'Upload failed',
-                payload: decoded,
-              ),
-            );
-          }
-          return Result.success(decoded);
-        } on FormatException catch (e, st) {
-          return Result.failure(
-            ParseError(
-              'Invalid JSON from upload $path: $e',
-              cause: e,
-              stackTrace: st,
-            ),
-          );
-        }
-      } on Exception catch (e, st) {
-        lastError = ApiErrorMapper.mapException(e, st, path);
-        AppLogger.warning(
-          _logTag,
-          'uploadFile $path attempt ${attempt + 1}',
-          e,
-        );
-        if (lastError.isRetryable && attempt < _maxRetries) {
-          await _backoff(attempt);
-          continue;
-        }
-        return Result.failure(lastError);
-      }
-    }
-
-    return Result.failure(
-      lastError ?? const UnknownError('Upload failed after retries'),
-    );
-  }
+  }) => _uploadFileImpl(
+    path,
+    filePath: filePath,
+    fileName: fileName,
+    fieldName: fieldName,
+    additionalFields: additionalFields,
+  );
 
   /// Загрузка нескольких файлов (multipart, таймаут 60с).
   static Future<Result<Map<String, dynamic>>> uploadMultipleFiles(
@@ -507,141 +250,20 @@ class ApiService {
     String fieldName = 'photos[]',
     Map<String, String>? additionalFields,
     String? videoPath,
-  }) async {
-    if (ApiSession.cookies == null) await loadCookies();
-
-    final uri = Uri.parse('$baseUrl$path');
-    ApiError? lastError;
-
-    for (var attempt = 0; attempt <= _maxRetries; attempt++) {
-      try {
-        final request = http.MultipartRequest('POST', uri);
-        request.headers['User-Agent'] = 'BeautyRosha/1.0 (Flutter; Dart)';
-        request.headers['Accept'] = 'application/json';
-
-        final cookies = ApiSession.cookies;
-        if (cookies != null && cookies.isNotEmpty) {
-          request.headers['Cookie'] = cookies;
-          for (final cookie in cookies.split('; ')) {
-            if (cookie.startsWith('csrf_token=')) {
-              request.headers['X-CSRF-Token'] = cookie.replaceFirst(
-                'csrf_token=',
-                '',
-              );
-              break;
-            }
-          }
-        }
-
-        for (final filePath in filePaths) {
-          final fileName = filePath.split('/').last;
-          request.files.add(
-            await http.MultipartFile.fromPath(
-              fieldName,
-              filePath,
-              filename: fileName,
-            ),
-          );
-        }
-
-        if (videoPath != null) {
-          final videoName = videoPath.split('/').last;
-          request.files.add(
-            await http.MultipartFile.fromPath(
-              'video',
-              videoPath,
-              filename: videoName,
-            ),
-          );
-        }
-
-        if (additionalFields != null) {
-          request.fields.addAll(additionalFields);
-        }
-
-        final streamed = await request.send().timeout(_uploadMultipleTimeout);
-        final response = await http.Response.fromStream(streamed);
-        ApiSession.save(response);
-
-        if (response.body.isEmpty) {
-          lastError = ParseError('Empty multi-upload response from $path');
-          if (attempt < _maxRetries) {
-            await _backoff(attempt);
-            continue;
-          }
-          return Result.failure(lastError);
-        }
-
-        try {
-          final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-          if (decoded['success'] == false) {
-            return Result.failure(
-              BusinessError(
-                (decoded['message'] as String?) ?? 'Upload failed',
-                payload: decoded,
-              ),
-            );
-          }
-          return Result.success(decoded);
-        } on FormatException catch (e, st) {
-          return Result.failure(
-            ParseError(
-              'Invalid JSON from multi-upload $path: $e',
-              cause: e,
-              stackTrace: st,
-            ),
-          );
-        }
-      } on Exception catch (e, st) {
-        lastError = ApiErrorMapper.mapException(e, st, path);
-        AppLogger.warning(
-          _logTag,
-          'uploadMultipleFiles $path attempt ${attempt + 1}',
-          e,
-        );
-        if (lastError.isRetryable && attempt < _maxRetries) {
-          await _backoff(attempt);
-          continue;
-        }
-        return Result.failure(lastError);
-      }
-    }
-
-    return Result.failure(
-      lastError ?? const UnknownError('Multi-upload failed after retries'),
-    );
-  }
+  }) => _uploadMultipleFilesImpl(
+    path,
+    filePaths: filePaths,
+    fieldName: fieldName,
+    additionalFields: additionalFields,
+    videoPath: videoPath,
+  );
 
   // ============================================================
   //  SESSION
   // ============================================================
 
   /// Очищает сессию (cookies + кэш + SharedPreferences).
-  static Future<void> clearSession() async {
-    ApiSession.reset();
-    _client.close();
-    _client = LoggingHttpClient();
-    clearCache();
-
-    /// 🔥 Сбрасываем флаг доступности — иначе следующий health-check
-    /// может показать ложный баннер, пока не пройдёт первая проверка.
-    ApiHealth.resetAvailability();
-
-    stopHealthCheck();
-
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('saved_cookies');
-    await prefs.remove('remember_token');
-    await prefs.remove('isLoggedIn');
-    await prefs.remove('userId');
-    await prefs.remove('userName');
-    await prefs.remove('userPhone');
-    await prefs.remove('userEmail');
-    await prefs.remove('fcm_token');
-    await prefs.remove('cached_qr_card');
-
-    startHealthCheck();
-  }
+  static Future<void> clearSession() => _clearSessionImpl();
 
   // ============================================================
   //  CONVENIENCE ENDPOINTS
@@ -652,55 +274,7 @@ class ApiService {
   /// forceRefresh: принудительно идём в сеть и обновляем кэш.
   static Future<Result<Map<String, dynamic>>> appInit({
     bool forceRefresh = false,
-  }) async {
-    // 1. Сначала — кэш (если не forceRefresh)
-    if (!forceRefresh) {
-      final cached = await AppInitCache.load();
-      if (cached != null) {
-        return Result.success(cached);
-      }
-    }
-
-    // 2. Идём в сеть
-    final result = await get('/api/app/init', forceRefresh: true);
-
-    // 3. Сохраняем в кэш при успехе
-    result.onSuccess((response) {
-      AppInitCache.save(response);
-
-      // 🔥 Предзагрузка иконок категорий (в фоне, без блокировки UI)
-      _precacheCategoryIcons(response);
-    });
-
-    return result;
-  }
-
-  /// 🔥 Предзагрузка иконок категорий (для мгновенного открытия меню).
-  /// Вызывается после успешного appInit, грузит иконки в фоновом режиме.
-  static void _precacheCategoryIcons(Map<String, dynamic> response) {
-    Future<void>.delayed(const Duration(seconds: 1), () async {
-      try {
-        final data = response['data'];
-        if (data is! Map) return;
-        final menu = data['menu'];
-        if (menu is! List) return;
-
-        final cacheManager = AppCacheManager.instance;
-        for (final item in menu) {
-          if (item is! Map) continue;
-          final iconUrl = item['icon_url'] ?? item['image_url'] ?? '';
-          if (iconUrl is String && iconUrl.isNotEmpty) {
-            unawaited(
-              cacheManager
-                  .downloadFile(iconUrl)
-                  .then<void>((_) {})
-                  .catchError((_) {}),
-            );
-          }
-        }
-      } on Exception catch (_) {}
-    });
-  }
+  }) => _appInitImpl(forceRefresh: forceRefresh);
 
   /// Проверка пользователя (`/api/auth/check-user`).
   static Future<Result<Map<String, dynamic>>> checkUser(
