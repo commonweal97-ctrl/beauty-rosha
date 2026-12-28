@@ -1,37 +1,18 @@
 // lib/screens/catalog/catalog_screen.dart
 import 'dart:async';
 
-import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/scroll_utils.dart';
-import 'package:beauty_rosha/models/brand.dart';
-import 'package:beauty_rosha/models/category.dart';
-import 'package:beauty_rosha/models/filter_result.dart';
 import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:beauty_rosha/screens/catalog/also_products_pager.dart';
-import 'package:beauty_rosha/screens/catalog/filter_screen.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/brand_sheet.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/catalog_brand_header.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/catalog_search_header.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/category_sheet.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/color_sheet.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/price_sheet.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/sort_sheet.dart';
-import 'package:beauty_rosha/screens/catalog/widgets/stock_sheet.dart';
-import 'package:beauty_rosha/screens/main_shell.dart';
+import 'package:beauty_rosha/screens/catalog/catalog_sheets.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/catalog_content.dart';
+import 'package:beauty_rosha/screens/catalog/widgets/catalog_search_view.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
-import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/catalog_service.dart';
-import 'package:beauty_rosha/services/filters_service.dart';
-import 'package:beauty_rosha/widgets/product_card.dart';
-import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
-import 'package:beauty_rosha/widgets/search_results.dart';
-import 'package:beauty_rosha/widgets/search_suggestions.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -78,7 +59,6 @@ class CatalogScreen extends StatefulWidget {
 class _CatalogScreenState extends State<CatalogScreen> {
   bool _isSearchActive = false;
   bool _hadResultsBeforeFocus = false; // Ozon-fix: были ли результаты до фокуса
-  static const _logTag = 'CatalogScreen';
 
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _priceFromController = TextEditingController();
@@ -234,135 +214,28 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   void _scrollToTop() => scrollToTop(_scrollController);
 
-  void _showSortSheet() {
-    final catalog = context.read<CatalogProvider>();
-    unawaited(
-      SortSheet.show(
-        context,
-        currentSort: catalog.sort,
-        onSelect: (key) {
-          final search = context.read<SearchProvider>();
-          if (search.isSearching) {
-            search.setSort(key);
-          } else {
-            catalog.setSort(key);
-            _resetAlsoProducts();
-            _scrollToTop();
-            catalog.loadProducts(context, refresh: true);
-          }
-        },
-      ),
-    );
+  void _resetSearch() {
+    context.read<SearchProvider>().clearSearch();
+    setState(() {});
   }
 
-  void _showPriceSheet() {
-    final catalog = context.read<CatalogProvider>();
-    PriceSheet.show(
-      context,
-      priceFrom: catalog.priceFrom,
-      priceTo: catalog.priceTo,
-      hasActive: catalog.priceFrom != null || catalog.priceTo != null,
-      hintMinRub: catalog.minPrice,
-      hintMaxRub: catalog.maxPrice,
-      onApply: (from, to) {
-        _applyFilter(priceFrom: from?.toString(), priceTo: to?.toString());
-      },
-    );
-  }
+  void _showSortSheet() => showCatalogSortSheet(
+    context,
+    onResetAlso: _resetAlsoProducts,
+    onScrollToTop: _scrollToTop,
+  );
 
-  void _showColorSheet() {
-    final catalog = context.read<CatalogProvider>();
-    ColorSheet.show(
-      context,
-      future: _loadColorsForSheet(catalog),
-      selected: catalog.color,
-      onSelect: (color) {
-        if (color == null) {
-          _applyFilter();
-        } else {
-          _applyFilter(color: color);
-        }
-      },
-    );
-  }
+  void _showPriceSheet() =>
+      showCatalogPriceSheet(context, onApplyFilter: _applyFilter);
 
-  Future<List<Map<String, dynamic>>> _loadColorsForSheet(
-    CatalogProvider catalog,
-  ) async {
-    final search = context.read<SearchProvider>();
-    if (search.isSearching) {
-      return FiltersService.colors(
-        q: search.query,
-        brand: search.brand,
-        priceFrom: search.priceFrom != null && search.priceFrom!.isNotEmpty
-            ? double.tryParse(search.priceFrom!)
-            : null,
-        priceTo: search.priceTo != null && search.priceTo!.isNotEmpty
-            ? double.tryParse(search.priceTo!)
-            : null,
-        stock: search.stock,
-      );
-    }
-    return FiltersService.colors(
-      brand: catalog.brand,
-      categoryId: catalog.categoryId,
-      priceFrom: catalog.priceFrom,
-      priceTo: catalog.priceTo,
-      stock: catalog.stock,
-    );
-  }
+  void _showColorSheet() =>
+      showCatalogColorSheet(context, onApplyFilter: _applyFilter);
 
-  Future<void> _showBrandSheet() async {
-    final catalog = context.read<CatalogProvider>();
-    final search = context.read<SearchProvider>();
-
-    // Ozon-fix: в режиме поиска — бренды из выборки
-    // (FiltersService.brands с q).
-    List<Brand> brands;
-    if (search.isSearching) {
-      final list = await FiltersService.brands(
-        q: search.query,
-        brand: search.brand,
-        priceFrom: search.priceFrom != null && search.priceFrom!.isNotEmpty
-            ? double.tryParse(search.priceFrom!)
-            : null,
-        priceTo: search.priceTo != null && search.priceTo!.isNotEmpty
-            ? double.tryParse(search.priceTo!)
-            : null,
-        stock: search.stock,
-      );
-      brands = list.map((m) {
-        final name = (m['name'] ?? '').toString();
-        return Brand(
-          id: (m['id'] ?? 0) as int?,
-          name: name,
-          logoUrl: (m['logo_url'] ?? '').toString(),
-          initials: (m['initials'] ?? '').toString().isNotEmpty
-              ? (m['initials'] ?? '').toString()
-              : (name.isNotEmpty
-                    ? name
-                          .substring(0, name.length < 2 ? name.length : 2)
-                          .toUpperCase()
-                    : '?'),
-        );
-      }).toList();
-    } else {
-      brands = catalog.brandsList;
-    }
-    if (!mounted) return;
-
-    await BrandSheet.show(
-      context,
-      brands: brands,
-      selectedBrand: catalog.brand,
-      onSelect: (brand) {
-        catalog.setBrand(brand);
-        _resetAlsoProducts();
-        _scrollToTop();
-        catalog.loadProducts(context, refresh: true);
-      },
-    );
-  }
+  Future<void> _showBrandSheet() => showCatalogBrandSheet(
+    context,
+    onResetAlso: _resetAlsoProducts,
+    onScrollToTop: _scrollToTop,
+  );
 
   void _applyFilter({
     String? color,
@@ -370,184 +243,31 @@ class _CatalogScreenState extends State<CatalogScreen> {
     String? brand,
     String? priceFrom,
     String? priceTo,
-  }) {
-    final search = context.read<SearchProvider>();
-    if (search.isSearching) {
-      search.applyFilters(
-        color: color,
-        stock: stock,
-        brand: brand,
-        priceFrom: priceFrom,
-        priceTo: priceTo,
-      );
-    } else {
-      final catalog = context.read<CatalogProvider>();
-      if (color != null) catalog.setColor(color);
-      if (stock != null) catalog.setStock(stock);
-      if (brand != null) catalog.setBrand(brand);
-      if (priceFrom != null || priceTo != null) {
-        catalog.setPriceRange(
-          priceFrom != null && priceFrom.isNotEmpty
-              ? double.tryParse(priceFrom)
-              : null,
-          priceTo != null && priceTo.isNotEmpty
-              ? double.tryParse(priceTo)
-              : null,
-        );
-      }
-      _resetAlsoProducts();
-      _scrollToTop();
-      catalog.loadProducts(context, refresh: true);
-    }
-  }
+  }) => applyCatalogFilter(
+    context,
+    color: color,
+    stock: stock,
+    brand: brand,
+    priceFrom: priceFrom,
+    priceTo: priceTo,
+    onResetAlso: _resetAlsoProducts,
+    onScrollToTop: _scrollToTop,
+  );
 
-  void _showStockSheet() {
-    final catalog = context.read<CatalogProvider>();
-    final search = context.read<SearchProvider>();
-    final currentStock = search.isSearching ? search.stock : catalog.stock;
-    unawaited(
-      StockSheet.show(
-        context,
-        currentStock: currentStock,
-        onSelect: (value) => _applyFilter(stock: value),
-      ),
-    );
-  }
+  void _showStockSheet() =>
+      showCatalogStockSheet(context, onApplyFilter: _applyFilter);
 
-  Future<void> _showCategorySheet() async {
-    final catalog = context.read<CatalogProvider>();
-    if (catalog.categories.isEmpty) {
-      await catalog.loadCategories();
-    }
-    if (!mounted) return;
+  Future<void> _showCategorySheet() => showCatalogCategorySheet(
+    context,
+    onResetAlso: _resetAlsoProducts,
+    onScrollToTop: _scrollToTop,
+  );
 
-    var filteredCategories = catalog.categories;
-    if (catalog.brand != null && catalog.brand!.isNotEmpty) {
-      final result = await ApiService.get(
-        '/api/categories',
-        queryParams: {'brand': catalog.brand},
-      );
-
-      if (!mounted) return;
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'loadCategories(brand) failed: ${result.errorOrNull?.message}',
-        );
-      } else {
-        final data = result.valueOrNull?['data'];
-        if (data is List) {
-          filteredCategories = data
-              .whereType<Map<String, dynamic>>()
-              .map(Category.fromJson)
-              .toList();
-        }
-      }
-    }
-
-    unawaited(
-      showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: Colors.transparent,
-        isScrollControlled: true,
-        useRootNavigator: true,
-        builder: (ctx) => CategorySheetContent(
-          currentCategoryId: catalog.categoryId,
-          allCategories: filteredCategories,
-          onSelect: (categoryId) {
-            Navigator.pop(ctx);
-            catalog.setCategory(categoryId);
-            _resetAlsoProducts();
-            _scrollToTop();
-            catalog.loadProducts(context, refresh: true);
-          },
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showFiltersSheet() async {
-    final catalog = context.read<CatalogProvider>();
-    // Ozon-fix: FilterScreen возвращает FilterResult
-    // (свой локальный state), CatalogScreen применяет
-    // к СВОЕМУ (shell) catalog → loadProducts (API с фильтрами).
-    final result = await MainShell.push<FilterResult?>(
-      context,
-      FilterScreen(
-        categoryId: catalog.categoryId,
-        brand: catalog.brand,
-        priceFrom: catalog.priceFrom,
-        priceTo: catalog.priceTo,
-        stock: catalog.stock,
-        minPrice: catalog.minPrice,
-        maxPrice: catalog.maxPrice,
-      ),
-      fullscreen: true,
-    );
-
-    if (result == null) return; // закрыли без «Применить»
-    if (!mounted) return; // async gap: виджет мог быть размонтирован
-
-    // Применяем результат к shell catalog.
-    // Ozon-fix: categoryId — контекст экрана, НЕ фильтр. Не трогаем.
-    if (result.brand != catalog.brand) {
-      catalog.setBrand(result.brand);
-    }
-    if (result.collection != catalog.collection) {
-      catalog.setCollection(result.collection);
-    }
-    if (result.color != catalog.color) {
-      catalog.setColor(result.color);
-    }
-    if (result.stock != null && result.stock != catalog.stock) {
-      catalog.setStock(result.stock!);
-    }
-    // Цена фильтра — в валюте пользователя (сервер конвертирует в RUB,
-    // единый механизм CurrencyHelper::convertToRub, price_in=user).
-    if (result.priceFrom != catalog.priceFrom ||
-        result.priceTo != catalog.priceTo) {
-      catalog.setPriceRange(result.priceFrom, result.priceTo);
-    }
-
-    // Загружаем товары с новыми фильтрами (API /api/products?brand=...&category_id=...).
-    unawaited(catalog.loadProducts(context, refresh: true));
-
-    // UI: сброс «показать ещё» и скролл вверх.
-    _resetAlsoProducts();
-    _scrollToTop();
-  }
-
-  Widget _buildSearchBody() {
-    final search = context.watch<SearchProvider>();
-    if (search.isSearching) {
-      return SearchResults(
-        scrollController: _scrollController,
-        alsoPager: _alsoPager,
-        onAlsoLoadMore: _loadAlsoProducts,
-        onPriceTap: _showPriceSheet,
-        onBrandTap: _showBrandSheet,
-        onStockTap: _showStockSheet,
-        onColorTap: _showColorSheet,
-        onResetTap: () {
-          search.clearSearch();
-          setState(() {});
-        },
-        hasPrice:
-            _priceFromController.text.isNotEmpty ||
-            _priceToController.text.isNotEmpty,
-        hasBrand: search.query.isNotEmpty,
-        hasStock: true,
-        hasAnyFilter: search.query.isNotEmpty,
-      );
-    }
-    return SearchSuggestions(
-      onOpenPage: (url) {
-        Navigator.pushNamed(context, url);
-      },
-      onApplySearch: () {},
-    );
-  }
+  Future<void> _showFiltersSheet() => showCatalogFiltersSheet(
+    context,
+    onResetAlso: _resetAlsoProducts,
+    onScrollToTop: _scrollToTop,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -631,317 +351,44 @@ class _CatalogScreenState extends State<CatalogScreen> {
           statusBarBrightness: Brightness.dark,
         ),
         child: _isSearchActive
-            ? LayoutBuilder(
-                builder: (context, constraints) {
-                  final search = context.watch<SearchProvider>();
-                  final isResults = search.isSearching;
-                  // Ozon-fix: header высота 66 (фокус) ↔ 110 (результаты, со стрелкой/иконками).
-                  final headerHeight = isResults
-                      ? 120.0
-                      : 66.0; // +10 (стрелка+иконки+SearchBar)
-                  final topPadding = MediaQuery.of(context).padding.top;
-                  return Stack(
-                    children: [
-                      // Контент — с отступом сверху (header + статус-бар).
-                      Padding(
-                        padding: EdgeInsets.only(
-                          top: topPadding + headerHeight,
-                        ),
-                        child: _buildSearchBody(),
-                      ),
-                      // Кастомный header (красный, анимированный).
-                      CatalogSearchHeader(
-                        topPadding: topPadding,
-                        headerHeight: headerHeight,
-                        isResults: isResults,
-                        onBack: () {
-                          final search = context.read<SearchProvider>();
-                          _hadResultsBeforeFocus = false;
-                          search.resetResults();
-                        },
-                        onSort: _showSortSheet,
-                        onFilters: _showFiltersSheet,
-                        onFocus: () {
-                          final search = context.read<SearchProvider>();
-                          if (search.isSearching) {
-                            _hadResultsBeforeFocus = true;
-                          }
-                        },
-                        onCancel: () {
-                          final search = context.read<SearchProvider>();
-                          if (_hadResultsBeforeFocus) {
-                            _hadResultsBeforeFocus = false;
-                            search.performSearch(search.query);
-                          } else {
-                            setState(() => _isSearchActive = false);
-                            search.clearSearch();
-                            if (Navigator.canPop(context)) {
-                              Navigator.pop(context);
-                            }
-                          }
-                        },
-                      ),
-                    ],
-                  );
-                },
+            ? CatalogSearchView(
+                scrollController: _scrollController,
+                alsoPager: _alsoPager,
+                onLoadAlso: _loadAlsoProducts,
+                onPriceTap: _showPriceSheet,
+                onBrandTap: _showBrandSheet,
+                onStockTap: _showStockSheet,
+                onColorTap: _showColorSheet,
+                onResetTap: _resetSearch,
+                hasPrice:
+                    _priceFromController.text.isNotEmpty ||
+                    _priceToController.text.isNotEmpty,
+                hadResultsBeforeFocus: _hadResultsBeforeFocus,
+                onHadResultsBeforeFocusChanged: (value) =>
+                    _hadResultsBeforeFocus = value,
+                onSort: _showSortSheet,
+                onFilters: _showFiltersSheet,
+                onDeactivate: () => setState(() => _isSearchActive = false),
               )
-            : Stack(
-                children: [
-                  Column(
-                    children: [
-                      Expanded(
-                        child: RefreshIndicator(
-                          color: context.colors.brand,
-                          onRefresh: () async {
-                            final catalog = context.read<CatalogProvider>();
-                            await catalog.loadProducts(context, refresh: true);
-                          },
-                          child: CustomScrollView(
-                            controller: _scrollController,
-                            slivers: [
-                              if (catalog.products.isEmpty && catalog.isLoading)
-                                SliverFillRemaining(
-                                  child: Center(
-                                    child: CircularProgressIndicator(
-                                      color: context.colors.brand,
-                                    ),
-                                  ),
-                                )
-                              else ...[
-                                const SliverToBoxAdapter(
-                                  child: SizedBox(height: 12),
-                                ),
-                                if (hasBrand) ...[
-                                  SliverToBoxAdapter(
-                                    child: Consumer<FavoriteBrandsProvider>(
-                                      builder: (context, favProvider, _) {
-                                        final id = brandId;
-                                        final isFav =
-                                            id != null &&
-                                            favProvider.isFavorite(id);
-                                        return CatalogBrandHeader(
-                                          brandName: catalog.brand!,
-                                          total: catalog.total,
-                                          brandId: brandId,
-                                          isFavorite: isFav,
-                                          isLoadingFav:
-                                              id != null &&
-                                              favProvider.isLoading(id),
-                                          brandLogo: brandLogo,
-                                          onToggleFav: id == null
-                                              ? () {}
-                                              : () => favProvider.toggle(id),
-                                          pluralItems: itemsWord,
-                                        );
-                                      },
-                                    ),
-                                  ),
-                                  const SliverToBoxAdapter(
-                                    child: SizedBox(height: 8),
-                                  ),
-                                ],
-                                SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 8,
-                                    ),
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      physics: const ClampingScrollPhysics(),
-                                      child: Row(
-                                        children: [
-                                          _buildFilterChip(
-                                            'Цена',
-                                            catalog.priceFrom != null ||
-                                                catalog.priceTo != null,
-                                            _showPriceSheet,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          if (!hasBrand) ...[
-                                            _buildFilterChip(
-                                              'Бренд',
-                                              catalog.brand != null,
-                                              _showBrandSheet,
-                                            ),
-                                            const SizedBox(width: 8),
-                                          ],
-                                          _buildFilterChip(
-                                            'Цвет',
-                                            catalog.color != null,
-                                            _showColorSheet,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          _buildFilterChip(
-                                            'Категория',
-                                            catalog.categoryId != null,
-                                            _showCategorySheet,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          _buildFilterChip(
-                                            'Наличие',
-                                            catalog.stock != 'all',
-                                            _showStockSheet,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                if (catalog.products.isEmpty &&
-                                    !catalog.isLoading)
-                                  SliverFillRemaining(
-                                    child: Center(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.inventory_2_outlined,
-                                            size: 64,
-                                            color: context.colors.border,
-                                          ),
-                                          const SizedBox(height: 12),
-                                          Text(
-                                            'Товары не найдены',
-                                            style: TextStyle(
-                                              color: context.colors.textMuted,
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            'Попробуйте изменить фильтры',
-                                            style: TextStyle(
-                                              color:
-                                                  context.colors.textDisabled,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  )
-                                else ...[
-                                  SliverGrid(
-                                    gridDelegate:
-                                        const AdaptiveProductGridDelegate(),
-                                    delegate: SliverChildBuilderDelegate(
-                                      (ctx, index) {
-                                        if (index >= catalog.products.length) {
-                                          if (!catalog.hasMore) return null;
-                                          return const ProductCardSkeleton();
-                                        }
-                                        return ProductCard(
-                                          product: catalog.products[index],
-                                        );
-                                      },
-                                      childCount:
-                                          catalog.products.length +
-                                          (catalog.hasMore ? 4 : 0),
-                                    ),
-                                  ),
-                                  if (!catalog.hasMore &&
-                                      catalog.products.isNotEmpty) ...[
-                                    SliverToBoxAdapter(
-                                      child: Container(
-                                        color: Colors.transparent,
-                                        padding: const EdgeInsets.fromLTRB(
-                                          16,
-                                          24,
-                                          16,
-                                          12,
-                                        ),
-                                        child: Text(
-                                          'Смотрите также',
-                                          style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            color: context.colors.textPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    SliverGrid(
-                                      gridDelegate:
-                                          const AdaptiveProductGridDelegate(),
-                                      delegate: SliverChildBuilderDelegate(
-                                        (ctx, index) {
-                                          if (index >=
-                                              _alsoPager.products.length) {
-                                            if (!_alsoPager.hasMore &&
-                                                !_alsoPager.loading) {
-                                              return null;
-                                            }
-                                            return const ProductCardSkeleton();
-                                          }
-                                          return ProductCard(
-                                            product: _alsoPager.products[index],
-                                          );
-                                        },
-                                        childCount:
-                                            _alsoPager.products.length +
-                                            (_alsoPager.hasMore ||
-                                                    _alsoPager.loading
-                                                ? 4
-                                                : 0),
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                                SliverToBoxAdapter(
-                                  child: SizedBox(height: 100 + bottomPadding),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Positioned(
-                    bottom: bottomPadding + 20,
-                    right: 40,
-                    child: ScrollToTopButton(
-                      scrollController: _scrollController,
-                    ),
-                  ),
-                ],
+            : CatalogContent(
+                catalog: catalog,
+                alsoPager: _alsoPager,
+                scrollController: _scrollController,
+                hasBrand: hasBrand,
+                brandId: brandId,
+                brandLogo: brandLogo,
+                bottomPadding: bottomPadding,
+                onRefresh: () async {
+                  final catalog = context.read<CatalogProvider>();
+                  await catalog.loadProducts(context, refresh: true);
+                },
+                onShowPriceSheet: _showPriceSheet,
+                onShowBrandSheet: _showBrandSheet,
+                onShowColorSheet: _showColorSheet,
+                onShowCategorySheet: _showCategorySheet,
+                onShowStockSheet: _showStockSheet,
               ),
       ),
     );
   }
-
-  Widget _buildFilterChip(String label, bool isActive, VoidCallback onTap) =>
-      GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: isActive ? context.colors.brand : context.colors.surfaceAlt,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: isActive ? context.colors.brand : context.colors.border,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: isActive ? Colors.white : context.colors.textSecondary,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(
-                isActive ? Icons.close : Icons.keyboard_arrow_down,
-                size: 16,
-                color: isActive ? Colors.white : context.colors.textMuted,
-              ),
-            ],
-          ),
-        ),
-      );
 }
