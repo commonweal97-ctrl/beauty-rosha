@@ -2,9 +2,13 @@ import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
+import 'package:beauty_rosha/screens/profile/widgets/wishlist_empty_view.dart';
+import 'package:beauty_rosha/screens/profile/widgets/wishlist_filter_bar.dart';
+import 'package:beauty_rosha/screens/profile/widgets/wishlist_header.dart';
+import 'package:beauty_rosha/screens/profile/widgets/wishlist_search_field.dart';
+import 'package:beauty_rosha/screens/profile/widgets/wishlist_sort_sheet.dart';
 import 'package:beauty_rosha/services/wishlist_service.dart';
 import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
@@ -143,6 +147,18 @@ class _WishlistScreenState extends State<WishlistScreen> {
     orElse: () => _sortOptions[0],
   )['label']!;
 
+  void _showSortSheet() {
+    showWishlistSortSheet(
+      context: context,
+      currentSort: _sort,
+      options: _sortOptions,
+      onSelected: (key) {
+        setState(() => _sort = key);
+        _loadItems(refresh: true);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
@@ -164,98 +180,9 @@ class _WishlistScreenState extends State<WishlistScreen> {
                           ),
                         )
                       : _products.isEmpty
-                      ? Column(
-                          children: [
-                            const SizedBox(height: 20),
-                            Container(
-                              width: double.infinity,
-                              color: context.colors.surface,
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                12,
-                                16,
-                                12,
-                              ),
-                              child: Container(
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: context.colors.surfaceAlt,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: context.colors.surfaceAlt,
-                                  ),
-                                ),
-                                child: TextField(
-                                  controller: _searchController,
-                                  onSubmitted: (value) =>
-                                      _loadItems(refresh: true),
-                                  onChanged: (value) {
-                                    if (value.isEmpty) {
-                                      _loadItems(refresh: true);
-                                    }
-                                  },
-                                  style: const TextStyle(fontSize: 15),
-                                  decoration: InputDecoration(
-                                    hintText: 'Название, артикул, бренд, цвет',
-                                    hintStyle: TextStyle(
-                                      color: context.colors.textMuted,
-                                      fontSize: 14,
-                                    ),
-                                    prefixIcon: Icon(
-                                      Icons.search,
-                                      color: context.colors.textMuted,
-                                      size: 22,
-                                    ),
-                                    border: InputBorder.none,
-                                    contentPadding: const EdgeInsets.symmetric(
-                                      vertical: 12,
-                                    ),
-                                    suffixIcon:
-                                        _searchController.text.isNotEmpty
-                                        ? GestureDetector(
-                                            onTap: () {
-                                              _searchController.clear();
-                                              _loadItems(refresh: true);
-                                            },
-                                            child: Icon(
-                                              Icons.close,
-                                              size: 18,
-                                              color: context.colors.textMuted,
-                                            ),
-                                          )
-                                        : null,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Center(
-                                child: SingleChildScrollView(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 24,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.favorite_border,
-                                        size: 64,
-                                        color: context.colors.textDisabled,
-                                      ),
-                                      const SizedBox(height: 16),
-                                      Text(
-                                        'В избранном пока ничего нет',
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+                      ? WishlistEmptyView(
+                          searchController: _searchController,
+                          onRefresh: () => _loadItems(refresh: true),
                         )
                       : CustomScrollView(
                           controller: _scrollController,
@@ -264,145 +191,23 @@ class _WishlistScreenState extends State<WishlistScreen> {
                               child: SizedBox(height: 20),
                             ),
                             SliverToBoxAdapter(
-                              child: Container(
-                                color: context.colors.surface,
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  12,
-                                  16,
-                                  12,
-                                ),
-                                child: Container(
-                                  height: 44,
-                                  decoration: BoxDecoration(
-                                    color: context.colors.surfaceAlt,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(
-                                      color: context.colors.surfaceAlt,
-                                    ),
-                                  ),
-                                  child: TextField(
-                                    controller: _searchController,
-                                    onSubmitted: (value) =>
-                                        _loadItems(refresh: true),
-                                    onChanged: (value) {
-                                      if (value.isEmpty) {
-                                        _loadItems(refresh: true);
-                                      }
-                                    },
-                                    style: const TextStyle(fontSize: 15),
-                                    decoration: InputDecoration(
-                                      hintText:
-                                          'Название, артикул, бренд, цвет',
-                                      hintStyle: TextStyle(
-                                        color: context.colors.textMuted,
-                                        fontSize: 14,
-                                      ),
-                                      prefixIcon: Icon(
-                                        Icons.search,
-                                        color: context.colors.textMuted,
-                                        size: 22,
-                                      ),
-                                      border: InputBorder.none,
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                            vertical: 12,
-                                          ),
-                                      suffixIcon:
-                                          _searchController.text.isNotEmpty
-                                          ? GestureDetector(
-                                              onTap: () {
-                                                _searchController.clear();
-                                                _loadItems(refresh: true);
-                                              },
-                                              child: Icon(
-                                                Icons.close,
-                                                size: 18,
-                                                color: context.colors.textMuted,
-                                              ),
-                                            )
-                                          : null,
-                                    ),
-                                  ),
-                                ),
+                              child: WishlistSearchField(
+                                controller: _searchController,
+                                onRefresh: () => _loadItems(refresh: true),
                               ),
                             ),
                             const SliverToBoxAdapter(
                               child: SizedBox(height: 10),
                             ),
                             SliverToBoxAdapter(
-                              child: Container(
-                                color: context.colors.surface,
-                                padding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  12,
-                                  16,
-                                  12,
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: SingleChildScrollView(
-                                        scrollDirection: Axis.horizontal,
-                                        child: Row(
-                                          children: [
-                                            _buildFilterChip(
-                                              _sortLabel(),
-                                              true,
-                                              _showSortSheet,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() => _inStock = !_inStock);
-                                        _loadItems(refresh: true);
-                                      },
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Container(
-                                            width: 20,
-                                            height: 20,
-                                            decoration: BoxDecoration(
-                                              color: _inStock
-                                                  ? context.colors.brand
-                                                  : context.colors.surfaceAlt,
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                              border: Border.all(
-                                                color: _inStock
-                                                    ? context.colors.brand
-                                                    : context.colors.border,
-                                              ),
-                                            ),
-                                            child: _inStock
-                                                ? Icon(
-                                                    Icons.check,
-                                                    size: 14,
-                                                    color:
-                                                        context.colors.onBrand,
-                                                  )
-                                                : null,
-                                          ),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                            'Снова в наличии',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              fontWeight: FontWeight.w500,
-                                              color:
-                                                  context.colors.textSecondary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                              child: WishlistFilterBar(
+                                sortLabel: _sortLabel(),
+                                inStock: _inStock,
+                                onSortTap: _showSortSheet,
+                                onInStockToggle: () {
+                                  setState(() => _inStock = !_inStock);
+                                  _loadItems(refresh: true);
+                                },
                               ),
                             ),
                             SliverPadding(
@@ -436,59 +241,10 @@ class _WishlistScreenState extends State<WishlistScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
-              child: ColoredBox(
-                color: context.colors.surface,
-                child: Padding(
-                  padding: EdgeInsets.only(top: topPadding, bottom: 12),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: 8),
-                      IconButton(
-                        icon: Icon(
-                          Icons.arrow_back,
-                          color: context.colors.error,
-                          size: 22,
-                        ),
-                        onPressed: () => Navigator.pop(context),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(
-                          minWidth: 40,
-                          minHeight: 40,
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Избранное',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: context.colors.textPrimary,
-                              ),
-                            ),
-                            Text(
-                              '${_products.length} '
-                              '${itemsWord(_products.length)}',
-                              style: TextStyle(
-                                fontSize: 13,
-                                color: context.colors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 48),
-                    ],
-                  ),
-                ),
-              ),
+            child: WishlistHeader(
+              topPadding: topPadding,
+              itemCount: _products.length,
+              onBack: () => Navigator.pop(context),
             ),
           ),
           Positioned(
@@ -497,121 +253,6 @@ class _WishlistScreenState extends State<WishlistScreen> {
             child: ScrollToTopButton(scrollController: _scrollController),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFilterChip(String label, bool isActive, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: isActive ? context.colors.brand : context.colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isActive ? context.colors.brand : context.colors.border,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: isActive ? Colors.white : context.colors.textSecondary,
-              ),
-            ),
-            const SizedBox(width: 4),
-            Icon(
-              isActive ? Icons.close : Icons.keyboard_arrow_down,
-              size: 16,
-              color: isActive ? Colors.white : context.colors.textMuted,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showSortSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Сортировка',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            ..._sortOptions.map(
-              (s) => GestureDetector(
-                onTap: () {
-                  Navigator.pop(ctx);
-                  setState(() => _sort = s['key']!);
-                  _loadItems(refresh: true);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _sort == s['key']
-                        ? context.colors.brandLight
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        s['label']!,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: _sort == s['key']
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: _sort == s['key']
-                              ? context.colors.brand
-                              : context.colors.textPrimary,
-                        ),
-                      ),
-                      if (_sort == s['key']) const Spacer(),
-                      if (_sort == s['key'])
-                        Icon(
-                          Icons.check,
-                          color: context.colors.brand,
-                          size: 20,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
