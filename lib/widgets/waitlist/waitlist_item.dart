@@ -11,8 +11,8 @@ import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:beauty_rosha/widgets/product/cross_sells_sheet.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:beauty_rosha/widgets/waitlist/waitlist_cross_sells_block.dart';
+import 'package:beauty_rosha/widgets/waitlist/waitlist_item_actions_sheet.dart';
 // lib/widgets/waitlist/waitlist_item.dart
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -120,107 +120,10 @@ class WaitlistItem extends StatelessWidget {
     }
 
     void showActionsSheet() {
-      showModalBottomSheet<void>(
+      showWaitlistItemActionsSheet(
         context: context,
-        useRootNavigator: true,
-        backgroundColor: Colors.transparent,
-        builder: (ctx) => Container(
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.colors.border,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pop(ctx);
-                  onShare();
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      SvgPicture.asset(
-                        'assets/icons/share.svg',
-                        width: 22,
-                        height: 22,
-                        colorFilter: ColorFilter.mode(
-                          context.colors.textPrimary,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Поделиться',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Divider(height: 1, color: context.colors.border),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pop(ctx);
-                  onRemove();
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.delete_outline,
-                        size: 22,
-                        color: context.colors.brand,
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Убрать из листа ожидания',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
-                          color: context.colors.brand,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
+        onShare: onShare,
+        onRemove: onRemove,
       );
     }
 
@@ -473,89 +376,11 @@ class WaitlistItem extends StatelessWidget {
               ],
             ),
           ),
-          if (crossSells.isNotEmpty) _buildCrossSellsBlock(context),
+          if (crossSells.isNotEmpty)
+            WaitlistCrossSellsBlock(crossSells: crossSells),
           const SizedBox(height: 12),
         ],
       ),
-    );
-  }
-
-  Widget _buildCrossSellsBlock(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final itemWidth = (screenWidth - 24 - 12 - 5 * 6) / 6;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 12),
-        GestureDetector(
-          onTap: () {
-            showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              useRootNavigator: true,
-              builder: (ctx) => CrossSellsSheet(
-                crossSells: crossSells,
-                onTap: (slug) => MainShell.push<void>(
-                  context,
-                  ProductDetailScreen(slug: slug),
-                ),
-              ),
-            );
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Похожие товары',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: context.colors.textMuted,
-                  ),
-                ),
-                Text(
-                  'Все ›',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: context.colors.textMuted,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        SizedBox(
-          height: itemWidth * 4 / 3,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            itemCount: crossSells.length.clamp(0, 6),
-            itemBuilder: (context, index) {
-              final item = crossSells[index];
-              return Padding(
-                padding: EdgeInsets.only(right: index < 5 ? 6 : 0),
-                child: GestureDetector(
-                  onTap: () => MainShell.push<void>(
-                    context,
-                    ProductDetailScreen(slug: item.slug),
-                  ),
-                  child: ImageLoader(
-                    imageUrl: item.mainImage,
-                    width: itemWidth,
-                    height: itemWidth * 4 / 3,
-                    borderRadius: 8,
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
     );
   }
 
