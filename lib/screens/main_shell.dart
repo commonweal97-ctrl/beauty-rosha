@@ -1,10 +1,6 @@
 // lib/screens/main_shell.dart
 import 'dart:async';
-import 'dart:io';
 
-import 'package:beauty_rosha/config/api_config.dart';
-import 'package:beauty_rosha/core/app_cache_manager.dart';
-import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/navigation.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
@@ -17,31 +13,26 @@ import 'package:beauty_rosha/providers/rateable_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/screens/cart/cart_screen.dart';
 import 'package:beauty_rosha/screens/catalog/home_screen.dart';
+import 'package:beauty_rosha/screens/main_shell_app_review.dart';
+import 'package:beauty_rosha/screens/main_shell_cart_sync.dart';
+import 'package:beauty_rosha/screens/main_shell_city_hint.dart';
+import 'package:beauty_rosha/screens/main_shell_links.dart';
+import 'package:beauty_rosha/screens/main_shell_menu_precache.dart';
+import 'package:beauty_rosha/screens/main_shell_push.dart';
+import 'package:beauty_rosha/screens/main_shell_version_check.dart';
 import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
 import 'package:beauty_rosha/screens/profile/profile_screen.dart';
-import 'package:beauty_rosha/screens/update/update_required_screen.dart';
+import 'package:beauty_rosha/screens/widgets/main_shell_body.dart';
+import 'package:beauty_rosha/screens/widgets/main_shell_menu_tab.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/app_popup_service.dart';
-import 'package:beauty_rosha/services/app_review_service.dart';
-import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/connectivity_service.dart';
 import 'package:beauty_rosha/services/deep_link_handler.dart';
 import 'package:beauty_rosha/services/deep_link_service.dart';
-import 'package:beauty_rosha/services/image_memory_cache.dart';
-import 'package:beauty_rosha/services/mobile_menu_service.dart';
-import 'package:beauty_rosha/services/push_permission_service.dart';
 import 'package:beauty_rosha/services/push_service.dart';
-import 'package:beauty_rosha/widgets/app_header.dart';
-import 'package:beauty_rosha/widgets/bottom_nav.dart';
-import 'package:beauty_rosha/widgets/common/cat_city_hint.dart';
-import 'package:beauty_rosha/widgets/mobile_menu.dart';
 import 'package:beauty_rosha/widgets/network_error_banner.dart';
-import 'package:beauty_rosha/widgets/push_permission_dialog.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Маркер для экранов, которые должны открываться НАД BottomNav
 /// (полноэкранно, как ProductDetail, Checkout и т.п.).
@@ -195,7 +186,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _precacheMenuIcons();
+    precacheMainMenuIcons(context);
 
     _instance = this;
 
@@ -209,13 +200,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     MainShell.tabNotifier.addListener(_onExternalTabChange);
 
     // Слушатель push-уведомлений — отдаёт ссылку в DeepLinkHandler.
-    PushService.onNotificationTap = _handleIncomingLink;
+    PushService.onNotificationTap = (link) =>
+        handleMainShellLink(link, isMounted: mounted);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Устанавливаем слушателя deep links — доставит всё,
       // что накопилось в очереди (cold start).
       DeepLinkService.instance.setListener((uri) {
-        _handleIncomingLink(uri.toString());
+        handleMainShellLink(uri.toString(), isMounted: mounted);
       });
 
       // Проигрываем отложенные ссылки из DeepLinkHandler.
@@ -226,71 +218,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       PushService.processPendingLink(context);
 
       // Проверка оценки приложения (через 3–7 дней после заказа).
-      _maybeRequestReview();
+      maybeRequestMainShellReview(context);
 
       // Pop-up баннер приложения (один за запуск, не повторять).
       // Показывается после первого кадра, поверх Home.
       AppPopupService.showIfNeeded(context);
-    });
-  }
-
-  /// Проверка — пора ли запросить оценку приложения.
-  /// Показываем пре-попап: «Нравится / Не нравится».
-  Future<void> _maybeRequestReview() async {
-    if (!mounted) return;
-    final shouldShow = await AppReviewService.shouldShowNow();
-    if (!shouldShow || !mounted) return;
-
-    // Небольшая задержка, чтобы UI прогрузился
-    await Future<void>.delayed(const Duration(seconds: 2));
-    if (!mounted) return;
-
-    final result = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (ctx) => _ReviewPromptSheet(),
-    );
-
-    if (result ?? false) {
-      // «Оценить» → системный диалог App Store / Google Play
-      final shown = await AppReviewService.showSystemReview();
-      if (shown) {
-        // Диалог показался — больше не показываем
-        await AppReviewService.markAsCompleted();
-      } else {
-        // Диалог НЕ показался (Apple заблокировал) —
-        // ставим только lastShown, попробуем через 90 дней
-        await AppReviewService.markAsAskedOnly();
-      }
-    } else if (result == false) {
-      // «Не сейчас» → ставим lastShown, попробуем через 90 дней
-      await AppReviewService.markFeedbackShown();
-    }
-    // Если null (закрыл свайпом) — не отмечаем (попробуем в следующий раз)
-  }
-
-  /// Подсветка блока города при первом заходе на «Главную».
-  /// Без флага — показываем каждый раз (для теста).
-  Future<void> _maybeShowCityHint({int attempt = 0}) async {
-    if (_currentIndex != 0) return;
-    if (attempt > 10) return;
-
-    // Проверяем флаг — кошка уже показана?
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(CatCityHint.prefsKey) ?? false) return;
-
-    Future<void>.delayed(const Duration(milliseconds: 700), () {
-      if (!mounted) return;
-      final rect = AppHeader.cityRect;
-      if (rect == null ||
-          rect == Rect.zero ||
-          rect.width == 0 ||
-          rect.height == 0) {
-        _maybeShowCityHint(attempt: attempt + 1);
-        return;
-      }
-      CatCityHint.maybeShow(context, cityRect: rect);
     });
   }
 
@@ -310,36 +242,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _checkPushPermissionAfterSettings();
-      _syncCartOnResume();
+      checkMainShellPushPermissionAfterSettings();
+      syncMainShellCartOnResume(context);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         PushService.processPendingLink(context);
       });
     }
-  }
-
-  /// Единая точка приёма ссылок — от push или от deep links.
-  void _handleIncomingLink(String link) {
-    if (!mounted || link.isEmpty) return;
-
-    var resolved = link;
-    if (resolved.startsWith('/')) {
-      resolved = '${ApiConfig.baseUrl}$resolved';
-    }
-    if (resolved.startsWith('beautyrosha://')) {
-      resolved = resolved.replaceFirst(
-        'beautyrosha://',
-        '${ApiConfig.baseUrl}/',
-      );
-    }
-
-    final uri = Uri.tryParse(link);
-    if (uri == null) {
-      AppLogger.warning(_logTag, 'Failed to parse link: $link');
-      return;
-    }
-
-    DeepLinkHandler.handleUri(uri);
   }
 
   /// Реакция на внешнее переключение вкладок.
@@ -348,28 +256,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     final newIndex = MainShell.tabNotifier.value;
     if (newIndex == _currentIndex) return;
     _onTabChanged(newIndex);
-  }
-
-  Future<void> _syncCartOnResume() async {
-    try {
-      final cart = context.read<CartProvider>();
-      await cart.syncFromServer();
-    } on Exception catch (e) {
-      AppLogger.warning(_logTag, 'syncCartOnResume failed', e);
-    }
-  }
-
-  Future<void> _checkPushPermissionAfterSettings() async {
-    try {
-      final status = await PushPermissionService.getAuthorizationStatus();
-
-      if (status == PushPermissionStatus.authorized ||
-          status == PushPermissionStatus.provisional) {
-        await PushPermissionService.setPermissionGranted(value: true);
-      }
-    } on Exception catch (e) {
-      AppLogger.warning(_logTag, 'checkPushPermission failed', e);
-    }
   }
 
   Future<void> _initApp() async {
@@ -422,10 +308,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _checkAndShowPushDialog();
+        checkAndShowMainShellPushDialog(context);
 
         Future<void>.delayed(const Duration(seconds: 5), () {
-          if (mounted) _checkAppVersion();
+          if (mounted) checkMainShellAppVersion(context);
         });
       });
     } on Exception catch (e, st) {
@@ -449,7 +335,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        _checkAndShowPushDialog();
+        checkAndShowMainShellPushDialog(context);
       });
     }
   }
@@ -499,128 +385,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
     if (!mounted) return;
     setState(() => _isInitialAuth = false);
-  }
-
-  Future<void> _checkAppVersion() async {
-    final result = await ApiService.get('/api/app/version', forceRefresh: true);
-
-    if (result.isFailure) {
-      AppLogger.warning(
-        _logTag,
-        'app/version failed: ${result.errorOrNull?.message}',
-      );
-      return;
-    }
-
-    final response = result.valueOrNull;
-    if (response == null || response['success'] != true) return;
-
-    final data = (response['data'] as Map<String, dynamic>?) ?? {};
-    final packageInfo = await PackageInfo.fromPlatform();
-    final currentVersion = packageInfo.version;
-
-    final minVersion = await _getMinVersionForPlatform(data);
-
-    if (minVersion == null) return;
-    if (!_isUpdateRequired(currentVersion, minVersion)) return;
-
-    if (!mounted) return;
-    await showGeneralDialog<bool>(
-      context: context,
-      barrierLabel: 'UpdateRequired',
-      barrierColor: Colors.transparent,
-      transitionDuration: Duration.zero,
-      pageBuilder: (context, animation, secondaryAnimation) {
-        return const UpdateRequiredScreen();
-      },
-    );
-  }
-
-  Future<String?> _getMinVersionForPlatform(Map<String, dynamic> data) async {
-    if (Platform.isIOS) {
-      return data['min_version_ios'] as String? ??
-          data['min_version'] as String?;
-    }
-
-    if (Platform.isAndroid) {
-      final isRuStore = await _isRuStoreInstall();
-      if (isRuStore) {
-        return data['min_version_rustore'] as String? ??
-            data['min_version_android'] as String? ??
-            data['min_version'] as String?;
-      }
-      return data['min_version_android'] as String? ??
-          data['min_version'] as String?;
-    }
-
-    return data['min_version'] as String?;
-  }
-
-  Future<bool> _isRuStoreInstall() async {
-    try {
-      const channel = MethodChannel('beautyrosha/installer');
-      final installer = await channel.invokeMethod<String>(
-        'getInstallerPackage',
-      );
-      if (installer == null || installer.isEmpty) return false;
-      return installer.toLowerCase().contains('rustore') ||
-          installer.toLowerCase().contains('ru.store');
-    } on Exception catch (_) {
-      return false;
-    }
-  }
-
-  bool _isUpdateRequired(String current, String minimum) {
-    try {
-      final currentParts = current
-          .split('+')
-          .first
-          .split('.')
-          .map((e) => int.tryParse(e) ?? 0)
-          .toList();
-      final minParts = minimum
-          .split('+')
-          .first
-          .split('.')
-          .map((e) => int.tryParse(e) ?? 0)
-          .toList();
-
-      for (var i = 0; i < 3; i++) {
-        final c = i < currentParts.length ? currentParts[i] : 0;
-        final m = i < minParts.length ? minParts[i] : 0;
-        if (c < m) return true;
-        if (c > m) return false;
-      }
-    } on Exception catch (_) {}
-    return false;
-  }
-
-  Future<void> _checkAndShowPushDialog() async {
-    try {
-      final shouldShow = await PushPermissionService.shouldShowDialog();
-
-      if (shouldShow && mounted) {
-        await Future<void>.delayed(const Duration(milliseconds: 800));
-
-        if (!mounted) return;
-
-        final result = await showGeneralDialog<PushDialogResult>(
-          context: context,
-          barrierLabel: 'PushPermissionDialog',
-          barrierColor: Colors.transparent,
-          transitionDuration: Duration.zero,
-          pageBuilder: (context, animation, secondaryAnimation) {
-            return const PushPermissionDialog();
-          },
-        );
-
-        if (result == PushDialogResult.enable && mounted) {
-          await PushPermissionService.openAppSettings();
-        }
-      }
-    } on Exception catch (e) {
-      AppLogger.warning(_logTag, 'checkAndShowPushDialog failed', e);
-    }
   }
 
   Future<void> _openNotificationsWithCallback() async {
@@ -705,7 +469,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       case 0:
         return HomeScreen(key: _homeKey);
       case 1:
-        return _buildMenuTab();
+        return const MainShellMenuTab();
       case 2:
         return CartScreen(key: _cartKey);
       case 3:
@@ -715,247 +479,20 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
   }
 
-  Widget _buildMenuTab() {
-    return Consumer<MenuProvider>(
-      builder: (context, menu, _) {
-        if (menu.isLoading || !menu.isMenuReady) {
-          return ColoredBox(
-            color: context.colors.surface,
-            child: Center(
-              child: CircularProgressIndicator(color: context.colors.brand),
-            ),
-          );
-        }
-        if (menu.data == null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            menu.loadMenu();
-          });
-          return ColoredBox(
-            color: context.colors.surface,
-            child: Center(
-              child: Text(
-                'Меню недоступно',
-                style: TextStyle(color: context.colors.textMuted),
-              ),
-            ),
-          );
-        }
-        if (menu.data!.banners.isEmpty) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            menu.loadBanners(); // 🔥 только баннеры (без isLoading)
-          });
-        }
-        return MobileMenu(
-          menuData: menu.data!,
-          isIconsPreloading: menu.isIconsPreloading,
-          onNotificationsTap: () {
-            menu.onOpenNotifications?.call();
-          },
-        );
-      },
-    );
-  }
-
-  /// 🔥 Предзагрузка иконок категорий и баннеров (при старте приложения)
-  void _precacheMenuIcons() {
-    Future<void>.delayed(const Duration(milliseconds: 100), () async {
-      if (!mounted) return;
-      try {
-        final menu = context.read<MenuProvider>();
-        final categories = menu.data?.categories ?? [];
-        final cacheManager = AppCacheManager.instance;
-
-        // 🔥 1. Загружаем иконки (диск + RAM + ImageCache)
-        final iconFutures = <Future<void>>[];
-        for (final cat in categories) {
-          final url = cat.iconUrl ?? cat.imageUrl ?? '';
-          if (url.isEmpty) continue;
-          final fullUrl = CdnService.imageUrl(url);
-          iconFutures.add(() async {
-            try {
-              final file = await cacheManager.getSingleFile(fullUrl);
-              final bytes = await file.readAsBytes();
-              ImageMemoryCache().put(fullUrl, bytes);
-              if (mounted) await precacheImage(NetworkImage(fullUrl), context);
-            } on Exception catch (_) {}
-          }());
-        }
-        await Future.wait(iconFutures);
-
-        // 🔥 2. Загружаем баннеры (диск + RAM + ImageCache)
-        final bannersData = await MobileMenuService.getMenuData();
-        final banners = bannersData.banners;
-        final bannerFutures = <Future<void>>[];
-        for (final banner in banners) {
-          final url = banner.imageUrl;
-          if (url.isEmpty) continue;
-          final fullUrl = CdnService.imageUrl(url);
-          bannerFutures.add(() async {
-            try {
-              final file = await cacheManager.getSingleFile(fullUrl);
-              final bytes = await file.readAsBytes();
-              ImageMemoryCache().put(fullUrl, bytes);
-              if (mounted) await precacheImage(NetworkImage(fullUrl), context);
-            } on Exception catch (_) {}
-          }());
-        }
-        await Future.wait(bannerFutures);
-
-        // 🔥 Обновляем баннеры в MenuProvider (чтобы loadBanners не вызывался)
-        menu
-          ..setBanners(banners)
-          // 🔥 3. Меню готово
-          ..setMenuReady(value: true);
-      } on Exception catch (_) {}
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final cart = context.watch<CartProvider>();
 
-    if (_currentIndex == 0) _maybeShowCityHint();
-    return Scaffold(
-      extendBody: true,
-
-      body: IndexedStack(
-        index: _currentIndex,
-        children: List.generate(4, (index) {
-          // Lazy: создаём Navigator только если таб был посещён (или текущий)
-          if (!_visitedTabs.contains(index) && index != _currentIndex) {
-            return const SizedBox.shrink();
-          }
-          return Navigator(
-            key: _navigatorKeys[index],
-            onGenerateRoute: (settings) {
-              return MaterialPageRoute<void>(builder: (_) => _buildPage(index));
-            },
-          );
-        }),
-      ),
-
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        child: BottomNav(
-          currentIndex: _currentIndex,
-          onTap: _onTabChanged,
-          cartCount: cart.totalCount,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPage(int index) {
-    return _buildTabPage(index);
-  }
-}
-
-class _ReviewPromptSheet extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 12, 28, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Drag handle
-              Container(
-                width: 40,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 28),
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              // Эмодзи-звёзды
-              const Text(
-                '★★★★★',
-                style: TextStyle(
-                  fontSize: 36,
-                  color: Color(0xFFFFB800),
-                  letterSpacing: 4,
-                  height: 1,
-                ),
-              ),
-              const SizedBox(height: 20),
-              // Заголовок
-              Text(
-                'Оцените Б•Рощу',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                  color: context.colors.textPrimary,
-                  letterSpacing: -0.6,
-                  height: 1.2,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 10),
-              // Подзаголовок
-              Text(
-                'Это займёт 10 секунд и поможет нам стать лучше',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: context.colors.textSecondary,
-                  height: 1.4,
-                  letterSpacing: -0.1,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              // Кнопка «Оценить»
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colors.brand,
-                    foregroundColor: context.colors.onBrand,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: const Text(
-                    'Оценить',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              // Кнопка «Не сейчас»
-              TextButton(
-                onPressed: () => Navigator.pop(context, false),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  minimumSize: const Size(double.infinity, 0),
-                ),
-                child: Text(
-                  'Не сейчас',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: context.colors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    if (_currentIndex == 0) {
+      maybeShowMainShellCityHint(context, currentIndex: _currentIndex);
+    }
+    return MainShellBody(
+      currentIndex: _currentIndex,
+      visitedTabs: _visitedTabs,
+      navigatorKeys: _navigatorKeys,
+      cartCount: cart.totalCount,
+      onTabChanged: _onTabChanged,
+      buildTabPage: _buildTabPage,
     );
   }
 }
