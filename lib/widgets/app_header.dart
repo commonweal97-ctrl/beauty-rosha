@@ -14,11 +14,11 @@ import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/widgets/app_header/app_header_search_bar.dart';
+import 'package:beauty_rosha/widgets/app_header/app_header_top_row.dart';
 import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
-import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -302,240 +302,19 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
                     child: AnimatedOpacity(
                       duration: const Duration(milliseconds: 300),
                       opacity: p < 0.5 ? 1.0 - p * 2 : 0.0,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              key: _cityKey,
-                              onTap: _openCityPicker,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    city,
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: Color.lerp(
-                                        Colors.white,
-                                        context.colors.textPrimary,
-                                        p,
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(
-                                    Icons.keyboard_arrow_down,
-                                    color: Color.lerp(
-                                      Colors.white70,
-                                      context.colors.textSecondary,
-                                      p,
-                                    ),
-                                    size: 18,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const Spacer(),
-                            if (isLoggedIn)
-                              Consumer<BonusProvider>(
-                                builder: (context, bonusProvider, _) {
-                                  return GestureDetector(
-                                    onTap: bonusProvider.isLoaded
-                                        ? _openBonusHistory
-                                        : null,
-                                    child: Container(
-                                      height: 32,
-                                      width: 75,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: context.colors.surface,
-                                        borderRadius: BorderRadius.circular(10),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.black.withValues(
-                                              alpha: 0.08,
-                                            ),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Center(
-                                        child: bonusProvider.isLoaded
-                                            ? Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  const BonusLogoIcon(),
-                                                  const SizedBox(width: 5),
-                                                  Flexible(
-                                                    child: Text(
-                                                      '$_displayBonus',
-                                                      style: const TextStyle(
-                                                        fontSize: 13,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                        color: Color(
-                                                          0xFFDD1847,
-                                                        ),
-                                                      ),
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.visible,
-                                                    ),
-                                                  ),
-                                                ],
-                                              )
-                                            : SizedBox(
-                                                width: 16,
-                                                height: 16,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: const Color(
-                                                        0xFFDD1847,
-                                                      ).withValues(alpha: 0.5),
-                                                    ),
-                                              ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            const SizedBox(width: 6),
-                            Consumer<NotificationProvider>(
-                              builder: (context, notif, child) {
-                                final unreadCount = notif.unreadCount;
-                                return GestureDetector(
-                                  onTap: _openNotifications,
-                                  child: Container(
-                                    width: 36,
-                                    height: 36,
-                                    decoration: BoxDecoration(
-                                      color: unreadCount > 0
-                                          ? Color.lerp(
-                                              Colors.white.withValues(
-                                                alpha: 0.25,
-                                              ),
-                                              context.colors.brand.withValues(
-                                                alpha: 0.1,
-                                              ),
-                                              p,
-                                            )
-                                          : Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Stack(
-                                      clipBehavior: Clip.none,
-                                      alignment: Alignment.center,
-                                      children: [
-                                        SvgPicture.asset(
-                                          'assets/icons/kolokol.svg',
-                                          width: 22,
-                                          height: 22,
-                                          colorFilter: ColorFilter.mode(
-                                            Color.lerp(
-                                              Colors.white,
-                                              context.colors.textPrimary,
-                                              p,
-                                            )!,
-                                            BlendMode.srcIn,
-                                          ),
-                                        ),
-                                        if (unreadCount > 0)
-                                          Positioned(
-                                            top: -8,
-                                            right: -4,
-                                            child: Container(
-                                              width: 16,
-                                              height: 16,
-                                              decoration: BoxDecoration(
-                                                color: const Color(0xFFFF3B30),
-                                                shape: BoxShape.circle,
-                                                border: Border.all(
-                                                  color: Color.lerp(
-                                                    context.colors.brand,
-                                                    Colors.white,
-                                                    p,
-                                                  )!,
-                                                  width: 1.5,
-                                                ),
-                                              ),
-                                              child: Center(
-                                                child: Text(
-                                                  unreadCount > 99
-                                                      ? '99'
-                                                      : '$unreadCount',
-                                                  style: const TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 9,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
+                      child: AppHeaderTopRow(
+                        city: city,
+                        cityKey: _cityKey,
+                        progress: p,
+                        isLoggedIn: isLoggedIn,
+                        displayBonus: _displayBonus,
+                        onCityTap: _openCityPicker,
+                        onBonusHistoryTap: _openBonusHistory,
+                        onNotificationsTap: _openNotifications,
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
-                    child: GestureDetector(
-                      onTap: _openSearch,
-                      child: Container(
-                        height: 52,
-                        decoration: BoxDecoration(
-                          color: context.colors.surface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: context.colors.border),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            const SizedBox(width: 16),
-                            SvgPicture.asset(
-                              'assets/icons/search.svg',
-                              width: 28,
-                              height: 28,
-                              colorFilter: ColorFilter.mode(
-                                Color.lerp(
-                                  context.colors.brand,
-                                  context.colors.error,
-                                  p,
-                                )!,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              'Поиск товаров',
-                              style: TextStyle(
-                                color: context.colors.textMuted,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  AppHeaderSearchBar(progress: p, onTap: _openSearch),
                 ],
               ),
             ),
