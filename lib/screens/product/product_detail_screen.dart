@@ -2,11 +2,7 @@
 import 'dart:async';
 
 import 'package:beauty_rosha/config/api_config.dart';
-import 'package:beauty_rosha/core/adaptive_grid.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
@@ -16,29 +12,20 @@ import 'package:beauty_rosha/screens/auth/login_screen.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
-import 'package:beauty_rosha/screens/product/product_questions_screen.dart';
-import 'package:beauty_rosha/screens/product/product_reviews_screen.dart';
+import 'package:beauty_rosha/screens/product/product_detail_also_controller.dart';
+import 'package:beauty_rosha/screens/product/product_detail_anchor.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/services/product_service.dart';
-import 'package:beauty_rosha/services/recommendation_service.dart';
 import 'package:beauty_rosha/services/smart_image_loader.dart';
-import 'package:beauty_rosha/widgets/product/podeli_banner.dart';
 import 'package:beauty_rosha/widgets/product/product_about_panel.dart';
 import 'package:beauty_rosha/widgets/product/product_bottom_bar.dart';
-import 'package:beauty_rosha/widgets/product/product_cross_sells.dart';
-import 'package:beauty_rosha/widgets/product/product_delivery_estimate.dart';
-import 'package:beauty_rosha/widgets/product/product_gallery.dart';
-import 'package:beauty_rosha/widgets/product/product_price_block.dart';
+import 'package:beauty_rosha/widgets/product/product_detail_body.dart';
 import 'package:beauty_rosha/widgets/product/product_purchased_banner.dart';
-import 'package:beauty_rosha/widgets/product/product_rating_section.dart';
-import 'package:beauty_rosha/widgets/product/product_variant_buttons.dart';
-import 'package:beauty_rosha/widgets/product_card.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -56,8 +43,6 @@ class ProductDetailScreen extends StatefulWidget {
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
-  static const _logTag = 'ProductDetailScreen';
-
   ProductDetail? _product;
   bool _loading = true;
   String? _error;
@@ -69,8 +54,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   // 🔥 Оригинальный товар и его crossSells — галерея НЕ меняется при навигации
   // Якорь кросс-селлов (фиксация по группе; обновляется при смене).
-  ProductDetail? _anchorProduct;
-  List<ProductCrossSell> _anchorCrossSells = const [];
+  final _anchor = ProductDetailAnchor();
   double _headerOpacity = 0;
   bool _showAlsoTab = true;
   bool _disposed = false;
@@ -80,16 +64,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final GlobalKey _tabsHeaderKey = GlobalKey();
   double _tabsHeaderY = double.infinity;
 
-  List<Product> _alsoProducts = [];
-  bool _alsoLoading = false;
-  bool _alsoHasMore = true;
-  int _alsoPage = 1;
+  final _also = ProductAlsoController();
 
   @override
   void initState() {
     super.initState();
     AnalyticsService.logScreen('product_${widget.slug}');
     _currentSlug = widget.slug;
+    _also.addListener(_onAlsoChanged);
     _loadProduct();
     _scrollController.addListener(_onScroll);
     _updateStatusBar();
@@ -98,12 +80,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   void dispose() {
     _disposed = true;
+    _also
+      ..removeListener(_onAlsoChanged)
+      ..dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
   void _safeSetState(VoidCallback fn) {
     if (!_disposed && mounted) setState(fn);
+  }
+
+  void _onAlsoChanged() {
+    _safeSetState(() {});
   }
 
   void _onScroll() {
@@ -167,8 +156,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     if (_showAlsoTab &&
         offset >= maxExtent - 500 &&
-        !_alsoLoading &&
-        _alsoHasMore) {
+        !_also.loading &&
+        _also.hasMore) {
       _loadAlsoProducts();
     }
   }
@@ -205,35 +194,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       // Якорь кросс-селлов: фиксируем при первой загрузке / переходе
       //    на товар вне текущей фиксации (смена группы) — новая фиксация.
       if (product != null) {
-        if (_anchorProduct == null) {
-          _anchorProduct = product;
-          _anchorCrossSells = product.crossSells;
-        } else {
-          final inAnchor =
-              _anchorCrossSells.any((cs) => cs.slug == _currentSlug) ||
-              _anchorProduct!.slug == _currentSlug;
-          if (!inAnchor) {
-            _anchorProduct = product;
-            _anchorCrossSells = product.crossSells;
-          }
-        }
+        _anchor.update(product, _currentSlug);
       }
     });
 
     // §2.13 (P1-9): cross_sells пуст → единая точка anchor.
     if (product != null &&
         product.crossSells.isEmpty &&
-        _anchorCrossSells.isEmpty) {
-      final anchor = _anchorProduct;
+        !_anchor.hasCrossSells) {
+      final anchor = _anchor.anchorProduct;
       if (anchor != null) {
         final items = await ProductService.getCrossSellsAnchor(
           anchor.id,
           product.id,
         );
         if (!_disposed && mounted && items.isNotEmpty) {
-          _safeSetState(() {
-            _anchorCrossSells = items;
-          });
+          _safeSetState(() => _anchor.crossSells = items);
         }
       }
     }
@@ -288,10 +264,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     // Мгновенная замена товара (без анимации затухания)
     _currentSlug = slug;
+    _also.reset();
     _safeSetState(() {
-      _alsoProducts = [];
-      _alsoPage = 1;
-      _alsoHasMore = true;
       _showAlsoTab = true;
     });
     _updateStatusBar();
@@ -331,108 +305,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     MainShell.push<void>(context, CatalogScreen(initialBrand: brand));
   }
 
-  Future<void> _loadAlsoProducts() async {
-    if (_alsoLoading || !_alsoHasMore || _product == null) return;
-
-    _safeSetState(() => _alsoLoading = true);
-
-    final existingIds = <int>{}
-      ..add(_product!.id)
-      ..addAll(_alsoProducts.map((p) => p.id));
-
-    var newProducts = <Product>[];
-    var hasMoreFromApi = true;
-
-    if (_alsoPage == 1) {
-      final result = await RecommendationService.getProductRecommendations(
-        _product!.id,
-        limit: 24,
-      );
-
-      if (_disposed || !mounted) return;
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'loadAlsoProducts(product) failed: '
-          '${result.errorOrNull?.message}',
-        );
-        hasMoreFromApi = false;
-      } else {
-        final data = result.valueOrNull?['data'];
-        final productsJson = _extractProductList(data);
-        final allProducts = productsJson
-            .whereType<Map<String, dynamic>>()
-            .map(Product.fromJson)
-            .toList();
-        newProducts = allProducts
-            .where((p) => !existingIds.contains(p.id))
-            .toList();
-        _alsoPage = 2;
-      }
-    } else {
-      final apiPage = _alsoPage - 1;
-
-      final result = await RecommendationService.getUserRecommendations(
-        page: apiPage,
-      );
-
-      if (_disposed || !mounted) return;
-
-      if (result.isFailure) {
-        AppLogger.warning(
-          _logTag,
-          'loadAlsoProducts(user, page=$apiPage) failed: '
-          '${result.errorOrNull?.message}',
-        );
-        hasMoreFromApi = false;
-      } else {
-        final data = result.valueOrNull?['data'];
-        final productsJson = _extractProductList(data);
-        hasMoreFromApi = data is Map && data['has_more'] == true;
-
-        final allProducts = productsJson
-            .whereType<Map<String, dynamic>>()
-            .map(Product.fromJson)
-            .toList();
-        newProducts = allProducts
-            .where((p) => !existingIds.contains(p.id))
-            .toList();
-      }
-    }
-
-    if (!mounted) return;
-
-    _safeSetState(() {
-      _alsoProducts.addAll(newProducts);
-      _alsoLoading = false;
-
-      if (newProducts.isNotEmpty) {
-        _alsoPage++;
-      } else if (_alsoPage == 2) {
-        _alsoPage++;
-      }
-
-      _alsoHasMore = hasMoreFromApi;
-    });
-
-    if (newProducts.isNotEmpty) {
-      unawaited(
-        context.read<WishlistProvider>().checkBatch(
-          newProducts.map((p) => p.id).toList(),
-        ),
-      );
-    }
-  }
-
-  List<dynamic> _extractProductList(dynamic data) {
-    if (data is Map) {
-      final raw = data['products'];
-      if (raw is List) return raw;
-      return const [];
-    }
-    if (data is List) return data;
-    return const [];
+  void _loadAlsoProducts() {
+    final product = _product;
+    if (product == null) return;
+    unawaited(_also.load(product, wishlist: context.read<WishlistProvider>()));
   }
 
   Future<void> _buyNow() async {
@@ -463,13 +339,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  String? _shortDescription(String? html) {
-    if (html == null) return null;
-    final text = html.replaceAll(RegExp('<[^>]+>'), '');
-    final cut = text.length > 120 ? text.substring(0, 120) : text;
-    return '$cut...';
-  }
-
   @override
   Widget build(BuildContext context) {
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
@@ -496,7 +365,28 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         backgroundColor: context.colors.background,
         body: Stack(
           children: [
-            _buildBody(),
+            ProductDetailBody(
+              loading: _loading,
+              error: _error,
+              product: _product,
+              scrollController: _scrollController,
+              headerOpacity: _headerOpacity,
+              showAlsoTab: _showAlsoTab,
+              tabsHeaderKey: _tabsHeaderKey,
+              alsoProducts: _also.products,
+              alsoLoading: _also.loading,
+              crossSells: _anchor.displayCrossSells,
+              currentSlug: _currentSlug,
+              onRetry: _loadProduct,
+              onLoadAlso: _loadAlsoProducts,
+              onTabChanged: (v) => _safeSetState(() => _showAlsoTab = v),
+              onProductTap: _navigateToProduct,
+              onAboutTap: _showAboutPanel,
+              onBrandTap: _navigateToBrand,
+              onBack: _onBackPressed,
+              onToggleWishlist: _onToggleWishlist,
+              onShare: _onShare,
+            ),
             if (_product != null && !keyboardOpen) ...[
               Positioned(
                 bottom: bannerBottom,
@@ -562,590 +452,29 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     );
   }
 
-  /// 🔥 Блок кросс-селлов внизу: фиксирован по группе (anchor), рамка едет.
-  /// Внутри группы — стабилен. При смене — новая фиксация (в _loadProduct).
-  List<ProductCrossSell> get _displayCrossSells {
-    final anchor = _anchorProduct;
-    if (anchor == null) return _anchorCrossSells;
-
-    final items = <ProductCrossSell>[
-      ProductCrossSell(
-        id: anchor.id,
-        name: anchor.name,
-        slug: anchor.slug,
-        price: anchor.price,
-        salePrice: anchor.salePrice,
-        cardPrice: anchor.cardPrice,
-        mainImage: anchor.mainImage,
-        gallery: anchor.gallery,
-        stock: anchor.stock,
-      ),
-    ];
-    for (final cs in _anchorCrossSells) {
-      if (cs.id != anchor.id) items.add(cs);
+  void _onToggleWishlist() {
+    if (_product == null) return;
+    HapticService.medium();
+    final auth = context.read<AuthProvider>();
+    if (!auth.isLoggedIn) {
+      MainShell.push<void>(context, const LoginScreen());
+      return;
     }
-    return items;
+    context.read<WishlistProvider>().toggle(_product!.id);
   }
 
-  Widget _buildBody() {
-    if (_loading) {
-      return Center(
-        child: CircularProgressIndicator(color: context.colors.brand),
-      );
-    }
-    if (_error != null || _product == null) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.error_outline, size: 64, color: context.colors.border),
-            const SizedBox(height: 16),
-            Text(
-              _error ?? 'Товар не найден',
-              style: TextStyle(fontSize: 16, color: context.colors.textMuted),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadProduct,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.brand,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Text('Повторить'),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final product = _product!;
-
-    return Stack(
-      children: [
-        AnimatedOpacity(
-          opacity: 1,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeInOut,
-          child: CustomScrollView(
-            controller: _scrollController,
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: (MediaQuery.of(context).padding.top - 8).clamp(
-                        0.0,
-                        double.infinity,
-                      ),
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        borderRadius: const BorderRadius.vertical(
-                          bottom: Radius.circular(20),
-                        ),
-                      ),
-                      child: Stack(
-                        children: [
-                          Column(
-                            children: [
-                              ProductGallery(
-                                images: product.allImagesDetail,
-                                heroTag: 'product_${product.id}',
-                                videoUrl: product.videoUrl,
-                                badge: product.badge,
-                              ),
-                              ProductPriceBlock(product: product),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SliverToBoxAdapter(child: SizedBox(height: 8)),
-              if (product.variants.length >= 2)
-                SliverToBoxAdapter(
-                  child: Container(
-                    margin: const EdgeInsets.only(top: 4, bottom: 4),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: context.colors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: ProductVariantButtons(
-                      variants: product.variants,
-                      currentId: product.id,
-                      onSelect: (v) => _navigateToProduct(v.slug),
-                    ),
-                  ),
-                ),
-              if (_displayCrossSells.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: ProductCrossSells(
-                    crossSells: _displayCrossSells,
-                    currentSlug: _currentSlug,
-                    onTap: _navigateToProduct,
-                  ),
-                ),
-              if (product.podeli?['available'] == true)
-                SliverToBoxAdapter(
-                  child: PodeliBanner(
-                    // Podeli — от суммы платежа (деньги, не стимул):
-                    // effective, не primary.
-                    price: product.effectivePrice,
-                    podeli: product.podeli,
-                    productImage: product.imageUrlCard,
-                  ),
-                ),
-
-              /// 🔥 Тап по карточке рейтинга → экран отзывов.
-              /// 🔥 Тап по карточке вопросов → экран вопросов.
-              SliverToBoxAdapter(
-                child: ProductRatingSection(
-                  product: product,
-                  reviewPhotos: product.reviewPhotos,
-                  onReviewsTap: () => MainShell.push<void>(
-                    context,
-                    ProductReviewsScreen(
-                      productId: product.id,
-                      productName: product.name,
-                      initialReviewCount: product.reviewCount,
-                      averageRating: product.averageRating,
-                    ),
-                  ),
-                  onQuestionsTap: () => MainShell.push<void>(
-                    context,
-                    ProductQuestionsScreen(
-                      productId: product.id,
-                      productName: product.name,
-                      initialQuestionCount: product.questionCount,
-                    ),
-                  ),
-                ),
-              ),
-
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: ProductDeliveryEstimate(delivery: product.delivery),
-                ),
-              ),
-              SliverToBoxAdapter(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (product.brand != null)
-                        GestureDetector(
-                          onTap: () => _navigateToBrand(product.brand!),
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: context.colors.surfaceAlt,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text(
-                              product.brand!,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: context.colors.textSecondary,
-                              ),
-                            ),
-                          ),
-                        ),
-                      Text(
-                        product.name,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          height: 1.3,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                      if (product.description != null &&
-                          product.description!.isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          product.description!
-                                      .replaceAll(RegExp('<[^>]+>'), '')
-                                      .length >
-                                  120
-                              ? (_shortDescription(product.description) ?? '')
-                              : product.description!.replaceAll(
-                                  RegExp('<[^>]+>'),
-                                  '',
-                                ),
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: context.colors.textSecondary,
-                            height: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        GestureDetector(
-                          onTap: _showAboutPanel,
-                          child: Text(
-                            'О товаре',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: context.colors.brand,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              _buildTabsHeader(),
-              if (_showAlsoTab)
-                _buildAlsoGrid()
-              else
-                _buildUpsellsGrid(product),
-              const SliverToBoxAdapter(child: SizedBox(height: 180)),
-            ],
-          ),
-        ),
-        Positioned(top: 0, left: 0, right: 0, child: _buildAppBar()),
-      ],
-    );
-  }
-
-  Widget _buildTabsHeader() {
-    return SliverToBoxAdapter(
-      child: Container(
-        key: _tabsHeaderKey,
-        margin: const EdgeInsets.only(top: 8),
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              _buildTab('Смотрите также', _showAlsoTab, () {
-                _safeSetState(() => _showAlsoTab = true);
-              }),
-              const SizedBox(width: 8),
-              _buildTab('Покупают вместе', !_showAlsoTab, () {
-                _safeSetState(() => _showAlsoTab = false);
-              }),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTab(String text, bool isActive, VoidCallback onTap) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isActive ? context.colors.surfaceAlt : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Center(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
-                color: isActive
-                    ? context.colors.textPrimary
-                    : context.colors.textMuted,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAlsoGrid() {
-    if (_alsoProducts.isEmpty && !_alsoLoading) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _loadAlsoProducts();
-      });
-    }
-
-    if (_alsoLoading && _alsoProducts.isEmpty) {
-      return SliverFillRemaining(
-        child: Center(
-          child: CircularProgressIndicator(color: context.colors.brand),
-        ),
-      );
-    }
-
-    if (_alsoProducts.isEmpty) {
-      return SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: Text(
-              'Нет товаров',
-              style: TextStyle(color: context.colors.textMuted),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return SliverGrid(
-      gridDelegate: const AdaptiveProductGridDelegate(),
-      delegate: SliverChildBuilderDelegate((context, index) {
-        if (index >= _alsoProducts.length) {
-          return const ProductCardSkeleton();
-        }
-        return ProductCard(product: _alsoProducts[index]);
-      }, childCount: _alsoProducts.length + (_alsoLoading ? 4 : 0)),
-    );
-  }
-
-  Widget _buildUpsellsGrid(ProductDetail product) {
-    final upsells = product.upsells;
-
-    if (upsells.isEmpty) {
-      return SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: Text(
-              'Нет товаров',
-              style: TextStyle(color: context.colors.textMuted),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return SliverGrid(
-      gridDelegate: const AdaptiveProductGridDelegate(),
-      delegate: SliverChildBuilderDelegate((context, index) {
-        final u = upsells[index];
-        return ProductCard(
-          product: Product(
-            id: u.id,
-            name: u.name,
-            slug: u.slug,
-            price: u.price,
-            salePrice: u.salePrice,
-            cardPrice: u.cardPrice,
-            stock: u.stock,
-            mainImage: u.mainImage,
-            gallery: u.gallery,
-          ),
-        );
-      }, childCount: upsells.length),
-    );
-  }
-
-  Widget _buildAppBar() {
-    final isTransparent = _headerOpacity < 0.5;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-      decoration: BoxDecoration(
-        color: context.colors.brand.withValues(alpha: _headerOpacity),
-      ),
-      child: SizedBox(
-        height: 44,
-        child: Stack(
-          children: [
-            Positioned(
-              left: 8,
-              top: 4,
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: isTransparent
-                      ? Colors.black.withValues(alpha: 0.3)
-                      : Colors.transparent,
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: isTransparent
-                        ? (isDark ? Colors.white : Colors.black87)
-                        : Colors.white,
-                    size: 20,
-                  ),
-                  onPressed: _onBackPressed,
-                  padding: EdgeInsets.zero,
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    foregroundColor: Colors.white,
-                    shape: const CircleBorder(),
-                    minimumSize: const Size(36, 36),
-                    padding: EdgeInsets.zero,
-                  ),
-                ),
-              ),
-            ),
-            if (_product != null)
-              Positioned(
-                left: 48,
-                right: 96,
-                top: 0,
-                bottom: 0,
-                child: Opacity(
-                  opacity: _headerOpacity,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        _product!.name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                      context.formatPrice(
-                        _product!.priceDisplay?.primaryPrice ??
-                            (_product!.hasSale
-                                ? _product!.salePrice!
-                                : (_product!.cardPrice ?? _product!.price)),
-                        fontSize: 12,
-                        color: Colors.white70,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            Positioned(
-              right: 8,
-              top: 4,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Consumer<WishlistProvider>(
-                    builder: (context, wishlist, _) {
-                      final inWishlist =
-                          _product != null &&
-                          wishlist.isInWishlist(_product!.id);
-                      return Container(
-                        width: 36,
-                        height: 36,
-                        margin: const EdgeInsets.only(right: 8),
-                        decoration: BoxDecoration(
-                          color: isTransparent
-                              ? Colors.black.withValues(alpha: 0.3)
-                              : Colors.transparent,
-                          shape: BoxShape.circle,
-                        ),
-                        child: IconButton(
-                          icon: Icon(
-                            inWishlist ? Icons.favorite : Icons.favorite_border,
-                            color: isTransparent && inWishlist
-                                ? context.colors.brand
-                                : (isTransparent
-                                      ? (isDark ? Colors.white : Colors.black87)
-                                      : Colors.white),
-                            size: 18,
-                          ),
-                          onPressed: () {
-                            if (_product != null) {
-                              HapticService.medium();
-                              final auth = context.read<AuthProvider>();
-                              if (!auth.isLoggedIn) {
-                                MainShell.push<void>(
-                                  context,
-                                  const LoginScreen(),
-                                );
-                                return;
-                              }
-                              wishlist.toggle(_product!.id);
-                            }
-                          },
-                          padding: EdgeInsets.zero,
-                          style: IconButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            foregroundColor: Colors.white,
-                            shape: const CircleBorder(),
-                            minimumSize: const Size(36, 36),
-                            padding: EdgeInsets.zero,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: isTransparent
-                          ? Colors.black.withValues(alpha: 0.3)
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: IconButton(
-                      icon: SvgPicture.asset(
-                        'assets/icons/share.svg',
-                        width: 18,
-                        height: 18,
-                        colorFilter: ColorFilter.mode(
-                          isTransparent
-                              ? (isDark ? Colors.white : Colors.black87)
-                              : Colors.white,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      onPressed: () {
-                        if (_product == null) return;
-                        final url =
-                            '${ApiConfig.baseUrl}/product/${_product!.slug}';
-                        final text = '${_product!.name}\n$url';
-                        final box = context.findRenderObject() as RenderBox?;
-                        SharePlus.instance.share(
-                          ShareParams(
-                            text: text,
-                            subject: _product!.name,
-                            sharePositionOrigin: box != null
-                                ? box.localToGlobal(Offset.zero) & box.size
-                                : null,
-                          ),
-                        );
-                      },
-                      padding: EdgeInsets.zero,
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shape: const CircleBorder(),
-                        minimumSize: const Size(36, 36),
-                        padding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+  void _onShare() {
+    if (_product == null) return;
+    final url = '${ApiConfig.baseUrl}/product/${_product!.slug}';
+    final text = '${_product!.name}\n$url';
+    final box = context.findRenderObject() as RenderBox?;
+    SharePlus.instance.share(
+      ShareParams(
+        text: text,
+        subject: _product!.name,
+        sharePositionOrigin: box != null
+            ? box.localToGlobal(Offset.zero) & box.size
+            : null,
       ),
     );
   }
