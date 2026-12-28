@@ -3,7 +3,9 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/models/product_detail.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
+import 'package:beauty_rosha/widgets/product/info_note_sheet.dart';
 import 'package:beauty_rosha/widgets/product/price_detail_sheet.dart';
+import 'package:beauty_rosha/widgets/product/product_features_chips.dart';
 import 'package:beauty_rosha/widgets/sale_countdown_timer.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,6 +100,76 @@ class ProductPriceBlock extends StatelessWidget {
                 ),
             ],
           ),
+
+          // Бейдж «Оригинал» + AI-фичи — в одну строку (SSOT: info-попап)
+          if (product.isOriginal || product.features.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (product.isOriginal)
+                  GestureDetector(
+                    onTap: () {
+                      final notes = product.infoNotes;
+                      showInfoNoteSheet(
+                        context,
+                        title: notes?.originalTitle ?? 'Оригинальный товар',
+                        text: notes?.originalDesc ?? '',
+                        imageUrl: notes?.originalImage,
+                      );
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F2FF),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.verified,
+                            size: 14,
+                            color: Color(0xFF2F80ED),
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Оригинал',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF2F80ED),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (product.features.isNotEmpty)
+                  ProductFeaturesChips(
+                    features: product.features,
+                    onTap: (f) {
+                      final notes = product.infoNotes;
+                      showInfoNoteSheet(
+                        context,
+                        title: f.text,
+                        text:
+                            (f.description != null &&
+                                f.description!.trim().isNotEmpty)
+                            ? f.description!.trim()
+                            : (notes?.featureNote ?? ''),
+                        imageUrl: notes?.featureImage,
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ],
 
           // Таймер обратного отсчёта акции
           if (product.hasActiveSaleDate) ...[

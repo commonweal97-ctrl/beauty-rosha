@@ -30,6 +30,7 @@ class Product {
     this.isNew = false,
     this.gallery = const [],
     this.brand,
+    this.isOriginal = false,
     this.averageRating = 0,
     this.reviewCount = 0,
     this.attributes,
@@ -94,6 +95,7 @@ class Product {
       isNew: json['is_new'] == true,
       gallery: gallery,
       brand: asString(json['brand']),
+      isOriginal: asBool(json['is_original']) ?? false,
       averageRating: asDouble(json['average_rating']) ?? 0,
       reviewCount: asInt(json['review_count']) ?? 0,
       attributes: attributes,
@@ -165,6 +167,9 @@ class Product {
 
   /// Бренд.
   final String? brand;
+
+  /// Товар «Оригинал» (SSOT сервера: is_original).
+  final bool isOriginal;
 
   /// Средний рейтинг (0–5).
   final double averageRating;

@@ -10,6 +10,7 @@ import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
+import 'package:beauty_rosha/widgets/product/product_original_icon.dart';
 import 'package:beauty_rosha/widgets/product_card_media.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -357,6 +358,14 @@ class _ProductCardState extends State<ProductCard> {
                                 product.brand != null &&
                                     product.brand!.isNotEmpty
                                 ? [
+                                    if (product.isOriginal)
+                                      const WidgetSpan(
+                                        alignment: PlaceholderAlignment.middle,
+                                        child: Padding(
+                                          padding: EdgeInsets.only(right: 2),
+                                          child: ProductOriginalIcon(),
+                                        ),
+                                      ),
                                     TextSpan(
                                       text: '${product.brand} ',
                                       style: TextStyle(

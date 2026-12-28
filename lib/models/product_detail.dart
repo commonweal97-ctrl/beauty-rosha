@@ -6,9 +6,11 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/models/delivery_estimate.dart';
+import 'package:beauty_rosha/models/info_notes.dart';
 import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/models/product_common.dart';
 import 'package:beauty_rosha/models/product_cross_sell.dart';
+import 'package:beauty_rosha/models/product_feature.dart';
 import 'package:beauty_rosha/models/product_review.dart';
 import 'package:beauty_rosha/models/product_variant.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
@@ -62,6 +64,9 @@ class ProductDetail with ProductCommon {
     this.videoUrl,
     this.saleDateFrom,
     this.saleDateTo,
+    this.isOriginal = false,
+    this.features = const [],
+    this.infoNotes,
   });
 
   /// Парсит `data.product` (обёртка `data` — контракт §2.2).
@@ -69,6 +74,15 @@ class ProductDetail with ProductCommon {
     final product = asMap(json['product']) ?? json;
 
     AppLogger.info(_logTag, 'Ключи product: ${product.keys.toList()}');
+    final featuresCount = json['features'] is List
+        ? (json['features'] as List).length
+        : 'no';
+    final dataKeysLog =
+        'DATA keys: ${json.keys.toList()} | '
+        'is_original=${json['is_original']} '
+        'features=$featuresCount '
+        'info_notes=${json['info_notes'] != null}';
+    AppLogger.info(_logTag, dataKeysLog);
     AppLogger.info(_logTag, 'sale_date_from: ${product['sale_date_from']}');
     AppLogger.info(_logTag, 'sale_date_to: ${product['sale_date_to']}');
 
@@ -162,6 +176,20 @@ class ProductDetail with ProductCommon {
       videoUrl = raw.startsWith('http') ? raw : '${ApiConfig.baseUrl}/$raw';
     }
 
+    var features = <ProductFeature>[];
+    if (json['features'] is List) {
+      features = (asList<Map<String, dynamic>>(json['features']) ?? [])
+          .map(ProductFeature.fromJson)
+          .toList();
+    }
+    InfoNotes? infoNotes;
+    if (json['info_notes'] is Map) {
+      infoNotes = InfoNotes.fromJson(asMap(json['info_notes'])!);
+    }
+    final isOriginal =
+        (asBool(product['is_original']) ?? asBool(json['is_original'])) ??
+        false;
+
     return ProductDetail(
       id: asInt(product['id']) ?? 0,
       name: asString(product['name']) ?? '',
@@ -212,6 +240,9 @@ class ProductDetail with ProductCommon {
       saleDateTo: product['sale_date_to'] != null
           ? DateTime.tryParse(product['sale_date_to'].toString())
           : null,
+      isOriginal: isOriginal,
+      features: features,
+      infoNotes: infoNotes,
     );
   }
   static const _logTag = 'ProductDetail';
@@ -342,6 +373,15 @@ class ProductDetail with ProductCommon {
 
   /// Дата окончания акции.
   final DateTime? saleDateTo;
+
+  /// Товар «Оригинал» (по бренду, SSOT сервера).
+  final bool isOriginal;
+
+  /// AI-фичи товара (1 + описание).
+  final List<ProductFeature> features;
+
+  /// SSOT текстов/картинок info-попапов.
+  final InfoNotes? infoNotes;
 
   /// В наличии ли.
   bool get inStock => stock > 0;

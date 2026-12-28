@@ -11,6 +11,7 @@ import 'package:beauty_rosha/services/haptic_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
+import 'package:beauty_rosha/widgets/product/product_original_icon.dart';
 import 'package:beauty_rosha/widgets/waitlist/waitlist_cross_sells_block.dart';
 import 'package:beauty_rosha/widgets/waitlist/waitlist_item_actions_sheet.dart';
 // lib/widgets/waitlist/waitlist_item.dart
@@ -53,6 +54,7 @@ class WaitlistItem extends StatelessWidget {
     final pid = item['id'] as int;
     final name = item['name'] as String? ?? '';
     final brand = item['brand'] as String? ?? '';
+    final isOriginal = item['is_original'] as bool? ?? false;
     final price = asDouble(item['price']) ?? 0;
     final salePrice = asDouble(item['sale_price']);
     final cardPrice = asDouble(item['card_price']);
@@ -248,6 +250,14 @@ class WaitlistItem extends StatelessWidget {
                         TextSpan(
                           children: brand.isNotEmpty
                               ? [
+                                  if (isOriginal)
+                                    const WidgetSpan(
+                                      alignment: PlaceholderAlignment.middle,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(right: 2),
+                                        child: ProductOriginalIcon(),
+                                      ),
+                                    ),
                                   TextSpan(
                                     text: '$brand ',
                                     style: TextStyle(
