@@ -1,11 +1,14 @@
-import 'package:beauty_rosha/config/api_config.dart';
+// lib/screens/product/product_reviews_screen.dart
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
+import 'package:beauty_rosha/screens/product/product_review_media.dart';
+import 'package:beauty_rosha/screens/product/product_reviews_sort_sheet.dart';
+import 'package:beauty_rosha/screens/product/widgets/product_review_card.dart';
+import 'package:beauty_rosha/screens/product/widgets/product_review_media_section.dart';
+import 'package:beauty_rosha/screens/product/widgets/product_reviews_header.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/widgets/product/fullscreen_media_viewer.dart';
 import 'package:flutter/services.dart';
-// lib/screens/product/product_reviews_screen.dart
 import 'package:material_ui/material_ui.dart';
 
 /// Экран отзывов о товаре.
@@ -76,15 +79,6 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
         _scrollController.position.maxScrollExtent - 300) {
       _loadReviews();
     }
-  }
-
-  String _formatUserName(String? fullName) {
-    if (fullName == null || fullName.isEmpty) return 'Аноним';
-
-    final parts = fullName.trim().split(RegExp(r'\s+'));
-    if (parts.isEmpty) return 'Аноним';
-
-    return parts[0];
   }
 
   Future<void> _loadReviews({bool refresh = false}) async {
@@ -176,112 +170,28 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
     return 'отзывов';
   }
 
-  String _imageUrl(String url) {
-    if (url.startsWith('http')) return url;
-    return '${ApiConfig.baseUrl}/$url';
+  void _showSortSheet() {
+    showProductReviewsSortSheet(
+      context,
+      sortOptions: _sortOptions,
+      selectedSort: _sort,
+      onSelected: (sort) {
+        setState(() => _sort = sort);
+        _loadReviews(refresh: true);
+      },
+    );
   }
 
-  void _showSortSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => Container(
-        decoration: BoxDecoration(
-          color: context.colors.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: context.colors.border,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Сортировка',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            ..._sortOptions.map(
-              (s) => GestureDetector(
-                onTap: () {
-                  Navigator.pop(ctx);
-                  setState(() => _sort = s['key']!);
-                  _loadReviews(refresh: true);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 14,
-                    horizontal: 16,
-                  ),
-                  decoration: BoxDecoration(
-                    color: _sort == s['key']
-                        ? context.colors.brandLight
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Text(
-                        s['label']!,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: _sort == s['key']
-                              ? FontWeight.w600
-                              : FontWeight.w400,
-                          color: _sort == s['key']
-                              ? context.colors.brand
-                              : context.colors.textPrimary,
-                        ),
-                      ),
-                      if (_sort == s['key']) const Spacer(),
-                      if (_sort == s['key'])
-                        Icon(
-                          Icons.check,
-                          color: context.colors.brand,
-                          size: 20,
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  void _openMedia(String mediaUrl, {required bool isVideo}) {
+    openReviewMedia(context, _reviews, mediaUrl, isVideo: isVideo);
   }
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
     final reviewCount = _totalReviews > 0
         ? _totalReviews
         : widget.initialReviewCount;
-
-    final allVideos = <Map<String, String>>[];
-    final allPhotos = <String>[];
-    for (final review in _reviews) {
-      if (review['video'] != null && review['video'].toString().isNotEmpty) {
-        allVideos.add({
-          'video': review['video'].toString(),
-          'preview': (review['video_preview'] ?? '').toString(),
-        });
-      }
-      if (review['photos'] is List) {
-        allPhotos.addAll(asList<String>(review['photos']) ?? []);
-      }
-    }
 
     /// 🔥 AnnotatedRegion перебивает родительский экран и гарантирует,
     /// что иконки статус-бара будут тёмными на светлом фоне.
@@ -302,258 +212,30 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
         backgroundColor: context.colors.surfaceAlt,
         body: Column(
           children: [
-            Container(
-              color: context.colors.surface,
-              padding: EdgeInsets.only(top: topPadding, bottom: 12),
-              child: Row(
-                children: [
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(
-                      Icons.arrow_back,
-                      color: context.colors.error,
-                      size: 22,
-                    ),
-                    onPressed: () => Navigator.pop(context),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(
-                      minWidth: 40,
-                      minHeight: 40,
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Text(
-                          'Оценки и отзывы',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          '$reviewCount ${_pluralReviews(reviewCount)}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 48),
-                ],
-              ),
+            ProductReviewsHeader(
+              countLabel: '$reviewCount ${_pluralReviews(reviewCount)}',
+              searchController: _searchController,
+              onSubmittedSearch: (_) => _loadReviews(refresh: true),
+              onSearchChanged: (value) {
+                if (value.isEmpty) _loadReviews(refresh: true);
+              },
+              onClearSearch: () {
+                _searchController.clear();
+                _loadReviews(refresh: true);
+              },
+              sortLabel: _sortLabel(),
+              isSortActive: _sort != 'newest',
+              onSortTap: _showSortSheet,
+              onlyWithMedia: _onlyWithMedia,
+              onOnlyWithMediaChanged: (value) {
+                setState(() => _onlyWithMedia = value);
+                _loadReviews(refresh: true);
+              },
             ),
-            Container(
-              color: context.colors.surface,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Container(
-                height: 44,
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: context.colors.border),
-                ),
-                child: TextField(
-                  controller: _searchController,
-                  onSubmitted: (value) => _loadReviews(refresh: true),
-                  onChanged: (value) {
-                    if (value.isEmpty) _loadReviews(refresh: true);
-                  },
-                  style: const TextStyle(fontSize: 15),
-                  decoration: InputDecoration(
-                    hintText: 'Поиск по отзывам...',
-                    hintStyle: TextStyle(
-                      color: context.colors.textMuted,
-                      fontSize: 14,
-                    ),
-                    prefixIcon: Icon(
-                      Icons.search,
-                      color: context.colors.textMuted,
-                      size: 22,
-                    ),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? GestureDetector(
-                            onTap: () {
-                              _searchController.clear();
-                              _loadReviews(refresh: true);
-                            },
-                            child: Icon(
-                              Icons.close,
-                              size: 18,
-                              color: context.colors.textMuted,
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-              ),
+            ProductReviewMediaSection(
+              reviews: _reviews,
+              onOpenMedia: _openMedia,
             ),
-            Container(
-              color: context.colors.surface,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: _showSortSheet,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _sort != 'newest'
-                            ? context.colors.brand
-                            : context.colors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _sort != 'newest'
-                              ? context.colors.brand
-                              : context.colors.border,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _sortLabel(),
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                              color: _sort != 'newest'
-                                  ? Colors.white
-                                  : context.colors.textSecondary,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Icon(
-                            Icons.keyboard_arrow_down,
-                            size: 16,
-                            color: _sort != 'newest'
-                                ? Colors.white
-                                : context.colors.textMuted,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () {
-                      setState(() => _onlyWithMedia = !_onlyWithMedia);
-                      _loadReviews(refresh: true);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _onlyWithMedia
-                            ? context.colors.brandLight
-                            : context.colors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _onlyWithMedia
-                              ? context.colors.brand
-                              : context.colors.border,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: Checkbox(
-                              value: _onlyWithMedia,
-                              onChanged: (v) {
-                                setState(() => _onlyWithMedia = v ?? false);
-                                _loadReviews(refresh: true);
-                              },
-                              activeColor: context.colors.brand,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            'Только с фото и видео',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: _onlyWithMedia
-                                  ? context.colors.brand
-                                  : context.colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (allVideos.isNotEmpty || allPhotos.isNotEmpty)
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                decoration: BoxDecoration(
-                  color: context.colors.surface,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        'Фото и видео',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          ...allVideos.map(
-                            (v) => Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: _buildVideoThumbnail(
-                                v['video']!,
-                                v['preview'],
-                                context,
-                              ),
-                            ),
-                          ),
-                          ...allPhotos.map(
-                            (photo) => Padding(
-                              padding: const EdgeInsets.only(right: 6),
-                              child: _buildPhotoThumbnail(photo, context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
             Expanded(
               child: _isLoading && _reviews.isEmpty
                   ? Center(
@@ -609,335 +291,16 @@ class _ProductReviewsScreenState extends State<ProductReviewsScreen> {
                               ),
                             );
                           }
-                          return _buildReviewCard(context, _reviews[index]);
+                          return ProductReviewCard(
+                            review: _reviews[index],
+                            onOpenMedia: _openMedia,
+                          );
                         },
                       ),
                     ),
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildVideoThumbnail(
-    String videoUrl,
-    String? videoPreview,
-    BuildContext context,
-  ) {
-    return GestureDetector(
-      onTap: () => _openFullscreenMedia(
-        context,
-        videoUrl,
-        isVideo: true,
-        videoPreview: videoPreview,
-      ),
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: Colors.black,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (videoPreview != null && videoPreview.isNotEmpty)
-                Image.network(
-                  _imageUrl(videoPreview),
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
-                )
-              else
-                Container(color: Colors.black),
-              Center(
-                child: Icon(
-                  Icons.play_circle_fill,
-                  color: context.colors.surface,
-                  size: 18,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPhotoThumbnail(String photo, BuildContext context) {
-    return GestureDetector(
-      onTap: () => _openFullscreenMedia(context, photo, isVideo: false),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(6),
-        child: Image.network(
-          _imageUrl(photo),
-          width: 56,
-          height: 56,
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
-  }
-
-  void _openFullscreenMedia(
-    BuildContext context,
-    String mediaUrl, {
-    required bool isVideo,
-    String? videoPreview,
-  }) {
-    final items = <FullscreenMediaItem>[];
-
-    for (final review in _reviews) {
-      final userName = _formatUserName(review['user_name']?.toString());
-      final rating = asInt(review['rating']) ?? 5;
-      final photos = review['photos'] is List
-          ? asList<String>(review['photos']) ?? <String>[]
-          : <String>[];
-      final video = review['video']?.toString();
-      final preview = review['video_preview']?.toString();
-      final productImage = review['product_image']?.toString();
-      final productName = review['product_name']?.toString();
-      final productPriceRaw = review['product_price'];
-      final productSalePriceRaw = review['product_sale_price'];
-      final productCardPriceRaw = review['product_card_price'];
-
-      final productPrice = productPriceRaw is num
-          ? productPriceRaw.toDouble()
-          : double.tryParse(productPriceRaw?.toString() ?? '');
-      final productSalePrice = productSalePriceRaw is num
-          ? productSalePriceRaw.toDouble()
-          : double.tryParse(productSalePriceRaw?.toString() ?? '');
-      final productCardPrice = productCardPriceRaw is num
-          ? productCardPriceRaw.toDouble()
-          : double.tryParse(productCardPriceRaw?.toString() ?? '');
-
-      final pros = review['pros']?.toString() ?? '';
-      final cons = review['cons']?.toString() ?? '';
-      final text = review['text']?.toString() ?? '';
-
-      final commentParts = <String>[];
-      if (pros.isNotEmpty) {
-        commentParts.add('Достоинства: $pros');
-      }
-      if (cons.isNotEmpty) {
-        commentParts.add('Недостатки: $cons');
-      }
-      if (text.isNotEmpty) {
-        commentParts.add(text);
-      }
-      final comment = commentParts.join('\n');
-
-      if (video != null && video.isNotEmpty) {
-        items.add(
-          FullscreenMediaItem(
-            mediaUrl: video,
-            isVideo: true,
-            videoPreview: preview,
-            userName: userName,
-            comment: comment,
-            rating: asInt(rating) ?? 0,
-            productImage: productImage,
-            productName: productName,
-            productPrice: productPrice,
-            productSalePrice: productSalePrice,
-            productCardPrice: productCardPrice,
-          ),
-        );
-      }
-
-      for (final photo in photos) {
-        items.add(
-          FullscreenMediaItem(
-            mediaUrl: asString(photo) ?? '',
-            isVideo: false,
-            userName: userName,
-            comment: comment,
-            rating: rating,
-            productImage: productImage,
-            productName: productName,
-            productPrice: productPrice,
-            productSalePrice: productSalePrice,
-            productCardPrice: productCardPrice,
-          ),
-        );
-      }
-    }
-
-    if (items.isEmpty) return;
-
-    var initialIndex = items.indexWhere((item) => item.mediaUrl == mediaUrl);
-    if (initialIndex < 0) initialIndex = 0;
-
-    Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            FullscreenMediaViewer(items: items, initialIndex: initialIndex),
-      ),
-    );
-  }
-
-  Widget _buildReviewCard(BuildContext context, Map<String, dynamic> review) {
-    final userName = _formatUserName(review['user_name']?.toString());
-    final rating = asInt(review['rating']) ?? 0;
-    final text = review['text']?.toString() ?? '';
-    final pros = review['pros']?.toString() ?? '';
-    final cons = review['cons']?.toString() ?? '';
-    final createdAt = review['created_at']?.toString() ?? '';
-    final isPinned = review['is_pinned'] == 1 || review['is_pinned'] == true;
-    final photos = asList<String>(review['photos']) ?? [];
-    final video = review['video']?.toString();
-    final videoPreview = review['video_preview']?.toString();
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: context.colors.surfaceAlt,
-                radius: 16,
-                child: Text(
-                  userName.isNotEmpty ? userName[0].toUpperCase() : '?',
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: context.colors.textSecondary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      userName,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: context.colors.textPrimary,
-                      ),
-                    ),
-                    Row(
-                      children: [
-                        if (createdAt.isNotEmpty)
-                          Text(
-                            createdAt.length >= 10
-                                ? createdAt.substring(0, 10)
-                                : createdAt,
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                        if (isPinned) ...[
-                          if (createdAt.isNotEmpty) const SizedBox(width: 8),
-                          Icon(
-                            Icons.push_pin,
-                            size: 12,
-                            color: context.colors.brand,
-                          ),
-                          const SizedBox(width: 3),
-                          Text(
-                            'Закреплён',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: context.colors.brand,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Row(
-                children: List.generate(
-                  5,
-                  (i) => Text(
-                    i < (asInt(rating) ?? 0) ? '★' : '☆',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: i < (asInt(rating) ?? 0)
-                          ? context.colors.warning
-                          : context.colors.border,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          if (pros.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _buildLabeledText(context, 'Достоинства', pros),
-          ],
-          if (cons.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            _buildLabeledText(context, 'Недостатки', cons),
-          ],
-          if (text.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            _buildLabeledText(context, 'Комментарий', text),
-          ],
-          if (video != null || photos.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  if (video != null)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: _buildVideoThumbnail(video, videoPreview, context),
-                    ),
-                  ...photos.map(
-                    (photo) => Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: _buildPhotoThumbnail(photo, context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLabeledText(BuildContext context, String label, String text) {
-    return RichText(
-      text: TextSpan(
-        children: [
-          TextSpan(
-            text: '$label: ',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: context.colors.textMuted,
-            ),
-          ),
-          TextSpan(
-            text: text,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: context.colors.textPrimary,
-              height: 1.4,
-            ),
-          ),
-        ],
       ),
     );
   }
