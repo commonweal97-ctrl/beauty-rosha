@@ -1,14 +1,11 @@
 // lib/screens/profile/offline_purchases_screen.dart
-import 'dart:convert';
-
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/plural.dart';
-import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/screens/profile/offline_purchase_detail_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/offline_purchase_card.dart';
+import 'package:beauty_rosha/screens/profile/widgets/offline_purchases_header.dart';
 import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Офлайн-покупки (чеки).
@@ -149,32 +146,6 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
     });
   }
 
-  List<Map<String, dynamic>> _parseItems(Object? items) {
-    if (items == null) return [];
-    if (items is List) {
-      return items.whereType<Map<String, dynamic>>().toList();
-    }
-    if (items is String) {
-      try {
-        final decoded = jsonDecode(items);
-        if (decoded is List) {
-          return decoded.whereType<Map<String, dynamic>>().toList();
-        }
-      } on Exception catch (_) {
-        // Штатный fallback — не удалось распарсить строку.
-      }
-    }
-    return [];
-  }
-
-  double _parseDouble(dynamic value) {
-    if (value == null) return 0;
-    if (value is double) return value;
-    if (value is int) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0.0;
-    return 0;
-  }
-
   List<_GroupedPurchases> _groupByMonth(List<Map<String, dynamic>> purchases) {
     const months = [
       'Январь',
@@ -285,44 +256,9 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
             top: 0,
             left: 0,
             right: 0,
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(20),
-              ),
-              child: Container(
-                padding: EdgeInsets.only(top: topPadding, bottom: 4),
-                color: context.colors.surface,
-                child: Row(
-                  children: [
-                    const SizedBox(width: 8),
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back,
-                        color: context.colors.error,
-                        size: 22,
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(
-                        minWidth: 40,
-                        minHeight: 40,
-                      ),
-                    ),
-                    Expanded(
-                      child: Text(
-                        'Офлайн покупки',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: context.colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 48),
-                  ],
-                ),
-              ),
+            child: OfflinePurchasesHeader(
+              topPadding: topPadding,
+              onBack: () => Navigator.pop(context),
             ),
           ),
           Positioned(
@@ -382,16 +318,8 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
           ),
         ),
         ...group.purchases.map((purchase) {
-          final items = _parseItems(purchase['items']);
-          final itemCount = items.length;
-          final images = _getImages(items);
-          final shopName = asString(purchase['shop_name']) ?? 'Магазин';
-          final total = _parseDouble(purchase['total']);
-          final date = asString(purchase['purchase_date']) ?? '';
-          final formattedDate = _formatDate(date);
-          final checkId = asString(purchase['check_id']) ?? '';
-
-          return GestureDetector(
+          return OfflinePurchaseCard(
+            purchase: purchase,
             onTap: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -401,150 +329,11 @@ class _OfflinePurchasesScreenState extends State<OfflinePurchasesScreen> {
                 ),
               );
             },
-            child: Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: context.colors.brandLight,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.shopping_cart_outlined,
-                      color: context.colors.brand,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Чек №$checkId',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 15,
-                            color: context.colors.textPrimary,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '$formattedDate · $itemCount '
-                          '${itemsWord(itemCount)}',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (images.isNotEmpty)
-                    SizedBox(
-                      width: 60,
-                      height: 78,
-                      child: Stack(
-                        children: images.asMap().entries.map((entry) {
-                          final i = entry.key;
-                          final img = entry.value;
-                          final isSingle = images.length == 1;
-                          return Positioned(
-                            left: isSingle ? 5.0 : (i == 0 ? 0.0 : null),
-                            right: isSingle ? 5.0 : (i == 1 ? 0.0 : null),
-                            top: isSingle ? 5.0 : (i == 0 ? 5.0 : 0.0),
-                            child: Transform.rotate(
-                              angle: isSingle ? 0 : (i == 0 ? -0.09 : 0.10),
-                              child: Container(
-                                width: 50,
-                                height: 68,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(
-                                    color: context.colors.surfaceAlt,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: i == 1 ? 0.12 : 0.08,
-                                      ),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: ImageLoader(
-                                  imageUrl: img,
-                                  width: 50,
-                                  height: 68,
-                                  borderRadius: 8,
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  const SizedBox(width: 10),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      context.formatPrice(
-                        total,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                        color: context.colors.brand,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        shopName,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: context.colors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
           );
         }),
         const SizedBox(height: 8),
       ],
     );
-  }
-
-  List<String> _getImages(List<Map<String, dynamic>> items) {
-    final images = <String>[];
-    for (final item in items) {
-      final img =
-          asString(item['main_image_card']) ?? asString(item['main_image']);
-      if (img != null && img.isNotEmpty && images.length < 2) {
-        images.add(img.replaceAll('main.webp', 'main_card.webp'));
-      }
-    }
-    return images;
-  }
-
-  String _formatDate(String dateStr) {
-    if (dateStr.isEmpty) return '';
-    try {
-      final date = DateTime.parse(dateStr);
-      return '${date.day.toString().padLeft(2, '0')}.'
-          '${date.month.toString().padLeft(2, '0')}.${date.year}';
-    } on Exception catch (_) {
-      return dateStr;
-    }
   }
 }
 
