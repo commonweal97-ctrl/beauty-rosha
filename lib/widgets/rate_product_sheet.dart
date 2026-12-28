@@ -1,17 +1,19 @@
 // lib/widgets/rate_product_sheet.dart
 import 'dart:io';
 
-import 'package:beauty_rosha/config/api_config.dart';
-import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/image_cache.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
-import 'package:beauty_rosha/widgets/bonus_logo_icon.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
+import 'package:beauty_rosha/widgets/rate_product/rate_product_bonus_badge.dart';
+import 'package:beauty_rosha/widgets/rate_product/rate_product_header.dart';
+import 'package:beauty_rosha/widgets/rate_product/rate_product_helpers.dart';
+import 'package:beauty_rosha/widgets/rate_product/rate_product_media_section.dart';
+import 'package:beauty_rosha/widgets/rate_product/rate_product_rating_selector.dart';
+import 'package:beauty_rosha/widgets/rate_product/rate_product_submit_button.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -133,22 +135,9 @@ class _RateProductSheetState extends State<RateProductSheet> {
     super.dispose();
   }
 
-  String _imageUrl(String? url) {
-    if (url == null || url.isEmpty) return '';
-    if (url.startsWith('http')) return url;
-    return '${ApiConfig.baseUrl}/$url';
-  }
-
-  int _parseBonus(dynamic bonus) {
-    if (bonus == null) return 0;
-    if (bonus is int) return bonus;
-    if (bonus is String) return int.tryParse(bonus) ?? 0;
-    return 0;
-  }
-
-  int _getCommentBonus() => _parseBonus(widget.item['comment_bonus']);
-  int _getPhotoBonus() => _parseBonus(widget.item['photo_bonus']);
-  int _getVideoBonus() => _parseBonus(widget.item['video_bonus']);
+  int _getCommentBonus() => parseRateProductBonus(widget.item['comment_bonus']);
+  int _getPhotoBonus() => parseRateProductBonus(widget.item['photo_bonus']);
+  int _getVideoBonus() => parseRateProductBonus(widget.item['video_bonus']);
 
   int get _totalTextLength =>
       _prosController.text.length +
@@ -264,12 +253,6 @@ class _RateProductSheetState extends State<RateProductSheet> {
     }
   }
 
-  String _receivedText(dynamic dateRaw) {
-    final date = (dateRaw ?? '').toString();
-    if (date.length >= 10) return 'Получен: ${date.substring(0, 10)}';
-    return 'Получен: Офлайн-покупка';
-  }
-
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
@@ -300,118 +283,15 @@ class _RateProductSheetState extends State<RateProductSheet> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                border: Border(
-                  bottom: BorderSide(color: context.colors.border),
-                ),
-              ),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: AppCachedImage(
-                      imageUrl: _imageUrl(item['main_image'] as String?),
-                      width: 52,
-                      height: 70,
-                      memCacheWidth: imageCacheSize(context, size: 80),
-                      memCacheHeight: imageCacheSize(context, size: 110),
-                      fit: BoxFit.cover,
-                      placeholder: (_, _) =>
-                          Container(color: context.colors.surfaceAlt),
-                      errorWidget: (_, _, _) =>
-                          Container(color: context.colors.surfaceAlt),
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          asString(item['brand']) ?? 'Без бренда',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          asString(item['name']) ?? '',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _isEdit
-                              ? 'Редактирование отзыва'
-                              : _receivedText(item['order_date']),
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: context.colors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            RateProductHeader(item: item, isEdit: _isEdit),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                 children: [
-                  Center(
-                    child: Text(
-                      _isEdit ? 'Измените ваш отзыв' : 'Ваша оценка',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: context.colors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      5,
-                      (i) => GestureDetector(
-                        onTap: () => setState(() => _rating = i + 1),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Icon(
-                            Icons.star,
-                            size: 48,
-                            color: i < _rating
-                                ? context.colors.warning
-                                : context.colors.border,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Center(
-                    child: Text(
-                      [
-                        'Всё очень плохо',
-                        'Плюсов почти нет',
-                        'Могло быть и лучше',
-                        'Хороший товар',
-                        'Всё здорово',
-                      ][_rating - 1],
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: context.colors.textPrimary,
-                      ),
-                    ),
+                  RateProductRatingSelector(
+                    rating: _rating,
+                    isEdit: _isEdit,
+                    onChanged: (value) => setState(() => _rating = value),
                   ),
                   const SizedBox(height: 28),
                   Row(
@@ -428,7 +308,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                         ),
                       ),
                       if (_getCommentBonus() > 0)
-                        _buildBonusBadge(
+                        RateProductBonusBadge(
                           bonus: _getCommentBonus(),
                           isActive: _hasMinText,
                         ),
@@ -481,7 +361,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                   _buildTextField(_textController, 'Комментарий', maxLines: 4),
                   _buildCharCounter(_textController),
                   const SizedBox(height: 28),
-                  _buildMediaSection(
+                  RateProductMediaSection(
                     title: 'Загрузите до 5 фото',
                     icon: Icons.photo_library,
                     isVideo: false,
@@ -489,6 +369,8 @@ class _RateProductSheetState extends State<RateProductSheet> {
                     bonus: _getPhotoBonus(),
                     isActive: _canAddPhotos,
                     hasFiles: _photos.isNotEmpty || existingPhotos.isNotEmpty,
+                    photos: _photos,
+                    isEdit: _isEdit,
                     existingPhotos: existingPhotos,
                   ),
                   if (!_hasMinText) ...[
@@ -504,7 +386,7 @@ class _RateProductSheetState extends State<RateProductSheet> {
                     ),
                   ],
                   const SizedBox(height: 28),
-                  _buildMediaSection(
+                  RateProductMediaSection(
                     title: 'Загрузите видео до 2 минут',
                     icon: Icons.videocam,
                     isVideo: true,
@@ -512,7 +394,8 @@ class _RateProductSheetState extends State<RateProductSheet> {
                     bonus: _getVideoBonus(),
                     isActive: _canAddVideo,
                     hasFiles: _video != null || existingVideo != null,
-                    existingVideo: existingVideo,
+                    photos: _photos,
+                    isEdit: _isEdit,
                   ),
                   if (_isEdit) ...[
                     const SizedBox(height: 12),
@@ -530,310 +413,15 @@ class _RateProductSheetState extends State<RateProductSheet> {
                 ],
               ),
             ),
-            Container(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                12,
-                16,
-                bottomPadding > 0 ? bottomPadding + 8 : 16,
-              ),
-              decoration: BoxDecoration(
-                color: context.colors.surface,
-                border: Border(top: BorderSide(color: context.colors.border)),
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  gradient: _isSending
-                      ? null
-                      : LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            context.colors.brand,
-                            context.colors.brandDark,
-                          ],
-                        ),
-                  color: _isSending ? context.colors.textDisabled : null,
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    onTap: _isSending ? null : _submit,
-                    borderRadius: BorderRadius.circular(14),
-                    splashColor: Colors.white.withValues(alpha: 0.2),
-                    highlightColor: Colors.white.withValues(alpha: 0.1),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 20,
-                        vertical: 14,
-                      ),
-                      child: Center(
-                        child: _isSending
-                            ? const SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: Text(
-                                  _isEdit
-                                      ? 'Сохранить изменения'
-                                      : 'Отправить на проверку',
-                                  style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                  maxLines: 1,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            RateProductSubmitBar(
+              isSending: _isSending,
+              isEdit: _isEdit,
+              onSubmit: _submit,
+              bottomPadding: bottomPadding,
             ),
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildBonusBadge({required int bonus, required bool isActive}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: isActive ? context.colors.brandLight : context.colors.surfaceAlt,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isActive
-              ? context.colors.brand.withValues(alpha: 0.3)
-              : context.colors.border,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const BonusLogoIcon(size: 28),
-          const SizedBox(width: 4),
-          Text(
-            '+$bonus бонусов',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: isActive ? context.colors.brand : context.colors.textMuted,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMediaSection({
-    required String title,
-    required IconData icon,
-    required bool isVideo,
-    required VoidCallback onTap,
-    required int bonus,
-    required bool isActive,
-    required bool hasFiles,
-    List<String>? existingPhotos,
-    String? existingVideo,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: context.colors.textPrimary,
-                ),
-              ),
-            ),
-            if (bonus > 0) _buildBonusBadge(bonus: bonus, isActive: hasFiles),
-          ],
-        ),
-        const SizedBox(height: 14),
-        GestureDetector(
-          onTap: isActive ? onTap : null,
-          child: Opacity(
-            opacity: isActive ? 1.0 : 0.5,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              decoration: BoxDecoration(
-                color: isActive
-                    ? context.colors.surfaceAlt
-                    : context.colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: hasFiles
-                      ? context.colors.brand
-                      : (isActive
-                            ? context.colors.border
-                            : context.colors.border),
-                ),
-              ),
-              child: Column(
-                children: [
-                  if (hasFiles)
-                    Column(
-                      children: [
-                        if (isVideo)
-                          Container(
-                            width: double.infinity,
-                            height: 80,
-                            decoration: BoxDecoration(
-                              color: Colors.black.withValues(alpha: 0.05),
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: Center(
-                              child: Icon(
-                                Icons.play_circle,
-                                size: 48,
-                                color: context.colors.brand,
-                              ),
-                            ),
-                          )
-                        else
-                          SizedBox(
-                            height: 120,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              shrinkWrap: true,
-                              itemCount:
-                                  (existingPhotos?.length ?? 0) +
-                                  _photos.length +
-                                  (_photos.length < 5 ? 1 : 0),
-                              itemBuilder: (context, index) {
-                                final totalExisting =
-                                    existingPhotos?.length ?? 0;
-
-                                if (index < totalExisting) {
-                                  return Container(
-                                    width: 80,
-                                    height: 120,
-                                    margin: const EdgeInsets.only(left: 8),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(10),
-                                      image: DecorationImage(
-                                        image: AppCachedImageProvider(
-                                          _imageUrl(existingPhotos![index]),
-                                        ),
-                                        fit: BoxFit.cover,
-                                      ),
-                                    ),
-                                  );
-                                }
-
-                                final newIndex = index - totalExisting;
-                                if (newIndex >= _photos.length) {
-                                  return GestureDetector(
-                                    onTap: onTap,
-                                    child: Container(
-                                      width: 80,
-                                      height: 120,
-                                      margin: const EdgeInsets.only(left: 8),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(
-                                          color: context.colors.border,
-                                        ),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: Center(
-                                        child: Icon(
-                                          Icons.add,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }
-
-                                return Container(
-                                  width: 80,
-                                  height: 120,
-                                  margin: const EdgeInsets.only(left: 8),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    image: DecorationImage(
-                                      image: FileImage(_photos[newIndex]),
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _isEdit
-                              ? 'Нажмите, чтобы добавить ещё'
-                              : 'Нажмите, чтобы изменить',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: context.colors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    )
-                  else ...[
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: context.colors.surfaceAlt,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(
-                        icon,
-                        size: 28,
-                        color: isActive
-                            ? context.colors.textMuted
-                            : context.colors.textDisabled,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      isActive ? 'Нажмите, чтобы загрузить' : 'Недоступно',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: isActive
-                            ? context.colors.textPrimary
-                            : context.colors.textMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      isActive
-                          ? 'или перетащите файл сюда'
-                          : 'Сначала напишите текст',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: context.colors.textMuted,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
