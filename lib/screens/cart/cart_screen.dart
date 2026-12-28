@@ -2,36 +2,29 @@ import 'dart:async';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/core/plural.dart';
 import 'package:beauty_rosha/core/price_formatter.dart';
-import 'package:beauty_rosha/core/product_price_display.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/cart_provider.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/currency_provider.dart';
-import 'package:beauty_rosha/providers/wishlist_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
-import 'package:beauty_rosha/screens/cart/widgets/cart_item_price.dart';
-import 'package:beauty_rosha/screens/cart/widgets/cart_qty_button.dart';
-import 'package:beauty_rosha/screens/catalog/home_screen.dart';
+import 'package:beauty_rosha/screens/cart/widgets/cart_empty_view.dart';
+import 'package:beauty_rosha/screens/cart/widgets/cart_header.dart';
+import 'package:beauty_rosha/screens/cart/widgets/cart_item_tile.dart';
 import 'package:beauty_rosha/screens/checkout/checkout_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/services/analytics_service.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/haptic_service.dart';
-import 'package:beauty_rosha/services/wishlist_service.dart';
 import 'package:beauty_rosha/widgets/cart/card_banner.dart';
 import 'package:beauty_rosha/widgets/cart/first_order_discount_banner.dart';
-import 'package:beauty_rosha/widgets/cart/free_delivery_progress_bar.dart';
 import 'package:beauty_rosha/widgets/city_picker.dart';
 import 'package:beauty_rosha/widgets/common/gradient_button.dart';
-import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -46,21 +39,11 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  static const _logTag = 'CartScreen';
-
   final Map<int, double> _swipeOffsets = {};
   final Set<int> _removingItems = {};
 
   final ScrollController _mainScrollController = ScrollController();
   late CartProvider _cart;
-
-  static const Map<String, String> _providerLogos = {
-    'yandex': 'YandexLogo.png',
-    'ozon': 'OzonLogo.png',
-    'cdek': 'CDEKLogo.png',
-    'fivepost': '5postlogo.png',
-    'russian_post': 'Pochalogo.png',
-  };
 
   @override
   void initState() {
@@ -234,7 +217,10 @@ class _CartScreenState extends State<CartScreen> {
         ),
         child: Material(
           color: context.colors.background,
-          child: _buildEmpty(statusBarHeight),
+          child: CartEmptyView(
+            statusBarHeight: statusBarHeight,
+            onOpenCityPicker: _openCityPicker,
+          ),
         ),
       );
     }
@@ -249,181 +235,6 @@ class _CartScreenState extends State<CartScreen> {
       child: Material(
         color: context.colors.background,
         child: _buildCartContent(cart, statusBarHeight, bottomPadding),
-      ),
-    );
-  }
-
-  Widget _buildEmpty(double statusBarHeight) {
-    final city = context.watch<CityProvider>().city;
-    return Column(
-      children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(0, statusBarHeight + 12, 0, 0),
-          child: _buildCityBlock(city),
-        ),
-        Expanded(
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('🛒', style: TextStyle(fontSize: 64)),
-                const SizedBox(height: 16),
-                const Text(
-                  'В корзине пока пусто',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Загляните на главную — собрали там товары,\n'
-                  'которые могут вам понравиться',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: context.colors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                ElevatedButton(
-                  onPressed: () =>
-                      MainShell.push<void>(context, const HomeScreen()),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.colors.brand,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32,
-                      vertical: 14,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'На главную',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCityBlock(String city) {
-    final deliveryInfo = context.watch<CityProvider>().deliveryInfo;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-      child: GestureDetector(
-        onTap: _openCityPicker,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: context.colors.surface,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.04),
-                blurRadius: 12,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Иконка города в акцентном кружке
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: context.colors.brand.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.location_on_outlined,
-                  color: context.colors.brand,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            city.length > 18
-                                ? '${city.substring(0, 15)}...'
-                                : city,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
-                              height: 1.2,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          Icons.chevron_right,
-                          color: context.colors.textMuted,
-                          size: 22,
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    if (deliveryInfo != null) ...[
-                      Text(
-                        deliveryInfo.title,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: context.colors.brand,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            deliveryInfo.subtitle,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: context.colors.textMuted,
-                            ),
-                          ),
-                          if (deliveryInfo.providers.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            ...deliveryInfo.providers.map(
-                              (p) => Padding(
-                                padding: const EdgeInsets.only(right: 4),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: Image.asset(
-                                    'assets/images/'
-                                    '${_providerLogos[p] ?? 'YandexLogo.png'}',
-                                    width: 16,
-                                    height: 16,
-                                    errorBuilder: (_, _, _) =>
-                                        const SizedBox(width: 16, height: 16),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
-                    const SizedBox(height: 6),
-                    const FreeDeliveryProgressBar(),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -506,106 +317,13 @@ class _CartScreenState extends State<CartScreen> {
           top: 0,
           left: 0,
           right: 0,
-          child: Container(
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(24),
-                bottomRight: Radius.circular(24),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            padding: EdgeInsets.fromLTRB(0, statusBarHeight + 12, 0, 12),
-            child: Column(
-              children: [
-                _buildCityBlock(city),
-                const SizedBox(height: 14),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () =>
-                            cart.toggleAll(selectAll: !cart.allChecked),
-                        child: Container(
-                          height: 38,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(19),
-                          ),
-                          child: Row(
-                            children: [
-                              SizedBox(
-                                width: 22,
-                                height: 22,
-                                child: Checkbox(
-                                  value: cart.allChecked,
-                                  onChanged: (v) =>
-                                      cart.toggleAll(selectAll: v ?? false),
-                                  activeColor: context.colors.brand,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              const Text(
-                                'Все',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const Spacer(),
-                      _buildIconButton(
-                        icon: Icons.favorite_border,
-                        onTap: () {
-                          if (cart.checkedIds.isEmpty) return;
-                          final auth = context.read<AuthProvider>();
-                          if (!auth.isLoggedIn) {
-                            MainShell.push<void>(context, const LoginScreen());
-                            return;
-                          }
-                          final ids = cart.checkedIds.toList();
-                          final wishlist = context.read<WishlistProvider>();
-                          // SSOT: WishlistService.addBatch
-                          // (int? — count, null — ошибка)
-                          unawaited(() async {
-                            final count = await WishlistService.addBatch(ids);
-                            if (count == null) {
-                              AppLogger.warning(
-                                _logTag,
-                                'wishlist add-batch failed',
-                              );
-                              return;
-                            }
-                            for (final id in ids) {
-                              wishlist.setInWishlist(id, value: true);
-                            }
-                          }());
-                        },
-                      ),
-                      const SizedBox(width: 4),
-                      _buildShareButton(onTap: _shareCart),
-                      const SizedBox(width: 4),
-                      _buildIconButton(
-                        icon: Icons.delete_outline,
-                        onTap: _removeSelected,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          child: CartHeader(
+            cart: cart,
+            city: city,
+            statusBarHeight: statusBarHeight,
+            onOpenCityPicker: _openCityPicker,
+            onShareCart: _shareCart,
+            onRemoveSelected: _removeSelected,
           ),
         ),
         Positioned(
@@ -667,453 +385,45 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _buildIconButton({
-    required IconData icon,
-    required VoidCallback onTap,
-  }) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(19)),
-      child: Icon(icon, size: 22, color: context.colors.textSecondary),
-    ),
-  );
-
-  Widget _buildShareButton({required VoidCallback onTap}) => GestureDetector(
-    onTap: onTap,
-    child: Container(
-      width: 38,
-      height: 38,
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(19)),
-      child: Padding(
-        padding: const EdgeInsets.all(9),
-        child: SvgPicture.asset(
-          'assets/icons/share.svg',
-          width: 20,
-          height: 20,
-          colorFilter: ColorFilter.mode(
-            context.colors.textSecondary,
-            BlendMode.srcIn,
-          ),
-        ),
-      ),
-    ),
-  );
-
-  List<String> _getAttributes(Map<String, dynamic> item) {
-    final attributes = <String>[];
-    final attrs = item['attributes'];
-
-    if (attrs is Map) {
-      final values = attrs.values.take(5);
-      for (final value in values) {
-        if (value != null && value.toString().isNotEmpty) {
-          attributes.add(value.toString());
-        }
-      }
-    }
-
-    return attributes;
-  }
-
   Widget _buildCartItem(Map<String, dynamic> item, CartProvider cart) {
-    final auth = context.read<AuthProvider>();
     final pid = item['product_id'] as int;
-    final qty = asInt(item['quantity']) ?? 0;
-    final name = asString(item['name']) ?? '';
-    final brand = asString(item['brand']) ?? '';
-    final price = asDouble(item['price']) ?? 0;
-    final salePrice = asDouble(item['sale_price']);
-    final imageRaw =
-        asString(item['main_image_detail']) ??
-        asString(item['main_image_card']) ??
-        asString(item['main_image']) ??
-        '';
-    final image = imageRaw.replaceAll('main.webp', 'main_detail.webp');
-    final stock = asInt(item['stock']) ?? 0;
-    final isUnavailable = (asBool(item['unavailable']) ?? false) || stock <= 0;
-    final isChecked = cart.isItemChecked(pid);
-    final freeQty =
-        asInt(item['free_qty']) ?? asInt(cart.freeItemsMap[pid]) ?? 0;
-    final paidQty = asInt(item['paid_qty']) ?? (qty - freeQty).clamp(0, qty);
-    final isAllFree = freeQty >= qty;
-    final currency = context.read<CurrencyProvider>();
     final isRemoving = _removingItems.contains(pid);
-    final attributes = _getAttributes(item);
-
-    final priceDisplayJson = item['price_display'];
-    final priceDisplay = priceDisplayJson is Map<String, dynamic>
-        ? ProductPriceDisplay.fromJson(priceDisplayJson)
-        : ProductPriceDisplay.fallback(
-            price: price,
-            salePrice: salePrice,
-            cardPrice: asDouble(item['card_price']),
-            hasCard: cart.hasCard,
-          );
-    final displayPrice = priceDisplay.primaryPrice;
-    final oldPrice = priceDisplay.secondaryPrice;
-    final oldPriceStrikethrough = priceDisplay.strikethroughSecondary;
-
-    void toggleWishlist() {
-      HapticService.light();
-      if (!auth.isLoggedIn) {
-        MainShell.push<void>(context, const LoginScreen());
-        return;
-      }
-      final wishlist = context.read<WishlistProvider>();
-      final inWishlist = wishlist.isInWishlist(pid);
-      // SSOT: WishlistService.addBatch/removeBatch (int? — count, null — ошибка)
-      unawaited(() async {
-        if (inWishlist) {
-          final count = await WishlistService.removeBatch([pid]);
-          if (count == null) {
-            AppLogger.warning(_logTag, 'wishlist remove failed');
-            return;
-          }
-          wishlist.setInWishlist(pid, value: false);
-        } else {
-          final count = await WishlistService.addBatch([pid]);
-          if (count == null) {
-            AppLogger.warning(_logTag, 'wishlist add failed');
-            return;
-          }
-          wishlist.setInWishlist(pid, value: true);
+    return CartItemTile(
+      item: item,
+      cart: cart,
+      swipeOffset: _swipeOffsets[pid] ?? 0,
+      isRemoving: isRemoving,
+      onSwipeDelta: (dx) {
+        if (isRemoving) return;
+        final o = _swipeOffsets[pid] ?? 0;
+        var no = o + dx;
+        if (no > 0) no = 0;
+        if (no < -160) no = -160;
+        setState(() => _swipeOffsets[pid] = no);
+      },
+      onSwipeEnd: () {
+        final o = _swipeOffsets[pid] ?? 0;
+        setState(() => _swipeOffsets[pid] = o < -80 ? -160 : 0);
+      },
+      onCardTap: () {
+        if ((_swipeOffsets[pid] ?? 0) < -40) {
+          setState(() => _swipeOffsets[pid] = 0);
+          return;
         }
-      }());
-    }
-
-    void removeItem() {
-      HapticService.medium();
-      setState(() => _removingItems.add(pid));
-      _closeAllSwipes();
-      Future<void>.delayed(const Duration(milliseconds: 300), () {
-        cart.removeItem(pid);
-        if (mounted) setState(() => _removingItems.remove(pid));
-      });
-    }
-
-    return AnimatedOpacity(
-      opacity: isRemoving ? 0.0 : 1.0,
-      duration: const Duration(milliseconds: 300),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Container(
-          decoration: BoxDecoration(color: context.colors.brandLight),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Row(
-                  children: [
-                    const Expanded(child: SizedBox()),
-                    GestureDetector(
-                      onTap: toggleWishlist,
-                      child: Container(
-                        width: 80,
-                        color: context.colors.brand,
-                        alignment: Alignment.center,
-                        child: Consumer<WishlistProvider>(
-                          builder: (context, wishlist, _) {
-                            final inWishlist = wishlist.isInWishlist(pid);
-                            return Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  inWishlist
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  inWishlist ? 'В избранном' : 'В избранное',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: removeItem,
-                      child: Container(
-                        width: 80,
-                        color: context.colors.brandDark,
-                        alignment: Alignment.center,
-                        child: const Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.delete_outline,
-                              color: Colors.white,
-                              size: 22,
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Удалить',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              GestureDetector(
-                onHorizontalDragUpdate: (details) {
-                  if (isRemoving) return;
-                  final o = _swipeOffsets[pid] ?? 0;
-                  var no = o + details.delta.dx;
-                  if (no > 0) no = 0;
-                  if (no < -160) no = -160;
-                  setState(() => _swipeOffsets[pid] = no);
-                },
-                onHorizontalDragEnd: (details) {
-                  final o = _swipeOffsets[pid] ?? 0;
-                  setState(() => _swipeOffsets[pid] = o < -80 ? -160 : 0);
-                },
-                child: GestureDetector(
-                  onTap: () {
-                    if ((_swipeOffsets[pid] ?? 0) < -40) {
-                      setState(() => _swipeOffsets[pid] = 0);
-                      return;
-                    }
-                    MainShell.push<void>(
-                      context,
-                      ProductDetailScreen(slug: item['slug'] as String? ?? ''),
-                    );
-                  },
-                  child: Transform.translate(
-                    offset: Offset(_swipeOffsets[pid] ?? 0, 0),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Container(
-                        color: context.colors.surface,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: IntrinsicHeight(
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Stack(
-                                  children: [
-                                    ColorFiltered(
-                                      colorFilter: isUnavailable
-                                          ? const ColorFilter.matrix(<double>[
-                                              0.2126,
-                                              0.7152,
-                                              0.0722,
-                                              0,
-                                              0,
-                                              0.2126,
-                                              0.7152,
-                                              0.0722,
-                                              0,
-                                              0,
-                                              0.2126,
-                                              0.7152,
-                                              0.0722,
-                                              0,
-                                              0,
-                                              0,
-                                              0,
-                                              0,
-                                              0.4,
-                                              0,
-                                            ])
-                                          : const ColorFilter.mode(
-                                              Colors.transparent,
-                                              BlendMode.dst,
-                                            ),
-                                      child: ImageLoader(
-                                        imageUrl: image,
-                                        width: 96,
-                                        height: 128,
-                                      ),
-                                    ),
-                                    if (!isUnavailable)
-                                      Positioned(
-                                        top: 6,
-                                        left: 6,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: Colors.white.withValues(
-                                              alpha: 0.85,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              6,
-                                            ),
-                                          ),
-                                          padding: const EdgeInsets.all(3),
-                                          child: SizedBox(
-                                            width: 18,
-                                            height: 18,
-                                            child: Checkbox(
-                                              value: isChecked,
-                                              onChanged: (_) =>
-                                                  cart.toggleItem(pid),
-                                              activeColor: context.colors.brand,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                              ),
-                                              materialTapTargetSize:
-                                                  MaterialTapTargetSize
-                                                      .shrinkWrap,
-                                              visualDensity:
-                                                  VisualDensity.compact,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CartItemPrice(
-                                      price: price,
-                                      displayPrice: displayPrice,
-                                      oldPrice: oldPrice,
-                                      oldPriceStrikethrough:
-                                          oldPriceStrikethrough,
-                                      salePrice: salePrice,
-                                      isSale: priceDisplay.isSale,
-                                      qty: qty,
-                                      freeQty: freeQty,
-                                      paidQty: paidQty,
-                                      isAllFree: isAllFree,
-                                      isUnavailable: isUnavailable,
-                                      currency: currency,
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text.rich(
-                                      TextSpan(
-                                        children: [
-                                          if (brand.isNotEmpty) ...[
-                                            TextSpan(
-                                              text: brand,
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: isUnavailable
-                                                    ? context
-                                                          .colors
-                                                          .textDisabled
-                                                    : context
-                                                          .colors
-                                                          .textPrimary,
-                                              ),
-                                            ),
-                                            const TextSpan(text: ' / '),
-                                          ],
-                                          TextSpan(
-                                            text: name,
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: isUnavailable
-                                                  ? context.colors.textDisabled
-                                                  : context.colors.textPrimary,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    if (attributes.isNotEmpty) ...[
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        attributes.join(' · '),
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: isUnavailable
-                                              ? context.colors.textDisabled
-                                              : context.colors.textMuted,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                    if (!isUnavailable) ...[
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        decoration: BoxDecoration(
-                                          color: context.colors.surfaceAlt,
-                                          borderRadius: BorderRadius.circular(
-                                            14,
-                                          ),
-                                        ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 2,
-                                          vertical: 2,
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            CartQtyButton(
-                                              icon: Icons.remove,
-                                              onTap: () => cart.updateQuantity(
-                                                pid,
-                                                qty - 1,
-                                              ),
-                                            ),
-                                            SizedBox(
-                                              width: 44,
-                                              child: Text(
-                                                '$qty',
-                                                textAlign: TextAlign.center,
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ),
-                                            CartQtyButton(
-                                              icon: Icons.add,
-                                              onTap: () => cart.updateQuantity(
-                                                pid,
-                                                qty + 1,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+        MainShell.push<void>(
+          context,
+          ProductDetailScreen(slug: item['slug'] as String? ?? ''),
+        );
+      },
+      onRemoveTap: () {
+        HapticService.medium();
+        setState(() => _removingItems.add(pid));
+        _closeAllSwipes();
+        Future<void>.delayed(const Duration(milliseconds: 300), () {
+          cart.removeItem(pid);
+          if (mounted) setState(() => _removingItems.remove(pid));
+        });
+      },
     );
   }
 }
