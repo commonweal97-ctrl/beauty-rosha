@@ -1,0 +1,424 @@
+// lib/screens/checkout/store_map/store_map_views.dart
+part of '../store_map_screen.dart';
+
+extension _StoreMapViews on _StoreMapScreenState {
+  Widget _buildStoreMapView(BuildContext context) {
+    if (_isLoading) {
+      return Scaffold(
+        backgroundColor: context.colors.surfaceAlt,
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (_error != null) {
+      return Scaffold(
+        backgroundColor: context.colors.surfaceAlt,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_error!, style: TextStyle(color: context.colors.textMuted)),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _retryLoad,
+                child: const Text('Повторить'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    return Scaffold(
+      backgroundColor: context.colors.surfaceAlt,
+      body: Stack(
+        children: [
+          // Карта или список на весь экран
+          Positioned.fill(
+            child: _isMapView
+                ? _buildMapView(topPadding)
+                : _buildListView(topPadding),
+          ),
+          // Заголовок с белым фоном до верха экрана
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: _buildHeader(topPadding),
+          ),
+          // Попап магазина снизу
+          if (_selectedStore != null)
+            Positioned(bottom: 0, left: 0, right: 0, child: _buildStorePopup()),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(double topPadding) {
+    return Container(
+      padding: EdgeInsets.only(top: topPadding),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: SizedBox(
+        height: 56,
+        child: Row(
+          children: [
+            IconButton(
+              icon: Icon(Icons.arrow_back, color: context.colors.textPrimary),
+              onPressed: () => Navigator.pop(context),
+            ),
+            Expanded(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: _showMapTab,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: _isMapView
+                                ? context.colors.brand
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'На карте',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: _isMapView
+                              ? context.colors.brand
+                              : context.colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  GestureDetector(
+                    onTap: _showListTab,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 16,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          bottom: BorderSide(
+                            color: !_isMapView
+                                ? context.colors.brand
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        'Списком',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: !_isMapView
+                              ? context.colors.brand
+                              : context.colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 48),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMapView(double topPadding) {
+    if (_stores.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.store_mall_directory_outlined,
+              size: 64,
+              color: context.colors.textMuted,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Магазины недоступны',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: context.colors.textPrimary,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Проверьте подключение к интернету',
+              style: TextStyle(fontSize: 13, color: context.colors.textMuted),
+            ),
+          ],
+        ),
+      );
+    }
+    final store = _selectedStore ?? widget.selectedStore ?? _stores.first;
+
+    return Stack(
+      children: [
+        BaseMap(
+          mapKey: ValueKey('store_${store.id}_${store.lat}_${store.lon}'),
+          initialCenter: LatLng(store.lat, store.lon),
+          initialZoom: 15,
+          onMapReady: (c) => _mapController = c,
+          onTap: (_, _) => _clearSelectedStore(),
+          markers: _stores
+              .map(
+                (s) => Marker(
+                  point: LatLng(s.lat, s.lon),
+                  width: 44,
+                  height: 44,
+                  child: GestureDetector(
+                    onTap: () => _selectStore(s),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: context.colors.brand,
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: const Icon(
+                        Icons.store,
+                        color: Colors.white,
+                        size: 22,
+                      ),
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+        ),
+
+        // Селектор города
+        Positioned(
+          top: topPadding + 56 + 16,
+          left: 16,
+          child: GestureDetector(
+            onTap: () {},
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.colors.border),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.location_on,
+                    size: 16,
+                    color: context.colors.brand,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'г. Брянск',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: context.colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.keyboard_arrow_down,
+                    size: 18,
+                    color: context.colors.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+
+        // Кнопки зума
+        Positioned(
+          right: 16,
+          top: MediaQuery.of(context).size.height * 0.35,
+          child: Column(
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: context.colors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: context.colors.border),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    _ZoomButton(
+                      icon: Icons.add,
+                      onTap: () {
+                        final currentZoom = _mapController?.camera.zoom ?? 15;
+                        _mapController?.move(
+                          _mapController?.camera.center ??
+                              const LatLng(53.23, 34.32),
+                          currentZoom + 1,
+                        );
+                      },
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Divider(
+                        height: 1,
+                        color: context.colors.surfaceAlt,
+                      ),
+                    ),
+                    _ZoomButton(
+                      icon: Icons.remove,
+                      onTap: () {
+                        final currentZoom = _mapController?.camera.zoom ?? 15;
+                        _mapController?.move(
+                          _mapController?.camera.center ??
+                              const LatLng(53.23, 34.32),
+                          currentZoom - 1,
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildListView(double topPadding) {
+    return ListView.separated(
+      padding: EdgeInsets.only(
+        top: topPadding + 56 + 16,
+        left: 16,
+        right: 16,
+        bottom: 16,
+      ),
+      itemCount: _stores.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
+      itemBuilder: (context, index) {
+        final store = _stores[index];
+        return GestureDetector(
+          onTap: () => _selectStore(store),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: context.colors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: context.colors.border),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: context.colors.brand,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.store, color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        store.name,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: context.colors.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        store.address,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: context.colors.textMuted,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: [
+                          _buildInfoChip(
+                            'Можно забрать — ${store.pickupDateLabel}',
+                          ),
+                          _buildInfoChip(store.workHours.split(',').first),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildInfoChip(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: context.colors.surfaceAlt,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(fontSize: 11, color: context.colors.textSecondary),
+      ),
+    );
+  }
+}
