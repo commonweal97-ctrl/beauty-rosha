@@ -1,12 +1,13 @@
 // lib/widgets/product/product_gallery.dart
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/color_utils.dart';
 import 'package:beauty_rosha/models/product_badge.dart';
 import 'package:beauty_rosha/screens/product/photo_view_screen.dart';
 import 'package:beauty_rosha/services/cdn_service.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:beauty_rosha/widgets/product/product_gallery/product_gallery_badge.dart';
+import 'package:beauty_rosha/widgets/product/product_gallery/product_gallery_indicators.dart';
+import 'package:beauty_rosha/widgets/product/product_gallery/product_gallery_video_slide.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
@@ -154,6 +155,14 @@ class _ProductGalleryState extends State<ProductGallery> {
       _videoController!.setVolume(1);
     }
     _safeSetState(() => _isVideoPlaying = !_isVideoPlaying);
+  }
+
+  void _toggleVideoMute() {
+    if (_videoController != null) {
+      final newVolume = _videoController!.value.volume > 0 ? 0.0 : 1.0;
+      _videoController!.setVolume(newVolume);
+      _safeSetState(() {});
+    }
   }
 
   void _toggleFullScreen() {
@@ -309,237 +318,30 @@ class _ProductGalleryState extends State<ProductGallery> {
                   Positioned(
                     bottom: 12,
                     left: 12,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: hexToColor(
-                          widget.badge?.color,
-                          fallback: context.colors.brand,
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (widget.badge!.icon.isNotEmpty) ...[
-                            SvgPicture.string(
-                              widget.badge!.icon,
-                              width: 14,
-                              height: 14,
-                              colorFilter: const ColorFilter.mode(
-                                Colors.white,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Text(
-                            widget.badge!.text,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    child: ProductGalleryBadge(badge: widget.badge!),
                   ),
               ],
             ),
           ),
         ),
         if (_totalCount > 1)
-          Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_totalCount, (index) {
-                final isActive = _currentPage == index;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  width: isActive ? 20 : 6,
-                  height: 6,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  decoration: BoxDecoration(
-                    color: isActive
-                        ? context.colors.brand
-                        : context.colors.border,
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                );
-              }),
-            ),
+          ProductGalleryIndicators(
+            totalCount: _totalCount,
+            currentPage: _currentPage,
           ),
       ],
     );
   }
 
   Widget _buildVideoSlide() {
-    // Пока видео не загружено — показываем poster (первую картинку товара),
-    // а не пустой/чёрный экран.
-    if (!_videoInitialized || _videoController == null) {
-      return Stack(
-        fit: StackFit.expand,
-        children: [
-          if (widget.images.isNotEmpty)
-            ImageLoader(
-              imageUrl: widget.images.first,
-              width: double.infinity,
-              height: double.infinity,
-            )
-          else
-            Container(color: context.colors.surfaceAlt),
-          // Затемнение для видимости индикатора
-          Container(color: Colors.black.withValues(alpha: 0.15)),
-          const Center(
-            child: SizedBox(
-              width: 36,
-              height: 36,
-              child: CircularProgressIndicator(
-                color: Colors.white,
-                strokeWidth: 3,
-              ),
-            ),
-          ),
-          // Плашка «Видео» уже здесь — пользователь понимает, что грузится
-          Positioned(
-            top: 12,
-            left: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.play_circle_outline,
-                    color: Colors.white,
-                    size: 14,
-                  ),
-                  SizedBox(width: 4),
-                  Text(
-                    'Видео',
-                    style: TextStyle(color: Colors.white, fontSize: 11),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: _toggleVideoPlayPause,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          VideoPlayer(_videoController!),
-          if (!_isVideoPlaying)
-            Center(
-              child: Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.6),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.play_arrow,
-                  color: Colors.white,
-                  size: 32,
-                ),
-              ),
-            ),
-          Positioned(
-            top: 12,
-            left: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _isVideoPlaying ? Icons.pause : Icons.play_arrow,
-                    color: Colors.white,
-                    size: 14,
-                  ),
-                  const SizedBox(width: 4),
-                  const Text(
-                    'Видео',
-                    style: TextStyle(color: Colors.white, fontSize: 11),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: 12,
-            right: 12,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    if (_videoController != null) {
-                      final newVolume = _videoController!.value.volume > 0
-                          ? 0.0
-                          : 1.0;
-                      _videoController!.setVolume(newVolume);
-                      _safeSetState(() {});
-                    }
-                  },
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Icon(
-                      (_videoController?.value.volume ?? 0) > 0
-                          ? Icons.volume_up
-                          : Icons.volume_off,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-                GestureDetector(
-                  onTap: _toggleFullScreen,
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(
-                      Icons.fullscreen,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return ProductGalleryVideoSlide(
+      images: widget.images,
+      videoController: _videoController,
+      videoInitialized: _videoInitialized,
+      isVideoPlaying: _isVideoPlaying,
+      onTogglePlayPause: _toggleVideoPlayPause,
+      onToggleFullScreen: _toggleFullScreen,
+      onToggleMute: _toggleVideoMute,
     );
   }
 }

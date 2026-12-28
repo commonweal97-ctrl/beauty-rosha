@@ -3,9 +3,11 @@ import 'dart:async';
 
 import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/services/city_service.dart';
+import 'package:beauty_rosha/widgets/city_picker/city_picker_default_content.dart';
+import 'package:beauty_rosha/widgets/city_picker/city_picker_search_field.dart';
+import 'package:beauty_rosha/widgets/city_picker/city_picker_search_results.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -240,369 +242,45 @@ class _CityPickerState extends State<CityPicker> {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: _searchFocus.hasFocus
-                          ? colors.brand.withValues(alpha: 0.45)
-                          : colors.border.withValues(alpha: 0.65),
-                      width: 1.2,
-                    ),
-                  ),
-                  child: TextField(
-                    controller: _searchController,
-                    focusNode: _searchFocus,
-                    textInputAction: TextInputAction.search,
-                    onChanged: (value) {
-                      setState(() {});
-                      _onSearchChanged(value);
-                    },
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: colors.textPrimary,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: 'Найти город или населённый пункт',
-                      hintStyle: TextStyle(
-                        color: colors.textMuted,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search_rounded,
-                        color: _searchFocus.hasFocus
-                            ? colors.brand
-                            : colors.textMuted,
-                        size: 20,
-                      ),
-                      suffixIcon: _searchController.text.isNotEmpty
-                          ? IconButton(
-                              onPressed: () {
-                                _searchController.clear();
-                                setState(_searchResults.clear);
-                                _onSearchChanged('');
-                              },
-                              icon: Icon(
-                                Icons.cancel_rounded,
-                                color: colors.textMuted,
-                                size: 18,
-                              ),
-                            )
-                          : null,
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 13,
-                        horizontal: 4,
-                      ),
-                    ),
-                  ),
-                ),
+              CityPickerSearchField(
+                controller: _searchController,
+                focusNode: _searchFocus,
+                onChanged: (value) {
+                  setState(() {});
+                  _onSearchChanged(value);
+                },
+                onClear: () {
+                  _searchController.clear();
+                  setState(_searchResults.clear);
+                  _onSearchChanged('');
+                },
               ),
               const SizedBox(height: 12),
               Flexible(
                 child: hasQuery
-                    ? _buildSearchResults(colors, safeBottom)
-                    : _buildDefaultContent(colors, currentCity, safeBottom),
+                    ? CityPickerSearchResults(
+                        colors: colors,
+                        safeBottom: safeBottom,
+                        isSearching: _isSearching,
+                        results: _searchResults,
+                        onSelectCity: (city, country, region) =>
+                            _selectCity(city, country, region: region),
+                      )
+                    : CityPickerDefaultContent(
+                        colors: colors,
+                        currentCity: currentCity,
+                        safeBottom: safeBottom,
+                        isDetectingLocation: _isDetectingLocation,
+                        locationError: _locationError,
+                        popularCities: _popularCities,
+                        onDetectLocation: _detectCurrentLocation,
+                        onSelectCity: _selectCity,
+                      ),
               ),
             ],
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDefaultContent(
-    AppColors colors,
-    String currentCity,
-    double safeBottom,
-  ) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(16, 2, 16, 18 + safeBottom),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Material(
-            color: colors.brandLight,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              onTap: _isDetectingLocation ? null : _detectCurrentLocation,
-              borderRadius: BorderRadius.circular(14),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: colors.brand.withValues(alpha: 0.14),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: _isDetectingLocation
-                          ? Padding(
-                              padding: const EdgeInsets.all(7),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: colors.brand,
-                              ),
-                            )
-                          : Icon(
-                              Icons.near_me_rounded,
-                              size: 17,
-                              color: colors.brand,
-                            ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            _isDetectingLocation
-                                ? 'Определяем ваш город...'
-                                : 'Определить моё местоположение',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: colors.brand,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                          Text(
-                            'Сейчас выбран: $currentCity',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right_rounded,
-                      size: 20,
-                      color: colors.brand.withValues(alpha: 0.75),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          if (_locationError != null) ...[
-            const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                _locationError!,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: colors.error,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 18),
-          Text(
-            'Популярные города',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: colors.textSecondary,
-              letterSpacing: -0.1,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: _popularCities.map((item) {
-              final cityName = asString(item['city']) ?? '';
-              final countryName = asString(item['country']) ?? 'Россия';
-              final isSelected =
-                  cityName.toLowerCase() == currentCity.toLowerCase();
-
-              return Material(
-                color: isSelected ? colors.brandLight : colors.surfaceAlt,
-                borderRadius: BorderRadius.circular(12),
-                child: InkWell(
-                  onTap: () => _selectCity(cityName, countryName),
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: isSelected
-                            ? colors.brand.withValues(alpha: 0.45)
-                            : colors.border.withValues(alpha: 0.55),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (isSelected) ...[
-                          Icon(
-                            Icons.check_rounded,
-                            size: 15,
-                            color: colors.brand,
-                          ),
-                          const SizedBox(width: 6),
-                        ],
-                        Text(
-                          cityName,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: isSelected
-                                ? FontWeight.w700
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? colors.brand
-                                : colors.textPrimary,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }).toList(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSearchResults(AppColors colors, double safeBottom) {
-    if (_isSearching) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(16, 28, 16, 28 + safeBottom),
-        child: Center(
-          child: SizedBox(
-            width: 24,
-            height: 24,
-            child: CircularProgressIndicator(
-              color: colors.brand,
-              strokeWidth: 2.2,
-            ),
-          ),
-        ),
-      );
-    }
-
-    if (_searchResults.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.fromLTRB(24, 24, 24, 28 + safeBottom),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: colors.brandLight,
-              ),
-              child: Icon(
-                Icons.location_off_outlined,
-                size: 22,
-                color: colors.brand,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Город не найден',
-              style: TextStyle(
-                color: colors.textPrimary,
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Проверьте написание или выберите из популярных',
-              style: TextStyle(color: colors.textMuted, fontSize: 13),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-
-    return ListView.separated(
-      shrinkWrap: true,
-      padding: EdgeInsets.fromLTRB(16, 2, 16, 18 + safeBottom),
-      itemCount: _searchResults.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 6),
-      itemBuilder: (context, index) {
-        final result = _searchResults[index];
-        final name = (result['name'] ?? '').toString();
-        final country = (result['country'] ?? 'Россия').toString();
-        final region = (result['region'] ?? '').toString();
-        final subtitle = region.isNotEmpty ? '$region · $country' : country;
-        // region пробрасывается в _selectCity ниже (для неоднозначных городов)
-
-        return Material(
-          color: colors.surfaceAlt,
-          borderRadius: BorderRadius.circular(12),
-          child: InkWell(
-            onTap: () => _selectCity(name, country, region: region),
-            borderRadius: BorderRadius.circular(12),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          name,
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: colors.textPrimary,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: colors.textMuted,
-                    size: 20,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
     );
   }
 }

@@ -1,18 +1,16 @@
 // lib/screens/profile/offline_purchase_detail_screen.dart
-import 'dart:convert';
-
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/plural.dart';
-import 'package:beauty_rosha/core/price_formatter.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
-import 'package:beauty_rosha/screens/profile/support_screen.dart';
+import 'package:beauty_rosha/screens/profile/offline_purchases/offline_purchase_parsers.dart';
+import 'package:beauty_rosha/screens/profile/widgets/offline_purchase_detail_header.dart';
+import 'package:beauty_rosha/screens/profile/widgets/offline_purchase_items_card.dart';
+import 'package:beauty_rosha/screens/profile/widgets/offline_purchase_shop_card.dart';
+import 'package:beauty_rosha/screens/profile/widgets/offline_purchase_total_card.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/store_service.dart';
-import 'package:beauty_rosha/widgets/common/support_icon_with_badge.dart';
-import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -71,32 +69,6 @@ class _OfflinePurchaseDetailScreenState
     });
   }
 
-  List<Map<String, dynamic>> _parseItems(Object? items) {
-    if (items == null) return [];
-    if (items is List) {
-      return items.whereType<Map<String, dynamic>>().toList();
-    }
-    if (items is String) {
-      try {
-        final decoded = jsonDecode(items);
-        if (decoded is List) {
-          return decoded.whereType<Map<String, dynamic>>().toList();
-        }
-      } on Exception catch (_) {
-        // Штатный fallback — не удалось распарсить строку.
-      }
-    }
-    return [];
-  }
-
-  double _parseDouble(dynamic value) {
-    if (value == null) return 0;
-    if (value is double) return value;
-    if (value is int) return value.toDouble();
-    if (value is String) return double.tryParse(value) ?? 0.0;
-    return 0;
-  }
-
   String _formatDate(String dateStr) {
     if (dateStr.isEmpty) return '';
     try {
@@ -128,6 +100,10 @@ class _OfflinePurchaseDetailScreenState
     }
   }
 
+  void _openProduct(String slug) {
+    MainShell.push<void>(context, ProductDetailScreen(slug: slug));
+  }
+
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.of(context).padding.top;
@@ -144,7 +120,11 @@ class _OfflinePurchaseDetailScreenState
               top: 0,
               left: 0,
               right: 0,
-              child: _buildHeader(topPadding, 'Чек', ''),
+              child: OfflinePurchaseDetailHeader(
+                topPadding: topPadding,
+                title: 'Чек',
+                subtitle: '',
+              ),
             ),
           ],
         ),
@@ -166,15 +146,19 @@ class _OfflinePurchaseDetailScreenState
               top: 0,
               left: 0,
               right: 0,
-              child: _buildHeader(topPadding, 'Чек', ''),
+              child: OfflinePurchaseDetailHeader(
+                topPadding: topPadding,
+                title: 'Чек',
+                subtitle: '',
+              ),
             ),
           ],
         ),
       );
     }
 
-    final items = _parseItems(_purchase!['items']);
-    final total = _parseDouble(_purchase!['total']);
+    final items = parseOfflinePurchaseItems(_purchase!['items']);
+    final total = parseOfflinePurchaseDouble(_purchase!['total']);
     final checkId = asString(_purchase!['check_id']) ?? '';
     final shopName = asString(_purchase!['shop_name']) ?? 'Б•Роща — Брянск';
     final shopAddress =
@@ -199,273 +183,21 @@ class _OfflinePurchaseDetailScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          color: context.colors.surface,
-                          padding: const EdgeInsets.fromLTRB(0, 20, 0, 0),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  shopName,
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: context.colors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  shopAddress,
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: context.colors.textMuted,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.surfaceAlt,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      const _InfoRow(
-                                        label: 'График',
-                                        value:
-                                            'Будни: 10:00–19:00\n'
-                                            'Выходные: 10:00–18:00',
-                                      ),
-                                      const SizedBox(height: 10),
-                                      GestureDetector(
-                                        onTap: () => _callPhone('+79208447732'),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            Text(
-                                              'Телефон',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color:
-                                                    context.colors.textPrimary,
-                                              ),
-                                            ),
-                                            Row(
-                                              children: [
-                                                Icon(
-                                                  Icons.phone_outlined,
-                                                  size: 16,
-                                                  color: context.colors.brand,
-                                                ),
-                                                const SizedBox(width: 6),
-                                                Text(
-                                                  '+7 (920) 844-77-32',
-                                                  style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: context.colors.brand,
-                                                    fontWeight: FontWeight.w500,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                              ],
-                            ),
-                          ),
+                        OfflinePurchaseShopCard(
+                          shopName: shopName,
+                          shopAddress: shopAddress,
+                          onCallPhone: _callPhone,
                         ),
                         const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          color: context.colors.surface,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.fromLTRB(
-                                  12,
-                                  20,
-                                  12,
-                                  8,
-                                ),
-                                child: Text(
-                                  'Товары',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: context.colors.textPrimary,
-                                    letterSpacing: 0.5,
-                                  ),
-                                ),
-                              ),
-                              ...items.map((item) {
-                                final itemTotal =
-                                    _parseDouble(item['price']) *
-                                    _parseDouble(item['quantity']);
-                                final imageRaw =
-                                    item['main_image_card'] ??
-                                    item['main_image'] ??
-                                    '';
-                                final image = imageRaw.toString().replaceAll(
-                                  'main.webp',
-                                  'main_card.webp',
-                                );
-                                final slug = asString(item['slug']) ?? '';
-                                return Container(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    12,
-                                    14,
-                                    12,
-                                    14,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    border: Border(
-                                      top: BorderSide(
-                                        color: context.colors.border,
-                                      ),
-                                    ),
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      if (image.isNotEmpty)
-                                        GestureDetector(
-                                          onTap: () {
-                                            if (slug.isNotEmpty) {
-                                              MainShell.push<void>(
-                                                context,
-                                                ProductDetailScreen(slug: slug),
-                                              );
-                                            }
-                                          },
-                                          child: ImageLoader(
-                                            imageUrl: image,
-                                            width: 64,
-                                            height: 86,
-                                            borderRadius: 10,
-                                          ),
-                                        ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              asString(item['name']) ?? '',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color:
-                                                    context.colors.textPrimary,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 6),
-                                            context.formatPrice(
-                                              itemTotal,
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w700,
-                                              color: context.colors.brand,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              '${item['quantity']} шт.',
-                                              style: TextStyle(
-                                                fontSize: 13,
-                                                color: context.colors.textMuted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }),
-                            ],
-                          ),
+                        OfflinePurchaseItemsCard(
+                          items: items,
+                          onProductTap: _openProduct,
                         ),
                         const SizedBox(height: 12),
-                        Container(
-                          width: double.infinity,
-                          color: context.colors.surface,
-                          padding: const EdgeInsets.fromLTRB(12, 20, 12, 24),
-                          child: Column(
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    '$itemCount ${itemsWord(itemCount)}',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: context.colors.textPrimary,
-                                    ),
-                                  ),
-                                  context.formatPrice(
-                                    total,
-                                    color: context.colors.textPrimary,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 8),
-                              const Divider(),
-                              const SizedBox(height: 8),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Итого',
-                                    style: TextStyle(
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                                  ),
-                                  context.formatPrice(
-                                    total,
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w700,
-                                    color: context.colors.brand,
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 12),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 4,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.successBg,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    paymentMethod,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
-                                      color: context.colors.successText,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+                        OfflinePurchaseTotalCard(
+                          total: total,
+                          itemCount: itemCount,
+                          paymentMethod: paymentMethod,
                         ),
                       ],
                     ),
@@ -478,108 +210,14 @@ class _OfflinePurchaseDetailScreenState
             top: 0,
             left: 0,
             right: 0,
-            child: _buildHeader(topPadding, 'Чек $checkId', _formatDate(date)),
+            child: OfflinePurchaseDetailHeader(
+              topPadding: topPadding,
+              title: 'Чек $checkId',
+              subtitle: _formatDate(date),
+            ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildHeader(double topPadding, String title, String subtitle) {
-    return ClipRRect(
-      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
-      child: Container(
-        padding: EdgeInsets.only(top: topPadding, bottom: 4),
-        color: context.colors.surface,
-        child: Row(
-          children: [
-            const SizedBox(width: 8),
-            IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: context.colors.error,
-                size: 22,
-              ),
-              onPressed: () => Navigator.pop(context),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-            ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: context.colors.textPrimary,
-                    ),
-                  ),
-                  if (subtitle.isNotEmpty)
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: context.colors.textMuted,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () =>
-                    MainShell.push<void>(context, const SupportScreen()),
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: context.colors.surfaceAlt,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: SupportIconWithBadge(
-                      color: context.colors.textPrimary,
-                      padding: 0,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
-        ),
-        const SizedBox(width: 12),
-        Flexible(
-          child: Text(
-            value,
-            style: TextStyle(fontSize: 14, color: context.colors.textPrimary),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
     );
   }
 }
