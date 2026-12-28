@@ -11,21 +11,18 @@ import 'package:beauty_rosha/providers/order_refresh_provider.dart';
 import 'package:beauty_rosha/screens/checkout/payment_webview_screen.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
 import 'package:beauty_rosha/screens/profile/order_detail_actions.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_courier_info.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_gradient_button.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_bottom_action_bar.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_cancel_button.dart';
+import 'package:beauty_rosha/screens/profile/widgets/order_delivery_section.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_header.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_items_section.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_payment_sheet.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_pickup_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_price_summary.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_price_text.dart';
-import 'package:beauty_rosha/screens/profile/widgets/order_store_info.dart';
 import 'package:beauty_rosha/screens/profile/widgets/order_tracking_sheet.dart';
 import 'package:beauty_rosha/services/live_activity_service.dart';
 import 'package:beauty_rosha/services/orders_api.dart';
 import 'package:beauty_rosha/widgets/checkout/cancel_order_dialog.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
-import 'package:beauty_rosha/widgets/order/delivery_progress_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -439,59 +436,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 12),
-                        if (deliveryMethod == 'pickup-store') ...[
-                          OrderStoreInfo(
-                            store: deliveryData,
-                            onCallPhone: _callPhone,
-                          ),
-                          if (showDeliveryProgress) ...[
-                            const SizedBox(height: 12),
-                            DeliveryProgressBar(
-                              status: orderStatus,
-                              deliveryMethod: deliveryMethod,
-                              createdAt: formatDateLong(
-                                asString(order['created_at']) ?? '',
-                              ),
-                              completedAt: asString(order['paid_at']),
-                            ),
-                          ],
-                        ],
-                        if (deliveryMethod == 'courier') ...[
-                          OrderCourierInfo(data: deliveryData),
-                          if (showDeliveryProgress) ...[
-                            const SizedBox(height: 12),
-                            DeliveryProgressBar(
-                              status: orderStatus,
-                              deliveryMethod: deliveryMethod,
-                              createdAt: formatDateLong(
-                                asString(order['created_at']) ?? '',
-                              ),
-                              completedAt: asString(order['paid_at']),
-                            ),
-                          ],
-                        ],
-                        if (deliveryMethod == 'pickup-point') ...[
-                          OrderPickupInfo(order: order, data: deliveryData),
-                          if (showDeliveryProgress) ...[
-                            const SizedBox(height: 12),
-                            DeliveryProgressBar(
-                              status: orderStatus,
-                              deliveryMethod: deliveryMethod,
-                              createdAt: formatDateLong(
-                                asString(order['created_at']) ?? '',
-                              ),
-                              shippingAt:
-                                  asString(order['cdek_exported_at']) ??
-                                  asString(order['yandex_exported_at']) ??
-                                  asString(order['fivepost_exported_at']) ??
-                                  asString(order['russianpost_exported_at']),
-                              completedAt: asString(order['paid_at']),
-                              estimatedDeliveryDate: asString(
-                                order['estimated_delivery_date'],
-                              ),
-                            ),
-                          ],
-                        ],
+                        OrderDeliverySection(
+                          order: order,
+                          deliveryData: deliveryData,
+                          deliveryMethod: deliveryMethod,
+                          orderStatus: orderStatus,
+                          showDeliveryProgress: showDeliveryProgress,
+                          onCallPhone: _callPhone,
+                        ),
                         const SizedBox(height: 12),
                         OrderItemsSection(
                           items: _items,
@@ -503,31 +455,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         OrderPriceSummary(itemCount: itemCount, view: view),
                         if (canCancel) ...[
                           const SizedBox(height: 16),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: TextButton(
-                                onPressed: _isCancelling ? null : _cancelOrder,
-                                child: _isCancelling
-                                    ? SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      )
-                                    : Text(
-                                        'Отменить заказ',
-                                        style: TextStyle(
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w500,
-                                          color: context.colors.textMuted,
-                                        ),
-                                      ),
-                              ),
-                            ),
+                          OrderCancelButton(
+                            isCancelling: _isCancelling,
+                            onCancel: _cancelOrder,
                           ),
                         ],
                         const SizedBox(height: 16),
@@ -553,101 +483,14 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               bottom: 0,
               left: 0,
               right: 0,
-              child: Container(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  12,
-                  16,
-                  bottomPadding > 0 ? bottomPadding + 8 : 16,
-                ),
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceAlt,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, -2),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (canPay)
-                      if (paymentMethod == 'invoice')
-                        Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: BoxDecoration(
-                            color: context.colors.warningBg,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(
-                                Icons.info_outline,
-                                size: 18,
-                                color: context.colors.warningText,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Ожидайте, с вами свяжутся для оплаты',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: context.colors.warningText,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      else
-                        OrderGradientButton(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              context.colors.brand,
-                              context.colors.brandDark,
-                            ],
-                          ),
-                          shadowColor: context.colors.brand,
-                          onTap: _openPayment,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'Оплатить ',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              OrderPriceText(
-                                price: total,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ],
-                          ),
-                        ),
-                    if (canPay && showTracking) const SizedBox(height: 8),
-                    if (showTracking)
-                      OrderGradientButton(
-                        text: 'Отследить',
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFF97316), Color(0xFFEA580C)],
-                        ),
-                        shadowColor: const Color(0xFFF97316),
-                        onTap: _openTracking,
-                        icon: Icons.search,
-                      ),
-                  ],
-                ),
+              child: OrderBottomActionBar(
+                canPay: canPay,
+                showTracking: showTracking,
+                paymentMethod: paymentMethod,
+                total: total,
+                bottomPadding: bottomPadding,
+                onPay: _openPayment,
+                onTrack: _openTracking,
               ),
             ),
         ],
