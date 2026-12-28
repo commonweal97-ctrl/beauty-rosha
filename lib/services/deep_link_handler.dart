@@ -4,7 +4,6 @@ import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/navigation.dart';
 import 'package:beauty_rosha/models/support_ticket.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
-import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
 import 'package:beauty_rosha/screens/product/product_detail_screen.dart';
@@ -137,14 +136,11 @@ class DeepLinkHandler {
       _goToTab(navState, 0);
       _push(
         navState,
-        ChangeNotifierProvider(
-          create: (_) => CatalogProvider(),
-          child: CatalogScreen(
-            initialCategoryId: categoryId,
-            initialBrand: brand,
-            initialSort: sort,
-            searchQuery: search,
-          ),
+        CatalogScreen(
+          initialCategoryId: categoryId,
+          initialBrand: brand,
+          initialSort: sort,
+          searchQuery: search,
         ),
         delayMs: 300,
       );

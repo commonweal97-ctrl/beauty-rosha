@@ -23,12 +23,12 @@ import 'package:beauty_rosha/providers/theme_provider.dart';
 import 'package:beauty_rosha/providers/user_provider.dart';
 import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
-import 'package:flutter/foundation.dart';
+import 'package:nested/nested.dart';
 import 'package:provider/provider.dart';
 
 /// Собирает список провайдеров корневого [MultiProvider] с гидратацией
 /// из `initPayload` (app-init) и заранее созданными провайдерами.
-List<ChangeNotifierProvider<ChangeNotifier>> buildAppProviders({
+List<SingleChildWidget> buildAppProviders({
   required Map<String, dynamic>? initPayload,
   required AuthProvider authProvider,
   required CartProvider cartProvider,

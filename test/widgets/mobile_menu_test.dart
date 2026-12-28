@@ -27,7 +27,7 @@ Widget _wrap({
   MobileMenuData? data,
   VoidCallback? onClose,
   void Function(int)? onCategoryTap,
-}) => pumpApp(
+}) => pumpCatalog(
   MobileMenu(
     menuData: data ?? _menuData(),
     onClose: onClose,

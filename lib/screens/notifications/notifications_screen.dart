@@ -5,7 +5,6 @@ import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/support_ticket.dart';
-import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
@@ -189,14 +188,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
 
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => ChangeNotifierProvider(
-            create: (_) => CatalogProvider(),
-            child: CatalogScreen(
-              initialCategoryId: categoryId,
-              initialBrand: brand,
-              initialSort: sort,
-              searchQuery: search,
-            ),
+          builder: (_) => CatalogScreen(
+            initialCategoryId: categoryId,
+            initialBrand: brand,
+            initialSort: sort,
+            searchQuery: search,
           ),
         ),
       );

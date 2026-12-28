@@ -2,7 +2,6 @@ import 'package:beauty_rosha/config/api_config.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/core/json_utils.dart';
 import 'package:beauty_rosha/models/mobile_menu_data.dart';
-import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/service/service_screen.dart';
 import 'package:beauty_rosha/services/city_service.dart';
@@ -14,7 +13,6 @@ import 'package:beauty_rosha/widgets/mobile_menu/mobile_menu_headers.dart';
 import 'package:flutter/services.dart';
 // lib/widgets/mobile_menu.dart
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -154,10 +152,8 @@ class _MobileMenuState extends State<MobileMenu> {
   void _navigateToCatalog(int categoryId) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => CatalogProvider(),
-          child: CatalogScreen(initialCategoryId: categoryId, fromMenu: true),
-        ),
+        builder: (_) =>
+            CatalogScreen(initialCategoryId: categoryId, fromMenu: true),
       ),
     );
   }

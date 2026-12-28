@@ -5,10 +5,8 @@ import 'dart:ui';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
-import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/providers/city_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
-import 'package:beauty_rosha/providers/search_provider.dart';
 import 'package:beauty_rosha/screens/auth/login_screen.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/main_shell.dart';
@@ -157,13 +155,8 @@ class _AppHeaderState extends State<AppHeader> with TickerProviderStateMixin {
     Navigator.push(
       context,
       PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) => MultiProvider(
-          providers: [
-            ChangeNotifierProvider(create: (_) => CatalogProvider()),
-            ChangeNotifierProvider(create: (_) => SearchProvider()),
-          ],
-          child: const CatalogScreen(initialSearch: true),
-        ),
+        pageBuilder: (context, animation, secondaryAnimation) =>
+            const CatalogScreen(initialSearch: true),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           // Ozon-fix: плавное появление (снизу вверх + fade, как WB).
           const begin = Offset(0, 0.05);

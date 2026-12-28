@@ -4,12 +4,10 @@ import 'dart:async';
 import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
 import 'package:beauty_rosha/models/banner.dart';
-import 'package:beauty_rosha/providers/catalog_provider.dart';
 import 'package:beauty_rosha/screens/catalog/catalog_screen.dart';
 import 'package:beauty_rosha/screens/profile/profile_screen.dart';
 import 'package:beauty_rosha/widgets/image_loader.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Карусель баннеров (главная, автопрокрутка).
@@ -193,14 +191,11 @@ class _BannerCarouselState extends State<BannerCarousel> {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ChangeNotifierProvider(
-          create: (_) => CatalogProvider(),
-          child: CatalogScreen(
-            initialCategoryId: categoryId,
-            initialSort: sort,
-            searchQuery: search,
-            initialBrand: brand,
-          ),
+        builder: (_) => CatalogScreen(
+          initialCategoryId: categoryId,
+          initialSort: sort,
+          searchQuery: search,
+          initialBrand: brand,
         ),
       ),
     );
