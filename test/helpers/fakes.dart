@@ -331,8 +331,6 @@ class FakeProfileRecommendation extends ProfileRecommendationProvider {
 /// Фейк WaitlistProvider (без сети).
 class FakeWaitlist extends WaitlistProvider {
   @override
-  int get count => 0;
-  @override
   Future<void> loadCount() async {}
 }
 

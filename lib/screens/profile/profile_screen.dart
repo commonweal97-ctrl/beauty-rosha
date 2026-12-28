@@ -430,6 +430,7 @@ class _ProfileScreenState extends State<ProfileScreen>
       ..onSuccess((data) {
         final payload = asMap(data['data']) ?? {};
         final wasActive = _hasCard && _cardStatus == 'Активна';
+        final waitlistCount = asInt(payload['waitlist_count']);
         setState(() {
           _bonusBalance = asInt(payload['bonus_balance']) ?? 0;
           _purchasesCount = asInt(payload['purchases_count']) ?? 0;
@@ -443,6 +444,12 @@ class _ProfileScreenState extends State<ProfileScreen>
                 : 'Ожидает активации';
           }
         });
+        if (waitlistCount != null) {
+          final waitlist = context.read<WaitlistProvider>();
+          if (waitlist.count != waitlistCount) {
+            waitlist.setInitialCount(waitlistCount);
+          }
+        }
         _animateBonus();
 
         // 🎉 Первое открытие профиля после активации — премиум-анимация

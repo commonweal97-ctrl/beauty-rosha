@@ -19,7 +19,12 @@ http.Response _json(Object body, [int status = 200]) => http.Response(
   headers: {'content-type': 'application/json'},
 );
 
-http.Client _mock({int statsStatus = 200, void Function(Uri url)? onRequest}) {
+http.Client _mock({
+  int statsStatus = 200,
+  int waitlistCount = 0,
+  int waitlistInStock = 0,
+  void Function(Uri url)? onRequest,
+}) {
   return MockClient((req) async {
     onRequest?.call(req.url);
     final p = req.url.path;
@@ -34,8 +39,8 @@ http.Client _mock({int statsStatus = 200, void Function(Uri url)? onRequest}) {
           'has_card': true,
           'card_number': '1234 5678',
           'card_status': 'active',
-          'waitlist_count': 0,
-          'waitlist_in_stock': 0,
+          'waitlist_count': waitlistCount,
+          'waitlist_in_stock': waitlistInStock,
         },
       });
     }
@@ -115,5 +120,11 @@ void main() {
     ApiService.client = _mock();
     await _pump(tester);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('6. лист ожидания: «0 из 1 в наличии» из stats', (tester) async {
+    ApiService.client = _mock(waitlistCount: 1);
+    await _pump(tester);
+    expect(find.text('0 из 1 в наличии'), findsOneWidget);
   });
 }
