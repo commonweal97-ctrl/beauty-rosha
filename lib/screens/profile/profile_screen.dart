@@ -1,62 +1,33 @@
 // lib/screens/profile/profile_screen.dart
-import 'dart:async';
-
-import 'package:beauty_rosha/core/api_error.dart';
-import 'package:beauty_rosha/core/app_cached_image.dart';
 import 'package:beauty_rosha/core/app_colors.dart';
-import 'package:beauty_rosha/core/app_logger.dart';
-import 'package:beauty_rosha/core/json_utils.dart';
-import 'package:beauty_rosha/core/result.dart';
 import 'package:beauty_rosha/core/route_observer.dart';
-import 'package:beauty_rosha/models/product.dart';
 import 'package:beauty_rosha/providers/auth_provider.dart';
 import 'package:beauty_rosha/providers/bonus_provider.dart';
-import 'package:beauty_rosha/providers/favorite_brands_provider.dart';
 import 'package:beauty_rosha/providers/notification_provider.dart';
 import 'package:beauty_rosha/providers/profile_refresh_provider.dart';
 import 'package:beauty_rosha/providers/recommendation_provider.dart';
 import 'package:beauty_rosha/providers/waitlist_provider.dart';
 import 'package:beauty_rosha/providers/wishlist_provider.dart';
-import 'package:beauty_rosha/screens/auth/login_screen.dart';
-import 'package:beauty_rosha/screens/main_shell.dart';
-import 'package:beauty_rosha/screens/notifications/notifications_screen.dart';
 import 'package:beauty_rosha/screens/profile/favorite_brands_screen.dart';
 import 'package:beauty_rosha/screens/profile/offline_purchases_screen.dart';
 import 'package:beauty_rosha/screens/profile/orders_screen.dart';
-import 'package:beauty_rosha/screens/profile/profile_banner.dart';
+import 'package:beauty_rosha/screens/profile/profile_controller.dart';
+import 'package:beauty_rosha/screens/profile/profile_helpers.dart';
+import 'package:beauty_rosha/screens/profile/profile_navigation.dart';
 import 'package:beauty_rosha/screens/profile/purchases_screen.dart';
 import 'package:beauty_rosha/screens/profile/reviews_screen.dart';
-import 'package:beauty_rosha/screens/profile/settings_screen.dart';
-import 'package:beauty_rosha/screens/profile/support_screen.dart';
 import 'package:beauty_rosha/screens/profile/viewed_products_screen.dart';
 import 'package:beauty_rosha/screens/profile/waitlist_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/logout_button.dart';
-import 'package:beauty_rosha/screens/profile/widgets/profile_blocks.dart';
+import 'package:beauty_rosha/screens/profile/widgets/profile_body.dart';
 import 'package:beauty_rosha/screens/profile/widgets/profile_header.dart';
-import 'package:beauty_rosha/screens/profile/widgets/recently_viewed.dart';
 import 'package:beauty_rosha/screens/profile/widgets/unauthorized_screen.dart';
-import 'package:beauty_rosha/screens/profile/widgets/viewed_products_row.dart';
 import 'package:beauty_rosha/screens/profile/wishlist_screen.dart';
-import 'package:beauty_rosha/screens/service/service_screen.dart';
-import 'package:beauty_rosha/services/api_service.dart';
-import 'package:beauty_rosha/services/cdn_service.dart';
-import 'package:beauty_rosha/widgets/bonus_history_popup.dart';
-import 'package:beauty_rosha/widgets/common/card_activation_animation.dart';
-import 'package:beauty_rosha/widgets/common/cat_bcard_hint.dart';
 import 'package:beauty_rosha/widgets/common/qr_card.dart';
-import 'package:beauty_rosha/widgets/order_preview.dart';
-import 'package:beauty_rosha/widgets/qr_popup.dart';
 import 'package:beauty_rosha/widgets/refresh_overlay.dart';
 import 'package:beauty_rosha/widgets/scroll_to_top_button.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-/// Общий таймаут на всю операцию загрузки профиля.
-const Duration _kProfileLoadTimeout = Duration(seconds: 15);
-
-enum _LoadPhase { idle, loading, loaded }
 
 /// Профиль пользователя (табы: заказы, бонусы, настройки).
 class ProfileScreen extends StatefulWidget {
@@ -72,57 +43,12 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen>
     with RouteAware, TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
-  static const _logTag = 'ProfileScreen';
-
   @override
   bool get wantKeepAlive => true;
 
-  // ---- Данные профиля ----
-  int _bonusBalance = 0;
-  int _displayBonus = 0;
-  int _favoriteBrandsCount = 0;
-  int _purchasesCount = 0;
-  int _toRateCount = 0;
-  int _waitlistInStock = 0;
-  String _cardStatus = 'Не активирована';
-  final GlobalKey _cardTileKey = GlobalKey();
-  bool _hasCard = false;
-  String _cardNumber = '';
-
-  // ---- Баннер ----
-  String? _profileBannerUrl;
-  String? _bannerLinkUrl;
-  bool _bannerLoading = true;
-  bool _bannerImageReady = false;
-  ImageStreamListener? _bannerImageListener;
-  ImageStream? _bannerImageStream;
-
-  // ---- Состояние загрузки ----
-  _LoadPhase _phase = _LoadPhase.idle;
-  bool? _lastAuthState;
-
-  Future<void>? _loadingFuture;
-
-  // ---- Анимация бонусов ----
-  AnimationController? _bonusAnimController;
-  Animation<double>? _bonusAnimation;
-
-  // ---- Скролл и рекомендации ----
   final ScrollController _scrollController = ScrollController();
-  final GlobalKey<OrderPreviewState> _orderPreviewKey =
-      GlobalKey<OrderPreviewState>();
-
-  bool _isRefreshing = false;
-  bool _showRefreshOverlay = false;
-
-  // ---- Просмотренные ----
-  List<Product> _viewedProducts = [];
-  bool _viewedLoading = false;
-  PageController? _viewedPageController;
-  Timer? _viewedTimer;
-  bool _viewedAutoScrollEnabled = true;
-  bool _viewedAutoScrollPaused = false;
-  bool _viewedUserInteracting = false;
+  late final ProfileController _controller;
+  bool? _lastAuthState;
 
   ProfileRefreshProvider? _profileRefreshProvider;
   bool _routeSubscribed = false;
@@ -150,53 +76,13 @@ class _ProfileScreenState extends State<ProfileScreen>
   }
 
   void _onExternalRefresh() {
-    if (mounted) _loadStats();
-  }
-
-  /// Запуск анимации активации карты с retry: ждём, пока плитка
-  /// появится в дереве (currentContext != null). Максимум 30 попыток.
-  void _scheduleCardActivationAnimation({required int attempt}) {
-    if (!mounted) return;
-    if (attempt > 30) {
-      return;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
-      final ctx = _cardTileKey.currentContext;
-      if (ctx == null) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        if (!mounted) return;
-        _scheduleCardActivationAnimation(attempt: attempt + 1);
-        return;
-      }
-      final box = ctx.findRenderObject();
-      if (box is! RenderBox) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-        if (!mounted) return;
-        _scheduleCardActivationAnimation(attempt: attempt + 1);
-        return;
-      }
-      final topLeft = box.localToGlobal(Offset.zero);
-      final cardRect = topLeft & box.size;
-      unawaited(
-        CardActivationAnimation.maybeShow(
-          context,
-          cardNumber: _cardNumber,
-          cardRect: cardRect,
-          onClose: () {
-            if (mounted) {
-              CatBCardHint.maybeShow(context);
-            }
-          },
-        ),
-      );
-    });
+    if (mounted) _controller.loadStats();
   }
 
   @override
   void didPopNext() {
     // Возврат из push-экрана (закрытие QrPopup, настроек и т.п.)
-    if (mounted) _loadStats();
+    if (mounted) _controller.loadStats();
   }
 
   @override
@@ -205,600 +91,47 @@ class _ProfileScreenState extends State<ProfileScreen>
 
     if (widget.initialTab == 'reviews' || widget.initialTab == 'questions') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _handleRestrictedAction(const ReviewsScreen());
+        if (mounted) {
+          ProfileNavigation.openRestricted(context, const ReviewsScreen());
+        }
       });
     } else if (widget.initialTab == 'wishlist') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _handleRestrictedAction(const WishlistScreen());
+        if (mounted) {
+          ProfileNavigation.openRestricted(context, const WishlistScreen());
+        }
       });
     } else if (widget.initialTab == 'waitlist') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _handleRestrictedAction(const WaitlistScreen());
+        if (mounted) {
+          ProfileNavigation.openRestricted(context, const WaitlistScreen());
+        }
       });
     }
-    _initAnimationControllers();
-    _scrollController.addListener(_onScrollForRecommendations);
-    _initViewedPageController();
+
+    _controller = ProfileController(
+      this,
+      _scrollController,
+      contextGetter: () => context,
+      isMounted: () => mounted,
+      onStateChange: setState,
+    );
+    _scrollController.addListener(_controller.onScrollForRecommendations);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _loadData();
+      if (mounted) _controller.loadData();
     });
-  }
-
-  // ============================================================
-  //  ANIMATION / SCROLL INIT
-  // ============================================================
-
-  void _initAnimationControllers() {
-    _bonusAnimController?.dispose();
-    _bonusAnimController = AnimationController(
-      duration: const Duration(milliseconds: 1500),
-      vsync: this,
-    );
-    _bonusAnimation = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(parent: _bonusAnimController!, curve: Curves.easeOut),
-    );
-  }
-
-  void _initViewedPageController() {
-    _viewedPageController?.dispose();
-    _viewedPageController = PageController(viewportFraction: 0.5);
-
-    _viewedPageController!.addListener(() {
-      if (!mounted) return;
-      final isUserScrolling =
-          _viewedPageController!.position.isScrollingNotifier.value;
-      if (isUserScrolling && !_viewedUserInteracting) {
-        _viewedUserInteracting = true;
-        _pauseViewedAutoScroll();
-      }
-    });
-  }
-
-  void _startViewedAutoScroll() {
-    _viewedTimer?.cancel();
-
-    if (_viewedProducts.length <= 2) {
-      _viewedAutoScrollEnabled = false;
-      return;
-    }
-
-    _viewedAutoScrollEnabled = true;
-    _viewedAutoScrollPaused = false;
-
-    _viewedTimer = Timer.periodic(const Duration(milliseconds: 1500), (timer) {
-      if (!mounted ||
-          !_viewedAutoScrollEnabled ||
-          _viewedAutoScrollPaused ||
-          _viewedUserInteracting) {
-        return;
-      }
-      if (_viewedPageController == null || !_viewedPageController!.hasClients) {
-        return;
-      }
-
-      final currentPage = (_viewedPageController!.page ?? 0).round();
-      var nextPage = currentPage + 1;
-      if (nextPage >= _viewedProducts.length) nextPage = 0;
-
-      _viewedPageController!.animateToPage(
-        nextPage,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
-    });
-  }
-
-  void _pauseViewedAutoScroll() {
-    _viewedAutoScrollPaused = true;
-    _viewedTimer?.cancel();
-    _viewedTimer = Timer(const Duration(seconds: 4), () {
-      if (mounted) {
-        _viewedUserInteracting = false;
-        _viewedAutoScrollPaused = false;
-        _startViewedAutoScroll();
-      }
-    });
-  }
-
-  void _resetViewedAutoScroll() {
-    _viewedTimer?.cancel();
-    _viewedAutoScrollPaused = false;
-    _viewedUserInteracting = false;
-    if (_viewedPageController != null && _viewedPageController!.hasClients) {
-      _viewedPageController!.jumpToPage(0);
-    }
-    _startViewedAutoScroll();
-  }
-
-  // ============================================================
-  //  REFRESH ALL
-  // ============================================================
-
-  Future<void> _refreshAll() async {
-    if (_isRefreshing) return;
-    _isRefreshing = true;
-
-    if (mounted) setState(() => _showRefreshOverlay = true);
-
-    try {
-      await Future.wait([
-        _loadData(),
-        _safeRefreshRecommendations(),
-        _safeRefreshOrderPreview(),
-      ]);
-      _resetViewedAutoScroll();
-    } finally {
-      _isRefreshing = false;
-      if (mounted) setState(() => _showRefreshOverlay = false);
-    }
-  }
-
-  Future<void> _safeRefreshRecommendations() async {
-    try {
-      await context.read<ProfileRecommendationProvider>().refresh();
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'refresh recommendations failed', e, st);
-    }
-  }
-
-  Future<void> _safeRefreshOrderPreview() async {
-    try {
-      await _orderPreviewKey.currentState?.refresh();
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'refresh order preview failed', e, st);
-    }
-  }
-
-  // ============================================================
-  //  LOAD DATA — ядро
-  // ============================================================
-
-  Future<void> _loadData() {
-    if (_loadingFuture != null) return _loadingFuture!;
-    _loadingFuture = _doLoadData().whenComplete(() {
-      _loadingFuture = null;
-    });
-    return _loadingFuture!;
-  }
-
-  Future<void> _doLoadData() async {
-    final auth = context.read<AuthProvider>();
-
-    if (!auth.isLoggedIn) {
-      if (mounted) setState(() => _phase = _LoadPhase.loaded);
-      return;
-    }
-
-    if (mounted) {
-      setState(() {
-        _phase = _LoadPhase.loading;
-        _bannerLoading = true;
-        _bannerImageReady = false;
-      });
-    }
-
-    try {
-      await _loadAllParts().timeout(_kProfileLoadTimeout);
-    } on TimeoutException {
-      AppLogger.warning(_logTag, 'Profile load timed out, showing partial');
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'Profile load failed', e, st);
-    }
-
-    if (!mounted) return;
-    setState(() => _phase = _LoadPhase.loaded);
-  }
-
-  Future<void> _loadAllParts() async {
-    unawaited(_prepareSession());
-
-    await _loadStats();
-    await _loadBanner();
-
-    await Future.wait([_loadViewedProducts(), _loadProviderCounts()]);
-
-    await _safeLoadRecommendations();
-  }
-
-  Future<void> _safeLoadRecommendations() async {
-    try {
-      final rec = context.read<ProfileRecommendationProvider>();
-      if (!rec.isLoaded && !rec.isLoading) {
-        await rec.loadRecommendations();
-      }
-    } on Exception catch (e, st) {
-      AppLogger.error(_logTag, 'loadRecommendations failed', e, st);
-    }
-  }
-
-  Future<void> _prepareSession() async {
-    try {
-      await ApiService.loadCookies();
-      ApiService.invalidateCache(prefix: '/api/orders/');
-      ApiService.invalidateCache(prefix: '/api/profile/');
-    } on Exception catch (e) {
-      AppLogger.warning(_logTag, 'prepareSession failed', e);
-    }
-  }
-
-  Future<void> _loadStats() async {
-    final result = await _getWithRetry('/api/profile/stats');
-    if (!mounted) return;
-
-    result
-      ..onSuccess((data) {
-        final payload = asMap(data['data']) ?? {};
-        final wasActive = _hasCard && _cardStatus == 'Активна';
-        final waitlistCount = asInt(payload['waitlist_count']);
-        setState(() {
-          _bonusBalance = asInt(payload['bonus_balance']) ?? 0;
-          _purchasesCount = asInt(payload['purchases_count']) ?? 0;
-          _toRateCount = asInt(payload['to_rate_count']) ?? 0;
-          _hasCard = asBool(payload['has_card']) ?? false;
-          _cardNumber = asString(payload['card_number']) ?? '';
-          _waitlistInStock = asInt(payload['waitlist_in_stock']) ?? 0;
-          if (_hasCard) {
-            _cardStatus = asString(payload['card_status']) == 'active'
-                ? 'Активна'
-                : 'Ожидает активации';
-          }
-        });
-        if (waitlistCount != null) {
-          final waitlist = context.read<WaitlistProvider>();
-          if (waitlist.count != waitlistCount) {
-            waitlist.setInitialCount(waitlistCount);
-          }
-        }
-        _animateBonus();
-
-        // 🎉 Первое открытие профиля после активации — премиум-анимация
-        final isNowActive = _hasCard && _cardStatus == 'Активна';
-        if (isNowActive && !wasActive && mounted) {
-          _scheduleCardActivationAnimation(attempt: 0);
-        } else if (!isNowActive) {
-          // Карта не активна — сбрасываем флаги, чтобы при следующей
-          // активации анимация и Аля показались снова
-          CardActivationAnimation.reset();
-          CatBCardHint.reset();
-        }
-      })
-      ..onFailure((e) {
-        AppLogger.warning(_logTag, 'profile/stats failed: ${e.message}');
-      });
-  }
-
-  Future<void> _loadBanner() async {
-    final result = await _getWithRetry('/api/banners/profile');
-    if (!mounted) return;
-
-    if (result.isFailure) {
-      setState(() => _bannerLoading = false);
-      return;
-    }
-
-    final banners =
-        asList<Map<String, dynamic>>(
-          asMap(result.valueOrNull?['data'])?['banners'],
-        ) ??
-        const [];
-    if (banners.isEmpty) {
-      setState(() => _bannerLoading = false);
-      return;
-    }
-
-    final banner = banners.first;
-    final rawUrl = asString(banner['image_url']) ?? '';
-    final fullUrl = rawUrl.isNotEmpty && !rawUrl.startsWith('http')
-        ? CdnService.imageUrl(rawUrl)
-        : rawUrl;
-
-    if (fullUrl.isEmpty) {
-      setState(() => _bannerLoading = false);
-      return;
-    }
-
-    setState(() {
-      _profileBannerUrl = fullUrl;
-      _bannerLinkUrl = asString(banner['link_url']) ?? '';
-    });
-    _preloadBannerImage();
-  }
-
-  Future<void> _loadViewedProducts() async {
-    if (_viewedLoading) return;
-    _viewedLoading = true;
-
-    try {
-      final result = await _getWithRetry(
-        '/api/products/viewed',
-        queryParams: {'limit': '10'},
-        maxAttempts: 2,
-      );
-
-      if (!mounted) return;
-      result.onSuccess((data) {
-        final list =
-            asList<Map<String, dynamic>>(asMap(data['data'])?['products']) ??
-            const [];
-        setState(() {
-          _viewedProducts = list.map(Product.fromJson).toList();
-        });
-        Future<void>.delayed(const Duration(milliseconds: 300), () {
-          if (mounted) _resetViewedAutoScroll();
-        });
-      });
-    } finally {
-      _viewedLoading = false;
-    }
-  }
-
-  Future<void> _loadProviderCounts() async {
-    await Future.wait([
-      _safeProviderCall(
-        () => context.read<NotificationProvider>().loadUnreadCount(),
-      ),
-      _safeProviderCall(() => context.read<WishlistProvider>().loadCount()),
-      _safeProviderCall(
-        () => context.read<FavoriteBrandsProvider>().loadCount(),
-      ),
-    ]);
-
-    if (!mounted) return;
-    try {
-      final fb = context.read<FavoriteBrandsProvider>().count;
-      if (mounted) {
-        setState(() {
-          _favoriteBrandsCount = fb;
-        });
-      }
-    } on Exception catch (_) {}
-  }
-
-  Future<void> _safeProviderCall(Future<void> Function() call) async {
-    try {
-      await call();
-    } on Exception catch (e) {
-      AppLogger.warning(_logTag, 'provider call failed', e);
-    }
-  }
-
-  // ============================================================
-  //  RETRY HELPER
-  // ============================================================
-
-  Future<Result<Map<String, dynamic>>> _getWithRetry(
-    String path, {
-    int maxAttempts = 3,
-    Map<String, dynamic>? queryParams,
-  }) async {
-    Result<Map<String, dynamic>>? last;
-    for (var i = 0; i < maxAttempts; i++) {
-      final result = await ApiService.get(
-        path,
-        forceRefresh: i > 0,
-        queryParams: queryParams,
-      );
-      if (result.isSuccess) return result;
-      last = result;
-
-      final err = result.errorOrNull;
-      if (err is BusinessError) return result;
-
-      if (i < maxAttempts - 1) {
-        await Future<void>.delayed(Duration(milliseconds: 500 * (i + 1)));
-      }
-    }
-    return last ?? Result.failure(UnknownError('Exhausted retries for $path'));
-  }
-
-  // ============================================================
-  //  BANNER IMAGE PRELOAD
-  // ============================================================
-
-  void _preloadBannerImage() {
-    _disposeBannerListener();
-
-    if (_profileBannerUrl == null || _profileBannerUrl!.isEmpty) {
-      if (mounted) setState(() => _bannerLoading = false);
-      return;
-    }
-
-    final provider = AppCachedImageProvider(_profileBannerUrl!);
-    final stream = provider.resolve(ImageConfiguration.empty);
-    _bannerImageStream = stream;
-
-    _bannerImageListener = ImageStreamListener(
-      (info, sync) {
-        if (mounted) {
-          setState(() {
-            _bannerImageReady = true;
-            _bannerLoading = false;
-          });
-        }
-        _disposeBannerListener();
-      },
-      onError: (error, st) {
-        AppLogger.warning(_logTag, 'banner image load failed', error);
-        if (mounted) {
-          setState(() {
-            _bannerImageReady = false;
-            _bannerLoading = false;
-          });
-        }
-        _disposeBannerListener();
-      },
-    );
-
-    stream.addListener(_bannerImageListener!);
-
-    Future<void>.delayed(const Duration(seconds: 5), () {
-      if (mounted && _bannerLoading && !_bannerImageReady) {
-        setState(() {
-          _bannerLoading = false;
-          _bannerImageReady = false;
-        });
-        _disposeBannerListener();
-      }
-    });
-  }
-
-  void _disposeBannerListener() {
-    if (_bannerImageListener != null && _bannerImageStream != null) {
-      _bannerImageStream!.removeListener(_bannerImageListener!);
-      _bannerImageListener = null;
-      _bannerImageStream = null;
-    }
-  }
-
-  void _animateBonus() {
-    if (_bonusAnimController == null || !mounted) return;
-    _displayBonus = 0;
-    _bonusAnimController!.forward(from: 0);
-    _bonusAnimation?.addListener(() {
-      if (mounted) {
-        setState(
-          () =>
-              _displayBonus = (_bonusBalance * _bonusAnimation!.value).round(),
-        );
-      }
-    });
-  }
-
-  void _onScrollForRecommendations() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 400) {
-      final rec = context.read<ProfileRecommendationProvider>();
-      if (!rec.isLoading && rec.hasMore) rec.loadRecommendations();
-    }
-  }
-
-  // ============================================================
-  //  UTIL
-  // ============================================================
-
-  String _formatExpiryDate(String dateStr) {
-    if (dateStr.isEmpty) return '';
-    try {
-      final date = DateTime.parse(dateStr).toLocal();
-      const months = [
-        'янв',
-        'фев',
-        'мар',
-        'апр',
-        'мая',
-        'июн',
-        'июл',
-        'авг',
-        'сен',
-        'окт',
-        'ноя',
-        'дек',
-      ];
-      return '${date.day} ${months[date.month - 1]}';
-    } on Exception catch (_) {
-      return dateStr;
-    }
-  }
-
-  String _pluralizeBrands(int n) {
-    final m10 = n % 10;
-    final m100 = n % 100;
-    if (m10 == 1 && m100 != 11) return 'бренд добавлен';
-    if ([2, 3, 4].contains(m10) && ![12, 13, 14].contains(m100)) {
-      return 'бренда добавлено';
-    }
-    return 'брендов добавлено';
-  }
-
-  // ============================================================
-  //  NAVIGATION
-  // ============================================================
-
-  void _onBannerTap() {
-    if (_bannerLinkUrl == null || _bannerLinkUrl!.isEmpty) return;
-    final uri = Uri.tryParse(_bannerLinkUrl!);
-    if (uri == null) return;
-    if (_bannerLinkUrl!.contains('/service')) {
-      _handleRestrictedAction(const ServiceScreen());
-      return;
-    }
-    launchUrl(uri, mode: LaunchMode.externalApplication);
-  }
-
-  void _openBonusHistory() {
-    final auth = context.read<AuthProvider>();
-    if (!auth.isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
-      return;
-    }
-    BonusHistoryPopup.show(context);
-  }
-
-  void _openNotifications() {
-    final auth = context.read<AuthProvider>();
-    if (!auth.isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
-      return;
-    }
-    MainShell.push<void>(context, const NotificationsScreen());
-  }
-
-  void _openSupport() {
-    final auth = context.read<AuthProvider>();
-    if (!auth.isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
-      return;
-    }
-    MainShell.push<void>(context, const SupportScreen());
-  }
-
-  void _openSettings() => MainShell.push<void>(context, const SettingsScreen());
-
-  void _openCardPopup() {
-    final auth = context.read<AuthProvider>();
-    if (!auth.isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
-      return;
-    }
-    QrPopup.show(context);
-  }
-
-  void _handleRestrictedAction(Widget screen) {
-    final auth = context.read<AuthProvider>();
-    if (!auth.isLoggedIn) {
-      MainShell.push<void>(context, const LoginScreen());
-      return;
-    }
-    MainShell.push<void>(context, screen);
   }
 
   @override
   void dispose() {
-    _viewedTimer?.cancel();
-    _viewedPageController?.dispose();
-    _bonusAnimController?.dispose();
     _scrollController.dispose();
-    _disposeBannerListener();
+    _controller.dispose();
     _profileRefreshProvider?.removeListener(_onExternalRefresh);
     if (_routeSubscribed) {
       routeObserver.unsubscribe(this);
     }
     super.dispose();
-  }
-
-  // ============================================================
-  //  BUILD
-  // ============================================================
-
-  String get _favoriteBrandsSubtitle =>
-      '$_favoriteBrandsCount ${_pluralizeBrands(_favoriteBrandsCount)}';
-
-  String _expiringText(List<Map<String, dynamic>> batches) {
-    if (batches.isEmpty) return '';
-    final amount = asInt(batches.first['amount']) ?? 0;
-    final date = _formatExpiryDate(asString(batches.first['expires_at']) ?? '');
-    return '$amount сгорят $date';
   }
 
   @override
@@ -808,12 +141,10 @@ class _ProfileScreenState extends State<ProfileScreen>
     final auth = context.watch<AuthProvider>();
 
     if (_lastAuthState != null && _lastAuthState != auth.isLoggedIn) {
-      _phase = _LoadPhase.idle;
-      _bannerLoading = true;
-      _bannerImageReady = false;
+      _controller.resetStateForAuthChange();
       if (auth.isLoggedIn) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) _loadData();
+          if (mounted) _controller.loadData();
         });
       }
     }
@@ -829,7 +160,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     final wishlist = context.watch<WishlistProvider>();
     final waitlist = context.watch<WaitlistProvider>();
     final expiringBatches = context.watch<BonusProvider>().expiringBatches;
-    final isLoading = _phase != _LoadPhase.loaded;
+    final isLoading = _controller.isLoading;
     final statusBarHeight = MediaQuery.of(context).padding.top;
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
@@ -848,128 +179,86 @@ class _ProfileScreenState extends State<ProfileScreen>
         body: Stack(
           children: [
             RefreshIndicator(
-              onRefresh: _refreshAll,
+              onRefresh: _controller.refreshAll,
               child: SingleChildScrollView(
                 controller: _scrollController,
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.only(bottom: 100),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: statusBarHeight + 72),
-                    const SizedBox(height: 12),
-                    BonusAndCardBlock(
-                      isLoading: isLoading,
-                      bonusText: '$_displayBonus',
-                      expiringText: _expiringText(expiringBatches),
-                      expiringVisible: expiringBatches.isNotEmpty,
-                      cardChild: _cardStatus == 'Активна'
-                          ? QrCard(
-                              data: _cardNumber.isNotEmpty
-                                  ? _cardNumber
-                                  : '0000',
-                            )
-                          : const QrCard(data: '0000', isActive: false),
-                      onTapBonus: _openBonusHistory,
-                      onTapCard: _openCardPopup,
-                    ),
-                    const SizedBox(height: 12),
-                    OrderPreview(key: _orderPreviewKey),
-                    const SizedBox(height: 12),
-                    StatsGrid(
-                      isLoading: isLoading,
-                      wishlistCount: wishlist.count,
-                      toRateCount: _toRateCount,
-                      purchasesCount: _purchasesCount,
-                      waitlistCount: waitlist.count,
-                      onTapWishlist: () =>
-                          _handleRestrictedAction(const WishlistScreen()),
-                      onTapToRate: () =>
-                          _handleRestrictedAction(const ReviewsScreen()),
-                      onTapPurchases: () =>
-                          _handleRestrictedAction(const PurchasesScreen()),
-                      onTapWaitlist: () =>
-                          _handleRestrictedAction(const WaitlistScreen()),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildBanner(),
-                    const SizedBox(height: 16),
-                    MenuSection(
-                      isLoading: isLoading,
-                      wishlistCount: wishlist.count,
-                      waitlistCount: waitlist.count,
-                      waitlistInStock: _waitlistInStock,
-                      favoriteBrandsSubtitle: _favoriteBrandsSubtitle,
-                      onTapOrders: () =>
-                          _handleRestrictedAction(const OrdersScreen()),
-                      onTapOfflinePurchases: () => _handleRestrictedAction(
-                        const OfflinePurchasesScreen(),
-                      ),
-                      onTapPurchases: () =>
-                          _handleRestrictedAction(const PurchasesScreen()),
-                      onTapWishlist: () =>
-                          _handleRestrictedAction(const WishlistScreen()),
-                      onTapWaitlist: () =>
-                          _handleRestrictedAction(const WaitlistScreen()),
-                      onTapFavoriteBrands: () =>
-                          _handleRestrictedAction(const FavoriteBrandsScreen()),
-                      onTapReviews: () =>
-                          _handleRestrictedAction(const ReviewsScreen()),
-                    ),
-                    const SizedBox(height: 20),
-                    ViewedProductsRow(
-                      products: _viewedProducts,
-                      pageController: _viewedPageController,
-                      onAllTap: () {
-                        _pauseViewedAutoScroll();
-                        _handleRestrictedAction(const ViewedProductsScreen());
-                      },
-                      onPanDown: () {
-                        _viewedUserInteracting = true;
-                        _pauseViewedAutoScroll();
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    const LogoutButton(),
-                    const SizedBox(height: 20),
-                    Container(
-                      margin: const EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                        color: context.colors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                            child: Text(
-                              'Подобрали для вас',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w700,
-                                color: context.colors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          RecentlyViewed(
-                            products: rec.products,
-                            isLoading: rec.isLoading,
-                            hasMore: rec.hasMore,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                  ],
+                child: ProfileBody(
+                  statusBarHeight: statusBarHeight,
+                  isLoading: isLoading,
+                  bonusText: '${_controller.displayBonus}',
+                  expiringText: profileExpiringText(expiringBatches),
+                  expiringVisible: expiringBatches.isNotEmpty,
+                  cardChild: _controller.isCardActive
+                      ? QrCard(
+                          data: _controller.cardNumber.isNotEmpty
+                              ? _controller.cardNumber
+                              : '0000',
+                        )
+                      : const QrCard(data: '0000', isActive: false),
+                  orderPreviewKey: _controller.orderPreviewKey,
+                  wishlistCount: wishlist.count,
+                  toRateCount: _controller.toRateCount,
+                  purchasesCount: _controller.purchasesCount,
+                  waitlistCount: waitlist.count,
+                  waitlistInStock: _controller.waitlistInStock,
+                  favoriteBrandsSubtitle: _controller.favoriteBrandsSubtitle,
+                  bannerUrl: _controller.profileBannerUrl,
+                  bannerLinkUrl: _controller.bannerLinkUrl,
+                  bannerLoading: _controller.bannerLoading,
+                  bannerImageReady: _controller.bannerImageReady,
+                  viewedProducts: _controller.viewedProducts,
+                  viewedPageController: _controller.viewedPageController,
+                  recommendationProducts: rec.products,
+                  recommendationLoading: rec.isLoading,
+                  recommendationHasMore: rec.hasMore,
+                  onTapBonus: () => ProfileNavigation.openBonusHistory(context),
+                  onTapCard: () => ProfileNavigation.openCardPopup(context),
+                  onTapWishlist: () => ProfileNavigation.openRestricted(
+                    context,
+                    const WishlistScreen(),
+                  ),
+                  onTapToRate: () => ProfileNavigation.openRestricted(
+                    context,
+                    const ReviewsScreen(),
+                  ),
+                  onTapPurchases: () => ProfileNavigation.openRestricted(
+                    context,
+                    const PurchasesScreen(),
+                  ),
+                  onTapWaitlist: () => ProfileNavigation.openRestricted(
+                    context,
+                    const WaitlistScreen(),
+                  ),
+                  onTapOrders: () => ProfileNavigation.openRestricted(
+                    context,
+                    const OrdersScreen(),
+                  ),
+                  onTapOfflinePurchases: () => ProfileNavigation.openRestricted(
+                    context,
+                    const OfflinePurchasesScreen(),
+                  ),
+                  onTapFavoriteBrands: () => ProfileNavigation.openRestricted(
+                    context,
+                    const FavoriteBrandsScreen(),
+                  ),
+                  onTapReviews: () => ProfileNavigation.openRestricted(
+                    context,
+                    const ReviewsScreen(),
+                  ),
+                  onViewedAllTap: () {
+                    _controller.pauseViewedAutoScroll();
+                    ProfileNavigation.openRestricted(
+                      context,
+                      const ViewedProductsScreen(),
+                    );
+                  },
+                  onViewedPanDown: _controller.onViewedPanDown,
+                  onBannerTap: () => ProfileNavigation.openBanner(
+                    context,
+                    _controller.bannerLinkUrl,
+                  ),
                 ),
               ),
             ),
@@ -977,9 +266,10 @@ class _ProfileScreenState extends State<ProfileScreen>
               user: user,
               notifications: notifications,
               topPadding: statusBarHeight,
-              onTapSettings: _openSettings,
-              onTapSupport: _openSupport,
-              onTapNotifications: _openNotifications,
+              onTapSettings: () => ProfileNavigation.openSettings(context),
+              onTapSupport: () => ProfileNavigation.openSupport(context),
+              onTapNotifications: () =>
+                  ProfileNavigation.openNotifications(context),
             ),
             Positioned(
               bottom: bottomPadding + 20,
@@ -988,27 +278,13 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
             Positioned.fill(
               child: RefreshOverlay(
-                visible: _showRefreshOverlay,
+                visible: _controller.showRefreshOverlay,
                 message: 'Обновляем профиль...',
               ),
             ),
           ],
         ),
       ),
-    );
-  }
-
-  // ============================================================
-  //  UI BUILDERS
-  // ============================================================
-
-  Widget _buildBanner() {
-    return ProfileBanner(
-      bannerUrl: _profileBannerUrl,
-      linkUrl: _bannerLinkUrl,
-      isLoading: _bannerLoading,
-      imageReady: _bannerImageReady,
-      onTap: _onBannerTap,
     );
   }
 }
