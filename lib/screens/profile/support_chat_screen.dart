@@ -13,6 +13,7 @@ import 'package:beauty_rosha/screens/profile/support_chat/input_area.dart';
 import 'package:beauty_rosha/screens/profile/support_chat/upload_banner.dart';
 import 'package:beauty_rosha/services/api_service.dart';
 import 'package:beauty_rosha/services/camera_service.dart';
+import 'package:beauty_rosha/services/support_service.dart';
 import 'package:beauty_rosha/widgets/common/apple_snackbar.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -229,9 +230,7 @@ class _SupportChatScreenState extends State<SupportChatScreen>
 
   Future<void> _attachFile() async {
     if (_currentStatus == 'closed') {
-      final statusResult = await ApiService.post('/api/support/toggle-status', {
-        'ticket_id': widget.ticket.id,
-      });
+      final statusResult = await SupportService.toggleStatus(widget.ticket.id);
 
       if (!mounted) return;
 

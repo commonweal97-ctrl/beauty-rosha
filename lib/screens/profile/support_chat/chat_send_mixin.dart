@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:beauty_rosha/core/app_logger.dart';
 import 'package:beauty_rosha/models/support_message.dart';
 import 'package:beauty_rosha/services/api_service.dart';
+import 'package:beauty_rosha/services/support_service.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,10 +70,7 @@ mixin SupportChatSendMixin<T extends StatefulWidget> on State<T> {
 
     try {
       if (chatStatus == 'closed') {
-        final statusResult = await ApiService.post(
-          '/api/support/toggle-status',
-          {'ticket_id': chatTicketId},
-        );
+        final statusResult = await SupportService.toggleStatus(chatTicketId);
 
         if (!mounted) return;
 
@@ -81,6 +79,7 @@ mixin SupportChatSendMixin<T extends StatefulWidget> on State<T> {
             chatLogTag,
             'toggle-status failed: ${statusResult.errorOrNull?.message}',
           );
+          return;
         }
       }
 
