@@ -1,0 +1,250 @@
+// integration_test/helpers.dart
+//
+// Помощники Flutter integration-теста SC-01 (смена email через OTP):
+//  - guard как в web spec (E2E_SC01_ALLOW=1 + E2E_BASE_URL, не прод);
+//  - клиент к host-bridge (`tool/sc01_helper_server.dart`), который читает
+//    и пишет ТОЛЬКО тестовую БД commonu1_test через `sc01-db.php`;
+//  - транспортный клиент, перенаправляющий запросы ApiService на тестовый
+//    стенд (router.testing.php: TESTING=true, commonu1_test);
+//  - ожидание UI без pumpAndSettle (правило 100: спиннеры/скелетоны).
+import 'dart:convert';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+
+/// Разрешение на запуск SC-01 (`--dart-define=E2E_SC01_ALLOW=1`).
+const String kSc01Allow = String.fromEnvironment('E2E_SC01_ALLOW');
+
+/// Базовый URL тестового стенда (`--dart-define=E2E_BASE_URL=...`).
+const String kE2eBaseUrl = String.fromEnvironment('E2E_BASE_URL');
+
+/// Базовый URL host-bridge для команд `sc01-db.php`.
+const String kSc01HelperUrl = String.fromEnvironment(
+  'E2E_SC01_HELPER_URL',
+  defaultValue: 'http://127.0.0.1:8098',
+);
+
+const Set<String> _prodHosts = <String>{
+  'xn--80abvyjk6cts.xn--p1ai',
+  'www.xn--80abvyjk6cts.xn--p1ai',
+};
+
+/// Проверяет guard SC-01. Возвращает причину отказа или `null`, если можно
+/// запускать сценарий (только не-прод стенд + явное разрешение).
+String? sc01GuardError() {
+  if (kSc01Allow != '1') {
+    return 'SC-01 меняет email в БД: задайте --dart-define=E2E_SC01_ALLOW=1';
+  }
+  final base = Uri.tryParse(kE2eBaseUrl);
+  if (base == null ||
+      base.host.isEmpty ||
+      (base.scheme != 'http' && base.scheme != 'https')) {
+    return 'SC-01: задайте --dart-define=E2E_BASE_URL=http://127.0.0.1:<port>';
+  }
+  if (_prodHosts.contains(base.host.toLowerCase())) {
+    return 'SC-01: прод-хост запрещён (${base.host})';
+  }
+  final helper = Uri.tryParse(kSc01HelperUrl);
+  if (helper == null ||
+      helper.host.isEmpty ||
+      (helper.scheme != 'http' && helper.scheme != 'https')) {
+    return 'SC-01: некорректный E2E_SC01_HELPER_URL';
+  }
+  return null;
+}
+
+/// Клиент host-bridge (`tool/sc01_helper_server.dart`).
+///
+/// Все команды уходят на Beget в `tests/e2e/helpers/sc01-db.php` с
+/// `SC01_DB_ENV=testing` (helper сам отказывается работать не с `*_test`).
+class Sc01HelperClient {
+  /// Создаёт клиент к host-bridge по адресу [baseUrl].
+  Sc01HelperClient({required String baseUrl})
+    : _baseUrl = baseUrl.replaceAll(RegExp(r'/+$'), '');
+
+  final String _baseUrl;
+  final http.Client _client = http.Client();
+
+  /// Создаёт тестового пользователя (old/new email, remember_token).
+  Future<Map<String, dynamic>> seed({
+    required String oldEmail,
+    required String newEmail,
+  }) => _get('/seed', <String, String>{'old': oldEmail, 'new': newEmail});
+
+  /// Последний OTP `email_change` пользователя из `otp_codes`.
+  Future<Map<String, dynamic>> otp(int userId) =>
+      _get('/otp', <String, String>{'user_id': '$userId'});
+
+  /// Состояние пользователя/подписчика/токенов/OTP в БД.
+  Future<Map<String, dynamic>> state(int userId, String token) =>
+      _get('/state', <String, String>{'user_id': '$userId', 'token': token});
+
+  /// Записи тестового лога писем (TESTING: skip SMTP + лог).
+  Future<Map<String, dynamic>> mailLog(String email) =>
+      _get('/mail-log', <String, String>{'email': email});
+
+  /// Удаляет тестовые данные пользователя.
+  Future<void> cleanup({
+    required int userId,
+    required String oldEmail,
+    required String newEmail,
+  }) async {
+    await _get('/cleanup', <String, String>{
+      'user_id': '$userId',
+      'old': oldEmail,
+      'new': newEmail,
+    });
+  }
+
+  /// Отправляет PNG-скриншот в host-bridge (`/tmp/sc01_shots`).
+  Future<void> screenshot(String name, List<int> pngBytes) async {
+    final uri = Uri.parse(
+      '$_baseUrl/shot',
+    ).replace(queryParameters: <String, String>{'name': name});
+    final response = await _client
+        .post(
+          uri,
+          headers: <String, String>{'Content-Type': 'image/png'},
+          body: pngBytes,
+        )
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode != 200) {
+      throw StateError(
+        'SC-01 helper /shot: HTTP ${response.statusCode} ${response.body}',
+      );
+    }
+  }
+
+  Future<Map<String, dynamic>> _get(
+    String path,
+    Map<String, String> query,
+  ) async {
+    final uri = Uri.parse('$_baseUrl$path').replace(queryParameters: query);
+    final response = await _client
+        .get(uri)
+        .timeout(const Duration(seconds: 45));
+    if (response.statusCode != 200) {
+      throw StateError(
+        'SC-01 helper $path: HTTP ${response.statusCode} ${response.body}',
+      );
+    }
+    final decoded = jsonDecode(response.body);
+    if (decoded is! Map<String, dynamic>) {
+      throw StateError('SC-01 helper $path: unexpected body ${response.body}');
+    }
+    return decoded;
+  }
+
+  /// Закрывает HTTP-клиент.
+  void close() => _client.close();
+}
+
+/// HTTP-клиент, перенаправляющий запросы приложения на тестовый стенд.
+///
+/// Прод-адрес API зашит в `ApiConfig.baseUrl`; тест не меняет `lib/`, а
+/// подменяет только транспорт `ApiService.client` на время прогона.
+class Sc01StandClient extends http.BaseClient {
+  /// Создаёт клиент, который шлёт все запросы на [baseUrl].
+  Sc01StandClient(String baseUrl)
+    : _base = Uri.parse(baseUrl),
+      _inner = http.Client();
+
+  final Uri _base;
+  final http.Client _inner;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    if (request is! http.Request) {
+      throw UnsupportedError('SC-01 stand client supports http.Request only');
+    }
+    final target = _base.replace(
+      path: request.url.path,
+      query: request.url.hasQuery ? request.url.query : null,
+    );
+    final forwarded = http.Request(request.method, target)
+      ..headers.addAll(request.headers)
+      ..followRedirects = request.followRedirects
+      ..maxRedirects = request.maxRedirects
+      ..persistentConnection = request.persistentConnection
+      ..bodyBytes = request.bodyBytes;
+    return _inner.send(forwarded);
+  }
+
+  @override
+  void close() {
+    _inner.close();
+    super.close();
+  }
+}
+
+/// Ждёт выполнения [condition], прокачивая кадры (без `pumpAndSettle` —
+/// правило 100: на экране бывают спиннеры/скелетоны).
+Future<void> pumpSc01Until(
+  WidgetTester tester,
+  bool Function() condition, {
+  required String description,
+  Duration timeout = const Duration(seconds: 25),
+}) async {
+  final deadline = DateTime.now().add(timeout);
+  while (DateTime.now().isBefore(deadline)) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (condition()) return;
+  }
+  fail('SC-01 timeout: $description');
+}
+
+/// Проверяет, что в тестовом логе писем есть skip-запись для [to].
+bool hasSc01MailTo(
+  List<dynamic> entries,
+  String to, {
+  bool requireSubject = false,
+}) {
+  for (final entry in entries) {
+    if (entry is! Map) continue;
+    final message = entry['message'];
+    final context = entry['context'];
+    if (message is! String ||
+        !message.contains('sendSmtpMail skipped') ||
+        context is! Map) {
+      continue;
+    }
+    if (context['to'] != to) continue;
+    if (requireSubject) {
+      final subject = context['subject'];
+      if (subject is! String || subject.isEmpty) continue;
+    }
+    return true;
+  }
+  return false;
+}
+
+/// Снимает скриншот корневого [RepaintBoundary] и отправляет его в
+/// host-bridge. Ошибки скриншотов не роняют сценарий (best-effort).
+Future<void> sc01CaptureAndSend(
+  GlobalKey boundaryKey,
+  Sc01HelperClient helper,
+  String name,
+) async {
+  try {
+    final boundary = boundaryKey.currentContext?.findRenderObject();
+    if (boundary is! RenderRepaintBoundary) return;
+    final image = await boundary.toImage(pixelRatio: 2);
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    if (data == null) return;
+    await helper.screenshot(name, data.buffer.asUint8List());
+  } on Object catch (e) {
+    sc01Log('SC-01 screenshot $name skipped: $e');
+  }
+}
+
+/// Пишет отладочное сообщение в лог теста (не `print`).
+void sc01Log(String message) {
+  if (kDebugMode) {
+    debugPrint(message);
+  }
+}

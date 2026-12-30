@@ -1,0 +1,229 @@
+// tool/sc01_helper_server.dart
+//
+// Host-bridge для Flutter integration-теста SC-01 (iOS-симулятор).
+//
+// Симулятор не умеет запускать `ssh`, поэтому тест ходит по HTTP на этот
+// локальный сервер (Mac), а сервер выполняет команды `tests/e2e/helpers/
+// sc01-db.php` на Beget через `ssh beget` с `SC01_DB_ENV=testing`
+// (только БД `*_test`; helper сам отказывается работать с прод-БД).
+//
+// Запуск (Mac, из корня Flutter-репозитория):
+//   dart run tool/sc01_helper_server.dart
+//   dart run tool/sc01_helper_server.dart --port=8098
+//
+// Эндпоинты (только 127.0.0.1):
+//   GET /health
+//   GET /seed?old=<email>&new=<email>
+//   GET /otp?user_id=<id>
+//   GET /state?user_id=<id>&token=<seed token>
+//   GET /mail-log?email=<email>
+//   GET /cleanup?user_id=<id>&old=<email>&new=<email>
+//   POST /shot?name=<name>   (PNG-скриншот -> /tmp/sc01_shots/<name>.png)
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+const String _defaultPort = '8098';
+const String _defaultShotsDir = '/tmp/sc01_shots';
+const String _remoteRoot = '/home/c/commonu1/razrabotka/public_html';
+const String _remoteHelper = 'tests/e2e/helpers/sc01-db.php';
+const String _remoteMailLog = '/tmp/sc01_mail.log';
+
+final RegExp _emailRe = RegExp(
+  r'^[a-z0-9][a-z0-9._+-]{0,63}@[a-z0-9.-]+\.[a-z]{2,}$',
+  caseSensitive: false,
+);
+final RegExp _idRe = RegExp(r'^\d{1,12}$');
+final RegExp _tokenRe = RegExp(r'^[a-fA-F0-9]{64}$');
+final RegExp _nameRe = RegExp(r'^[a-z0-9_-]{1,64}$');
+
+/// Точка входа host-bridge.
+Future<void> main(List<String> args) async {
+  final rawPort =
+      _argValue(args, '--port') ??
+      Platform.environment['SC01_BRIDGE_PORT'] ??
+      _defaultPort;
+  final port = int.tryParse(rawPort);
+  if (port == null || port <= 0 || port > 65535) {
+    stderr.writeln('sc01-bridge: некорректный порт "$rawPort"');
+    exitCode = 64;
+    return;
+  }
+  final shotsDir =
+      _argValue(args, '--shots-dir') ??
+      Platform.environment['SC01_SHOTS_DIR'] ??
+      _defaultShotsDir;
+
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
+  stdout.writeln('sc01-bridge: listening on http://127.0.0.1:$port');
+
+  await for (final request in server) {
+    unawaited(_handle(request, shotsDir));
+  }
+}
+
+Future<void> _handle(HttpRequest request, String shotsDir) async {
+  _BridgeResponse result;
+  try {
+    result = await _dispatch(request, shotsDir);
+  } on Object catch (e) {
+    result = _BridgeResponse(500, jsonEncode(<String, Object>{'error': '$e'}));
+  }
+  try {
+    final response = request.response
+      ..statusCode = result.status
+      ..headers.contentType = ContentType.json
+      ..write(result.body);
+    await response.close();
+  } on Object catch (_) {
+    // Клиент уже отключился — ответ доставить некому.
+  }
+}
+
+Future<_BridgeResponse> _dispatch(HttpRequest request, String shotsDir) async {
+  final path = request.uri.path;
+  final query = request.uri.queryParameters;
+
+  if (request.method == 'GET' && path == '/health') {
+    return const _BridgeResponse(200, '{"ok":true}');
+  }
+  if (request.method == 'POST' && path == '/shot') {
+    return _handleShot(request, shotsDir);
+  }
+  if (request.method != 'GET') {
+    return _error(405, 'method not allowed');
+  }
+
+  final String command;
+  final List<String> cmdArgs;
+  switch (path) {
+    case '/seed':
+      final oldEmail = query['old'] ?? '';
+      final newEmail = query['new'] ?? '';
+      if (!_emailRe.hasMatch(oldEmail) ||
+          !_emailRe.hasMatch(newEmail) ||
+          oldEmail == newEmail) {
+        return _error(400, 'seed: некорректные old/new email');
+      }
+      command = 'seed';
+      cmdArgs = <String>[oldEmail, newEmail];
+    case '/otp':
+      final userId = query['user_id'] ?? '';
+      if (!_idRe.hasMatch(userId)) {
+        return _error(400, 'otp: некорректный user_id');
+      }
+      command = 'otp';
+      cmdArgs = <String>[userId];
+    case '/state':
+      final userId = query['user_id'] ?? '';
+      final token = query['token'] ?? '';
+      if (!_idRe.hasMatch(userId) || !_tokenRe.hasMatch(token)) {
+        return _error(400, 'state: некорректные user_id/token');
+      }
+      command = 'state';
+      cmdArgs = <String>[userId, token];
+    case '/cleanup':
+      final userId = query['user_id'] ?? '';
+      final oldEmail = query['old'] ?? '';
+      final newEmail = query['new'] ?? '';
+      if (!_idRe.hasMatch(userId) ||
+          (oldEmail.isNotEmpty && !_emailRe.hasMatch(oldEmail)) ||
+          (newEmail.isNotEmpty && !_emailRe.hasMatch(newEmail))) {
+        return _error(400, 'cleanup: некорректные параметры');
+      }
+      command = 'cleanup';
+      cmdArgs = <String>[userId, oldEmail, newEmail];
+    case '/mail-log':
+      final email = query['email'] ?? '';
+      if (email.isNotEmpty && !_emailRe.hasMatch(email)) {
+        return _error(400, 'mail-log: некорректный email');
+      }
+      command = 'mail-log';
+      cmdArgs = <String>[if (email.isNotEmpty) email];
+    default:
+      return _error(404, 'unknown endpoint: $path');
+  }
+
+  stdout.writeln('GET $path -> sc01-db.php $command');
+  final result = await _runDbHelper(command, cmdArgs);
+  final stdoutText = '${result.stdout}'.trim();
+  if (result.exitCode != 0) {
+    final stderrText = '${result.stderr}'.trim();
+    stderr.writeln('sc01-db.php $command failed: $stderrText');
+    return _error(502, 'sc01-db.php $command failed: $stderrText');
+  }
+  if (stdoutText.isEmpty) {
+    return _error(502, 'sc01-db.php $command: пустой ответ');
+  }
+  return _BridgeResponse(200, stdoutText);
+}
+
+Future<_BridgeResponse> _handleShot(
+  HttpRequest request,
+  String shotsDir,
+) async {
+  final name = request.uri.queryParameters['name'] ?? '';
+  if (!_nameRe.hasMatch(name)) {
+    return _error(400, 'shot: некорректное имя');
+  }
+  final builder = BytesBuilder(copy: false);
+  await for (final chunk in request) {
+    builder.add(chunk);
+    if (builder.length > 20 * 1024 * 1024) {
+      return _error(413, 'shot: файл слишком большой');
+    }
+  }
+  final dir = Directory(shotsDir);
+  await dir.create(recursive: true);
+  final file = File('${dir.path}/$name.png');
+  await file.writeAsBytes(builder.takeBytes(), flush: true);
+  stdout.writeln('POST /shot -> ${file.path}');
+  return _BridgeResponse(
+    200,
+    jsonEncode(<String, Object>{'ok': true, 'path': file.path}),
+  );
+}
+
+Future<ProcessResult> _runDbHelper(String command, List<String> args) {
+  final quoted = args.map(_shellQuote).join(' ');
+  final tail = quoted.isEmpty ? command : '$command $quoted';
+  final remote =
+      'cd $_remoteRoot && SC01_DB_ENV=testing '
+      'SC01_MAIL_LOG=$_remoteMailLog php8.5 $_remoteHelper $tail';
+  return Process.run(
+    'ssh',
+    <String>['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'beget', remote],
+    stdoutEncoding: utf8,
+    stderrEncoding: utf8,
+  );
+}
+
+String _shellQuote(String value) {
+  final escaped = value.replaceAll("'", r"'\''");
+  return "'$escaped'";
+}
+
+_BridgeResponse _error(int status, String message) =>
+    _BridgeResponse(status, jsonEncode(<String, Object>{'error': message}));
+
+String? _argValue(List<String> args, String name) {
+  final prefix = '$name=';
+  for (var i = 0; i < args.length; i++) {
+    final arg = args[i];
+    if (arg.startsWith(prefix)) {
+      return arg.substring(prefix.length);
+    }
+    if (arg == name && i + 1 < args.length) {
+      return args[i + 1];
+    }
+  }
+  return null;
+}
+
+final class _BridgeResponse {
+  const _BridgeResponse(this.status, this.body);
+
+  final int status;
+  final String body;
+}
