@@ -19,6 +19,9 @@ import 'package:http/http.dart' as http;
 /// Разрешение на запуск SC-01 (`--dart-define=E2E_SC01_ALLOW=1`).
 const String kSc01Allow = String.fromEnvironment('E2E_SC01_ALLOW');
 
+/// Разрешение на запуск SC-03 (`--dart-define=E2E_SC03_ALLOW=1`).
+const String kSc03Allow = String.fromEnvironment('E2E_SC03_ALLOW');
+
 /// Базовый URL тестового стенда (`--dart-define=E2E_BASE_URL=...`).
 const String kE2eBaseUrl = String.fromEnvironment('E2E_BASE_URL');
 
@@ -53,6 +56,30 @@ String? sc01GuardError() {
       helper.host.isEmpty ||
       (helper.scheme != 'http' && helper.scheme != 'https')) {
     return 'SC-01: некорректный E2E_SC01_HELPER_URL';
+  }
+  return null;
+}
+
+/// Проверяет guard SC-03. Возвращает причину отказа или `null`, если можно
+/// запускать сценарий (только не-прод стенд + явное разрешение).
+String? sc03GuardError() {
+  if (kSc03Allow != '1' && kSc01Allow != '1') {
+    return 'SC-03 пишет в БД: задайте --dart-define=E2E_SC03_ALLOW=1';
+  }
+  final base = Uri.tryParse(kE2eBaseUrl);
+  if (base == null ||
+      base.host.isEmpty ||
+      (base.scheme != 'http' && base.scheme != 'https')) {
+    return 'SC-03: задайте --dart-define=E2E_BASE_URL=http://127.0.0.1:<port>';
+  }
+  if (_prodHosts.contains(base.host.toLowerCase())) {
+    return 'SC-03: прод-хост запрещён (${base.host})';
+  }
+  final helper = Uri.tryParse(kSc01HelperUrl);
+  if (helper == null ||
+      helper.host.isEmpty ||
+      (helper.scheme != 'http' && helper.scheme != 'https')) {
+    return 'SC-03: некорректный E2E_SC01_HELPER_URL';
   }
   return null;
 }
@@ -97,6 +124,42 @@ class Sc01HelperClient {
       'user_id': '$userId',
       'old': oldEmail,
       'new': newEmail,
+    });
+  }
+
+  /// SC-02/SC-03: тестовый пользователь для входа по OTP (email).
+  Future<Map<String, dynamic>> seedLogin({required String email}) =>
+      _get('/seed-login', <String, String>{'email': email});
+
+  /// SC-02/SC-03: последний OTP входа (`login`/`login_email_fill`).
+  Future<Map<String, dynamic>> otpLogin(int userId) =>
+      _get('/otp-login', <String, String>{'user_id': '$userId'});
+
+  /// SC-03: тестовый товар с остатком в commonu1_test.
+  Future<Map<String, dynamic>> sc03Product(String slug) =>
+      _get('/sc03-product', <String, String>{'slug': slug});
+
+  /// SC-03: состояние корзин (user + guest token) в БД.
+  Future<Map<String, dynamic>> sc03State({
+    required int userId,
+    String guestToken = '',
+  }) => _get('/sc03-state', <String, String>{
+    'user_id': '$userId',
+    if (guestToken.isNotEmpty) 'guest_token': guestToken,
+  });
+
+  /// SC-03: удаляет тестовые данные (user/carts/otp/product).
+  Future<void> sc03Cleanup({
+    required int userId,
+    String email = '',
+    String guestToken = '',
+    int productId = 0,
+  }) async {
+    await _get('/sc03-cleanup', <String, String>{
+      'user_id': '$userId',
+      if (email.isNotEmpty) 'email': email,
+      if (guestToken.isNotEmpty) 'guest_token': guestToken,
+      'product_id': '$productId',
     });
   }
 

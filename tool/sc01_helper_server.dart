@@ -18,6 +18,11 @@
 //   GET /state?user_id=<id>&token=<seed token>
 //   GET /mail-log?email=<email>
 //   GET /cleanup?user_id=<id>&old=<email>&new=<email>
+//   GET /seed-login?email=<email>                       (SC-02/SC-03)
+//   GET /otp-login?user_id=<id>                         (SC-02/SC-03)
+//   GET /sc03-product?slug=<slug>                       (SC-03)
+//   GET /sc03-state?user_id=<id>&guest_token=<64hex>    (SC-03)
+//   GET /sc03-cleanup?user_id=<id>&email=<email>&guest_token=<64hex>&product_id=<id>
 //   POST /shot?name=<name>   (PNG-скриншот -> /tmp/sc01_shots/<name>.png)
 import 'dart:async';
 import 'dart:convert';
@@ -141,6 +146,54 @@ Future<_BridgeResponse> _dispatch(HttpRequest request, String shotsDir) async {
       }
       command = 'mail-log';
       cmdArgs = <String>[if (email.isNotEmpty) email];
+    case '/seed-login':
+      final email = query['email'] ?? '';
+      if (!_emailRe.hasMatch(email)) {
+        return _error(400, 'seed-login: некорректный email');
+      }
+      command = 'seed-login';
+      cmdArgs = <String>[email];
+    case '/otp-login':
+      final userId = query['user_id'] ?? '';
+      if (!_idRe.hasMatch(userId)) {
+        return _error(400, 'otp-login: некорректный user_id');
+      }
+      command = 'otp-login';
+      cmdArgs = <String>[userId];
+    case '/sc03-product':
+      final slug = query['slug'] ?? '';
+      if (!RegExp(r'^sc03-[a-z0-9-]{4,80}$').hasMatch(slug)) {
+        return _error(400, 'sc03-product: некорректный slug');
+      }
+      command = 'sc03-product';
+      cmdArgs = <String>[slug];
+    case '/sc03-state':
+      final userId = query['user_id'] ?? '';
+      final token = query['guest_token'] ?? '';
+      if (!_idRe.hasMatch(userId) ||
+          (token.isNotEmpty && !_tokenRe.hasMatch(token))) {
+        return _error(400, 'sc03-state: некорректные user_id/guest_token');
+      }
+      command = 'sc03-state';
+      cmdArgs = <String>[userId, if (token.isNotEmpty) token];
+    case '/sc03-cleanup':
+      final userId = query['user_id'] ?? '';
+      final email = query['email'] ?? '';
+      final token = query['guest_token'] ?? '';
+      final productId = query['product_id'] ?? '0';
+      if (!_idRe.hasMatch(userId) ||
+          (email.isNotEmpty && !_emailRe.hasMatch(email)) ||
+          (token.isNotEmpty && !_tokenRe.hasMatch(token)) ||
+          !_idRe.hasMatch(productId)) {
+        return _error(400, 'sc03-cleanup: некорректные параметры');
+      }
+      command = 'sc03-cleanup';
+      cmdArgs = <String>[
+        userId,
+        email,
+        if (token.isNotEmpty) token else '-',
+        productId,
+      ];
     default:
       return _error(404, 'unknown endpoint: $path');
   }
