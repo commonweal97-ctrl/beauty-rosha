@@ -18,11 +18,16 @@
 //   GET /state?user_id=<id>&token=<seed token>
 //   GET /mail-log?email=<email>
 //   GET /cleanup?user_id=<id>&old=<email>&new=<email>
-//   GET /seed-login?email=<email>                       (SC-02/SC-03)
+//   GET /seed-login?email=<email|->&phone=<+7XXXXXXXXXX> (SC-02/SC-03)
 //   GET /otp-login?user_id=<id>                         (SC-02/SC-03)
+//   GET /state-login?user_id=<id>&token=<remember_token> (SC-02)
+//   GET /cleanup-login?user_id=<id>&email=<email>       (SC-02)
 //   GET /sc03-product?slug=<slug>                       (SC-03)
 //   GET /sc03-state?user_id=<id>&guest_token=<64hex>    (SC-03)
 //   GET /sc03-cleanup?user_id=<id>&email=<email>&guest_token=<64hex>&product_id=<id>
+//   GET /sc05-seed?email=<email>&slug=<sc05-...>        (SC-05)
+//   GET /sc05-state?order_id=<id>&product_id=<id>&batch_id=<id>&user_id=<id>
+//   GET /sc05-cleanup?user_id=<id>&order_id=<id>&product_id=<id>&batch_id=<id>
 //   POST /shot?name=<name>   (PNG-скриншот -> /tmp/sc01_shots/<name>.png)
 import 'dart:async';
 import 'dart:convert';
@@ -33,6 +38,8 @@ const String _defaultPort = '8098';
 const String _defaultShotsDir = '/tmp/sc01_shots';
 const String _remoteRoot = '/home/c/commonu1/razrabotka/public_html';
 const String _remoteHelper = 'tests/e2e/helpers/sc01-db.php';
+const String _remoteSc02Helper = 'tests/e2e/helpers/sc02-db.php';
+const String _remoteSc04Helper = 'tests/e2e/helpers/sc04-db.php';
 const String _remoteMailLog = '/tmp/sc01_mail.log';
 
 final RegExp _emailRe = RegExp(
@@ -42,6 +49,7 @@ final RegExp _emailRe = RegExp(
 final RegExp _idRe = RegExp(r'^\d{1,12}$');
 final RegExp _tokenRe = RegExp(r'^[a-fA-F0-9]{64}$');
 final RegExp _nameRe = RegExp(r'^[a-z0-9_-]{1,64}$');
+final RegExp _phoneRe = RegExp(r'^\+7\d{10}$');
 
 /// Точка входа host-bridge.
 Future<void> main(List<String> args) async {
@@ -102,6 +110,7 @@ Future<_BridgeResponse> _dispatch(HttpRequest request, String shotsDir) async {
 
   final String command;
   final List<String> cmdArgs;
+  var helper = _remoteHelper;
   switch (path) {
     case '/seed':
       final oldEmail = query['old'] ?? '';
@@ -147,19 +156,49 @@ Future<_BridgeResponse> _dispatch(HttpRequest request, String shotsDir) async {
       command = 'mail-log';
       cmdArgs = <String>[if (email.isNotEmpty) email];
     case '/seed-login':
-      final email = query['email'] ?? '';
-      if (!_emailRe.hasMatch(email)) {
+      final rawEmail = query['email'] ?? '-';
+      final email = rawEmail.isEmpty ? '-' : rawEmail;
+      final phone = query['phone'] ?? '';
+      if (email != '-' && !_emailRe.hasMatch(email)) {
         return _error(400, 'seed-login: некорректный email');
       }
+      if (phone.isNotEmpty && !_phoneRe.hasMatch(phone)) {
+        return _error(400, 'seed-login: некорректный phone');
+      }
+      helper = _remoteSc02Helper;
       command = 'seed-login';
-      cmdArgs = <String>[email];
+      cmdArgs = <String>[email, if (phone.isNotEmpty) phone];
     case '/otp-login':
       final userId = query['user_id'] ?? '';
       if (!_idRe.hasMatch(userId)) {
         return _error(400, 'otp-login: некорректный user_id');
       }
+      helper = _remoteSc02Helper;
       command = 'otp-login';
       cmdArgs = <String>[userId];
+    case '/state-login':
+      final userId = query['user_id'] ?? '';
+      final token = query['token'] ?? '';
+      if (!_idRe.hasMatch(userId) ||
+          (token.isNotEmpty && !_tokenRe.hasMatch(token))) {
+        return _error(400, 'state-login: некорректные user_id/token');
+      }
+      helper = _remoteSc02Helper;
+      command = 'state-login';
+      cmdArgs = <String>[userId, if (token.isNotEmpty) token];
+    case '/cleanup-login':
+      final userId = query['user_id'] ?? '';
+      final email = query['email'] ?? '';
+      if (!_idRe.hasMatch(userId) ||
+          (email.isNotEmpty && !_emailRe.hasMatch(email))) {
+        return _error(400, 'cleanup-login: некорректные параметры');
+      }
+      helper = _remoteSc02Helper;
+      command = 'cleanup';
+      cmdArgs = <String>[
+        userId,
+        if (email.isNotEmpty) ...<String>[email, email],
+      ];
     case '/sc03-product':
       final slug = query['slug'] ?? '';
       if (!RegExp(r'^sc03-[a-z0-9-]{4,80}$').hasMatch(slug)) {
@@ -194,20 +233,89 @@ Future<_BridgeResponse> _dispatch(HttpRequest request, String shotsDir) async {
         if (token.isNotEmpty) token else '-',
         productId,
       ];
+    case '/sc05-seed':
+      final email = query['email'] ?? '';
+      final slug = query['slug'] ?? '';
+      if (!_emailRe.hasMatch(email) ||
+          !RegExp(r'^sc05-[a-z0-9-]{4,80}$').hasMatch(slug)) {
+        return _error(400, 'sc05-seed: некорректные email/slug');
+      }
+      command = 'sc05-seed';
+      cmdArgs = <String>[email, slug];
+    case '/sc05-state':
+      final orderId = query['order_id'] ?? '';
+      final productId = query['product_id'] ?? '';
+      final batchId = query['batch_id'] ?? '';
+      final userId = query['user_id'] ?? '';
+      if (!_idRe.hasMatch(orderId) ||
+          !_idRe.hasMatch(productId) ||
+          !_idRe.hasMatch(batchId) ||
+          !_idRe.hasMatch(userId)) {
+        return _error(400, 'sc05-state: некорректные id');
+      }
+      command = 'sc05-state';
+      cmdArgs = <String>[orderId, productId, batchId, userId];
+    case '/sc04-seed':
+      final email = query['email'] ?? '';
+      final slug = query['slug'] ?? '';
+      if (!_emailRe.hasMatch(email) ||
+          !RegExp(r'^sc04-[a-z0-9-]{4,80}$').hasMatch(slug)) {
+        return _error(400, 'sc04-seed: некорректные email/slug');
+      }
+      helper = _remoteSc04Helper;
+      command = 'seed';
+      cmdArgs = <String>[email, slug];
+    case '/sc04-state':
+      final userId = query['user_id'] ?? '';
+      final productId = query['product_id'] ?? '';
+      if (!_idRe.hasMatch(userId) || !_idRe.hasMatch(productId)) {
+        return _error(400, 'sc04-state: некорректные id');
+      }
+      helper = _remoteSc04Helper;
+      command = 'state';
+      cmdArgs = <String>[userId, productId];
+    case '/sc04-cleanup':
+      final userId = query['user_id'] ?? '';
+      final email = query['email'] ?? '';
+      final productId = query['product_id'] ?? '0';
+      final storeId = query['store_id'] ?? '0';
+      if (!_idRe.hasMatch(userId) ||
+          (email.isNotEmpty && !_emailRe.hasMatch(email)) ||
+          !_idRe.hasMatch(productId) ||
+          !_idRe.hasMatch(storeId)) {
+        return _error(400, 'sc04-cleanup: некорректные параметры');
+      }
+      helper = _remoteSc04Helper;
+      command = 'cleanup';
+      cmdArgs = <String>[userId, email, productId, storeId];
+    case '/sc05-cleanup':
+      final userId = query['user_id'] ?? '';
+      final orderId = query['order_id'] ?? '';
+      final productId = query['product_id'] ?? '';
+      final batchId = query['batch_id'] ?? '';
+      if (!_idRe.hasMatch(userId) ||
+          !_idRe.hasMatch(orderId) ||
+          !_idRe.hasMatch(productId) ||
+          !_idRe.hasMatch(batchId)) {
+        return _error(400, 'sc05-cleanup: некорректные id');
+      }
+      command = 'sc05-cleanup';
+      cmdArgs = <String>[userId, orderId, productId, batchId];
     default:
       return _error(404, 'unknown endpoint: $path');
   }
 
-  stdout.writeln('GET $path -> sc01-db.php $command');
-  final result = await _runDbHelper(command, cmdArgs);
+  final helperName = helper.split('/').last;
+  stdout.writeln('GET $path -> $helperName $command');
+  final result = await _runDbHelper(command, cmdArgs, helper);
   final stdoutText = '${result.stdout}'.trim();
   if (result.exitCode != 0) {
     final stderrText = '${result.stderr}'.trim();
-    stderr.writeln('sc01-db.php $command failed: $stderrText');
-    return _error(502, 'sc01-db.php $command failed: $stderrText');
+    stderr.writeln('$helperName $command failed: $stderrText');
+    return _error(502, '$helperName $command failed: $stderrText');
   }
   if (stdoutText.isEmpty) {
-    return _error(502, 'sc01-db.php $command: пустой ответ');
+    return _error(502, '$helperName $command: пустой ответ');
   }
   return _BridgeResponse(200, stdoutText);
 }
@@ -238,12 +346,16 @@ Future<_BridgeResponse> _handleShot(
   );
 }
 
-Future<ProcessResult> _runDbHelper(String command, List<String> args) {
+Future<ProcessResult> _runDbHelper(
+  String command,
+  List<String> args,
+  String helper,
+) {
   final quoted = args.map(_shellQuote).join(' ');
   final tail = quoted.isEmpty ? command : '$command $quoted';
   final remote =
-      'cd $_remoteRoot && SC01_DB_ENV=testing '
-      'SC01_MAIL_LOG=$_remoteMailLog php8.5 $_remoteHelper $tail';
+      'cd $_remoteRoot && SC01_DB_ENV=testing SC04_DB_ENV=testing '
+      'SC01_MAIL_LOG=$_remoteMailLog php8.5 $helper $tail';
   return Process.run(
     'ssh',
     <String>['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'beget', remote],
