@@ -1,4 +1,6 @@
 import 'package:beauty_rosha/core/app_colors.dart';
+import 'package:beauty_rosha/screens/profile/assistant_chat_screen.dart';
+import 'package:beauty_rosha/screens/profile/widgets/blink_cat_avatar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,12 +53,43 @@ class AppHeaderSearchBar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Text(
-                'Поиск товаров',
-                style: TextStyle(
-                  color: context.colors.textMuted,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Text(
+                  'Поиск товаров',
+                  style: TextStyle(
+                    color: context.colors.textMuted,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AssistantChatScreen(),
+                    ),
+                  );
+                },
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Аля AI',
+                        style: TextStyle(
+                          color: context.colors.brand,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      const BlinkCatAvatar(size: 36, showBackground: false),
+                    ],
+                  ),
                 ),
               ),
             ],
