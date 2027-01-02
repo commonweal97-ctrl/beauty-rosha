@@ -31,6 +31,9 @@ const String kSc05Allow = String.fromEnvironment('E2E_SC05_ALLOW');
 /// Разрешение на запуск SC-04 (`--dart-define=E2E_SC04_ALLOW=1`).
 const String kSc04Allow = String.fromEnvironment('E2E_SC04_ALLOW');
 
+/// Разрешение на запуск SC-08 (`--dart-define=E2E_SC08_ALLOW=1`).
+const String kSc08Allow = String.fromEnvironment('E2E_SC08_ALLOW');
+
 /// Базовый URL тестового стенда (`--dart-define=E2E_BASE_URL=...`).
 const String kE2eBaseUrl = String.fromEnvironment('E2E_BASE_URL');
 
@@ -164,6 +167,31 @@ String? sc04GuardError() {
       helper.host.isEmpty ||
       (helper.scheme != 'http' && helper.scheme != 'https')) {
     return 'SC-04: некорректный E2E_SC01_HELPER_URL';
+  }
+  return null;
+}
+
+/// Проверяет guard SC-08 (избранное пишет в тестовую БД).
+/// Возвращает причину отказа или `null`, если можно запускать сценарий.
+String? sc08GuardError() {
+  if (kSc08Allow != '1') {
+    return 'SC-08 пишет в тестовую БД: задайте '
+        '--dart-define=E2E_SC08_ALLOW=1';
+  }
+  final base = Uri.tryParse(kE2eBaseUrl);
+  if (base == null ||
+      base.host.isEmpty ||
+      (base.scheme != 'http' && base.scheme != 'https')) {
+    return 'SC-08: задайте --dart-define=E2E_BASE_URL=http://127.0.0.1:<port>';
+  }
+  if (_prodHosts.contains(base.host.toLowerCase())) {
+    return 'SC-08: прод-хост запрещён (${base.host})';
+  }
+  final helper = Uri.tryParse(kSc01HelperUrl);
+  if (helper == null ||
+      helper.host.isEmpty ||
+      (helper.scheme != 'http' && helper.scheme != 'https')) {
+    return 'SC-08: некорректный E2E_SC01_HELPER_URL';
   }
   return null;
 }
@@ -332,6 +360,32 @@ class Sc01HelperClient {
       'email': email,
       'product_id': '$productId',
       'store_id': '$storeId',
+    });
+  }
+
+  /// SC-08: создаёт пользователя, токен и активный товар в commonu1_test.
+  Future<Map<String, dynamic>> sc08Seed({
+    required String email,
+    required String slug,
+  }) => _get('/sc08-seed', <String, String>{'email': email, 'slug': slug});
+
+  /// SC-08: состояние wishlist (строки/активные/флаг товара) в БД.
+  Future<Map<String, dynamic>> sc08State({
+    required int userId,
+    required int productId,
+  }) => _get('/sc08-state', <String, String>{
+    'user_id': '$userId',
+    'product_id': '$productId',
+  });
+
+  /// SC-08: удаляет тестовые данные (wishlist/токены/товар/пользователь).
+  Future<void> sc08Cleanup({
+    required int userId,
+    required int productId,
+  }) async {
+    await _get('/sc08-cleanup', <String, String>{
+      'user_id': '$userId',
+      'product_id': '$productId',
     });
   }
 

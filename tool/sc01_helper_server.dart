@@ -28,6 +28,9 @@
 //   GET /sc05-seed?email=<email>&slug=<sc05-...>        (SC-05)
 //   GET /sc05-state?order_id=<id>&product_id=<id>&batch_id=<id>&user_id=<id>
 //   GET /sc05-cleanup?user_id=<id>&order_id=<id>&product_id=<id>&batch_id=<id>
+//   GET /sc08-seed?email=<email>&slug=<sc08-...>         (SC-08)
+//   GET /sc08-state?user_id=<id>&product_id=<id>         (SC-08)
+//   GET /sc08-cleanup?user_id=<id>&product_id=<id>       (SC-08)
 //   POST /shot?name=<name>   (PNG-скриншот -> /tmp/sc01_shots/<name>.png)
 import 'dart:async';
 import 'dart:convert';
@@ -301,6 +304,31 @@ Future<_BridgeResponse> _dispatch(HttpRequest request, String shotsDir) async {
       }
       command = 'sc05-cleanup';
       cmdArgs = <String>[userId, orderId, productId, batchId];
+    case '/sc08-seed':
+      final email = query['email'] ?? '';
+      final slug = query['slug'] ?? '';
+      if (!_emailRe.hasMatch(email) ||
+          !RegExp(r'^sc08-[a-z0-9-]{4,80}$').hasMatch(slug)) {
+        return _error(400, 'sc08-seed: некорректные email/slug');
+      }
+      command = 'sc08-seed';
+      cmdArgs = <String>[email, slug];
+    case '/sc08-state':
+      final userId = query['user_id'] ?? '';
+      final productId = query['product_id'] ?? '';
+      if (!_idRe.hasMatch(userId) || !_idRe.hasMatch(productId)) {
+        return _error(400, 'sc08-state: некорректные id');
+      }
+      command = 'sc08-state';
+      cmdArgs = <String>[userId, productId];
+    case '/sc08-cleanup':
+      final userId = query['user_id'] ?? '';
+      final productId = query['product_id'] ?? '';
+      if (!_idRe.hasMatch(userId) || !_idRe.hasMatch(productId)) {
+        return _error(400, 'sc08-cleanup: некорректные id');
+      }
+      command = 'sc08-cleanup';
+      cmdArgs = <String>[userId, productId];
     default:
       return _error(404, 'unknown endpoint: $path');
   }
